@@ -1,0 +1,242 @@
+'use client'
+
+import { useState } from 'react'
+import { submitNasaTlx } from '../actions'
+
+type DimensionKey = 'mental' | 'physical' | 'temporal' | 'performance' | 'effort' | 'frustration'
+
+const DIMENSIONS: { id: DimensionKey; label: string; desc: string }[] = [
+  { id: 'mental', label: 'Mental Demand', desc: 'How much mental and perceptual activity was required?' },
+  { id: 'physical', label: 'Physical Demand', desc: 'How much physical activity was required?' },
+  { id: 'temporal', label: 'Temporal Demand', desc: 'How much time pressure did you feel?' },
+  { id: 'performance', label: 'Performance', desc: 'How successful do you think you were in accomplishing the goals?' },
+  { id: 'effort', label: 'Effort', desc: 'How hard did you have to work to accomplish your level of performance?' },
+  { id: 'frustration', label: 'Frustration', desc: 'How insecure, discouraged, irritated, stressed, and annoyed were you?' }
+]
+
+// Todas las 15 comparaciones posibles (combinaciones únicas de las 6 dimensiones)
+const PAIRWISE_COMPARISONS: [DimensionKey, DimensionKey][] = [
+  ['mental', 'physical'], ['mental', 'temporal'], ['mental', 'performance'], ['mental', 'effort'], ['mental', 'frustration'],
+  ['physical', 'temporal'], ['physical', 'performance'], ['physical', 'effort'], ['physical', 'frustration'],
+  ['temporal', 'performance'], ['temporal', 'effort'], ['temporal', 'frustration'],
+  ['performance', 'effort'], ['performance', 'frustration'],
+  ['effort', 'frustration']
+]
+
+type NasaTlxModalProps = {
+  taskId: string
+  taskType: 'DOSSIER' | 'REPORT'
+  taskName: string
+  onComplete: () => void
+}
+
+export default function NasaTlxModal({ taskId, taskType, taskName, onComplete }: NasaTlxModalProps) {
+  const [phase, setPhase] = useState<1 | 2>(1)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  
+  // Fase 1: Puntuaciones (0 a 10)
+  const [ratings, setRatings] = useState<Record<DimensionKey, number>>({
+    mental: 5, physical: 5, temporal: 5, performance: 5, effort: 5, frustration: 5
+  })
+
+  // Fase 2: Ponderaciones (Qué dimensión fue más importante en cada uno de los 15 pares)
+  // Guardaremos el ID de la dimensión ganadora para cada índice (0 al 14)
+  const [comparisons, setComparisons] = useState<Record<number, DimensionKey | null>>({})
+
+  const handleRatingChange = (dim: DimensionKey, value: number) => {
+    setRatings(prev => ({ ...prev, [dim]: value }))
+  }
+
+  const handleComparisonChange = (index: number, winner: DimensionKey) => {
+    setComparisons(prev => ({ ...prev, [index]: winner }))
+  }
+
+  const handleNextPhase = () => {
+    setPhase(2)
+    // Scroll modal to top
+    document.getElementById('nasa-modal-content')?.scrollTo(0, 0)
+  }
+
+  const handleSubmit = async () => {
+    // 1. Validar que se han contestado todas las comparaciones
+    const allAnswered = PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])
+    if (!allAnswered) {
+      alert('Please answer all comparisons before submitting.')
+      return
+    }
+
+    setIsSubmitting(true)
+
+    // 2. Calcular Pesos (Weights)
+    // Cada vez que una dimensión es elegida en la fase 2, suma 1 punto. Total = 15. Max per dim = 5.
+    const weights: Record<DimensionKey, number> = {
+      mental: 0, physical: 0, temporal: 0, performance: 0, effort: 0, frustration: 0
+    }
+    
+    Object.values(comparisons).forEach((winner) => {
+      if (winner) weights[winner] += 1
+    })
+
+    // 3. Calcular overallWorkloadScore (Rango 0 - 100)
+    // Formula: Suma de (Rating ajustado a 100 * Peso) / 15
+    let totalScore = 0
+    Object.keys(ratings).forEach((k) => {
+      const dim = k as DimensionKey
+      const rawRating0to100 = ratings[dim] * 10 // Convertir el slider 0-10 a 0-100 para la BD
+      const weightedScore = rawRating0to100 * weights[dim]
+      totalScore += weightedScore
+    })
+    
+    const overallWorkloadScore = totalScore / 15
+
+    // 4. Enviar al Backend
+    const response = await submitNasaTlx({
+      taskId,
+      taskType,
+      taskName,
+      ratings,
+      weights,
+      overallScore: overallWorkloadScore
+    })
+
+    // 5. Descargar CSV localmente (como fallback o respaldo principal)
+    if (response?.csvContent && response?.fileName) {
+      try {
+        const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.setAttribute('href', url)
+        link.setAttribute('download', response.fileName)
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      } catch (err) {
+        console.error('Error downloading CSV:', err)
+      }
+    }
+
+    setIsSubmitting(false)
+    onComplete()
+  }
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+      <div 
+        id="nasa-modal-content"
+        className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] overflow-y-auto flex flex-col animate-in zoom-in-95 duration-200"
+      >
+        <div className="bg-slate-50 border-b border-slate-200 px-8 py-6 sticky top-0 z-10 flex justify-between items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900">NASA - Task Load Index (TLX) Assesment</h2>
+                <p className="text-sm text-slate-500 mt-1">Please evaluate your experience completing <strong>{taskName}</strong>.</p>
+          </div>
+          <div className="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider flex-shrink-0 ml-4">
+            Step {phase} of 2
+          </div>
+        </div>
+
+        <div className="p-8">
+          {phase === 1 && (
+            <div className="space-y-8">
+              <p className="text-slate-600 mb-6 border-b border-slate-100 pb-4">
+                <strong>Part 1: Rating.</strong> Rate the task on each of the following 6 scales from Low (0) to High (10).
+              </p>
+              
+              {DIMENSIONS.map(dim => (
+                <div key={dim.id} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                  <div className="flex justify-between items-baseline mb-2">
+                    <label className="font-semibold text-slate-800">{dim.label}</label>
+                    <span className="font-mono bg-white px-2 py-1 rounded border border-slate-200 text-sm font-bold text-blue-700">
+                      {ratings[dim.id]}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mb-4">{dim.desc}</p>
+                  
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-medium text-slate-400 uppercase">Low</span>
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="10" 
+                      step="1"
+                      value={ratings[dim.id]} 
+                      onChange={(e) => handleRatingChange(dim.id, parseInt(e.target.value))}
+                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    />
+                    <span className="text-xs font-medium text-slate-400 uppercase">High</span>
+                  </div>
+                </div>
+              ))}
+
+              <div className="pt-6 border-t border-slate-200">
+                <button 
+                  onClick={handleNextPhase}
+                  className="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-md transition-colors"
+                >
+                  Continue to Part 2
+                </button>
+              </div>
+            </div>
+          )}
+
+          {phase === 2 && (
+            <div className="space-y-8">
+              <p className="text-slate-600 mb-6 border-b border-slate-100 pb-4">
+                <strong>Part 2: Weighting.</strong> Click on the factor that represents the more important contributor to workload for the task you just evaluated.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {PAIRWISE_COMPARISONS.map((pair, index) => {
+                  const dimA = DIMENSIONS.find(d => d.id === pair[0])!
+                  const dimB = DIMENSIONS.find(d => d.id === pair[1])!
+                  const selected = comparisons[index]
+
+                  return (
+                    <div key={index} className="flex flex-col bg-slate-50 p-3 rounded-lg border border-slate-200 gap-2">
+                      <p className="text-xs text-center text-slate-500 mb-1">Which was more important?</p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleComparisonChange(index, dimA.id)}
+                          className={`flex-1 py-2 px-2 text-sm font-medium rounded transition-colors ${selected === dimA.id ? 'bg-blue-600 text-white border border-blue-700 shadow-inner' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'}`}
+                        >
+                          {dimA.label}
+                        </button>
+                        <button
+                          onClick={() => handleComparisonChange(index, dimB.id)}
+                          className={`flex-1 py-2 px-2 text-sm font-medium rounded transition-colors ${selected === dimB.id ? 'bg-blue-600 text-white border border-blue-700 shadow-inner' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'}`}
+                        >
+                          {dimB.label}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="pt-6 border-t border-slate-200 flex flex-col gap-4">
+                <div className="flex gap-4">
+                  <button 
+                    onClick={() => setPhase(1)}
+                    className="w-1/3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
+                  >
+                    Back
+                  </button>
+                  <button 
+                    onClick={handleSubmit}
+                    disabled={isSubmitting || !PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])}
+                    className="w-2/3 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors"
+                  >
+                    {isSubmitting ? 'Saving...' : 'Submit Assessment'}
+                  </button>
+                </div>
+                <p className="text-xs text-slate-500 text-center">
+                  Upon submission, your results will be saved, sent via email, and a CSV file will be downloaded automatically.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

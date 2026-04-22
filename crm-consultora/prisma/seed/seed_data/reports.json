@@ -1,0 +1,28 @@
+[
+  {
+    "orderIndex": 1,
+    "name": "Spreadsheet Errors",
+    "description": "Office spreadsheet report set.",
+    "softwareName": "Microsoft Excel",
+    "cases": [
+      {"caseNumber":"R1.1","visibleData":[{"label":"Context","value":"Trying to run the macro for the monthly financial report to send to the boss in 10 minutes."},{"label":"Console Log","value":"[ERROR 09:14:22] Run-time error '1004': Application-defined or object-defined error. Stack trace: Module1.CalculateTaxes line 42. NullReferenceException at Range(\"V2:V500\"). Memory allocation: 450MB.","fullWidth":true}]},
+      {"caseNumber":"R1.2","visibleData":[{"label":"Context","value":"Trying to recalculate a sales sheet before the meeting starts."},{"label":"Console Log","value":"[WARN] Auto recalculation stalled. Formula chain overflow detected in Sheet3. Process aborted after 3 retries. Error code: XLC-4021.","fullWidth":true}]},
+      {"caseNumber":"R1.3","visibleData":[{"label":"Context","value":"Trying to export a dashboard to PDF for the finance team."},{"label":"Console Log","value":"[FATAL] Export routine failed. Printer driver unavailable. COM exception at ExportAsFixedFormat. Document name: Q2_Budget.xlsx.","fullWidth":true}]},
+      {"caseNumber":"R1.4","visibleData":[{"label":"Context","value":"Trying to apply conditional formatting to a large inventory workbook."},{"label":"Console Log","value":"[ERROR] Too many cell formats. Internal limit reached at style table 2048. Operation halted while applying rule to range B2:H9000.","fullWidth":true}]},
+      {"caseNumber":"R1.5","visibleData":[{"label":"Context","value":"Trying to save a macro-enabled workbook after data import."},{"label":"Console Log","value":"[ERROR] Save failed. File is locked by another process: SyncAgent.exe. Temporary file creation denied. Error 0x80070020.","fullWidth":true}]}
+    ]
+  },
+  {
+    "orderIndex": 2,
+    "name": "CRM Update Issues",
+    "description": "Office CRM incident reports.",
+    "softwareName": "Corporate CRM",
+    "cases": [
+      {"caseNumber":"R2.1","visibleData":[{"label":"Context","value":"Trying to save a new billing address while speaking with a key client on the phone."},{"label":"Console Log","value":"[FATAL] POST /api/v3/customers/update 503 Service Unavailable. Timeout waiting for database lock. Transaction ID: 0x8A9F33. Connection refused on port 8080. Retrying (3/3)... FAILED.","fullWidth":true}]},
+      {"caseNumber":"R2.2","visibleData":[{"label":"Context","value":"Trying to assign a lead to a colleague before the end of the call."},{"label":"Console Log","value":"[ERROR] PATCH /api/leads/assign 409 Conflict. Record version mismatch. Client cache out of date. Trace: leadId=LE-7782.","fullWidth":true}]},
+      {"caseNumber":"R2.3","visibleData":[{"label":"Context","value":"Trying to upload a signed contract to the customer file."},{"label":"Console Log","value":"[WARN] Attachment upload timeout after 120000ms. File chunk 18/24 not acknowledged. Session token refreshed successfully.","fullWidth":true}]},
+      {"caseNumber":"R2.4","visibleData":[{"label":"Context","value":"Trying to bulk update 200 customer tags."},{"label":"Console Log","value":"[ERROR] Batch job rejected. Rate limit exceeded. API key: crm_prod_91. Retry window: 60s. Partial commit rolled back.","fullWidth":true}]},
+      {"caseNumber":"R2.5","visibleData":[{"label":"Context","value":"Trying to export a contact list to send to the sales manager."},{"label":"Console Log","value":"[FATAL] CSV export crashed. Unicode decode error at row 184. Buffer overflow prevented. Stack trace: ExportService.writeRows.","fullWidth":true}]}
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+--- crm-consultora/src/app/dashboard/actions.ts
++++ crm-consultora/src/app/dashboard/actions.ts
+@@ -4,8 +4,6 @@
+ import { cookies } from 'next/headers'
+ import { revalidatePath } from 'next/cache'
+ import { sendResultsEmail } from '@/lib/mailer'
+-import fs from 'fs/promises'
+-import path from 'path'
+ 
+ export async function getExperimentData() {
+   const authUserId = cookies().get('auth_user_id')?.value
+@@ -192,6 +190,8 @@
+   let generatedFileName = ''
+ 
+   try {
++    const fs = await import('fs/promises')
++    const path = await import('path')
+     // 1. Fetch full data context
+     const user = await prisma.user.findUnique({
+       where: { id: authUserId },

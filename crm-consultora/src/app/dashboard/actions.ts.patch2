@@ -1,0 +1,18 @@
+--- crm-consultora/src/app/dashboard/actions.ts
++++ crm-consultora/src/app/dashboard/actions.ts
+@@ -3,7 +3,6 @@
+ import prisma from '@/lib/prisma'
+ import { cookies } from 'next/headers'
+ import { revalidatePath } from 'next/cache'
+-import { sendResultsEmail } from '@/lib/mailer'
+ 
+ export async function getExperimentData() {
+   const authUserId = cookies().get('auth_user_id')?.value
+@@ -269,6 +268,7 @@
+ 
+       // 5. Send Email if configured
+       if (experimentEmail) {
++        const { sendResultsEmail } = await import('@/lib/mailer')
+         await sendResultsEmail(
+           experimentEmail,
+           user.username,

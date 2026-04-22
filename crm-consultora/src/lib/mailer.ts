@@ -1,0 +1,47 @@
+import nodemailer from 'nodemailer'
+
+const getTransporter = () => {
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  })
+}
+
+export const sendResultsEmail = async (
+  to: string,
+  participantId: string,
+  dossierName: string,
+  csvContent: string
+) => {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('⚠️ SMTP not configured. Check your .env file to enable email sending.')
+    return false
+  }
+
+  try {
+    const transporter = getTransporter()
+    
+    await transporter.sendMail({
+      from: `"Data Audit Office" <${process.env.SMTP_USER}>`,
+      to,
+      subject: `Cognitive Load Results: ${participantId} - ${dossierName}`,
+      text: `Hello,\n\nAttached are the results for participant ${participantId} after completing ${dossierName}.\n\n- Manu Garcia-Romero from ES3 Cluster sends you a kind greeting!`,
+      attachments: [
+        {
+          filename: `${participantId}_${dossierName.replace(/\s+/g, '_')}_results.csv`,
+          content: csvContent,
+        }
+      ]
+    })
+    
+    return true
+  } catch (error) {
+    console.error('❌ Failed to send email:', error)
+    return false
+  }
+}
