@@ -13,14 +13,14 @@ export default async function QuestionnairePage() {
 
   const user = await prisma.user.findUnique({
     where: { id: authUserId },
-    include: { questionnaire: true }
+    include: { baselineQuestionnaire: true }
   })
 
   if (!user) {
     redirect('/')
   }
 
-  if (user.questionnaire) {
+  if (user.baselineQuestionnaire) {
     redirect('/dashboard') // Already filled
   }
 
@@ -32,7 +32,7 @@ export default async function QuestionnairePage() {
       <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-sm border border-slate-200">
         
         <div className="bg-slate-50 border-b border-slate-200 px-8 py-6 rounded-t-lg">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Questionnaire - Start</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Baseline Questionnaire - Start</h1>
           <p className="text-sm text-slate-500 mt-2">Please complete this initial assessment before starting the dossier validation.</p>
         </div>
 

@@ -11,17 +11,17 @@ export async function loginUser(formData: FormData) {
     throw new Error('Username is required')
   }
 
-  // Check if user exists, including their questionnaire status
+  // Check if user exists, including their baseline questionnaire status
   let user = await prisma.user.findUnique({
     where: { username },
-    include: { questionnaire: true }
+    include: { baselineQuestionnaire: true }
   })
 
   // Register automatically if it doesn't exist
   if (!user) {
     user = await prisma.user.create({
       data: { username },
-      include: { questionnaire: true }
+      include: { baselineQuestionnaire: true }
     })
   }
 
@@ -34,7 +34,7 @@ export async function loginUser(formData: FormData) {
   })
 
   // Redirect based on questionnaire completion
-  if (!user.questionnaire) {
+  if (!user.baselineQuestionnaire) {
     redirect('/questionnaire')
   }
 
@@ -51,7 +51,7 @@ export async function submitQuestionnaire(formData: FormData) {
   const age = Number(formData.get('age'))
   if (isNaN(age)) throw new Error('Age must be a number')
 
-  await prisma.questionnaire.create({
+    await prisma.baselineQuestionnaire.create({
     data: {
       userId: authUserId,
       age: age,

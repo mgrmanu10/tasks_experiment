@@ -25,7 +25,7 @@ const PAIRWISE_COMPARISONS: [DimensionKey, DimensionKey][] = [
 
 type NasaTlxModalProps = {
   taskId: string
-  taskType: 'DOSSIER' | 'REPORT'
+  taskType: 'DOSSIER'
   taskName: string
   onComplete: () => void
 }

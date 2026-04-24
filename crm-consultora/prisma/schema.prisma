@@ -11,14 +11,13 @@ datasource db {
 }
 
 model User {
-  id            String             @id @default(cuid())
-  username      String             @unique
-  createdAt     DateTime           @default(now())
-  questionnaire Questionnaire?
-  sessions      Session[]
-  decisions     CaseDecision[]
-  reportResponses ReportCaseResponse[]
-  nasaTlx       NasaTlxSubmission[]
+  id                   String                  @id @default(cuid())
+  username             String                  @unique
+  createdAt            DateTime                @default(now())
+  baselineQuestionnaire BaselineQuestionnaire?
+  sessions             TaskSession[]
+  decisions            DossierCaseResponse[]
+  nasaTlx              NasaTlxSubmission[]
 }
 
 model Dossier {
@@ -28,100 +27,72 @@ model Dossier {
   rules       String
   orderIndex  Int
   timeLimit   Int                 @default(180) // 3 minutes in seconds
-  cases       Case[]
-  sessions    Session[]
+  cases       DossierCase[]
+  sessions    TaskSession[]
   nasaTlx     NasaTlxSubmission[]
 }
 
-model Case {
-  id                 String   @id @default(cuid())
-  dossierId          String
-  dossier            Dossier  @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  orderIndex         Int
-  caseNumber         String   // e.g., 1.1
+model DossierCase {
+  id              String                  @id @default(cuid())
+  dossierId       String
+  dossier         Dossier                 @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  orderIndex      Int
+  caseNumber      String                  // e.g., 1.1
 
-  visibleData        String
-  correctDecision    String   // "APPROVE" or "REJECT"
-  failedRule         String?
+  visibleData     String
+  correctDecision String                  // "APPROVE" or "REJECT"
+  failedRule      String?
 
-  decisions          CaseDecision[]
+  decisions       DossierCaseResponse[]
 }
 
-model Report {
-  id            String       @id @default(cuid())
-  name          String       @unique
-  description   String?
-  orderIndex    Int
-  timeLimit     Int          @default(180)
-  softwareName  String
-  cases         ReportCase[]
-  sessions     Session[]
-  nasaTlx      NasaTlxSubmission[]
-}
-
-model ReportCase {
-  id          String              @id @default(cuid())
-  reportId    String
-  report      Report              @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  orderIndex  Int
-  caseNumber  String
-  visibleData String
-
-  responses   ReportCaseResponse[]
-}
-
-model Session {
+model TaskSession {
   id              String   @id @default(cuid())
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  taskType        String   // "DOSSIER" or "REPORT"
+  taskType        String
   taskId          String
   dossierId       String?
   dossier         Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  reportId        String?
-  report          Report?  @relation(fields: [reportId], references: [id], onDelete: Cascade)
   
   currentCaseIndex Int      @default(0)
-  remainingTime   Int      // in seconds
-  elapsedTime     Int      @default(0) // total time spent on this dossier (hidden from user)
-  status          String   @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
+  remainingTime    Int      // in seconds
+  elapsedTime      Int      @default(0) // total time spent on this dossier (hidden from user)
+  status           String   @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
   
   startedAt       DateTime @default(now())
   lastUpdatedAt   DateTime @default(now()) @updatedAt
 
-  @@unique([userId, dossierId])
   @@unique([userId, taskType, taskId])
 }
 
-model CaseDecision {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  caseId          String
-  case            Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  
-  decision        String   // "APPROVE" or "REJECT"
-  timeSpent       Int      // in seconds spent on this specific case
-  verdictText     String
-  likert_scale_case_10 Int? // 0-10 cognitive load rating for this case
-  interruptionFlag Boolean @default(false)
-  
-  createdAt       DateTime @default(now())
+model DossierCaseResponse {
+  id                   String      @id @default(cuid())
+  userId               String
+  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId               String
+  case                 DossierCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  decision             String      // "APPROVE" or "REJECT"
+  timeSpent            Int         // in seconds spent on this specific case
+  verdictText          String
+  likert_scale_case_10 Int?        // 0-10 cognitive load rating for this case
+  interruptionFlag     Boolean     @default(false)
+
+  createdAt            DateTime    @default(now())
 
   @@unique([userId, caseId])
 }
 
 model NasaTlxSubmission {
   id                  String   @id @default(cuid())
-  
+
   userId              String
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  taskType            String   // "DOSSIER" or "REPORT"
+  taskType            String
   taskId              String
   dossierId           String?
   dossier             Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  reportId            String?
-  report              Report?  @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   // Raw Ratings (0-100)
   mentalDemand        Int
@@ -143,27 +114,10 @@ model NasaTlxSubmission {
 
   createdAt           DateTime @default(now())
 
-  @@unique([userId, dossierId])
   @@unique([userId, taskType, taskId])
 }
 
-model ReportCaseResponse {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reportCaseId    String
-  reportCase      ReportCase @relation(fields: [reportCaseId], references: [id], onDelete: Cascade)
-
-  ticketText      String
-  timeSpent       Int
-  likert_scale_case_10 Int?
-
-  createdAt       DateTime @default(now())
-
-  @@unique([userId, reportCaseId])
-}
-
-model Questionnaire {
+model BaselineQuestionnaire {
   id        String   @id @default(cuid())
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id])

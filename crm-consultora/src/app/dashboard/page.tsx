@@ -16,19 +16,19 @@ export default async function DashboardPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: authUserId },
-    include: { questionnaire: true }
+    include: { baselineQuestionnaire: true }
   })
 
   if (!user) {
     redirect('/')
   }
 
-  if (!user.questionnaire) {
+  if (!user.baselineQuestionnaire) {
     redirect('/questionnaire')
   }
 
   // Load experiment data for the client
-  const { dossiers, reports, session, allSessions } = await getExperimentData()
+  const { dossiers, session, allSessions } = await getExperimentData()
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
@@ -56,10 +56,8 @@ export default async function DashboardPage() {
       {/* Main Content Layout managed by Client Component for interactivity */}
       <DashboardClient 
         initialDossiers={dossiers} 
-        initialReports={reports}
         initialSession={session} 
         initialSessions={allSessions}
-        userId={user.id} 
       />
       
     </div>
