@@ -11,13 +11,15 @@ datasource db {
 }
 
 model User {
-  id                   String                  @id @default(cuid())
-  username             String                  @unique
-  createdAt            DateTime                @default(now())
+  id                    String                  @id @default(cuid())
+  username              String                  @unique
+  createdAt             DateTime                @default(now())
+  experimentTotalTimeMs Int?
+  experimentFinishedAt  DateTime?
   baselineQuestionnaire BaselineQuestionnaire?
-  sessions             TaskSession[]
-  decisions            DossierCaseResponse[]
-  nasaTlx              NasaTlxSubmission[]
+  sessions              TaskSession[]
+  decisions             DossierCaseResponse[]
+  nasaTlx               NasaTlxSubmission[]
 }
 
 model Dossier {
@@ -44,6 +46,17 @@ model DossierCase {
   failedRule      String?
 
   decisions       DossierCaseResponse[]
+  attachments     Attachment[]
+}
+
+model Attachment {
+  id        String      @id @default(cuid())
+  caseId    String
+  dossierCase DossierCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  label      String
+  fileName   String
+  filePath   String
+  fileType   String
 }
 
 model TaskSession {
