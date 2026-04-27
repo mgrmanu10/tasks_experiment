@@ -62,6 +62,7 @@ export default async function DashboardPage() {
         initialSession={session} 
         initialSessions={allSessions}
         language={language}
+        authUserId={authUserId}
       />
       
     </div>

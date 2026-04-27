@@ -75,10 +75,18 @@ export async function submitQuestionnaire(formData: FormData) {
     }
   })
 
+  cookies().set('experiment_start_at', String(Date.now()), {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    sameSite: 'lax'
+  })
+
   redirect('/dashboard')
 }
 
 export async function logoutUser() {
   cookies().delete('auth_user_id')
+  cookies().delete('experiment_start_at')
   redirect('/')
 }

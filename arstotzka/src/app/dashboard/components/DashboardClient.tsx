@@ -1,14 +1,24 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import { saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import NasaTlxModal from './NasaTlxModal'
+import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+
+type Attachment = {
+  id: string
+  label: string
+  fileName: string
+  filePath: string
+  fileType: string
+}
 
 type DossierCase = {
   id: string
   caseNumber: string
   visibleData: unknown
+  attachments: Attachment[]
 }
 
 type Dossier = {
@@ -35,9 +45,10 @@ type DashboardClientProps = {
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
   language: Language
+  authUserId: string
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, language }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, language, authUserId }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -56,7 +67,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
   const [likertError, setLikertError] = useState('')
   const [verdictText, setVerdictText] = useState('')
+  const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const t = TRANSLATIONS[language]
+  const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const caseTimerRef = useRef<NodeJS.Timeout | null>(null)
@@ -130,6 +143,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }, [currentSession, isTimerRunning, remainingTime, elapsedTime, currentCaseIndex])
 
   const handleSelectDossier = async (dossierId: string) => {
+    if (showExperimentCompleteModal) return
+
     if (currentSession && isTimerRunning) {
       setIsTimerRunning(false)
       await saveInterruption(currentSession.id, remainingTime, elapsedTime, currentCaseIndex)
@@ -162,7 +177,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
-    if (!selectedDossier || !currentSession || !isTimerRunning || !verdictText.trim()) return
+    if (!selectedDossier || !currentSession || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal) return
+    window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
     setPendingDecision(decision)
     setLikertScaleCase10('')
     setLikertError('')
@@ -206,6 +222,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'COMPLETED' } : s)))
       setShowNasaTlx(true)
     } else {
+      window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
       setTimeSpentOnCase(0)
       setVerdictText('')
@@ -216,13 +233,37 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setLikertScaleCase10('')
   }
 
-  const handleNasaTlxComplete = () => {
+  const handleNasaTlxComplete = async () => {
     setShowNasaTlx(false)
-    setShowCompletionModal(true)
+    const hasRemainingDossiers = dossiers.some(d => !sessions.some(s => s.dossierId === d.id && s.status === 'COMPLETED'))
+
+    if (hasRemainingDossiers) {
+      window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
+      setShowCompletionModal(true)
+      return
+    }
+
+    window.dispatchEvent(new Event('arstotzka:experiment-timer:complete'))
+    await saveExperimentSummary(experimentTimer.elapsedMs)
+    setShowCompletionModal(false)
+    setShowExperimentCompleteModal(true)
   }
 
   const handleCloseModal = () => {
     setShowCompletionModal(false)
+    setSelectedDossier(null)
+    setCurrentSession(null)
+    setCurrentCaseIndex(0)
+    setRemainingTime(0)
+    setElapsedTime(0)
+    setIsTimerRunning(false)
+    setVerdictText('')
+    setTimeSpentOnCase(0)
+    window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
+  }
+
+  const handleCloseExperimentCompleteModal = () => {
+    setShowExperimentCompleteModal(false)
     setSelectedDossier(null)
     setCurrentSession(null)
     setCurrentCaseIndex(0)
@@ -246,6 +287,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   return (
     <div className="flex-1 max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
+      <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentTimer.isCompleted ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentTimer.isPaused ? 'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
+        <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">{t.experimentTimerLabel}</div>
+        <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(experimentTimer.elapsedMs)}</div>
+      </div>
       <aside className="bg-white rounded-lg shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
         <div className="bg-slate-50 border-b border-slate-200 px-4 py-3">
           <h2 className="font-semibold text-slate-800 uppercase tracking-wide text-sm">{t.dashboardPolicy}</h2>
@@ -261,10 +306,24 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <option value="" disabled>{t.dashboardNoDossier}</option>
               {dossiers.map(d => {
                 const s = sessions.find(session => session.dossierId === d.id)
+                const isCompleted = s?.status === 'COMPLETED'
+                const isInProgress = s?.status === 'IN_PROGRESS' || s?.status === 'INTERRUPTED'
                 let labelExtra = ''
-                if (s?.status === 'COMPLETED') labelExtra = ` ${t.dashboardAlreadyCompleted}`
-                if (s?.status === 'IN_PROGRESS' || s?.status === 'INTERRUPTED') labelExtra = ` ${t.dashboardInProgress}`
-                return <option key={d.id} value={d.id}>{d.name}{labelExtra}</option>
+                if (isCompleted) labelExtra = ` ${t.dashboardAlreadyCompleted}`
+                if (isInProgress) labelExtra = ` ${t.dashboardInProgress}`
+                return (
+                  <option
+                    key={d.id}
+                    value={d.id}
+                    disabled={isCompleted}
+                    style={{
+                      backgroundColor: isCompleted ? '#dcfce7' : isInProgress ? '#ffedd5' : undefined,
+                      color: '#0f172a'
+                    }}
+                  >
+                    {d.name}{labelExtra}
+                  </option>
+                )
               })}
             </select>
           </div>
@@ -313,6 +372,27 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                   </div>
                 </div>
               ))}
+
+              {currentCase.attachments.length > 0 && (
+                <div className="md:col-span-2">
+                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {currentCase.attachments.map(attachment => (
+                      <a
+                        key={attachment.id}
+                        href={attachment.filePath}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                      >
+                        <span>{attachment.label}</span>
+                        <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
                 <textarea
@@ -348,14 +428,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           <div className="flex flex-col gap-4">
             <button
               onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim()}
+              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim()}
+              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal}
               className="w-full bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}
@@ -399,6 +479,26 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
       )}
 
+      {showExperimentCompleteModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] flex items-center justify-center">
+          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 text-center animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.experimentCompleteTitle}</h2>
+            <p className="text-slate-500 mb-4">{t.experimentCompleteBody}</p>
+            <p className="text-lg font-semibold text-slate-800 mb-8">{t.experimentCompleteTime.replace('{time}', formatExperimentTime(experimentTimer.elapsedMs))}</p>
+
+            <button
+              onClick={handleCloseExperimentCompleteModal}
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-3 rounded-md transition-colors"
+            >
+              {t.experimentCompleteClose}
+            </button>
+          </div>
+        </div>
+      )}
+
       {showConfirmationModal && pendingDossierId && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
           <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 text-center animate-in zoom-in-95 duration-200">
@@ -407,7 +507,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.dashboardConfirmTitle}</h2>
             <p className="text-slate-600 mb-2">
-              {t.dashboardConfirmSelectedPrefix} <strong>{dossiers.find(d => d.id === pendingDossierId)?.name}</strong>
+              {t.dashboardConfirmSelected.replace('{name}', dossiers.find(d => d.id === pendingDossierId)?.name || '')}
             </p>
             <p className="text-slate-500 text-sm mb-8">{t.dashboardConfirmRemaining}</p>
 
@@ -472,6 +572,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 setShowLikertModal(false)
                 setPendingDecision(null)
                 setLikertScaleCase10('')
+                window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
                 setIsTimerRunning(true)
               }}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"

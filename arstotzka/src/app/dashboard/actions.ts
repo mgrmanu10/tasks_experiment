@@ -23,7 +23,17 @@ export async function getExperimentData() {
           id: true,
           orderIndex: true,
           caseNumber: true,
-          visibleData: true
+          visibleData: true,
+          attachments: {
+            orderBy: { label: 'asc' },
+            select: {
+              id: true,
+              label: true,
+              fileName: true,
+              filePath: true,
+              fileType: true
+            }
+          }
         }
       }
     }
@@ -34,7 +44,8 @@ export async function getExperimentData() {
     rules: JSON.parse(dossier.rules as string),
     cases: dossier.cases.map(c => ({
       ...c,
-      visibleData: JSON.parse(c.visibleData as string)
+      visibleData: JSON.parse(c.visibleData as string),
+      attachments: c.attachments
     }))
   }))
 
@@ -145,6 +156,21 @@ export async function saveInterruption(sessionId: string, remainingTime: number,
     where: { id: sessionId },
     data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
   })
+  revalidatePath('/dashboard')
+}
+
+export async function saveExperimentSummary(totalTimeMs: number) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  await prisma.user.update({
+    where: { id: authUserId },
+    data: {
+      experimentTotalTimeMs: totalTimeMs,
+      experimentFinishedAt: new Date()
+    }
+  })
+
   revalidatePath('/dashboard')
 }
 
