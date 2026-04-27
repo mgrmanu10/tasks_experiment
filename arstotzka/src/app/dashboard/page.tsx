@@ -5,10 +5,13 @@ import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
 import ResetProgressButton from './components/ResetProgressButton'
 import { getExperimentData } from './actions'
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
 
 export default async function DashboardPage() {
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
+  const language = getLanguageFromCookie(cookieStore.get(LANGUAGE_COOKIE_NAME)?.value ?? DEFAULT_LANGUAGE)
+  const t = TRANSLATIONS[language]
 
   if (!authUserId) {
     redirect('/')
@@ -35,18 +38,18 @@ export default async function DashboardPage() {
       {/* Topbar */}
       <header className="bg-white border-b border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-10">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">WellTrackr Experiment</h1>
-          <p className="text-xs text-slate-500 font-medium tracking-wide uppercase">University of Seville & University of St Gallen</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t.dashboardTitle}</h1>
+          <p className="text-xs text-slate-500 font-medium tracking-wide uppercase">{t.dashboardSubtitle}</p>
         </div>
         
         <div className="flex items-center gap-6">
-          <ResetProgressButton />
+          <ResetProgressButton language={language} />
           
           <div className="flex items-center gap-4 border-l border-slate-200 pl-6">
-            <span className="text-sm font-medium text-slate-600">User: <span className="text-slate-900">{user.username}</span></span>
+            <span className="text-sm font-medium text-slate-600">{t.dashboardUser}: <span className="text-slate-900">{user.username}</span></span>
             <form action={logoutUser}>
               <button type="submit" className="text-sm text-slate-500 hover:text-red-600 transition-colors font-medium">
-                Logout
+                {t.dashboardLogout}
               </button>
             </form>
           </div>
@@ -58,6 +61,7 @@ export default async function DashboardPage() {
         initialDossiers={dossiers} 
         initialSession={session} 
         initialSessions={allSessions}
+        language={language}
       />
       
     </div>

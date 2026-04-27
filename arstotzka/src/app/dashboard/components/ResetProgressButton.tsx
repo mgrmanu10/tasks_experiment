@@ -2,10 +2,16 @@
 
 import { useState } from 'react'
 import { resetUserProgress } from '../actions'
+import { TRANSLATIONS, type Language } from '@/lib/i18n'
 
-export default function ResetProgressButton() {
+type ResetProgressButtonProps = {
+  language: Language
+}
+
+export default function ResetProgressButton({ language }: ResetProgressButtonProps) {
   const [showModal, setShowModal] = useState(false)
   const [isResetting, setIsResetting] = useState(false)
+  const t = TRANSLATIONS[language]
 
   const handleReset = async () => {
     setIsResetting(true)
@@ -16,12 +22,12 @@ export default function ResetProgressButton() {
 
   return (
     <>
-      <button 
-        onClick={() => setShowModal(true)}
-        className="bg-red-50 border border-red-200 text-red-700 px-4 py-1.5 rounded-md text-sm font-semibold tracking-wide hover:bg-red-100 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
-      >
-        RESET PROGRESS
-      </button>
+        <button 
+          onClick={() => setShowModal(true)}
+          className="bg-red-50 border border-red-200 text-red-700 px-4 py-1.5 rounded-md text-sm font-semibold tracking-wide hover:bg-red-100 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+        >
+        {t.resetProgress}
+        </button>
 
       {showModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
@@ -32,24 +38,22 @@ export default function ResetProgressButton() {
               </svg>
             </div>
             
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Reset Progress?</h2>
-            <p className="text-slate-600 mb-6 text-sm">
-              Are you sure you want to reset all your progress? This will permanently delete your completed dossiers, cases, and remaining times. This action cannot be undone.
-            </p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.resetTitle}</h2>
+            <p className="text-slate-600 mb-6 text-sm">{t.resetBody}</p>
             
             <button 
               onClick={handleReset}
               disabled={isResetting}
               className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50"
             >
-              {isResetting ? 'Resetting...' : 'Yes, reset everything'}
+              {isResetting ? 'Resetting...' : t.resetConfirm}
             </button>
             <button 
               onClick={() => setShowModal(false)}
               disabled={isResetting}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-slate-200 focus:ring-offset-2 focus:outline-none disabled:opacity-50"
             >
-              Cancel
+              {t.resetCancel}
             </button>
           </div>
         </div>

@@ -14,8 +14,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Data Audit Office - CRM",
-  description: "Cognitive validation dossier prototype",
+  title: "Administrative Decision Office - University of Arstotzka",
+  description: "Application Assessment Platform",
 };
 
 export default function RootLayout({

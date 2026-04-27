@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import NasaTlxModal from './NasaTlxModal'
+import { TRANSLATIONS, type Language } from '@/lib/i18n'
 
 type DossierCase = {
   id: string
@@ -33,9 +34,10 @@ type DashboardClientProps = {
   initialDossiers: Dossier[]
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
+  language: Language
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, language }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -54,6 +56,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
   const [likertError, setLikertError] = useState('')
   const [verdictText, setVerdictText] = useState('')
+  const t = TRANSLATIONS[language]
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const caseTimerRef = useRef<NodeJS.Timeout | null>(null)
@@ -245,22 +248,22 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     <div className="flex-1 max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
       <aside className="bg-white rounded-lg shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
         <div className="bg-slate-50 border-b border-slate-200 px-4 py-3">
-          <h2 className="font-semibold text-slate-800 uppercase tracking-wide text-sm">Policy Manual</h2>
+          <h2 className="font-semibold text-slate-800 uppercase tracking-wide text-sm">{t.dashboardPolicy}</h2>
         </div>
         <div className="p-4 flex-1 flex flex-col gap-6 overflow-y-auto">
           <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Active Dossier</label>
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t.dashboardActiveDossier}</label>
             <select
               className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm font-medium"
               value={selectedDossier?.id || ''}
               onChange={(e) => handleSelectDossier(e.target.value)}
             >
-              <option value="" disabled>-- Select a Dossier --</option>
+              <option value="" disabled>{t.dashboardNoDossier}</option>
               {dossiers.map(d => {
                 const s = sessions.find(session => session.dossierId === d.id)
                 let labelExtra = ''
-                if (s?.status === 'COMPLETED') labelExtra = ' (Already completed)'
-                if (s?.status === 'IN_PROGRESS' || s?.status === 'INTERRUPTED') labelExtra = ' (In progress)'
+                if (s?.status === 'COMPLETED') labelExtra = ` ${t.dashboardAlreadyCompleted}`
+                if (s?.status === 'IN_PROGRESS' || s?.status === 'INTERRUPTED') labelExtra = ` ${t.dashboardInProgress}`
                 return <option key={d.id} value={d.id}>{d.name}{labelExtra}</option>
               })}
             </select>
@@ -268,11 +271,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
           {selectedDossier && (
             <div className="border-t border-slate-100 pt-4 flex-1">
-              <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.name} Rules</h3>
+              <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.name} {t.dashboardRules}</h3>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
                   <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
-                    <strong>Rule {idx + 1}:</strong> {rule}
+                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule}
                   </div>
                 ))}
               </div>
@@ -285,17 +288,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         {!selectedDossier ? (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-50/50 backdrop-blur-sm z-10">
             <div className="text-center p-8 bg-white border border-slate-200 shadow-lg rounded-xl max-w-md">
-              <h3 className="text-xl font-bold text-slate-800 mb-2">Please wait patiently until you receive the email containing your task instructions.</h3>
-              <p className="text-slate-500 text-sm">The timer will not start until a task is selected from the left panel and confirmed.</p>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">{t.dashboardNeedDossier}</h3>
+              <p className="text-slate-500 text-sm">{t.dashboardNeedDossierBody}</p>
             </div>
           </div>
         ) : null}
 
         <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center gap-3">
           {currentCase && <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">{currentCase.caseNumber}</span>}
-          {currentTaskLabel && <span className="bg-green-100 text-green-800 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">{currentTaskLabel} ACTIVE</span>}
+          {currentTaskLabel && <span className="bg-green-100 text-green-800 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">{currentTaskLabel} {t.dashboardCaseActive}</span>}
           <span className="bg-slate-200 text-slate-600 text-xs font-bold px-2.5 py-1 rounded ml-auto">
-            Progress: {currentCaseIndex + 1} / {selectedDossier?.cases.length || 0}
+            {t.dashboardProgress}: {currentCaseIndex + 1} / {selectedDossier?.cases.length || 0}
           </span>
         </div>
 
@@ -311,13 +314,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 </div>
               ))}
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-2">Your verdict</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
                 <textarea
                   value={verdictText}
                   onChange={(e) => setVerdictText(e.target.value)}
                   rows={6}
                   className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm"
-                  placeholder="Write your decision justification"
+                  placeholder={t.dashboardVerdictPlaceholder}
                 />
               </div>
             </div>
@@ -325,7 +328,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
 
         <div className="bg-slate-50 border-t border-slate-200 p-4 text-center text-sm font-medium text-slate-500 italic">
-          Awaiting decision...
+          {t.dashboardAwaiting}
         </div>
       </section>
 
@@ -335,7 +338,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
           <div className="grid grid-cols-1 gap-4 text-center mb-6">
             <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Time Remaining</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardTimeRemaining}</span>
               <strong className={`text-4xl font-mono font-bold tracking-tighter ${remainingTime < 30 && isTimerRunning ? 'text-red-600 animate-pulse' : 'text-slate-800'}`}>
                 {formatTime(remainingTime)}
               </strong>
@@ -348,21 +351,21 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               disabled={!selectedDossier || !isTimerRunning || !verdictText.trim()}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
-              Approve / Save
+              {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
               disabled={!selectedDossier || !isTimerRunning || !verdictText.trim()}
               className="w-full bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
-              Reject / Delete
+              {t.dashboardReject}
             </button>
           </div>
         </div>
 
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
           <p className="text-sm text-blue-800 leading-relaxed">
-            <strong>Goal:</strong> apply the internal rules as quickly as possible without making mistakes. Timer runs continuously while dossier is active.
+            <strong>{t.dashboardGoalLabel}:</strong> {t.dashboardGoalBody}
           </p>
         </div>
       </aside>
@@ -372,6 +375,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           taskId={selectedDossier.id}
           taskType="DOSSIER"
           taskName={selectedDossier.name}
+          language={language}
           onComplete={handleNasaTlxComplete}
         />
       )}
@@ -382,14 +386,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Dossier Completed</h2>
-            <p className="text-slate-500 mb-8">You can continue with your previous dossier or wait for the next email with new instructions.</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.dashboardCompletionTitle}</h2>
+            <p className="text-slate-500 mb-8">{t.dashboardCompletionBody}</p>
 
             <button
               onClick={handleCloseModal}
               className="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-md transition-colors"
             >
-              Return to the Dashboard
+              {t.dashboardCompletionReturn}
             </button>
           </div>
         </div>
@@ -401,14 +405,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Confirm Dossier</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.dashboardConfirmTitle}</h2>
             <p className="text-slate-600 mb-2">
-              You have selected <strong>{dossiers.find(d => d.id === pendingDossierId)?.name}</strong>.
+              {t.dashboardConfirmSelectedPrefix} <strong>{dossiers.find(d => d.id === pendingDossierId)?.name}</strong>
             </p>
-            <p className="text-slate-500 text-sm mb-8">The remaining time will start running once you confirm.</p>
+            <p className="text-slate-500 text-sm mb-8">{t.dashboardConfirmRemaining}</p>
 
             <button onClick={handleConfirmDossier} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none">
-              Confirm and Start
+              {t.dashboardConfirmStart}
             </button>
             <button
               onClick={() => {
@@ -417,7 +421,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               }}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-slate-200 focus:ring-offset-2 focus:outline-none"
             >
-              Cancel
+              {t.dashboardConfirmCancel}
             </button>
           </div>
         </div>
@@ -429,10 +433,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">Confirm decision</h2>
-            <p className="text-slate-600 text-center mb-6 text-sm">Please rate the cognitive load required for {currentCase.caseNumber} on a scale of 0 (none) to 10 (extreme) before saving.</p>
+            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
+            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', currentCase.caseNumber)}</p>
 
-            <label className="block text-sm font-medium text-slate-700 mb-2">Cognitive Load Rating</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
             <input
               type="text"
               inputMode="numeric"
@@ -443,11 +447,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 const value = e.target.value.replace(/[^0-9]/g, '')
                 setLikertScaleCase10(value)
                 if (value === '') {
-                  setLikertError('Debes escribir un valor entre 0 y 10.')
+                  setLikertError(t.dashboardCognitiveLoadErrorRequired)
                   return
                 }
                 if (Number(value) > 10) {
-                  setLikertError('El valor debe estar entre 0 y 10.')
+                  setLikertError(t.dashboardCognitiveLoadErrorRange)
                   return
                 }
                 setLikertError('')
@@ -456,12 +460,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 if (['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-', '.'].includes(e.key)) e.preventDefault()
               }}
               className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500 mb-6"
-              placeholder="Type a number between 0 and 10"
+              placeholder={t.dashboardCognitiveLoadPlaceholder}
             />
             {likertError && <p className="text-sm text-red-600 font-medium mb-4">{likertError}</p>}
 
             <button onClick={handleLikertConfirm} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors">
-              Confirm and save
+              {t.dashboardCognitiveLoadSubmit}
             </button>
             <button
               onClick={() => {
@@ -472,7 +476,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               }}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
             >
-              Go back
+              {t.dashboardCognitiveLoadBack}
             </button>
           </div>
         </div>

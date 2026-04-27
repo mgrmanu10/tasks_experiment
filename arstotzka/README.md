@@ -25,7 +25,7 @@ Make sure you have [Node.js](https://nodejs.org/) installed.
 ### Installation
 1. Navigate to the project directory:
    ```bash
-   cd crm-consultora
+   cd arstotzka
    ```
 2. Install dependencies:
    ```bash
@@ -38,10 +38,31 @@ The project uses a lightweight SQLite database stored locally in `prisma/dev.db`
 npx prisma db push
 ```
 
+
 To populate the database with the experiment dossiers and cases, run:
 ```bash
 npx prisma db seed
 ```
+
+### Prisma Maintenance
+If you change the Prisma schema, format it and regenerate the client with:
+```bash
+npm exec prisma format
+npm exec prisma generate
+```
+
+To completely reset the database and seed it again:
+```bash
+npm exec prisma db push --force-reset
+npm exec prisma db seed
+```
+
+To view, edit, or manage the database records through a visual interface, open a new terminal and run:
+```bash
+npx prisma studio
+```
+This will open Prisma Studio in your browser (usually at `http://localhost:5555`), where you can inspect the `User` table and any associated data generated during the experiments.
+
 
 If you change the Prisma schema, run `npx prisma db push` again and restart the app.
 
@@ -61,15 +82,9 @@ If you change the Prisma schema, run `npx prisma db push` again and restart the 
 ## Data Management
 User data (IDs and timestamps) are persisted in the local SQLite database. 
 
-To view, edit, or manage the database records through a visual interface, open a new terminal and run:
-```bash
-npx prisma studio
-```
-This will open Prisma Studio in your browser (usually at `http://localhost:5555`), where you can inspect the `User` table and any associated data generated during the experiments.
-
 ## Project Structure
 - `src/app/page.tsx`: Login/Registration intake view.
-- `src/app/dashboard/page.tsx`: Main protected CRM interface containing the Data Audit Office tasks.
+- `src/app/dashboard/page.tsx`: Main protected CRM interface containing the Administrative Decision Office tasks.
 - `src/app/actions.ts`: Next.js Server Actions handling the passwordless authentication logic.
 - `prisma/schema.prisma`: Database schema definition.
 

@@ -27,10 +27,10 @@ export const sendResultsEmail = async (
     const transporter = getTransporter()
     
     await transporter.sendMail({
-      from: `"Data Audit Office" <${process.env.SMTP_USER}>`,
+      from: `"Administrative Decision Office - University of Arstotzka" <${process.env.SMTP_USER}>`,
       to,
       subject: `Cognitive Load Results: ${participantId} - ${dossierName}`,
-      text: `Hello,\n\nAttached are the results for participant ${participantId} after completing ${dossierName}.\n\n- Manu Garcia-Romero from ES3 Cluster sends you a kind greeting!`,
+      text: `Hello,\n\nAttached are the results for participant ${participantId} after completing ${dossierName}.\n\n- Manu Garcia-Romero sends you a kind greeting!`,
       attachments: [
         {
           filename: `${participantId}_${dossierName.replace(/\s+/g, '_')}_results.csv`,
