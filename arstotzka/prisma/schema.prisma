@@ -16,6 +16,7 @@ model User {
   createdAt             DateTime               @default(now())
   experimentTotalTimeMs Int?
   experimentFinishedAt  DateTime?
+  email                 String?
   baselineQuestionnaire BaselineQuestionnaire?
   endQuestionnaire      EndQuestionnaire?
   sessions              TaskSession[]

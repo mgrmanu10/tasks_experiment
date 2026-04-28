@@ -64,6 +64,7 @@ type EndQuestionnaire = {
   stressfulFeature: string
   internalLocusResponses: string[]
   comments: string
+  email?: string | null
 }
 
 type CsvCellValue = string | number | null | undefined
@@ -202,7 +203,8 @@ export function buildFullExperimentCsvData(input: {
     'End_TaskDelegatedPreference',
     'End_StressfulFeature',
     ...Array.from({ length: 28 }, (_, index) => `End_InternalControl_${index + 1}`),
-    'End_Comments'
+    'End_Comments',
+    'Participant_Email'
   )
 
   row.push(
@@ -217,7 +219,8 @@ export function buildFullExperimentCsvData(input: {
     input.endQuestionnaire.taskDelegatedPreference,
     input.endQuestionnaire.stressfulFeature,
     ...input.endQuestionnaire.internalLocusResponses,
-    input.endQuestionnaire.comments
+    input.endQuestionnaire.comments,
+    input.endQuestionnaire.email ?? ''
   )
 
   return {

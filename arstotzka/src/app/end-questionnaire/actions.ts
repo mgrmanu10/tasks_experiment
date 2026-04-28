@@ -56,6 +56,7 @@ export async function submitEndQuestionnaire(formData: FormData) {
   }, {}) as Record<`internalControl${number}`, string>
 
   const comments = String(formData.get('comments') ?? '').trim() || null
+  const email = String(formData.get('email') ?? '').trim() || null
 
   const baseData = {
     date,
@@ -78,6 +79,11 @@ export async function submitEndQuestionnaire(formData: FormData) {
     update: baseData as any,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     create: { userId: authUserId, ...baseData } as any
+  })
+
+  await prisma.user.update({
+    where: { id: authUserId },
+    data: { email }
   })
 
   await generateAndSendFullExperimentExports(authUserId, participantNumber, saved.createdAt)
@@ -196,7 +202,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
           return String(user.endQuestionnaire?.[key] ?? '')
         }),
-        comments: user.endQuestionnaire.comments || ''
+        comments: user.endQuestionnaire.comments || '',
+        email: user.email
       }
     })
 
@@ -228,6 +235,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
           stressfulFeature: user.endQuestionnaire.stressfulFeature,
           comments: user.endQuestionnaire.comments || '',
+          email: user.email,
           internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
             const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
             return String(user.endQuestionnaire?.[key] ?? '')
@@ -373,7 +381,8 @@ export async function getFullExperimentDownload() {
         const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
         return String(user.endQuestionnaire?.[key] ?? '')
       }),
-      comments: user.endQuestionnaire.comments || ''
+      comments: user.endQuestionnaire.comments || '',
+      email: user.email
     }
   })
 

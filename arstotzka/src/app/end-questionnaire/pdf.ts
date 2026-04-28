@@ -64,6 +64,7 @@ type EndSnapshot = {
   stressfulFeature: string
   comments: string
   internalLocusResponses: string[]
+  email?: string | null
 }
 
 export async function buildFullExperimentPdf(input: {
@@ -106,6 +107,7 @@ export async function buildFullExperimentPdf(input: {
   doc.font('Helvetica-Bold').fontSize(18).fillColor('#0f172a').text('Full Experiment Report')
   doc.moveDown(0.2)
   doc.font('Helvetica').fontSize(10).fillColor('#475569').text(`Participant: ${input.participantNumber} (${input.participantId})`)
+  doc.text(`Email: ${input.endQuestionnaire.email ?? '-'}`)
   doc.text(`Generated: ${new Date().toISOString()}`)
 
   // --- Baseline ---

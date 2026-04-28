@@ -285,6 +285,18 @@ export default function EndQuestionnaireClient({ participantId, labels: t }: End
             <textarea name="comments" rows={4} placeholder={t.endCommentsPlaceholder} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" />
           </section>
 
+          {/* Email */}
+          <section className="border-t border-slate-200 pt-6">
+            <h2 className="text-lg font-medium text-slate-900 mb-3">{t.endEmailTitle}</h2>
+            <input
+              type="email"
+              name="email"
+              placeholder={t.endEmailPlaceholder}
+              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+            <p className="text-xs text-slate-500 mt-2">{t.endEmailHelper}</p>
+          </section>
+
           {/* Certificate note */}
           <div className="border-t border-slate-200 pt-6">
             <h3 className="text-sm font-semibold text-slate-700">{t.endCertificateTitle}</h3>

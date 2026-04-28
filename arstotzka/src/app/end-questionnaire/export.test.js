@@ -83,7 +83,8 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
       taskDelegatedPreference: 'Support',
       stressfulFeature: 'Interruptions',
       internalLocusResponses: Array.from({ length: 28 }, (_, index) => ['A', 'B', 'C', 'D', 'E'][index % 5]),
-      comments: 'All good'
+      comments: 'All good',
+      email: 'participant@example.com'
     }
   })
 
@@ -92,8 +93,9 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
   assert.equal(result.headers.includes('Dossier_1_Case_1_1_Decision'), true)
   assert.equal(result.headers.includes('Dossier_1_NASA_OverallScore'), true)
   assert.equal(result.headers.includes('End_ParticipantNumber'), true)
-  assert.equal(result.headers.at(-1), 'End_Comments')
+  assert.equal(result.headers.includes('End_Comments'), true)
+  assert.equal(result.headers.at(-1), 'Participant_Email')
   assert.equal(result.row[0], 'participant001')
-  assert.equal(result.row.at(-1), 'All good')
+  assert.equal(result.row.at(-1), 'participant@example.com')
   assert.equal(result.headers.length, result.row.length)
 })
