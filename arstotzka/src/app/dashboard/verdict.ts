@@ -67,9 +67,8 @@ export function evaluateCaseCorrectness(args: {
 
   let rulesCorrect = correctSet.size === userSet.size
   if (rulesCorrect) {
-    const correctRules = Array.from(correctSet)
-    for (let i = 0; i < correctRules.length; i++) {
-      if (!userSet.has(correctRules[i])) {
+    for (const rule of correctSet) {
+      if (!userSet.has(rule)) {
         rulesCorrect = false
         break
       }
