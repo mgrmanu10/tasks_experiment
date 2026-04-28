@@ -26,7 +26,7 @@ async function main() {
 
     for (let i = 0; i < dossierData.cases.length; i++) {
       const caseData = dossierData.cases[i]
-      await prisma.dossierCase.create({
+      const dossierCase = await prisma.dossierCase.create({
         data: {
           dossierId: dossier.id,
           orderIndex: i + 1,
@@ -36,6 +36,18 @@ async function main() {
           failedRule: caseData.failedRule
         }
       })
+
+      if (dossierData.orderIndex === 1 && caseData.caseNumber === '1.1') {
+        await prisma.attachment.create({
+          data: {
+            caseId: dossierCase.id,
+            label: 'Supporting memo scan',
+            fileName: '1-1-supporting-note.pdf',
+            filePath: '/attachments/1-1-supporting-note.pdf',
+            fileType: 'application/pdf'
+          }
+        })
+      }
     }
   }
 
