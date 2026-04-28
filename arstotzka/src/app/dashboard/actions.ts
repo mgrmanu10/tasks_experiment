@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { formatVerdictExportColumns, type VerdictMode } from './verdict'
+import { evaluateCaseCorrectness, formatVerdictExportColumns, type VerdictMode } from './verdict'
 
 export async function getExperimentData() {
   const authUserId = cookies().get('auth_user_id')?.value
@@ -125,13 +125,28 @@ export async function submitCaseDecision(data: {
   const uniqueBreachedRuleIds = Array.from(new Set(data.breachedRuleIds))
 
   await prisma.$transaction(async tx => {
+    const caseGroundTruth = await tx.dossierCase.findUniqueOrThrow({
+      where: { id: data.caseId },
+      select: { correctDecision: true, failedRule: true }
+    })
+
+    const correctness = evaluateCaseCorrectness({
+      userDecision: data.decision,
+      userBreachedRuleIds: uniqueBreachedRuleIds,
+      correctDecision: caseGroundTruth.correctDecision,
+      failedRule: caseGroundTruth.failedRule
+    })
+
     const response = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId: authUserId, caseId: data.caseId } },
       update: {
         decision: data.decision,
         verdictMode: data.verdictMode,
         timeSpent: data.timeSpent,
-        likert_scale_case_10: data.likertScaleCase10
+        likert_scale_case_10: data.likertScaleCase10,
+        decisionCorrect: correctness.decisionCorrect,
+        rulesCorrect: correctness.rulesCorrect,
+        isCorrect: correctness.isCorrect
       },
       create: {
         userId: authUserId,
@@ -139,7 +154,10 @@ export async function submitCaseDecision(data: {
         decision: data.decision,
         verdictMode: data.verdictMode,
         timeSpent: data.timeSpent,
-        likert_scale_case_10: data.likertScaleCase10
+        likert_scale_case_10: data.likertScaleCase10,
+        decisionCorrect: correctness.decisionCorrect,
+        rulesCorrect: correctness.rulesCorrect,
+        isCorrect: correctness.isCorrect
       }
     })
 
