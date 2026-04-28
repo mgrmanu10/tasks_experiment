@@ -56,7 +56,13 @@ export async function submitEndQuestionnaire(formData: FormData) {
   }, {}) as Record<`internalControl${number}`, string>
 
   const comments = String(formData.get('comments') ?? '').trim() || null
-  const email = String(formData.get('email') ?? '').trim() || null
+  const rawEmail = String(formData.get('email') ?? '').trim()
+  const email =
+    rawEmail.length > 0 &&
+    rawEmail.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)
+      ? rawEmail
+      : null
 
   const baseData = {
     date,
@@ -73,18 +79,19 @@ export async function submitEndQuestionnaire(formData: FormData) {
     comments
   } as const
 
-  const saved = await prisma.endQuestionnaire.upsert({
-    where: { userId: authUserId },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    update: baseData as any,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    create: { userId: authUserId, ...baseData } as any
-  })
-
-  await prisma.user.update({
-    where: { id: authUserId },
-    data: { email }
-  })
+  const [saved] = await prisma.$transaction([
+    prisma.endQuestionnaire.upsert({
+      where: { userId: authUserId },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      update: baseData as any,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      create: { userId: authUserId, ...baseData } as any
+    }),
+    prisma.user.update({
+      where: { id: authUserId },
+      data: { email }
+    })
+  ])
 
   await generateAndSendFullExperimentExports(authUserId, participantNumber, saved.createdAt)
 
