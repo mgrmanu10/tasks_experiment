@@ -40,3 +40,45 @@ export function resolveVerdictSubmission(input: {
 
   return { decision: 'REJECT', breachedRuleIds: selectedBreaches, errorKey: null }
 }
+
+export type CorrectnessEvaluation = {
+  decisionCorrect: boolean
+  rulesCorrect: boolean
+  isCorrect: boolean
+}
+
+export function evaluateCaseCorrectness(args: {
+  userDecision: 'APPROVE' | 'REJECT'
+  userBreachedRuleIds: readonly string[]
+  correctDecision: string
+  failedRule: string | null | undefined
+}): CorrectnessEvaluation {
+  const { userDecision, userBreachedRuleIds, correctDecision, failedRule } = args
+
+  const correctSet = new Set(
+    (failedRule ?? '')
+      .split(/,\s*/)
+      .map(s => s.trim())
+      .filter(Boolean)
+  )
+  const userSet = new Set(userBreachedRuleIds)
+
+  const decisionCorrect = userDecision === correctDecision
+
+  let rulesCorrect = correctSet.size === userSet.size
+  if (rulesCorrect) {
+    const correctRules = Array.from(correctSet)
+    for (let i = 0; i < correctRules.length; i++) {
+      if (!userSet.has(correctRules[i])) {
+        rulesCorrect = false
+        break
+      }
+    }
+  }
+
+  return {
+    decisionCorrect,
+    rulesCorrect,
+    isCorrect: decisionCorrect && rulesCorrect
+  }
+}
