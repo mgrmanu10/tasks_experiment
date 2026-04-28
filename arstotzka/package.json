@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test --test-reporter=spec src"
+    "test": "node --test --test-reporter=spec src",
+    "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed/seed.ts"
