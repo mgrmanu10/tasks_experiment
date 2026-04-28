@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test --test-reporter=spec src"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed/seed.ts"
