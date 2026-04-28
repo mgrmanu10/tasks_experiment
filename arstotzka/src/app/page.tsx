@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import Link from 'next/link'
 import { loginUser } from '@/app/actions'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
@@ -76,6 +77,15 @@ export default function Home() {
                   {t.accessSystem}
                 </button>
               </form>
+
+              <div className="mt-6 text-center">
+                <Link
+                  href="/leaderboard"
+                  className="text-sm text-slate-600 underline hover:text-slate-900 transition-colors"
+                >
+                  {t.welcomeLeaderboardButton}
+                </Link>
+              </div>
             </div>
           </aside>
         </div>
