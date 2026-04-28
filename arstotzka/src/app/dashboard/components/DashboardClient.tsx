@@ -5,6 +5,7 @@ import { saveExperimentSummary, saveInterruption, startDossier, submitCaseDecisi
 import NasaTlxModal from './NasaTlxModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { resolveVerdictSubmission, type VerdictMode } from '../verdict'
 
 type Attachment = {
   id: string
@@ -14,10 +15,21 @@ type Attachment = {
   fileType: string
 }
 
+type Rule = {
+  id: string
+  text: string
+}
+
+type VisibleField = {
+  label: string
+  value: string
+  fullWidth?: boolean
+}
+
 type DossierCase = {
   id: string
   caseNumber: string
-  visibleData: unknown
+  visibleData: VisibleField[]
   attachments: Attachment[]
 }
 
@@ -25,7 +37,7 @@ type Dossier = {
   id: string
   name: string
   description?: string | null
-  rules: unknown
+  rules: Rule[]
   cases: DossierCase[]
 }
 
@@ -66,7 +78,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [pendingDecision, setPendingDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
   const [likertError, setLikertError] = useState('')
-  const [verdictText, setVerdictText] = useState('')
+  const [verdictMode, setVerdictMode] = useState<VerdictMode | null>(null)
+  const [breachedRuleIds, setBreachedRuleIds] = useState<string[]>([])
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
@@ -74,29 +87,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const caseTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-  const parseRules = (value: unknown): string[] => {
-    if (Array.isArray(value)) return value.map(v => String(v))
-    if (typeof value === 'string') {
-      try {
-        const parsed = JSON.parse(value)
-        return Array.isArray(parsed) ? parsed.map((v: unknown) => String(v)) : []
-      } catch {
-        return []
-      }
-    }
-    return []
+  const handleVerdictModeChange = (nextMode: VerdictMode) => {
+    setVerdictMode(nextMode)
+    setBreachedRuleIds([])
   }
 
-  const parseVisibleData = (value: unknown): { label: string; value: string; fullWidth?: boolean }[] => {
-    if (Array.isArray(value)) return value
-    if (typeof value === 'string') {
-      try {
-        return JSON.parse(value)
-      } catch {
-        return []
-      }
-    }
-    return []
+  const handleRuleToggle = (ruleId: string) => {
+    setBreachedRuleIds(prev => (
+      prev.includes(ruleId)
+        ? prev.filter(id => id !== ruleId)
+        : [...prev, ruleId]
+    ))
   }
 
   useEffect(() => {
@@ -171,13 +172,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(newSession.remainingTime)
     setElapsedTime(newSession.elapsedTime || 0)
     setTimeSpentOnCase(0)
-    setVerdictText('')
+    setVerdictMode(null)
+    setBreachedRuleIds([])
     setIsTimerRunning(true)
     setPendingDossierId(null)
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
-    if (!selectedDossier || !currentSession || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal) return
+    const verdictResolution = resolveVerdictSubmission({
+      verdictMode: verdictMode || 'NO_RULES_BREACHED',
+      breachedRuleIds,
+      availableRuleIds: selectedDossier?.rules.map(rule => rule.id) || []
+    })
+
+    if (!selectedDossier || !currentSession || !isTimerRunning || showExperimentCompleteModal || verdictResolution.errorKey) return
     window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
     setPendingDecision(decision)
     setLikertScaleCase10('')
@@ -205,12 +213,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setShowLikertModal(false)
     setLikertError('')
 
+    const verdictResolution = resolveVerdictSubmission({
+      verdictMode: verdictMode || 'NO_RULES_BREACHED',
+      breachedRuleIds,
+      availableRuleIds: selectedDossier.rules.map(rule => rule.id)
+    })
+    if (!verdictResolution.decision) return
+
     await submitCaseDecision({
       sessionId: currentSession.id,
       caseId: currentCase.id,
-      decision: pendingDecision,
+      decision: verdictResolution.decision,
       timeSpent: timeSpentOnCase,
-      verdictText: verdictText.trim(),
+      verdictMode: verdictResolution.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
+      breachedRuleIds: verdictResolution.breachedRuleIds,
       likertScaleCase10: likertValue,
       remainingTime,
       elapsedTime,
@@ -225,7 +241,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
       setTimeSpentOnCase(0)
-      setVerdictText('')
+      setVerdictMode(null)
+      setBreachedRuleIds([])
       setIsTimerRunning(true)
     }
 
@@ -257,7 +274,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(0)
     setElapsedTime(0)
     setIsTimerRunning(false)
-    setVerdictText('')
+    setVerdictMode(null)
+    setBreachedRuleIds([])
     setTimeSpentOnCase(0)
     window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
   }
@@ -270,8 +288,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(0)
     setElapsedTime(0)
     setIsTimerRunning(false)
-    setVerdictText('')
+    setVerdictMode(null)
+    setBreachedRuleIds([])
     setTimeSpentOnCase(0)
+    window.location.href = '/end-questionnaire'
   }
 
   const formatTime = (seconds: number) => {
@@ -281,8 +301,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const currentCase = selectedDossier?.cases[currentCaseIndex] || null
-  const currentRules = parseRules(selectedDossier?.rules)
-  const currentVisibleData = parseVisibleData(currentCase?.visibleData)
+  const currentRules = selectedDossier?.rules || []
+  const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.name
 
   return (
@@ -334,7 +354,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
                   <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
-                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule}
+                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}
               </div>
@@ -393,15 +413,50 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 </div>
               )}
 
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
-                <textarea
-                  value={verdictText}
-                  onChange={(e) => setVerdictText(e.target.value)}
-                  rows={6}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm"
-                  placeholder={t.dashboardVerdictPlaceholder}
-                />
+              <div className="md:col-span-2 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => handleVerdictModeChange('NO_RULES_BREACHED')}
+                      className={`rounded-lg border p-4 text-left transition-colors ${verdictMode === 'NO_RULES_BREACHED' ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white hover:bg-slate-50'}`}
+                    >
+                      <div className="text-sm font-semibold text-slate-900">{t.dashboardVerdictNoBreachesTitle}</div>
+                      <div className="text-xs text-slate-500 mt-1">{t.dashboardVerdictNoBreachesBody}</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleVerdictModeChange('ONE_OR_MORE_RULES_WERE_BREACHED')}
+                      className={`rounded-lg border p-4 text-left transition-colors ${verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED' ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white hover:bg-slate-50'}`}
+                    >
+                      <div className="text-sm font-semibold text-slate-900">{t.dashboardVerdictBreachesTitle}</div>
+                      <div className="text-xs text-slate-500 mt-1">{t.dashboardVerdictBreachesBody}</div>
+                    </button>
+                  </div>
+                </div>
+
+                {verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED' && (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div className="text-sm font-semibold text-slate-900 mb-3">{t.dashboardVerdictBreachedRulesTitle}</div>
+                    <div className="space-y-2">
+                      {currentRules.map(rule => (
+                        <label key={rule.id} className="flex gap-3 rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={breachedRuleIds.includes(rule.id)}
+                            onChange={() => handleRuleToggle(rule.id)}
+                            className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                          />
+                          <span>{rule.text}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {breachedRuleIds.length === 0 && (
+                      <p className="mt-3 text-xs text-rose-600">{t.dashboardVerdictBreachedRulesRequired}</p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -426,17 +481,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           </div>
 
           <div className="flex flex-col gap-4">
-            <button
+    <button
               onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isTimerRunning || verdictMode !== 'NO_RULES_BREACHED' || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isTimerRunning || !verdictText.trim() || showExperimentCompleteModal}
-              className="w-full bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
+              disabled={!selectedDossier || !isTimerRunning || verdictMode !== 'ONE_OR_MORE_RULES_WERE_BREACHED' || breachedRuleIds.length === 0 || showExperimentCompleteModal}
+              className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}
             </button>

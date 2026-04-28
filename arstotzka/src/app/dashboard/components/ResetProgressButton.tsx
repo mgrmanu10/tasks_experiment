@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { resetUserProgress } from '../actions'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
-
 type ResetProgressButtonProps = {
   language: Language
 }

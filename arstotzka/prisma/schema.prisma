@@ -11,12 +11,13 @@ datasource db {
 }
 
 model User {
-  id                    String                  @id @default(cuid())
-  username              String                  @unique
-  createdAt             DateTime                @default(now())
+  id                    String                 @id @default(cuid())
+  username              String                 @unique
+  createdAt             DateTime               @default(now())
   experimentTotalTimeMs Int?
   experimentFinishedAt  DateTime?
   baselineQuestionnaire BaselineQuestionnaire?
+  endQuestionnaire      EndQuestionnaire?
   sessions              TaskSession[]
   decisions             DossierCaseResponse[]
   nasaTlx               NasaTlxSubmission[]
@@ -35,115 +36,125 @@ model Dossier {
 }
 
 model DossierCase {
-  id              String                  @id @default(cuid())
-  dossierId       String
-  dossier         Dossier                 @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  orderIndex      Int
-  caseNumber      String                  // e.g., 1.1
+  id         String  @id @default(cuid())
+  dossierId  String
+  dossier    Dossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  orderIndex Int
+  caseNumber String // e.g., 1.1
 
   visibleData     String
-  correctDecision String                  // "APPROVE" or "REJECT"
+  correctDecision String // "APPROVE" or "REJECT"
   failedRule      String?
 
-  decisions       DossierCaseResponse[]
-  attachments     Attachment[]
+  decisions   DossierCaseResponse[]
+  attachments Attachment[]
 }
 
 model Attachment {
-  id        String      @id @default(cuid())
-  caseId    String
+  id          String      @id @default(cuid())
+  caseId      String
   dossierCase DossierCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  label      String
-  fileName   String
-  filePath   String
-  fileType   String
+  label       String
+  fileName    String
+  filePath    String
+  fileType    String
 }
 
 model TaskSession {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  taskType        String
-  taskId          String
-  dossierId       String?
-  dossier         Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
-  
-  currentCaseIndex Int      @default(0)
-  remainingTime    Int      // in seconds
-  elapsedTime      Int      @default(0) // total time spent on this dossier (hidden from user)
-  status           String   @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
-  
-  startedAt       DateTime @default(now())
-  lastUpdatedAt   DateTime @default(now()) @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskType  String
+  taskId    String
+  dossierId String?
+  dossier   Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  currentCaseIndex Int    @default(0)
+  remainingTime    Int // in seconds
+  elapsedTime      Int    @default(0) // total time spent on this dossier (hidden from user)
+  status           String @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
+
+  startedAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now()) @updatedAt
 
   @@unique([userId, taskType, taskId])
 }
 
 model DossierCaseResponse {
-  id                   String      @id @default(cuid())
-  userId               String
-  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  caseId               String
-  case                 DossierCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  id     String      @id @default(cuid())
+  userId String
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId String
+  case   DossierCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
-  decision             String      // "APPROVE" or "REJECT"
-  timeSpent            Int         // in seconds spent on this specific case
-  verdictText          String
-  likert_scale_case_10 Int?        // 0-10 cognitive load rating for this case
-  interruptionFlag     Boolean     @default(false)
+  decision             String // "APPROVE" or "REJECT"
+  verdictMode          String?
+  timeSpent            Int // in seconds spent on this specific case
+  likert_scale_case_10 Int? // 0-10 cognitive load rating for this case
+  interruptionFlag     Boolean                           @default(false)
+  breachedRules        DossierCaseResponseBreachedRule[]
 
-  createdAt            DateTime    @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([userId, caseId])
 }
 
-model NasaTlxSubmission {
-  id                  String   @id @default(cuid())
+model DossierCaseResponseBreachedRule {
+  id         String              @id @default(cuid())
+  responseId String
+  response   DossierCaseResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  ruleId     String
 
-  userId              String
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  taskType            String
-  taskId              String
-  dossierId           String?
-  dossier             Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  @@unique([responseId, ruleId])
+}
+
+model NasaTlxSubmission {
+  id String @id @default(cuid())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskType  String
+  taskId    String
+  dossierId String?
+  dossier   Dossier? @relation(fields: [dossierId], references: [id], onDelete: Cascade)
 
   // Raw Ratings (0-100)
-  mentalDemand        Int
-  physicalDemand      Int
-  temporalDemand      Int
-  performance         Int
-  effort              Int
-  frustration         Int
+  mentalDemand   Int
+  physicalDemand Int
+  temporalDemand Int
+  performance    Int
+  effort         Int
+  frustration    Int
 
   // Weights (0-5)
-  mentalWeight        Int
-  physicalWeight      Int
-  temporalWeight      Int
-  performanceWeight   Int
-  effortWeight        Int
-  frustrationWeight   Int
+  mentalWeight      Int
+  physicalWeight    Int
+  temporalWeight    Int
+  performanceWeight Int
+  effortWeight      Int
+  frustrationWeight Int
 
   overallWorkloadScore Float
 
-  createdAt           DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([userId, taskType, taskId])
 }
 
 model BaselineQuestionnaire {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id])
-  
-  age               Int
-  gender            String
-  study             String
-  work              String
-  computerUse       String
-  dominantHand      String
-  wearGlasses       String
-  drowsiness        String
-  hunger            String
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  age          Int
+  gender       String
+  study        String
+  work         String
+  computerUse  String
+  dominantHand String
+  wearGlasses  String
+  drowsiness   String
+  hunger       String
 
   timeSinceSmoke    String
   timeSinceCaffeine String
@@ -151,8 +162,59 @@ model BaselineQuestionnaire {
   timeSinceActivity String
   timeSinceStress   String
 
-  heartDisease      String
-  heartMedicine     String
+  heartDisease  String
+  heartMedicine String
 
-  createdAt         DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model EndQuestionnaire {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date              String
+  time              String
+  participantNumber String
+
+  expertiseFrequency         String
+  willingnessRepetitiveTasks Int
+  willingnessDifferentTasks  Int
+  learningImprovement        String
+  stressSelfFeeling          Int
+  taskDelegatedPreference    String
+  stressfulFeature           String
+
+  internalControl1  String
+  internalControl2  String
+  internalControl3  String
+  internalControl4  String
+  internalControl5  String
+  internalControl6  String
+  internalControl7  String
+  internalControl8  String
+  internalControl9  String
+  internalControl10 String
+  internalControl11 String
+  internalControl12 String
+  internalControl13 String
+  internalControl14 String
+  internalControl15 String
+  internalControl16 String
+  internalControl17 String
+  internalControl18 String
+  internalControl19 String
+  internalControl20 String
+  internalControl21 String
+  internalControl22 String
+  internalControl23 String
+  internalControl24 String
+  internalControl25 String
+  internalControl26 String
+  internalControl27 String
+  internalControl28 String
+
+  comments String?
+
+  createdAt DateTime @default(now())
 }

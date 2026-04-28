@@ -33,7 +33,9 @@ async function main() {
           caseNumber: caseData.caseNumber,
           visibleData: JSON.stringify(caseData.visibleData),
           correctDecision: caseData.correctDecision,
-          failedRule: caseData.failedRule
+          failedRule: Array.isArray(caseData.failedRules)
+            ? (caseData.failedRules.length > 0 ? caseData.failedRules.join(', ') : null)
+            : caseData.failedRule ?? null
         }
       })
 

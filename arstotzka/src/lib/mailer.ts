@@ -45,3 +45,42 @@ export const sendResultsEmail = async (
     return false
   }
 }
+
+export const sendFullExperimentEmail = async (
+  to: string,
+  participantId: string,
+  participantNumber: string,
+  csvContent: string,
+  csvFileName: string,
+  pdfBuffer: Buffer | null,
+  pdfFileName: string
+) => {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('⚠️ SMTP not configured. Check your .env file to enable email sending.')
+    return false
+  }
+
+  try {
+    const transporter = getTransporter()
+
+    const attachments: { filename: string; content: string | Buffer }[] = [
+      { filename: csvFileName, content: csvContent }
+    ]
+    if (pdfBuffer) {
+      attachments.push({ filename: pdfFileName, content: pdfBuffer })
+    }
+
+    await transporter.sendMail({
+      from: `"Administrative Decision Office - University of Arstotzka" <${process.env.SMTP_USER}>`,
+      to,
+      subject: `Full Experiment Results: ${participantNumber} (${participantId})`,
+      text: `Hello,\n\nAttached are the complete results for participant ${participantNumber} (${participantId}), including baseline questionnaire, dossiers, NASA-TLX, Likert ratings, and the end questionnaire.\n\n- Manu Garcia-Romero sends you a kind greeting!`,
+      attachments
+    })
+
+    return true
+  } catch (error) {
+    console.error('❌ Failed to send full experiment email:', error)
+    return false
+  }
+}

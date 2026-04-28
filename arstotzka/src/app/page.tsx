@@ -20,7 +20,7 @@ export default function Home() {
           <div className="h-3 w-3 rounded-full bg-red-400" />
           <div className="h-3 w-3 rounded-full bg-amber-400" />
           <div className="h-3 w-3 rounded-full bg-emerald-400" />
-          <div className="ml-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Outlook</div>
+          <div className="ml-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">{t.welcomeArstotzka}</div>
         </div>
 
         <div className="grid gap-0 lg:grid-cols-[1.25fr_0.75fr]">
@@ -36,6 +36,7 @@ export default function Home() {
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeEmailNote}</p>
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeMaterials}</p>
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeReady}</p>
+              <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeArstotzkaGlory}</p>
 
               <div className="mt-8 border-t border-slate-200 pt-6">
                 <p className="text-sm font-medium text-slate-700">{t.welcomeSignOff}</p>
