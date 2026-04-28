@@ -94,6 +94,10 @@ model DossierCaseResponse {
   interruptionFlag     Boolean                           @default(false)
   breachedRules        DossierCaseResponseBreachedRule[]
 
+  decisionCorrect Boolean @default(false)
+  rulesCorrect    Boolean @default(false)
+  isCorrect       Boolean @default(false)
+
   createdAt DateTime @default(now())
 
   @@unique([userId, caseId])
