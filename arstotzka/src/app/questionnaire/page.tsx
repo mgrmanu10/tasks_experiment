@@ -2,13 +2,23 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { submitQuestionnaire } from '@/app/actions'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS, type TranslationKey } from '@/lib/i18n'
+import {
+  GENDER_OPTIONS, GENDER_TRANSLATION_KEYS,
+  STUDIES_OPTIONS, STUDIES_TRANSLATION_KEYS,
+  COMPUTER_USE_OPTIONS, COMPUTER_USE_TRANSLATION_KEYS,
+  DOMINANT_HAND_OPTIONS, DOMINANT_HAND_TRANSLATION_KEYS,
+  WEAR_GLASSES_OPTIONS, WEAR_GLASSES_TRANSLATION_KEYS,
+  DROWSINESS_OPTIONS, DROWSINESS_TRANSLATION_KEYS,
+  HUNGER_OPTIONS, HUNGER_TRANSLATION_KEYS,
+  ACTIVITY_INTERVAL_OPTIONS,
+} from './schema'
 
 export default async function QuestionnairePage() {
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
   const language = getLanguageFromCookie(cookieStore.get(LANGUAGE_COOKIE_NAME)?.value ?? DEFAULT_LANGUAGE)
-  const t = TRANSLATIONS[language]
+  const t = TRANSLATIONS[language] as Record<TranslationKey, string>
 
   if (!authUserId) {
     redirect('/')
@@ -65,11 +75,21 @@ export default async function QuestionnairePage() {
             </div>
             <div>
               <label htmlFor="gender" className="block text-sm font-medium text-slate-700 mb-1">{t.questionnaireGender}</label>
-              <input type="text" id="gender" name="gender" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" />
+              <select id="gender" name="gender" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                <option value="">{t.questionnaireComputerPlaceholder}</option>
+                {GENDER_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>{t[GENDER_TRANSLATION_KEYS[opt]]}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="study" className="block text-sm font-medium text-slate-700 mb-1">{t.questionnaireStudy}</label>
-              <input type="text" id="study" name="study" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" />
+              <select id="study" name="study" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                <option value="">{t.questionnaireComputerPlaceholder}</option>
+                {STUDIES_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>{t[STUDIES_TRANSLATION_KEYS[opt]]}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="work" className="block text-sm font-medium text-slate-700 mb-1">{t.questionnaireWork}</label>
@@ -85,11 +105,9 @@ export default async function QuestionnairePage() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">{t.questionnaireComputerUse}</label>
                 <select name="computerUse" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                   <option value="">{t.questionnaireComputerPlaceholder}</option>
-                  <option value="Rarely">{t.questionnaireRarely}</option>
-                  <option value="Occasionally">{t.questionnaireOccasionally}</option>
-                  <option value="Sometimes">{t.questionnaireSometimes}</option>
-                  <option value="Frequently">{t.questionnaireFrequently}</option>
-                  <option value="Usually">{t.questionnaireUsually}</option>
+                  {COMPUTER_USE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>{t[COMPUTER_USE_TRANSLATION_KEYS[opt]]}</option>
+                  ))}
                 </select>
               </div>
 
@@ -98,17 +116,18 @@ export default async function QuestionnairePage() {
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.questionnaireHand}</label>
                   <select name="dominantHand" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                     <option value="">{t.questionnaireComputerPlaceholder}</option>
-                    <option value="Right">{t.questionnaireRight}</option>
-                    <option value="Left">{t.questionnaireLeft}</option>
-                    <option value="Ambidextrous">{t.questionnaireAmbidextrous}</option>
+                    {DOMINANT_HAND_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{t[DOMINANT_HAND_TRANSLATION_KEYS[opt]]}</option>
+                    ))}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.questionnaireGlasses}</label>
                   <select name="wearGlasses" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                     <option value="">{t.questionnaireComputerPlaceholder}</option>
-                    <option value="Yes">{t.questionnaireYes}</option>
-                    <option value="No">{t.questionnaireNo}</option>
+                    {WEAR_GLASSES_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{t[WEAR_GLASSES_TRANSLATION_KEYS[opt]]}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -117,11 +136,9 @@ export default async function QuestionnairePage() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">{t.questionnaireDrowsiness}</label>
                 <select name="drowsiness" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                   <option value="">{t.questionnaireComputerPlaceholder}</option>
-                  <option value="Not Drowsy">{t.questionnaireNotDrowsy}</option>
-                  <option value="Slightly Drowsy">{t.questionnaireSlightlyDrowsy}</option>
-                  <option value="Moderately Drowsy">{t.questionnaireModeratelyDrowsy}</option>
-                  <option value="Significantly Drowsy">{t.questionnaireSignificantlyDrowsy}</option>
-                  <option value="Extremely Drowsy">{t.questionnaireExtremelyDrowsy}</option>
+                  {DROWSINESS_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>{t[DROWSINESS_TRANSLATION_KEYS[opt]]}</option>
+                  ))}
                 </select>
               </div>
 
@@ -129,11 +146,9 @@ export default async function QuestionnairePage() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">{t.questionnaireHunger}</label>
                 <select name="hunger" required className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                   <option value="">{t.questionnaireComputerPlaceholder}</option>
-                  <option value="Not Hungry">{t.questionnaireNotHungry}</option>
-                  <option value="Slightly Hungry">{t.questionnaireSlightlyHungry}</option>
-                  <option value="Moderately Hungry">{t.questionnaireModeratelyHungry}</option>
-                  <option value="Significantly Hungry">{t.questionnaireSignificantlyHungry}</option>
-                  <option value="Extremely Hungry">{t.questionnaireExtremelyHungry}</option>
+                  {HUNGER_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>{t[HUNGER_TRANSLATION_KEYS[opt]]}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -165,9 +180,9 @@ export default async function QuestionnairePage() {
                   ].map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50">
                       <td className="px-4 py-4 font-medium text-slate-900">{item.label}</td>
-                        {[t.questionnaireIntervalLess15, t.questionnaireInterval15To30, t.questionnaireInterval30To60, t.questionnaireInterval1To2, t.questionnaireInterval2To3, t.questionnaireIntervalMore3].map((val) => (
-                        <td key={val} className="px-2 py-4 text-center">
-                          <input type="radio" name={item.id} value={val} required className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                      {ACTIVITY_INTERVAL_OPTIONS.map((opt) => (
+                        <td key={opt} className="px-2 py-4 text-center">
+                          <input type="radio" name={item.id} value={opt} required className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
                         </td>
                       ))}
                     </tr>
