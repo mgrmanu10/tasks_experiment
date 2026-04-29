@@ -45,7 +45,8 @@ export const LOCUS_OPTION_LABELS: Record<typeof LOCUS_OPTIONS[number], string> =
   E: 'E: Usually (more than 90% of the time)'
 }
 
-// Items where higher letter = higher internal control (normal scoring)
+// Items where higher letter = higher internal control (normal scoring).
+// Exported for external validation; items not in REVERSED_ITEMS also receive normal scoring.
 export const NORMAL_ITEMS = new Set([3, 5, 7, 9, 10, 12, 13, 15, 16, 18, 20, 21, 25, 28])
 // Items where higher letter = lower internal control (reversed scoring)
 export const REVERSED_ITEMS = new Set([1, 2, 4, 6, 8, 11, 14, 17, 19, 22, 23, 24, 26, 27])
@@ -58,6 +59,9 @@ const LETTER_TO_VALUE: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, E: 5 }
  * @returns Total score 28–140 (higher = more internal locus).
  */
 export function calculateInternalControlScore(answers: string[]): number {
+  if (answers.length !== 28) {
+    throw new RangeError(`Expected 28 answers, got ${answers.length}`)
+  }
   return answers.reduce((sum, letter, index) => {
     const itemId = index + 1
     const baseValue = LETTER_TO_VALUE[letter] ?? 0
