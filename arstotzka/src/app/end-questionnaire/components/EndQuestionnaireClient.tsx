@@ -11,7 +11,9 @@ import {
   STRESSFUL_FEATURE_OPTIONS,
   LOCUS_OPTIONS,
   INTERNAL_CONTROL_ITEMS,
-  LOCUS_OPTION_LABELS
+  INTERNAL_CONTROL_ITEMS_ES,
+  LOCUS_OPTION_LABELS,
+  LOCUS_OPTION_LABELS_ES
 } from '../schema'
 import { submitEndQuestionnaire, getFullExperimentDownload } from '../actions'
 
@@ -23,11 +25,14 @@ type EndQuestionnaireClientProps = {
   labels: Labels
 }
 
-export default function EndQuestionnaireClient({ participantId, labels: t }: EndQuestionnaireClientProps) {
+export default function EndQuestionnaireClient({ language, participantId, labels: t }: EndQuestionnaireClientProps) {
   const currentDate = useMemo(() => new Date().toISOString().slice(0, 10), [])
   const currentTime = useMemo(() => new Date().toTimeString().slice(0, 5), [])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const locusItems = language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS
+  const locusOptionLabels = language === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS
 
   const expertiseLabel = (option: string) => {
     switch (option) {
@@ -245,10 +250,23 @@ export default function EndQuestionnaireClient({ participantId, labels: t }: End
           {/* Internal locus */}
           <section className="border-t border-slate-200 pt-6">
             <h2 className="text-lg font-medium text-slate-900 mb-3">{t.endLocusTitle}</h2>
+
+            {/* Intro block */}
+            <div className="mb-5 space-y-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-md px-4 py-3">
+                <p className="text-sm font-semibold text-blue-900 mb-1">{t.endLocusIntroTitle}</p>
+                <p className="text-sm text-blue-800">{t.endLocusIntroPurpose}</p>
+              </div>
+              <div className="bg-amber-50 border border-amber-300 rounded-md px-4 py-3">
+                <p className="text-sm font-semibold text-amber-900 mb-1">⚠ {language === 'es' ? 'Importante' : 'Important'}</p>
+                <p className="text-sm text-amber-800">{t.endLocusIntroSincerity}</p>
+              </div>
+            </div>
+
             <p className="text-sm text-slate-600 mb-3">{t.endLocusInstructions}</p>
             <div className="flex flex-wrap gap-3 mb-4 text-xs text-slate-500">
               {LOCUS_OPTIONS.map(option => (
-                <span key={option} className="px-2 py-1 rounded bg-slate-100 border border-slate-200">{LOCUS_OPTION_LABELS[option]}</span>
+                <span key={option} className="px-2 py-1 rounded bg-slate-100 border border-slate-200">{locusOptionLabels[option]}</span>
               ))}
             </div>
             <div className="overflow-x-auto">
@@ -263,7 +281,7 @@ export default function EndQuestionnaireClient({ participantId, labels: t }: End
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {INTERNAL_CONTROL_ITEMS.map(item => (
+                  {locusItems.map(item => (
                     <tr key={item.id}>
                       <td className="px-3 py-2 font-semibold text-slate-700 align-top">{item.id}</td>
                       <td className="px-3 py-2 text-slate-700 align-top">{item.text}</td>
