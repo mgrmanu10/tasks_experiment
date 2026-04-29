@@ -272,9 +272,6 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
                     {isSubmitting ? t.tlxSaving : t.tlxSubmit}
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 text-center">
-                  {t.tlxSavedNote}
-                </p>
               </div>
             </div>
           )}

@@ -39,7 +39,7 @@ export default async function DashboardPage() {
       {/* Topbar */}
       <header className="bg-white border-b border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-10">
         <div>
-          <Image src={logoImg} alt="Arstotzka Logo" className="h-10 w-auto mr-4" priority />
+          {/* <Image src={logoImg} alt="Arstotzka Logo" className="h-10 w-auto mr-4"/> */}
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t.dashboardTitle}</h1>
           <p className="text-xs text-slate-500 font-medium tracking-wide uppercase">{t.dashboardSubtitle}</p>
         </div>

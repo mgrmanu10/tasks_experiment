@@ -133,6 +133,7 @@ export async function buildFullExperimentPdf(input: {
 
   // --- Dossiers ---
   input.dossiers.forEach(dossier => {
+    doc.addPage()
     drawSectionTitle(`Dossier ${dossier.orderIndex}: ${dossier.dossierName}`)
     drawKeyValueTable([
       { label: 'Session status', value: dossier.sessionStatus },
