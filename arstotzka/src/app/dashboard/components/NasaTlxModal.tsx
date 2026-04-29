@@ -181,46 +181,35 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
                 <strong>{t.tlxPart1}</strong> {t.tlxPart1Body}
               </p>
               
-              {DIMENSIONS.map(dim => {
-                const isPerformance = dim.id === 'performance'
-                const lowLabel = isPerformance ? t.tlxPerformanceLow : t.tlxLow
-                const highLabel = isPerformance ? t.tlxPerformanceHigh : t.tlxHigh
-                return (
-                  <div key={dim.id} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                    <div className="flex justify-between items-baseline mb-2">
-                      <label className="font-semibold text-slate-800">{t[dim.labelKey]}</label>
-                      <span className="font-mono bg-white px-2 py-1 rounded border border-slate-200 text-sm font-bold text-blue-700">
-                        {ratings[dim.id]}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mb-2">{t[dim.descKey]}</p>
-                    {isPerformance && (
-                      <p className="text-xs italic font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 mb-4">
-                        {t.tlxPerformanceNote}
-                      </p>
-                    )}
-                    {!isPerformance && <div className="mb-2" />}
-
-                    <div className="flex items-center gap-4">
-                      <span className="text-xs font-medium text-slate-400 uppercase">{lowLabel}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="10"
-                        step="1"
-                        value={ratings[dim.id]}
-                        onChange={(e) => {
-                          const raw = Number(e.target.value)
-                          const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(10, Math.round(raw))) : 5
-                          handleRatingChange(dim.id, clamped)
-                        }}
-                        className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-                      />
-                      <span className="text-xs font-medium text-slate-400 uppercase">{highLabel}</span>
-                    </div>
+              {DIMENSIONS.map(dim => (
+                <div key={dim.id} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                  <div className="flex justify-between items-baseline mb-2">
+                    <label className="font-semibold text-slate-800">{t[dim.labelKey]}</label>
+                    <span className="font-mono bg-white px-2 py-1 rounded border border-slate-200 text-sm font-bold text-blue-700">
+                      {ratings[dim.id]}
+                    </span>
                   </div>
-                )
-              })}
+                  <p className="text-xs text-slate-500 mb-4">{t[dim.descKey]}</p>
+
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-medium text-slate-400 uppercase">{t.tlxLow}</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      step="1"
+                      value={ratings[dim.id]}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value)
+                        const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(10, Math.round(raw))) : 5
+                        handleRatingChange(dim.id, clamped)
+                      }}
+                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    />
+                    <span className="text-xs font-medium text-slate-400 uppercase">{t.tlxHigh}</span>
+                  </div>
+                </div>
+              ))}
 
               <div className="pt-6 border-t border-slate-200">
                 <button 
