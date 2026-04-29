@@ -238,153 +238,194 @@ export async function submitNasaTlx(data: {
   }
   overallScore: number
 }) {
-  const authUserId = cookies().get('auth_user_id')?.value
-  if (!authUserId) throw new Error('Not authenticated')
-
-  const submission = await prisma.nasaTlxSubmission.upsert({
-    where: {
-      userId_taskType_taskId: {
-        userId: authUserId,
-        taskType: data.taskType,
-        taskId: data.taskId
-      }
-    },
-    update: {
-      mentalDemand: data.ratings.mental * 10,
-      physicalDemand: data.ratings.physical * 10,
-      temporalDemand: data.ratings.temporal * 10,
-      performance: data.ratings.performance * 10,
-      effort: data.ratings.effort * 10,
-      frustration: data.ratings.frustration * 10,
-      
-      mentalWeight: data.weights.mental,
-      physicalWeight: data.weights.physical,
-      temporalWeight: data.weights.temporal,
-      performanceWeight: data.weights.performance,
-      effortWeight: data.weights.effort,
-      frustrationWeight: data.weights.frustration,
-      
-      overallWorkloadScore: data.overallScore
-    },
-    create: {
-      userId: authUserId,
-      dossierId: data.taskId,
-      taskType: data.taskType,
-      taskId: data.taskId,
-      
-      mentalDemand: data.ratings.mental * 10,
-      physicalDemand: data.ratings.physical * 10,
-      temporalDemand: data.ratings.temporal * 10,
-      performance: data.ratings.performance * 10,
-      effort: data.ratings.effort * 10,
-      frustration: data.ratings.frustration * 10,
-      
-      mentalWeight: data.weights.mental,
-      physicalWeight: data.weights.physical,
-      temporalWeight: data.weights.temporal,
-      performanceWeight: data.weights.performance,
-      effortWeight: data.weights.effort,
-      frustrationWeight: data.weights.frustration,
-      
-      overallWorkloadScore: data.overallScore
-    }
-  })
-
-  // ---- CSV GENERATION & EMAIL SENDING ---- //
-  const experimentEmail = process.env.EXPERIMENT_EMAIL
+  console.log('submitNasaTlx called with:', { taskId: data.taskId, taskType: data.taskType, taskName: data.taskName })
   
-  let generatedCsv = ''
-  let generatedFileName = ''
+  const authUserId = cookies().get('auth_user_id')?.value
+  console.log('authUserId:', authUserId)
+  
+  if (!authUserId) {
+    console.error('Not authenticated in submitNasaTlx')
+    throw new Error('Not authenticated')
+  }
 
-  const csvCell = (value: unknown) => {
-    const text = String(value ?? '').replace(/\r?\n/g, ' ')
-    return `"${text.replace(/"/g, '""')}"`
+  // ---- INPUT VALIDATION (data integrity guarantee) ---- //
+  const RATING_KEYS = ['mental', 'physical', 'temporal', 'performance', 'effort', 'frustration'] as const
+
+  for (const k of RATING_KEYS) {
+    const r = data.ratings[k]
+    if (!Number.isFinite(r) || r < 0 || r > 10) {
+      console.error('[submitNasaTlx] invalid rating', { key: k, value: r, ratings: data.ratings })
+      throw new Error(`Invalid NASA-TLX rating for "${k}": ${r}`)
+    }
+    const w = data.weights[k]
+    if (!Number.isInteger(w) || w < 0 || w > 5) {
+      console.error('[submitNasaTlx] invalid weight', { key: k, value: w, weights: data.weights })
+      throw new Error(`Invalid NASA-TLX weight for "${k}": ${w}`)
+    }
+  }
+
+  const weightSum = Object.values(data.weights).reduce((a, b) => a + b, 0)
+  if (weightSum !== 15) {
+    console.error('[submitNasaTlx] weights do not sum to 15', { weights: data.weights, weightSum })
+    throw new Error(`NASA-TLX weights must sum to 15, got ${weightSum}`)
+  }
+
+  if (!Number.isFinite(data.overallScore) || data.overallScore < 0 || data.overallScore > 100) {
+    console.error('[submitNasaTlx] invalid overallScore', { overallScore: data.overallScore })
+    throw new Error(`Invalid NASA-TLX overallScore: ${data.overallScore}`)
   }
 
   try {
-    const fs = await import('fs/promises')
-    const path = await import('path')
-    // 1. Fetch full data context
-    const user = await prisma.user.findUnique({
-      where: { id: authUserId },
-      include: { baselineQuestionnaire: true }
-    })
-    
-    const session = await prisma.taskSession.findUnique({
-      where: { userId_taskType_taskId: { userId: authUserId, taskType: data.taskType, taskId: data.taskId } }
-    })
-
-    if (user && session && user.baselineQuestionnaire) {
-      const dossier = await prisma.dossier.findUnique({
-        where: { id: data.taskId },
-        include: { cases: { orderBy: { orderIndex: 'asc' } } }
-      })
-      if (!dossier) throw new Error('Dossier not found')
-
-      const caseIds = dossier.cases.map(c => c.id)
-      const decisions = await prisma.dossierCaseResponse.findMany({
-        where: { userId: authUserId, caseId: { in: caseIds } },
-        include: { breachedRules: true }
-      })
-
-      const headers = [
-        'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
-        'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
-        'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
-        'Heart_Disease', 'Heart_Medicine',
-        'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs',
-        ...dossier.cases.flatMap(c => [
-          `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
-          `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`
-        ]),
-        'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
-        'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
-        'NASA_OverallScore'
-      ]
-
-      const q = user.baselineQuestionnaire
-      const row = [
-        user.username, q.age, `"${q.gender}"`, `"${q.study}"`, `"${q.work}"`, `"${q.computerUse}"`,
-        `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
-        `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
-        `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-        `"${dossier.name}"`, session.status, session.elapsedTime,
-        ...dossier.cases.flatMap(c => {
-          const dec = decisions.find(d => d.caseId === c.id)
-          const verdictColumns = formatVerdictExportColumns({
-            decision: dec?.decision === 'APPROVE' || dec?.decision === 'REJECT' ? dec.decision : null,
-            verdictMode: (dec?.verdictMode === 'NO_RULES_BREACHED' || dec?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? dec.verdictMode : null,
-            breachedRuleIds: dec?.breachedRules?.map(rule => rule.ruleId) ?? []
-          })
-          return [verdictColumns[0], verdictColumns[1], verdictColumns[2], dec?.timeSpent || 0, dec?.likert_scale_case_10 ?? 'N/A', c.correctDecision || 'N/A', c.failedRule || '']
-        }),
-        submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
-        submission.mentalWeight, submission.physicalWeight, submission.temporalWeight, submission.performanceWeight, submission.effortWeight, submission.frustrationWeight,
-        submission.overallWorkloadScore
-      ]
-
-      generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-      generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
-
-      const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
-      await fs.mkdir(resultsDir, { recursive: true })
-      const filePath = path.join(resultsDir, generatedFileName)
-      await fs.writeFile(filePath, generatedCsv, 'utf-8')
-
-      if (experimentEmail) {
-        const { sendResultsEmail } = await import('@/lib/mailer')
-        await sendResultsEmail(experimentEmail, user.username, dossier.name, generatedCsv)
+    const submission = await prisma.nasaTlxSubmission.upsert({
+      where: {
+        userId_taskType_taskId: {
+          userId: authUserId,
+          taskType: data.taskType,
+          taskId: data.taskId
+        }
+      },
+      update: {
+        mentalDemand: data.ratings.mental * 10,
+        physicalDemand: data.ratings.physical * 10,
+        temporalDemand: data.ratings.temporal * 10,
+        performance: data.ratings.performance * 10,
+        effort: data.ratings.effort * 10,
+        frustration: data.ratings.frustration * 10,
+        
+        mentalWeight: data.weights.mental,
+        physicalWeight: data.weights.physical,
+        temporalWeight: data.weights.temporal,
+        performanceWeight: data.weights.performance,
+        effortWeight: data.weights.effort,
+        frustrationWeight: data.weights.frustration,
+        
+        overallWorkloadScore: data.overallScore
+      },
+      create: {
+        userId: authUserId,
+        dossierId: data.taskId,
+        taskType: data.taskType,
+        taskId: data.taskId,
+        
+        mentalDemand: data.ratings.mental * 10,
+        physicalDemand: data.ratings.physical * 10,
+        temporalDemand: data.ratings.temporal * 10,
+        performance: data.ratings.performance * 10,
+        effort: data.ratings.effort * 10,
+        frustration: data.ratings.frustration * 10,
+        
+        mentalWeight: data.weights.mental,
+        physicalWeight: data.weights.physical,
+        temporalWeight: data.weights.temporal,
+        performanceWeight: data.weights.performance,
+        effortWeight: data.weights.effort,
+        frustrationWeight: data.weights.frustration,
+        
+        overallWorkloadScore: data.overallScore
       }
+    })
+
+    console.log('NASA-TLX submission successful:', submission.id)
+
+    // ---- CSV GENERATION & EMAIL SENDING ---- //
+    const experimentEmail = process.env.EXPERIMENT_EMAIL
+    
+    let generatedCsv = ''
+    let generatedFileName = ''
+
+    const csvCell = (value: unknown) => {
+      const text = String(value ?? '').replace(/\r?\n/g, ' ')
+      return `"${text.replace(/"/g, '""')}"`
     }
-  } catch (err) {
-    console.error('Error generating or sending CSV:', err)
-  }
 
-  revalidatePath('/dashboard')
+    try {
+      const fs = await import('fs/promises')
+      const path = await import('path')
+      // 1. Fetch full data context
+      const user = await prisma.user.findUnique({
+        where: { id: authUserId },
+        include: { baselineQuestionnaire: true }
+      })
+      
+      const session = await prisma.taskSession.findUnique({
+        where: { userId_taskType_taskId: { userId: authUserId, taskType: data.taskType, taskId: data.taskId } }
+      })
 
-  return {
-    success: true,
-    csvContent: generatedCsv,
-    fileName: generatedFileName
+      if (user && session && user.baselineQuestionnaire) {
+        const dossier = await prisma.dossier.findUnique({
+          where: { id: data.taskId },
+          include: { cases: { orderBy: { orderIndex: 'asc' } } }
+        })
+        if (!dossier) throw new Error('Dossier not found')
+
+        const caseIds = dossier.cases.map(c => c.id)
+        const decisions = await prisma.dossierCaseResponse.findMany({
+          where: { userId: authUserId, caseId: { in: caseIds } },
+          include: { breachedRules: true }
+        })
+
+        const headers = [
+          'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
+          'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
+          'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
+          'Heart_Disease', 'Heart_Medicine',
+          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs',
+          ...dossier.cases.flatMap(c => [
+            `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
+            `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`
+          ]),
+          'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
+          'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
+          'NASA_OverallScore'
+        ]
+
+        const q = user.baselineQuestionnaire
+        const row = [
+          user.username, q.age, `"${q.gender}"`, `"${q.study}"`, `"${q.work}"`, `"${q.computerUse}"`,
+          `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
+          `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
+          `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
+          `"${dossier.name}"`, session.status, session.elapsedTime,
+          ...dossier.cases.flatMap(c => {
+            const dec = decisions.find(d => d.caseId === c.id)
+            const verdictColumns = formatVerdictExportColumns({
+              decision: dec?.decision === 'APPROVE' || dec?.decision === 'REJECT' ? dec.decision : null,
+              verdictMode: (dec?.verdictMode === 'NO_RULES_BREACHED' || dec?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? dec.verdictMode : null,
+              breachedRuleIds: dec?.breachedRules?.map(rule => rule.ruleId) ?? []
+            })
+            return [verdictColumns[0], verdictColumns[1], verdictColumns[2], dec?.timeSpent || 0, dec?.likert_scale_case_10 ?? 'N/A', c.correctDecision || 'N/A', c.failedRule || '']
+          }),
+          submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
+          submission.mentalWeight, submission.physicalWeight, submission.temporalWeight, submission.performanceWeight, submission.effortWeight, submission.frustrationWeight,
+          submission.overallWorkloadScore
+        ]
+
+        generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
+        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
+
+        const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
+        await fs.mkdir(resultsDir, { recursive: true })
+        const filePath = path.join(resultsDir, generatedFileName)
+        await fs.writeFile(filePath, generatedCsv, 'utf-8')
+
+        if (experimentEmail) {
+          const { sendResultsEmail } = await import('@/lib/mailer')
+          await sendResultsEmail(experimentEmail, user.username, dossier.name, generatedCsv)
+        }
+      }
+    } catch (err) {
+      console.error('Error generating or sending CSV:', err)
+    }
+
+    revalidatePath('/dashboard')
+
+    return {
+      success: true,
+      csvContent: generatedCsv,
+      fileName: generatedFileName
+    }
+  } catch (error) {
+    console.error('Error in submitNasaTlx:', error)
+    throw error
   }
 }
