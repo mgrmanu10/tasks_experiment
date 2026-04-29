@@ -63,6 +63,7 @@ type EndQuestionnaire = {
   taskDelegatedPreference: string
   stressfulFeature: string
   internalLocusResponses: string[]
+  internalControlScore: number
   comments: string
   email?: string | null
 }
@@ -203,6 +204,7 @@ export function buildFullExperimentCsvData(input: {
     'End_TaskDelegatedPreference',
     'End_StressfulFeature',
     ...Array.from({ length: 28 }, (_, index) => `End_InternalControl_${index + 1}`),
+    'End_InternalControl_Score',
     'End_Comments',
     'Participant_Email'
   )
@@ -219,6 +221,7 @@ export function buildFullExperimentCsvData(input: {
     input.endQuestionnaire.taskDelegatedPreference,
     input.endQuestionnaire.stressfulFeature,
     ...input.endQuestionnaire.internalLocusResponses,
+    input.endQuestionnaire.internalControlScore,
     input.endQuestionnaire.comments,
     input.endQuestionnaire.email ?? ''
   )
