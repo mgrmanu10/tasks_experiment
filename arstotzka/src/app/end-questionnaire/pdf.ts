@@ -64,6 +64,7 @@ type EndSnapshot = {
   stressfulFeature: string
   comments: string
   internalLocusResponses: string[]
+  internalControlScore: number
   email?: string | null
 }
 
@@ -203,6 +204,12 @@ export async function buildFullExperimentPdf(input: {
     doc.font('Helvetica').text(`${item.text}  `, { continued: true })
     doc.font('Helvetica-Bold').text(`[${value}]`)
   })
+
+  doc.moveDown(0.6)
+  doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a')
+    .text(`Internal Control Score: ${input.endQuestionnaire.internalControlScore} / 140`)
+  doc.font('Helvetica').fontSize(9).fillColor('#475569')
+    .text('(28 = minimum internal locus, 140 = maximum internal locus)')
 
   drawSectionTitle('Comments')
   doc.font('Helvetica').fontSize(10).fillColor('#0f172a').text(input.endQuestionnaire.comments || '-', { width: 540 })
