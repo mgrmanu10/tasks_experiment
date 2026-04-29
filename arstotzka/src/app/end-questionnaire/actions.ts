@@ -11,7 +11,8 @@ import {
   TASK_DELEGATED_OPTIONS,
   STRESSFUL_FEATURE_OPTIONS,
   LOCUS_OPTIONS,
-  INTERNAL_CONTROL_ITEMS
+  INTERNAL_CONTROL_ITEMS,
+  calculateInternalControlScore
 } from './schema'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './export'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
@@ -55,6 +56,11 @@ export async function submitEndQuestionnaire(formData: FormData) {
     return acc
   }, {}) as Record<`internalControl${number}`, string>
 
+  const locusAnswerArray = INTERNAL_CONTROL_ITEMS.map(item =>
+    String(formData.get(`internalControl_${item.id}`) ?? '')
+  )
+  const internalControlScore = calculateInternalControlScore(locusAnswerArray)
+
   const comments = String(formData.get('comments') ?? '').trim() || null
   const rawEmail = String(formData.get('email') ?? '').trim()
   const email =
@@ -76,6 +82,7 @@ export async function submitEndQuestionnaire(formData: FormData) {
     taskDelegatedPreference,
     stressfulFeature,
     ...locusAnswers,
+    internalControlScore,
     comments
   } as const
 
@@ -209,6 +216,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
           return String(user.endQuestionnaire?.[key] ?? '')
         }),
+        internalControlScore: user.endQuestionnaire.internalControlScore,
         comments: user.endQuestionnaire.comments || '',
         email: user.email
       }
@@ -246,7 +254,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
             const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
             return String(user.endQuestionnaire?.[key] ?? '')
-          })
+          }),
+          internalControlScore: user.endQuestionnaire.internalControlScore
         }
       })
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
@@ -388,6 +397,7 @@ export async function getFullExperimentDownload() {
         const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
         return String(user.endQuestionnaire?.[key] ?? '')
       }),
+      internalControlScore: user.endQuestionnaire.internalControlScore,
       comments: user.endQuestionnaire.comments || '',
       email: user.email
     }
