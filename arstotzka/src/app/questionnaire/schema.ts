@@ -1,3 +1,5 @@
+import type { TranslationKey } from '@/lib/i18n'
+
 export const GENDER_OPTIONS = ['Male', 'Female'] as const
 export type Gender = typeof GENDER_OPTIONS[number]
 
@@ -55,3 +57,69 @@ export const ACTIVITY_INTERVAL_OPTIONS = [
   '>3 hours / never',
 ] as const
 export type ActivityInterval = typeof ACTIVITY_INTERVAL_OPTIONS[number]
+
+export const GENDER_TRANSLATION_KEYS: Record<Gender, TranslationKey> = {
+  Male: 'questionnaireGenderMale',
+  Female: 'questionnaireGenderFemale',
+}
+
+export const STUDIES_TRANSLATION_KEYS: Record<Studies, TranslationKey> = {
+  'Arts and Humanities (History, Philosophy, Art, Literature)': 'questionnaireStudiesArts',
+  'Social and Behavioral Sciences (Psychology, Sociology, Politics)': 'questionnaireStudiesSocial',
+  'Business, Administration, and Law (Economics, Management, Law)': 'questionnaireStudiesBusiness',
+  'Natural and Exact Sciences (Physics, Mathematics, Chemistry, Biology)': 'questionnaireStudiesNatural',
+  'Engineering, Technology, and Architecture': 'questionnaireStudiesEngineering',
+  'Computer Science and Information Technology': 'questionnaireStudiesComputer',
+  'Health Sciences and Medicine (Medicine, Nursing, Pharmacy)': 'questionnaireStudiesHealth',
+  'Education and Teaching': 'questionnaireStudiesEducation',
+  'Agriculture, Forestry, and Veterinary': 'questionnaireStudiesAgriculture',
+  'Services, Tourism, and Hospitality': 'questionnaireStudiesServices',
+  'Vocational Training / Trade School': 'questionnaireStudiesVocational',
+  'High School / Secondary Education': 'questionnaireStudiesHighSchool',
+  Other: 'questionnaireStudiesOther',
+  'None / Not Applicable': 'questionnaireStudiesNone',
+}
+
+export const COMPUTER_USE_TRANSLATION_KEYS: Record<ComputerUse, TranslationKey> = {
+  Rarely: 'questionnaireRarely',
+  Occasionally: 'questionnaireOccasionally',
+  Sometimes: 'questionnaireSometimes',
+  Frequently: 'questionnaireFrequently',
+  Usually: 'questionnaireUsually',
+}
+
+export const DOMINANT_HAND_TRANSLATION_KEYS: Record<DominantHand, TranslationKey> = {
+  Right: 'questionnaireRight',
+  Left: 'questionnaireLeft',
+  Ambidextrous: 'questionnaireAmbidextrous',
+}
+
+export const WEAR_GLASSES_TRANSLATION_KEYS: Record<WearGlasses, TranslationKey> = {
+  Yes: 'questionnaireYes',
+  No: 'questionnaireNo',
+}
+
+export const DROWSINESS_TRANSLATION_KEYS: Record<Drowsiness, TranslationKey> = {
+  'Not Drowsy': 'questionnaireNotDrowsy',
+  'Slightly Drowsy': 'questionnaireSlightlyDrowsy',
+  'Moderately Drowsy': 'questionnaireModeratelyDrowsy',
+  'Significantly Drowsy': 'questionnaireSignificantlyDrowsy',
+  'Extremely Drowsy': 'questionnaireExtremelyDrowsy',
+}
+
+export const HUNGER_TRANSLATION_KEYS: Record<Hunger, TranslationKey> = {
+  'Not Hungry': 'questionnaireNotHungry',
+  'Slightly Hungry': 'questionnaireSlightlyHungry',
+  'Moderately Hungry': 'questionnaireModeratelyHungry',
+  'Significantly Hungry': 'questionnaireSignificantlyHungry',
+  'Extremely Hungry': 'questionnaireExtremelyHungry',
+}
+
+export const ACTIVITY_INTERVAL_TRANSLATION_KEYS: Record<ActivityInterval, TranslationKey> = {
+  '< 15 min': 'questionnaireIntervalLess15',
+  '15-30 min': 'questionnaireInterval15To30',
+  '30-60 min': 'questionnaireInterval30To60',
+  '1-2 hours': 'questionnaireInterval1To2',
+  '2-3 hours': 'questionnaireInterval2To3',
+  '>3 hours / never': 'questionnaireIntervalMore3',
+}
