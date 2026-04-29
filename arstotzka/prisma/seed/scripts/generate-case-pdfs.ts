@@ -110,6 +110,53 @@ function generateCvaPdf (dossier: DossierData, c: CaseData, outFile: string) {
   doc.end()
 }
 
+function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string) {
+  const doc = new PDFDocument({ size: 'A4', margin: 60 })
+  doc.pipe(fs.createWriteStream(outFile))
+
+  const descriptor = getValue(c.visibleData, 'PDF (Spin-off signatures)')
+  const isComplete = descriptor.startsWith('\u2713') // ✓
+  const partnersMatch = descriptor.match(/\(([^)]+)\)/)
+  const partners = partnersMatch ? partnersMatch[1].split(',').map((s) => s.trim()) : []
+
+  doc.fontSize(16).text('SPIN-OFF CONSTITUTION CONTRACT', { align: 'center' })
+  doc.fontSize(10).text('and Patent Co-ownership Annex', { align: 'center' })
+  doc.moveDown(2)
+
+  doc.fontSize(11).text(`Project name: ${dossier.name.replace(/^\d_[A-Z_]+_/, '')}`)
+  doc.text(`Initial capital: ${getValue(c.visibleData, 'Capital')}`)
+  doc.text(`Tax domicile: ${getValue(c.visibleData, 'Tax Domicile') || 'Not specified'}`)
+  doc.moveDown(2)
+
+  doc.fontSize(12).text('Signatures:', { underline: true })
+  doc.moveDown(1)
+
+  doc.fontSize(11).text('Applier:')
+  doc.text('  Dr. Applier Name - _________________________ [signed]')
+  doc.moveDown(1)
+
+  doc.text('Industrial Partners:')
+  if (partners.length === 0) {
+    doc.fillColor('red').text('  (no partners listed)').fillColor('black')
+  } else {
+    for (const p of partners) {
+      doc.text(`  ${p} - _________________________ [signed]`)
+    }
+  }
+
+  if (!isComplete) {
+    doc.moveDown(1)
+    doc.fontSize(10).fillColor('red')
+    doc.text('NOTE: One or more required signatures are missing. This document is incomplete.')
+    doc.fillColor('black')
+  }
+
+  doc.moveDown(2)
+  doc.fontSize(9).fillColor('gray').text('This document is auto-generated for experimental purposes.')
+
+  doc.end()
+}
+
 async function main () {
   ensureDir(OUTPUT_DIR)
   let count = 0
@@ -122,6 +169,8 @@ async function main () {
           generateDeanPdf(d, c, out)
         } else if (att.fileName.endsWith('_cva.pdf')) {
           generateCvaPdf(d, c, out)
+        } else if (att.fileName.endsWith('_spinoff.pdf')) {
+          generateSpinoffPdf(d, c, out)
         } else {
           continue
         }
