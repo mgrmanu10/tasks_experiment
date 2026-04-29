@@ -1,0 +1,106 @@
+[
+  {
+    "orderIndex": 1,
+    "name": "Library Card Renewal",
+    "name_es": "Renovación de carnet de biblioteca",
+    "description": "Evaluate library card renewal requests submitted to the campus library.",
+    "description_es": "Evaluar solicitudes de renovación de carnet enviadas a la biblioteca del campus.",
+    "rules": [
+      { "id": "rule_1", "text": "Applicant must be currently enrolled as a student or staff member.", "text_es": "El solicitante debe estar matriculado actualmente como estudiante o personal." },
+      { "id": "rule_2", "text": "Applicant must have no overdue books on record.", "text_es": "El solicitante no debe tener libros pendientes de devolución." },
+      { "id": "rule_3", "text": "Renewal fee of 5 EUR must be paid.", "text_es": "Debe pagarse la tasa de renovación de 5 EUR." }
+    ],
+    "cases": [
+      {
+        "caseNumber": "W1.1",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Anna Müller" },
+          { "label": "Status", "label_es": "Estado", "value": "Enrolled student", "value_es": "Estudiante matriculada" },
+          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "0" },
+          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "5 EUR" },
+          { "label": "Note", "label_es": "Nota", "value": "Renewal requested for the next academic year.", "value_es": "Renovación solicitada para el próximo curso académico.", "fullWidth": true }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "W1.2",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Carlos Pérez" },
+          { "label": "Status", "label_es": "Estado", "value": "Enrolled student", "value_es": "Estudiante matriculado" },
+          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "2" },
+          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "5 EUR" },
+          { "label": "Note", "label_es": "Nota", "value": "Applicant has not returned two textbooks borrowed last semester.", "value_es": "El solicitante no ha devuelto dos libros prestados el semestre pasado.", "fullWidth": true }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_2"]
+      },
+      {
+        "caseNumber": "W1.3",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Liu Wei" },
+          { "label": "Status", "label_es": "Estado", "value": "Visitor (not enrolled)", "value_es": "Visitante (no matriculado)" },
+          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "0" },
+          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "Not paid", "value_es": "No pagada" },
+          { "label": "Note", "label_es": "Nota", "value": "External researcher requesting a courtesy renewal.", "value_es": "Investigador externo solicitando una renovación de cortesía.", "fullWidth": true }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_3"]
+      }
+    ]
+  },
+  {
+    "orderIndex": 2,
+    "name": "Cafeteria Discount Application",
+    "name_es": "Solicitud de descuento en cafetería",
+    "description": "Evaluate applications for the student cafeteria discount card.",
+    "description_es": "Evaluar solicitudes para la tarjeta de descuento de la cafetería estudiantil.",
+    "rules": [
+      { "id": "rule_1", "text": "Applicant must be a registered student of this academic year.", "text_es": "El solicitante debe ser estudiante registrado del presente curso académico." },
+      { "id": "rule_2", "text": "Annual household income must be below 30000 EUR.", "text_es": "Los ingresos familiares anuales deben ser inferiores a 30000 EUR." },
+      { "id": "rule_3", "text": "Application form must be signed and dated within the last 30 days.", "text_es": "El formulario debe estar firmado y fechado en los últimos 30 días." },
+      { "id": "rule_4", "text": "A copy of the most recent income statement must be attached.", "text_es": "Debe adjuntarse copia de la declaración de la renta más reciente." }
+    ],
+    "cases": [
+      {
+        "caseNumber": "W2.1",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Maria Rossi" },
+          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Registered 2025-2026", "value_es": "Registrada 2025-2026" },
+          { "label": "Household income", "label_es": "Ingresos familiares", "value": "22000 EUR" },
+          { "label": "Form signed", "label_es": "Formulario firmado", "value": "12 days ago", "value_es": "Hace 12 días" },
+          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Attached", "value_es": "Adjunta" },
+          { "label": "Note", "label_es": "Nota", "value": "All documentation in order.", "value_es": "Toda la documentación en regla.", "fullWidth": true }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "W2.2",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Tom Bakker" },
+          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Registered 2025-2026", "value_es": "Registrado 2025-2026" },
+          { "label": "Household income", "label_es": "Ingresos familiares", "value": "45000 EUR" },
+          { "label": "Form signed", "label_es": "Formulario firmado", "value": "8 days ago", "value_es": "Hace 8 días" },
+          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Attached", "value_es": "Adjunta" },
+          { "label": "Note", "label_es": "Nota", "value": "Income exceeds the established threshold.", "value_es": "Los ingresos superan el umbral establecido.", "fullWidth": true }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_2"]
+      },
+      {
+        "caseNumber": "W2.3",
+        "visibleData": [
+          { "label": "Applicant", "label_es": "Solicitante", "value": "Sofía García" },
+          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Not registered", "value_es": "No registrada" },
+          { "label": "Household income", "label_es": "Ingresos familiares", "value": "18000 EUR" },
+          { "label": "Form signed", "label_es": "Formulario firmado", "value": "65 days ago", "value_es": "Hace 65 días" },
+          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Missing", "value_es": "No adjunta" },
+          { "label": "Note", "label_es": "Nota", "value": "Multiple issues with the application.", "value_es": "Múltiples problemas con la solicitud.", "fullWidth": true }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_3", "rule_4"]
+      }
+    ]
+  }
+]
