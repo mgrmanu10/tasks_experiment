@@ -62,23 +62,75 @@ function generateDeanPdf (dossier: DossierData, c: CaseData, outFile: string) {
   doc.end()
 }
 
+function generateCvaPdf (dossier: DossierData, c: CaseData, outFile: string) {
+  const doc = new PDFDocument({ size: 'A4', margin: 60 })
+  doc.pipe(fs.createWriteStream(outFile))
+
+  const cvaDescriptor = getValue(c.visibleData, 'PDF (CVA Applier)')
+  const isMissing = cvaDescriptor.startsWith('\u2717') // ✗
+
+  if (isMissing) {
+    doc.fontSize(14).fillColor('red').text('CVA \u2014 Document not provided', { align: 'center' })
+    doc.moveDown(2)
+    doc.fontSize(11).fillColor('black').text('The applier did not attach the required Curriculum Vitae Academico (CVA). Decision-making body should treat this dossier as having no CVA evidence.', { align: 'left' })
+    doc.end()
+    return
+  }
+
+  // Parse the descriptor: "✓ CVA - Dr. Marta Ruiz, 8 publications, 2 patents"
+  const parsed = cvaDescriptor.replace(/^\u2713 CVA - /, '').split(',').map((s) => s.trim())
+  const namePart = parsed[0] || 'Unknown applier'
+  const pubsPart = parsed[1] || ''
+  const patentsPart = parsed[2] || ''
+
+  doc.fontSize(16).text('CURRICULUM VITAE ACADEMICO', { align: 'center' })
+  doc.moveDown(2)
+
+  doc.fontSize(12).text(`Name: ${namePart}`)
+  doc.text(`Affiliation: University of Exemplar \u2014 Department of Engineering`)
+  doc.moveDown(1)
+
+  doc.fontSize(11).text('Education:')
+  doc.fontSize(10).text('  - Ph.D., 2018 - University of Exemplar')
+  doc.text('  - M.Sc., 2014 - Politecnico Reference')
+  doc.text('  - B.Sc., 2012 - University of Origin')
+  doc.moveDown(1)
+
+  doc.fontSize(11).text('Publications:')
+  doc.fontSize(10).text(`  - Total: ${pubsPart || 'unspecified'}`)
+  doc.text('  - Indexed in Scopus / Web of Science')
+  doc.moveDown(1)
+
+  doc.fontSize(11).text('Patents:')
+  doc.fontSize(10).text(`  - ${patentsPart || 'No patents declared'}`)
+  doc.moveDown(2)
+
+  doc.fontSize(9).fillColor('gray').text('This document is auto-generated for experimental purposes.')
+
+  doc.end()
+}
+
 async function main () {
   ensureDir(OUTPUT_DIR)
   let count = 0
   for (const d of (dossiers as DossierData[])) {
-    if (d.orderIndex < 5 || d.orderIndex > 8) continue // Topic 2 only for this task
     for (const c of d.cases) {
       if (!c.attachments) continue
       for (const att of c.attachments) {
-        if (!att.fileName.endsWith('_dean.pdf')) continue
         const out = path.join(OUTPUT_DIR, att.fileName)
-        generateDeanPdf(d, c, out)
+        if (att.fileName.endsWith('_dean.pdf')) {
+          generateDeanPdf(d, c, out)
+        } else if (att.fileName.endsWith('_cva.pdf')) {
+          generateCvaPdf(d, c, out)
+        } else {
+          continue
+        }
         count++
         console.log(`Generated ${att.fileName}`)
       }
     }
   }
-  console.log(`Done. ${count} dean PDFs generated.`)
+  console.log(`Done. ${count} PDFs generated.`)
 }
 
 main().catch((e: unknown) => {
