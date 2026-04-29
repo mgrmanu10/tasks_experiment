@@ -69,3 +69,42 @@ export function calculateInternalControlScore(answers: string[]): number {
     return sum + value
   }, 0)
 }
+
+export const INTERNAL_CONTROL_ITEMS_ES: { id: number; text: string }[] = [
+  { id: 1,  text: 'Cuando me enfrento a un problema, ___ intento olvidarlo.' },
+  { id: 2,  text: '___ necesito que otros me animen con frecuencia para seguir trabajando en una tarea difícil.' },
+  { id: 3,  text: '___ me gustan los trabajos donde puedo tomar decisiones y ser responsable de mi propio trabajo.' },
+  { id: 4,  text: '___ cambio de opinión cuando alguien a quien admiro no está de acuerdo conmigo.' },
+  { id: 5,  text: 'Si quiero algo, ___ trabajo duro para conseguirlo.' },
+  { id: 6,  text: '___ prefiero aprender los hechos sobre algo de otra persona en lugar de tener que investigarlos yo mismo/a.' },
+  { id: 7,  text: '___ acepto trabajos que me requieren supervisar a otros.' },
+  { id: 8,  text: '___ me cuesta decir "no" cuando alguien intenta venderme algo.' },
+  { id: 9,  text: '___ me gusta tener voz en cualquier decisión tomada por un grupo del que formo parte.' },
+  { id: 10, text: '___ considero los diferentes aspectos de un asunto antes de tomar cualquier decisión.' },
+  { id: 11, text: 'Lo que piensan los demás ___ tiene una gran influencia en mi comportamiento.' },
+  { id: 12, text: 'Cuando me sucede algo bueno, ___ siento que es porque me lo he ganado.' },
+  { id: 13, text: '___ disfruto estando en una posición de liderazgo.' },
+  { id: 14, text: '___ necesito que alguien más elogie mi trabajo antes de sentirme satisfecho/a con lo que he hecho.' },
+  { id: 15, text: '___ estoy suficientemente seguro/a de mis opiniones como para intentar influir en los demás.' },
+  { id: 16, text: 'Cuando algo me va a afectar, ___ aprendo todo lo que puedo sobre ello.' },
+  { id: 17, text: '___ tomo decisiones de forma impulsiva, sin pensarlo.' },
+  { id: 18, text: 'Para mí, saber que he hecho algo bien es ___ más importante que el reconocimiento de otra persona.' },
+  { id: 19, text: '___ dejo que las demandas de los demás me impidan hacer las cosas que quiero.' },
+  { id: 20, text: '___ mantengo mis opiniones cuando alguien no está de acuerdo conmigo.' },
+  { id: 21, text: '___ hago lo que me apetece, no lo que los demás piensan que debería hacer.' },
+  { id: 22, text: '___ me desanimo cuando hago algo que tarda mucho en dar resultados.' },
+  { id: 23, text: 'Cuando formo parte de un grupo, ___ prefiero que sean los demás quienes tomen todas las decisiones.' },
+  { id: 24, text: 'Cuando tengo un problema, ___ sigo el consejo de amigos o familiares.' },
+  { id: 25, text: '___ disfruto más intentando hacer tareas difíciles que tareas fáciles.' },
+  { id: 26, text: '___ prefiero situaciones donde puedo depender de la habilidad de otro en lugar de solo la mía.' },
+  { id: 27, text: 'Que alguien importante me diga que hice un buen trabajo es ___ más importante para mí que sentir que lo he hecho bien.' },
+  { id: 28, text: 'Cuando estoy involucrado/a en algo, ___ intento averiguar todo lo que puedo sobre lo que está pasando, incluso cuando otra persona está a cargo.' }
+]
+
+export const LOCUS_OPTION_LABELS_ES: Record<typeof LOCUS_OPTIONS[number], string> = {
+  A: 'A: Rara vez (menos del 10% del tiempo)',
+  B: 'B: Ocasionalmente (alrededor del 30% del tiempo)',
+  C: 'C: A veces (alrededor de la mitad del tiempo)',
+  D: 'D: Frecuentemente (alrededor del 70% del tiempo)',
+  E: 'E: Habitualmente (más del 90% del tiempo)'
+}
