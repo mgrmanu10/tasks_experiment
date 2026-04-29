@@ -89,3 +89,54 @@ test('every rule across the full dataset is breached at least once', () => {
     }
   }
 })
+
+test('Topic 2 cases (orderIndex 5-8) each have exactly 1 attachment (dean PDF)', () => {
+  const dossiers = loadDossiers()
+  const topic2 = dossiers.filter((d) => d.orderIndex >= 5 && d.orderIndex <= 8)
+  for (const d of topic2) {
+    for (const c of d.cases) {
+      const att = c.attachments || []
+      assert.equal(att.length, 1, `${d.name} ${c.caseNumber} should have 1 attachment`)
+      assert.match(att[0].fileName, /_dean\.pdf$/)
+    }
+  }
+})
+
+test('Topic 3 cases (orderIndex 9-12) each have exactly 2 attachments (CVA + spinoff)', () => {
+  const dossiers = loadDossiers()
+  const topic3 = dossiers.filter((d) => d.orderIndex >= 9 && d.orderIndex <= 12)
+  for (const d of topic3) {
+    for (const c of d.cases) {
+      const att = c.attachments || []
+      assert.equal(att.length, 2, `${d.name} ${c.caseNumber} should have 2 attachments`)
+      const types = att.map((a) => a.fileName).sort().join(',')
+      assert.match(types, /_cva\.pdf.*_spinoff\.pdf/)
+    }
+  }
+})
+
+test('Topic 1 cases (orderIndex 1-4) have no attachments', () => {
+  const dossiers = loadDossiers()
+  const topic1 = dossiers.filter((d) => d.orderIndex >= 1 && d.orderIndex <= 4)
+  for (const d of topic1) {
+    for (const c of d.cases) {
+      const att = c.attachments || []
+      assert.equal(att.length, 0, `${d.name} ${c.caseNumber} should have no attachment`)
+    }
+  }
+})
+
+test('all attachment fileNames are unique across the dataset', () => {
+  const dossiers = loadDossiers()
+  const names = []
+  for (const d of dossiers) {
+    for (const c of d.cases) {
+      for (const a of (c.attachments || [])) {
+        names.push(a.fileName)
+      }
+    }
+  }
+  const set = new Set(names)
+  assert.equal(set.size, names.length, 'duplicate fileNames detected')
+  assert.equal(names.length, 36, 'expected 36 attachments total (12 dean + 12 cva + 12 spinoff)')
+})

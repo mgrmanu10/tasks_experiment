@@ -231,7 +231,15 @@
           { "label": "Industry experience", "value": "Data Analyst at SEAT (1 year)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"]
+        "failedRules": ["rule_1", "rule_2"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "05_2-1_dean.pdf",
+            "filePath": "/attachments/cases/05_2-1_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.2",
@@ -245,7 +253,15 @@
           { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "05_2-2_dean.pdf",
+            "filePath": "/attachments/cases/05_2-2_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.3",
@@ -259,7 +275,15 @@
           { "label": "Industry experience", "value": "R&D Engineer at Bosch (2 years)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3"]
+        "failedRules": ["rule_2", "rule_3"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "05_2-3_dean.pdf",
+            "filePath": "/attachments/cases/05_2-3_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -288,7 +312,15 @@
           { "label": "Industry experience", "value": "Yes" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_5", "rule_6"]
+        "failedRules": ["rule_1", "rule_5", "rule_6"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "06_2-1_dean.pdf",
+            "filePath": "/attachments/cases/06_2-1_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.2",
@@ -302,7 +334,15 @@
           { "label": "Industry experience", "value": "Consultancy at PwC (1 year)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3", "rule_4"]
+        "failedRules": ["rule_2", "rule_3", "rule_4"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "06_2-2_dean.pdf",
+            "filePath": "/attachments/cases/06_2-2_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.3",
@@ -316,7 +356,15 @@
           { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "06_2-3_dean.pdf",
+            "filePath": "/attachments/cases/06_2-3_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -342,7 +390,15 @@
           { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "07_2-1_dean.pdf",
+            "filePath": "/attachments/cases/07_2-1_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.2",
@@ -356,7 +412,15 @@
           { "label": "Industry experience", "value": "Consultancy at Accenture (1.5 years)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_3"]
+        "failedRules": ["rule_1", "rule_3"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "07_2-2_dean.pdf",
+            "filePath": "/attachments/cases/07_2-2_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.3",
@@ -370,7 +434,15 @@
           { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2"]
+        "failedRules": ["rule_2"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "07_2-3_dean.pdf",
+            "filePath": "/attachments/cases/07_2-3_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -399,7 +471,15 @@
           { "label": "Industry experience", "value": "I have" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3", "rule_6"]
+        "failedRules": ["rule_3", "rule_6"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "08_2-1_dean.pdf",
+            "filePath": "/attachments/cases/08_2-1_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.2",
@@ -413,7 +493,15 @@
           { "label": "Industry experience", "value": "Research Analyst at Deloitte (2 years)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2", "rule_4"]
+        "failedRules": ["rule_1", "rule_2", "rule_4"],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "08_2-2_dean.pdf",
+            "filePath": "/attachments/cases/08_2-2_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "2.3",
@@ -427,7 +515,15 @@
           { "label": "Industry experience", "value": "Software Engineer at Telef\u00f3nica (3 years)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "Dean signature document",
+            "fileName": "08_2-3_dean.pdf",
+            "filePath": "/attachments/cases/08_2-3_dean.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -452,7 +548,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 partner signature missing" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"]
+        "failedRules": ["rule_1", "rule_2"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "09_3-1_cva.pdf",
+            "filePath": "/attachments/cases/09_3-1_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "09_3-1_spinoff.pdf",
+            "filePath": "/attachments/cases/09_3-1_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.2",
@@ -465,7 +575,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (BOSCH, GESTAMP, ACCIONA)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "09_3-2_cva.pdf",
+            "filePath": "/attachments/cases/09_3-2_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "09_3-2_spinoff.pdf",
+            "filePath": "/attachments/cases/09_3-2_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.3",
@@ -478,7 +602,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (BBVA, MAPFRE)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
+        "failedRules": ["rule_3"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "09_3-3_cva.pdf",
+            "filePath": "/attachments/cases/09_3-3_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "09_3-3_spinoff.pdf",
+            "filePath": "/attachments/cases/09_3-3_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -506,7 +644,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 no partner signatures yet" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2", "rule_5"]
+        "failedRules": ["rule_1", "rule_2", "rule_5"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "10_3-1_cva.pdf",
+            "filePath": "/attachments/cases/10_3-1_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "10_3-1_spinoff.pdf",
+            "filePath": "/attachments/cases/10_3-1_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.2",
@@ -519,7 +671,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (TELEF\u00d3NICA, INDRA, ACCIONA)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3", "rule_4", "rule_6"]
+        "failedRules": ["rule_3", "rule_4", "rule_6"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "10_3-2_cva.pdf",
+            "filePath": "/attachments/cases/10_3-2_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "10_3-2_spinoff.pdf",
+            "filePath": "/attachments/cases/10_3-2_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.3",
@@ -532,7 +698,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (PHILIPS, ROCHE)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "10_3-3_cva.pdf",
+            "filePath": "/attachments/cases/10_3-3_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "10_3-3_spinoff.pdf",
+            "filePath": "/attachments/cases/10_3-3_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -557,7 +737,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 1 partner (SYNGENTA)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3"]
+        "failedRules": ["rule_2", "rule_3"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "11_3-1_cva.pdf",
+            "filePath": "/attachments/cases/11_3-1_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "11_3-1_spinoff.pdf",
+            "filePath": "/attachments/cases/11_3-1_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.2",
@@ -570,7 +764,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (IBERDROLA, SIEMENS GAMESA)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "11_3-2_cva.pdf",
+            "filePath": "/attachments/cases/11_3-2_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "11_3-2_spinoff.pdf",
+            "filePath": "/attachments/cases/11_3-2_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.3",
@@ -583,7 +791,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier \u2014 partner signature missing" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"]
+        "failedRules": ["rule_1", "rule_2"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "11_3-3_cva.pdf",
+            "filePath": "/attachments/cases/11_3-3_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "11_3-3_spinoff.pdf",
+            "filePath": "/attachments/cases/11_3-3_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   },
@@ -611,7 +833,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (SEAT, FERROVIAL, ALSA)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRules": []
+        "failedRules": [],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "12_3-1_cva.pdf",
+            "filePath": "/attachments/cases/12_3-1_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "12_3-1_spinoff.pdf",
+            "filePath": "/attachments/cases/12_3-1_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.2",
@@ -624,7 +860,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 partner signatures missing" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_6"]
+        "failedRules": ["rule_1", "rule_6"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "12_3-2_cva.pdf",
+            "filePath": "/attachments/cases/12_3-2_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "12_3-2_spinoff.pdf",
+            "filePath": "/attachments/cases/12_3-2_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       },
       {
         "caseNumber": "3.3",
@@ -637,7 +887,21 @@
           { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (INDITEX, MANGO, DECATHLON)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_4", "rule_5"]
+        "failedRules": ["rule_4", "rule_5"],
+        "attachments": [
+          {
+            "label": "CVA of the applier",
+            "fileName": "12_3-3_cva.pdf",
+            "filePath": "/attachments/cases/12_3-3_cva.pdf",
+            "fileType": "application/pdf"
+          },
+          {
+            "label": "Spin-off contract signatures",
+            "fileName": "12_3-3_spinoff.pdf",
+            "filePath": "/attachments/cases/12_3-3_spinoff.pdf",
+            "fileType": "application/pdf"
+          }
+        ]
       }
     ]
   }
