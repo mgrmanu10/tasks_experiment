@@ -39,14 +39,15 @@ async function main() {
         }
       })
 
-      if (dossierData.orderIndex === 1 && caseData.caseNumber === '1.1') {
+      const attachments = Array.isArray(caseData.attachments) ? caseData.attachments : []
+      for (const att of attachments) {
         await prisma.attachment.create({
           data: {
             caseId: dossierCase.id,
-            label: 'Supporting memo scan',
-            fileName: '1-1-supporting-note.pdf',
-            filePath: '/attachments/1-1-supporting-note.pdf',
-            fileType: 'application/pdf'
+            label: att.label,
+            fileName: att.fileName,
+            filePath: att.filePath,
+            fileType: att.fileType
           }
         })
       }
