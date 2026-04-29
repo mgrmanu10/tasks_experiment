@@ -153,7 +153,7 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
       onComplete()
     } catch (error) {
       console.error('Error submitting NASA-TLX:', error)
-      alert('Error al guardar NASA-TLX: ' + (error as Error).message)
+      alert(t.tlxSubmitError + ' ' + (error as Error).message)
       setIsSubmitting(false)
     }
   }
