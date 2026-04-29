@@ -48,8 +48,15 @@ export default function Home() {
           </section>
 
           <aside className="border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-50/80 px-6 sm:px-8 py-8 sm:py-10 flex items-center">
-            <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-              <div className="text-center mb-8">
+            <div className="w-full">
+              <Link
+                href="/warmup"
+                className="block w-full text-center bg-white border-2 border-blue-600 text-blue-700 hover:bg-blue-50 font-medium py-3 px-4 rounded-md mb-4 transition-colors shadow-sm"
+              >
+                {t.homeTutorialButton}
+              </Link>
+              <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div className="text-center mb-8">
                 <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{t.accessPrompt}</h2>
                 <p className="text-sm text-slate-500 mt-2">{t.internalUse}</p>
               </div>
@@ -85,6 +92,7 @@ export default function Home() {
                 >
                   {t.welcomeLeaderboardButton}
                 </Link>
+                </div>
               </div>
             </div>
           </aside>
