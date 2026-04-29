@@ -4,394 +4,179 @@
     "name": "1_E_NI_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "rules": [
-      {
-        "id": "rule_1",
-        "text": "Destination must be outside the home country (International)."
-      },
-      {
-        "id": "rule_2",
-        "text": "Duration must be >= 3 months."
-      },
-      {
-        "id": "rule_3",
-        "text": "Requested budget must be <= 5,000 euros."
-      },
-      {
-        "id": "rule_4",
-        "text": "The memo must justify the use of machinery or archive."
-      },
-      {
-        "id": "rule_5",
-        "text": "Accredited language level must be B2 or higher."
-      }
+      { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days." },
+      { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science." }
     ],
     "cases": [
       {
         "caseNumber": "1.1",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United Kingdom"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "4000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "C1"
-          },
-          {
-            "label": "Memo",
-            "value": "The main goal of this stay is the exhaustive, direct consultation of the national historical archive located in London. After a deep literature review, accessing these original manuscripts is absolutely vital to conclude the final chapter of my thesis on the European Industrial Revolution.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Germany" },
+          { "label": "Start Mobility", "value": "15/05/2026" },
+          { "label": "End Mobility", "value": "30/08/2026" },
+          { "label": "Budget", "value": "4500 EUR" },
+          { "label": "Accredited Language", "value": "German B2" },
+          { "label": "Memo", "value": "After two years of preliminary work with Prof. Schmidt at the Department of Modern History of TU Berlin, this stay will allow me to consult primary archival sources for the final chapter of my thesis on 19th-century European labor movements.", "fullWidth": true }
         ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_3"]
       },
       {
         "caseNumber": "1.2",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United States"
-          },
-          {
-            "label": "Duration",
-            "value": "2 months"
-          },
-          {
-            "label": "Budget",
-            "value": "3000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "My project requires the intensive use of the new electron microscope developed by MIT. This machinery is unique in the world and allows nanoscale resolution that we cannot achieve with current equipment in our department, greatly accelerating results for my publications.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Brazil" },
+          { "label": "Start Mobility", "value": "01/06/2026" },
+          { "label": "End Mobility", "value": "25/06/2026" },
+          { "label": "Budget", "value": "7500 EUR" },
+          { "label": "Accredited Language", "value": "Portuguese B2" },
+          { "label": "Memo", "value": "Thanks to my ongoing collaboration with the AI Lab at USP, I will spend a short visit refining our joint paper on neural network compression for edge devices, a clear computer-science topic central to my thesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2"]
+        "failedRules": ["rule_1", "rule_2"]
       },
       {
         "caseNumber": "1.3",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "France"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "2000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "I request this purely theoretical stay to debate my latest methodological ideas directly with the lead researcher of the French group. Attending their weekly seminars in person will help establish solid international networking, which I consider fundamental for my future postdoctoral career in Europe.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Netherlands" },
+          { "label": "Start Mobility", "value": "10/04/2026" },
+          { "label": "End Mobility", "value": "20/07/2026" },
+          { "label": "Budget", "value": "5800 EUR" },
+          { "label": "Accredited Language", "value": "Dutch B2" },
+          { "label": "Memo", "value": "Following a six-month preparatory exchange with Prof. Janssen's Computer Vision lab at TU Delft, this stay will allow me to run the deep-learning experiments needed to validate the algorithmic core of my thesis on real-time scene understanding.", "fullWidth": true }
         ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_4"]
+        "correctDecision": "APPROVE",
+        "failedRules": []
       }
     ]
   },
-
   {
     "orderIndex": 2,
     "name": "1_D_NI_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "rules": [
-      {
-        "id": "rule_1",
-        "text": "Destination must be outside the home country (International)."
-      },
-      {
-        "id": "rule_2",
-        "text": "Duration must be >= 3 months."
-      },
-      {
-        "id": "rule_3",
-        "text": "Requested budget must be <= 5,000 euros."
-      },
-      {
-        "id": "rule_4",
-        "text": "The memo must justify the use of machinery or archive."
-      },
-      {
-        "id": "rule_5",
-        "text": "Accredited language level must be B2 or higher."
-      }
+      { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days." },
+      { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science." },
+      { "id": "rule_4", "text": "Destination must be in a country inside the European Union (EU)." },
+      { "id": "rule_5", "text": "An accredited language certificate in the main language of the destination is required, with a minimum level of B2." },
+      { "id": "rule_6", "text": "The memo must include the justification for the destination prior to the research." }
     ],
     "cases": [
       {
         "caseNumber": "1.1",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United Kingdom"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "4000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "C1"
-          },
-          {
-            "label": "Memo",
-            "value": "The main goal of this stay is the exhaustive, direct consultation of the national historical archive located in London. After a deep literature review, accessing these original manuscripts is absolutely vital to conclude the final chapter of my thesis on the European Industrial Revolution.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Japan" },
+          { "label": "Start Mobility", "value": "05/05/2026" },
+          { "label": "End Mobility", "value": "15/08/2026" },
+          { "label": "Budget", "value": "7200 EUR" },
+          { "label": "Accredited Language", "value": "Japanese A2" },
+          { "label": "Memo", "value": "I want to conduct research on artificial intelligence in Tokyo. I will work on machine learning algorithms during my stay and produce a paper for submission to an international conference.", "fullWidth": true }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_2", "rule_5", "rule_6"]
+      },
+      {
+        "caseNumber": "1.2",
+        "visibleData": [
+          { "label": "Destination", "value": "France" },
+          { "label": "Start Mobility", "value": "01/06/2026" },
+          { "label": "End Mobility", "value": "30/09/2026" },
+          { "label": "Budget", "value": "5500 EUR" },
+          { "label": "Accredited Language", "value": "French C1" },
+          { "label": "Memo", "value": "I have collaborated for over a year with Dr. Lef\u00e8vre's NLP group at INRIA Paris, who own a unique annotated multilingual corpus that we will use to validate the transformer architecture proposed in chapter 4 of my thesis.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
       },
       {
-        "caseNumber": "1.2",
-        "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United States"
-          },
-          {
-            "label": "Duration",
-            "value": "2 months"
-          },
-          {
-            "label": "Budget",
-            "value": "3000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "My project requires the intensive use of the new electron microscope developed by MIT. This machinery is unique in the world and allows nanoscale resolution that we cannot achieve with current equipment in our department, greatly accelerating results for my publications.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_2"]
-      },
-      {
         "caseNumber": "1.3",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "France"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "2000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "I request this purely theoretical stay to debate my latest methodological ideas directly with the lead researcher of the French group. Attending their weekly seminars in person will help establish solid international networking, which I consider fundamental for my future postdoctoral career in Europe.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "UK" },
+          { "label": "Start Mobility", "value": "10/03/2026" },
+          { "label": "End Mobility", "value": "20/04/2026" },
+          { "label": "Budget", "value": "4000 EUR" },
+          { "label": "Accredited Language", "value": "English Native" },
+          { "label": "Memo", "value": "Building on a six-month online collaboration with the Distributed Systems Group at Imperial College London, this short visit will let me access their proprietary cluster to benchmark the consensus algorithm proposed in my thesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_4"]
+        "failedRules": ["rule_1", "rule_4"]
       }
     ]
   },
-
   {
     "orderIndex": 3,
     "name": "1_E_I_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "rules": [
-      {
-        "id": "rule_1",
-        "text": "Destination must be outside the home country (International)."
-      },
-      {
-        "id": "rule_2",
-        "text": "Duration must be >= 3 months."
-      },
-      {
-        "id": "rule_3",
-        "text": "Requested budget must be <= 5,000 euros."
-      },
-      {
-        "id": "rule_4",
-        "text": "The memo must justify the use of machinery or archive."
-      },
-      {
-        "id": "rule_5",
-        "text": "Accredited language level must be B2 or higher."
-      }
+      { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days." },
+      { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science." }
     ],
     "cases": [
       {
         "caseNumber": "1.1",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United Kingdom"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "4000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "C1"
-          },
-          {
-            "label": "Memo",
-            "value": "The main goal of this stay is the exhaustive, direct consultation of the national historical archive located in London. After a deep literature review, accessing these original manuscripts is absolutely vital to conclude the final chapter of my thesis on the European Industrial Revolution.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "1.2",
-        "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United States"
-          },
-          {
-            "label": "Duration",
-            "value": "2 months"
-          },
-          {
-            "label": "Budget",
-            "value": "3000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "My project requires the intensive use of the new electron microscope developed by MIT. This machinery is unique in the world and allows nanoscale resolution that we cannot achieve with current equipment in our department, greatly accelerating results for my publications.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Italy" },
+          { "label": "Start Mobility", "value": "01/05/2026" },
+          { "label": "End Mobility", "value": "10/08/2026" },
+          { "label": "Budget", "value": "8500 EUR" },
+          { "label": "Accredited Language", "value": "Italian B2" },
+          { "label": "Memo", "value": "After two years collaborating with Prof. Rossi's research group at Politecnico di Milano on graph neural networks, this stay will allow me to finalize the experimental section of my thesis using their specialized GPU cluster.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"]
       },
       {
+        "caseNumber": "1.2",
+        "visibleData": [
+          { "label": "Destination", "value": "Switzerland" },
+          { "label": "Start Mobility", "value": "01/06/2026" },
+          { "label": "End Mobility", "value": "15/09/2026" },
+          { "label": "Budget", "value": "5500 EUR" },
+          { "label": "Accredited Language", "value": "German C1" },
+          { "label": "Memo", "value": "Following an ongoing 18-month collaboration with Prof. M\u00fcller at ETH Zurich, this stay will allow me to integrate my distributed-algorithms prototype with their proprietary testbed, which is unique in Europe and indispensable for chapter 5 of my thesis.", "fullWidth": true }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
         "caseNumber": "1.3",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "France"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "2000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "I request this purely theoretical stay to debate my latest methodological ideas directly with the lead researcher of the French group. Attending their weekly seminars in person will help establish solid international networking, which I consider fundamental for my future postdoctoral career in Europe.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Portugal" },
+          { "label": "Start Mobility", "value": "10/04/2026" },
+          { "label": "End Mobility", "value": "25/07/2026" },
+          { "label": "Budget", "value": "4200 EUR" },
+          { "label": "Accredited Language", "value": "Portuguese B2" },
+          { "label": "Memo", "value": "Through prior collaboration with Prof. Costa at the University of Lisbon's Department of Comparative Literature, I will conduct a comparative bibliographic analysis of 20th-century Portuguese poetry as part of my thesis on lyrical modernism.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_4"]
+        "failedRules": ["rule_3"]
       }
     ]
   },
-
   {
     "orderIndex": 4,
     "name": "1_D_I_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "rules": [
-      {
-        "id": "rule_1",
-        "text": "Destination must be outside the home country (International)."
-      },
-      {
-        "id": "rule_2",
-        "text": "Duration must be >= 3 months."
-      },
-      {
-        "id": "rule_3",
-        "text": "Requested budget must be <= 5,000 euros."
-      },
-      {
-        "id": "rule_4",
-        "text": "The memo must justify the use of machinery or archive."
-      },
-      {
-        "id": "rule_5",
-        "text": "Accredited language level must be B2 or higher."
-      }
+      { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days." },
+      { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science." },
+      { "id": "rule_4", "text": "Destination must be in a country inside the European Union (EU)." },
+      { "id": "rule_5", "text": "An accredited language certificate in the main language of the destination is required, with a minimum level of B2." },
+      { "id": "rule_6", "text": "The memo must include the justification for the destination prior to the research." }
     ],
     "cases": [
       {
         "caseNumber": "1.1",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United Kingdom"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "4000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "C1"
-          },
-          {
-            "label": "Memo",
-            "value": "The main goal of this stay is the exhaustive, direct consultation of the national historical archive located in London. After a deep literature review, accessing these original manuscripts is absolutely vital to conclude the final chapter of my thesis on the European Industrial Revolution.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Belgium" },
+          { "label": "Start Mobility", "value": "01/06/2026" },
+          { "label": "End Mobility", "value": "15/09/2026" },
+          { "label": "Budget", "value": "5500 EUR" },
+          { "label": "Accredited Language", "value": "French B2" },
+          { "label": "Memo", "value": "After a one-year collaboration with the Human-Computer Interaction Lab at KU Leuven, this stay will allow me to run user studies on the gesture-recognition prototype that constitutes the empirical core of my thesis on multimodal interfaces.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -399,368 +184,301 @@
       {
         "caseNumber": "1.2",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "United States"
-          },
-          {
-            "label": "Duration",
-            "value": "2 months"
-          },
-          {
-            "label": "Budget",
-            "value": "3000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "My project requires the intensive use of the new electron microscope developed by MIT. This machinery is unique in the world and allows nanoscale resolution that we cannot achieve with current equipment in our department, greatly accelerating results for my publications.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Australia" },
+          { "label": "Start Mobility", "value": "05/05/2026" },
+          { "label": "End Mobility", "value": "20/08/2026" },
+          { "label": "Budget", "value": "5800 EUR" },
+          { "label": "Accredited Language", "value": "English Native" },
+          { "label": "Memo", "value": "Through prior contact with Prof. Walker at the School of Comparative Literature of the University of Sydney, this stay aims to refine my comparative reading of 19th-century Anglophone novels for the final chapter of my thesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2"]
+        "failedRules": ["rule_3", "rule_4"]
       },
       {
         "caseNumber": "1.3",
         "visibleData": [
-          {
-            "label": "Destination",
-            "value": "France"
-          },
-          {
-            "label": "Duration",
-            "value": "4 months"
-          },
-          {
-            "label": "Budget",
-            "value": "2000 euros"
-          },
-          {
-            "label": "Language",
-            "value": "B2"
-          },
-          {
-            "label": "Memo",
-            "value": "I request this purely theoretical stay to debate my latest methodological ideas directly with the lead researcher of the French group. Attending their weekly seminars in person will help establish solid international networking, which I consider fundamental for my future postdoctoral career in Europe.",
-            "fullWidth": true
-          }
+          { "label": "Destination", "value": "Greece" },
+          { "label": "Start Mobility", "value": "10/03/2026" },
+          { "label": "End Mobility", "value": "28/04/2026" },
+          { "label": "Budget", "value": "5000 EUR" },
+          { "label": "Accredited Language", "value": "Greek B2" },
+          { "label": "Memo", "value": "I plan to spend a few weeks in Athens working on machine-learning models for ancient text analysis. The duration is short but the experiments are limited in scope.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_4"]
+        "failedRules": ["rule_1", "rule_6"]
       }
     ]
   },
-
   {
     "orderIndex": 5,
     "name": "2_E_NI_Substitute Adjunct Professor",
     "description": "Evaluate substitute adjunct professor applications.",
     "rules": [
-      { "id": "rule_1", "text": "Teaching experience >= 50 hours." },
-      { "id": "rule_2", "text": "Availability must be marked as Immediate." },
-      { "id": "rule_3", "text": "The text must mention experience in the same field of study as the open position." }
+      { "id": "rule_1", "text": "Teaching experience \u2265 50 hours." },
+      { "id": "rule_2", "text": "Minimum degree: Ph.D." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University." }
     ],
     "cases": [
       {
-        "caseNumber": "3.1",
+        "caseNumber": "2.1",
         "visibleData": [
-          { "label": "Experience", "value": "120 hours" },
-          { "label": "Degree", "value": "Ph.D." },
+          { "label": "Experience", "value": "35 hours" },
+          { "label": "Degree", "value": "Master's" },
           { "label": "Availability", "value": "Immediate" },
           { "label": "Position", "value": "Statistics" },
-          {
-            "label": "Experience Text",
-            "value": "Over the last three academic years, I have been responsible for teaching several undergraduate courses within the same field of study required by the call. My methodology encourages active participation, and I have always finished my contracts without any incidents or negative reports from students.",
-            "fullWidth": true
-          }
+          { "label": "Experience Text", "value": "I have collaborated as a teaching assistant in two introductory statistics courses, supporting the lead professor with exercise sessions and grading. My methodology emphasizes student participation, and feedback from undergraduates has been consistently positive throughout my brief but intense academic career.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Carlos M\u00e9ndez" },
+          { "label": "Industry experience", "value": "Data Analyst at SEAT (1 year)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_2"]
+      },
+      {
+        "caseNumber": "2.2",
+        "visibleData": [
+          { "label": "Experience", "value": "110 hours" },
+          { "label": "Degree", "value": "Ph.D." },
+          { "label": "Availability", "value": "Immediate" },
+          { "label": "Position", "value": "Sociology" },
+          { "label": "Experience Text", "value": "Across three academic years I have taught undergraduate seminars in contemporary sociology, including a full semester course on social stratification. I led discussion groups, designed assessments and supervised final essays, receiving consistently positive student evaluations and no complaints.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Anna Beretta" },
+          { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
       },
       {
-        "caseNumber": "3.2",
+        "caseNumber": "2.3",
         "visibleData": [
-          { "label": "Experience", "value": "30 hours" },
+          { "label": "Experience", "value": "80 hours" },
           { "label": "Degree", "value": "Master's" },
           { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Sociology" },
-          {
-            "label": "Experience Text",
-            "value": "I had the opportunity to start my teaching career by collaborating in several practical classes focused on the field of study of basic sociology. Although my track record is brief, student interactions were excellent, receiving very constructive feedback demonstrating my enormous motivation for university teaching.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_1"]
-      },
-      {
-        "caseNumber": "3.3",
-        "visibleData": [
-          { "label": "Experience", "value": "200 hours" },
-          { "label": "Degree", "value": "Ph.D." },
-          { "label": "Availability", "value": "1 month" },
           { "label": "Position", "value": "Philosophy" },
-          {
-            "label": "Experience Text",
-            "value": "I possess an extensive and highly consolidated academic background, accumulating vast experience teaching specialized seminars in the field of study of modern ethics. I maintain an absolutely impeccable employment record. I currently need to organize my relocation, so I could safely join the classrooms next month.",
-            "fullWidth": true
-          }
+          { "label": "Experience Text", "value": "I have taught two undergraduate philosophy courses over the last academic year, focusing on ethics and political theory. Classes ran smoothly and student feedback was positive throughout.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2717 Signed by Department Secretary (not Dean)" },
+          { "label": "Industry experience", "value": "R&D Engineer at Bosch (2 years)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
+        "failedRules": ["rule_2", "rule_3"]
       }
     ]
   },
-
   {
     "orderIndex": 6,
     "name": "2_D_NI_Substitute Adjunct Professor",
     "description": "Evaluate substitute adjunct professor applications.",
     "rules": [
-      { "id": "rule_1", "text": "Teaching experience >= 50 hours." },
-      { "id": "rule_2", "text": "Minimum degree: Ph.D. or Master's." },
-      { "id": "rule_3", "text": "Availability must be marked as Immediate." },
-      { "id": "rule_4", "text": "The text must mention experience in the same field of study as the open position." },
-      { "id": "rule_5", "text": "The text MUST NOT mention prior penalties or complaints." }
+      { "id": "rule_1", "text": "Teaching experience \u2265 50 hours." },
+      { "id": "rule_2", "text": "Minimum degree: Ph.D." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University." },
+      { "id": "rule_4", "text": "Availability must be marked as Immediate." },
+      { "id": "rule_5", "text": "The text must mention experience in the same field of study as the open position." },
+      { "id": "rule_6", "text": "The `Industry experience` field must contain either \"No\" or a concrete description (company + role + duration). Vague values such as \"Yes\", \"I have\", \"Some\" are invalid." }
     ],
     "cases": [
       {
-        "caseNumber": "3.1",
+        "caseNumber": "2.1",
         "visibleData": [
-          { "label": "Experience", "value": "120 hours" },
+          { "label": "Experience", "value": "25 hours" },
           { "label": "Degree", "value": "Ph.D." },
           { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Statistics" },
-          {
-            "label": "Experience Text",
-            "value": "Over the last three academic years, I have been responsible for teaching several undergraduate courses within the same field of study required by the call. My methodology encourages active participation, and I have always finished my contracts without any incidents or negative reports from students.",
-            "fullWidth": true
-          }
+          { "label": "Position", "value": "Computer Science" },
+          { "label": "Experience Text", "value": "I taught a few practical sessions in introductory mathematics during my doctoral studies. Although my teaching record is short, I am highly motivated to contribute to the department and bring fresh perspectives.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Roberto Silva" },
+          { "label": "Industry experience", "value": "Yes" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_5", "rule_6"]
+      },
+      {
+        "caseNumber": "2.2",
+        "visibleData": [
+          { "label": "Experience", "value": "90 hours" },
+          { "label": "Degree", "value": "Master's" },
+          { "label": "Availability", "value": "2 months" },
+          { "label": "Position", "value": "History" },
+          { "label": "Experience Text", "value": "Over two academic years I taught seminars on European medieval history at undergraduate level, including a full course on Renaissance political thought. Student feedback has been excellent.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2717 Signed by Vice-Dean Helena Costa" },
+          { "label": "Industry experience", "value": "Consultancy at PwC (1 year)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_2", "rule_3", "rule_4"]
+      },
+      {
+        "caseNumber": "2.3",
+        "visibleData": [
+          { "label": "Experience", "value": "140 hours" },
+          { "label": "Degree", "value": "Ph.D." },
+          { "label": "Availability", "value": "Immediate" },
+          { "label": "Position", "value": "Biology" },
+          { "label": "Experience Text", "value": "Across three academic years I have taught undergraduate biology courses including cellular biology and genetics, supervising laboratory sessions and final projects. Student evaluations have been consistently strong, and I have always finished my contracts without incidents.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Pablo Hern\u00e1ndez" },
+          { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
-      },
-      {
-        "caseNumber": "3.2",
-        "visibleData": [
-          { "label": "Experience", "value": "30 hours" },
-          { "label": "Degree", "value": "Master's" },
-          { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Sociology" },
-          {
-            "label": "Experience Text",
-            "value": "I had the opportunity to start my teaching career by collaborating in several practical classes focused on the field of study of basic sociology. Although my track record is brief, student interactions were excellent, receiving very constructive feedback demonstrating my enormous motivation for university teaching.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_1"]
-      },
-      {
-        "caseNumber": "3.3",
-        "visibleData": [
-          { "label": "Experience", "value": "200 hours" },
-          { "label": "Degree", "value": "Ph.D." },
-          { "label": "Availability", "value": "1 month" },
-          { "label": "Position", "value": "Philosophy" },
-          {
-            "label": "Experience Text",
-            "value": "I possess an extensive and highly consolidated academic background, accumulating vast experience teaching specialized seminars in the field of study of modern ethics. I maintain an absolutely impeccable employment record. I currently need to organize my relocation, so I could safely join the classrooms next month.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
       }
     ]
   },
-
   {
     "orderIndex": 7,
     "name": "2_E_I_Substitute Adjunct Professor",
     "description": "Evaluate substitute adjunct professor applications.",
     "rules": [
-      { "id": "rule_1", "text": "Teaching experience >= 50 hours." },
-      { "id": "rule_2", "text": "Minimum degree: Ph.D. or Master's." },
-      { "id": "rule_3", "text": "Availability must be marked as Immediate." },
-      { "id": "rule_4", "text": "The text must mention experience in the same field of study as the open position." },
-      { "id": "rule_5", "text": "The text MUST NOT mention prior penalties or complaints." }
+      { "id": "rule_1", "text": "Teaching experience \u2265 50 hours." },
+      { "id": "rule_2", "text": "Minimum degree: Ph.D." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University." }
     ],
     "cases": [
       {
-        "caseNumber": "3.1",
+        "caseNumber": "2.1",
         "visibleData": [
-          { "label": "Experience", "value": "120 hours" },
+          { "label": "Experience", "value": "95 hours" },
           { "label": "Degree", "value": "Ph.D." },
           { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Statistics" },
-          {
-            "label": "Experience Text",
-            "value": "Over the last three academic years, I have been responsible for teaching several undergraduate courses within the same field of study required by the call. My methodology encourages active participation, and I have always finished my contracts without any incidents or negative reports from students.",
-            "fullWidth": true
-          }
+          { "label": "Position", "value": "Mathematics" },
+          { "label": "Experience Text", "value": "Over the last two academic years I have taught undergraduate mathematics courses, including linear algebra and discrete mathematics. I designed exercise sessions and final exams, receiving very positive student evaluations and finishing all contracts without incidents.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Luc\u00eda Fern\u00e1ndez" },
+          { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
       },
       {
-        "caseNumber": "3.2",
+        "caseNumber": "2.2",
         "visibleData": [
           { "label": "Experience", "value": "30 hours" },
-          { "label": "Degree", "value": "Master's" },
+          { "label": "Degree", "value": "Ph.D." },
           { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Sociology" },
-          {
-            "label": "Experience Text",
-            "value": "I had the opportunity to start my teaching career by collaborating in several practical classes focused on the field of study of basic sociology. Although my track record is brief, student interactions were excellent, receiving very constructive feedback demonstrating my enormous motivation for university teaching.",
-            "fullWidth": true
-          }
+          { "label": "Position", "value": "Economics" },
+          { "label": "Experience Text", "value": "I assisted in two introductory economics courses during my doctoral studies, leading exercise sessions and grading. Although my hours are limited, I am committed and motivated to grow as a university lecturer.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2717 Signed by Department Head (not Dean)" },
+          { "label": "Industry experience", "value": "Consultancy at Accenture (1.5 years)" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1"]
+        "failedRules": ["rule_1", "rule_3"]
       },
       {
-        "caseNumber": "3.3",
+        "caseNumber": "2.3",
         "visibleData": [
-          { "label": "Experience", "value": "200 hours" },
-          { "label": "Degree", "value": "Ph.D." },
-          { "label": "Availability", "value": "1 month" },
-          { "label": "Position", "value": "Philosophy" },
-          {
-            "label": "Experience Text",
-            "value": "I possess an extensive and highly consolidated academic background, accumulating vast experience teaching specialized seminars in the field of study of modern ethics. I maintain an absolutely impeccable employment record. I currently need to organize my relocation, so I could safely join the classrooms next month.",
-            "fullWidth": true
-          }
+          { "label": "Experience", "value": "75 hours" },
+          { "label": "Degree", "value": "Master's" },
+          { "label": "Availability", "value": "Immediate" },
+          { "label": "Position", "value": "Statistics" },
+          { "label": "Experience Text", "value": "I have taught two undergraduate statistics courses over the last academic year, covering descriptive statistics and probability. Classes ran smoothly and student feedback was positive throughout.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Marta Ribeiro" },
+          { "label": "Industry experience", "value": "No" }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
+        "failedRules": ["rule_2"]
       }
     ]
   },
-
   {
     "orderIndex": 8,
     "name": "2_D_I_Substitute Adjunct Professor",
     "description": "Evaluate substitute adjunct professor applications.",
     "rules": [
-      { "id": "rule_1", "text": "Teaching experience >= 50 hours." },
-      { "id": "rule_2", "text": "Minimum degree: Ph.D. or Master's." },
-      { "id": "rule_3", "text": "Availability must be marked as Immediate." },
-      { "id": "rule_4", "text": "The text must mention experience in the same field of study as the open position." },
-      { "id": "rule_5", "text": "The text MUST NOT mention prior penalties or complaints." }
+      { "id": "rule_1", "text": "Teaching experience \u2265 50 hours." },
+      { "id": "rule_2", "text": "Minimum degree: Ph.D." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University." },
+      { "id": "rule_4", "text": "Availability must be marked as Immediate." },
+      { "id": "rule_5", "text": "The text must mention experience in the same field of study as the open position." },
+      { "id": "rule_6", "text": "The `Industry experience` field must contain either \"No\" or a concrete description (company + role + duration). Vague values such as \"Yes\", \"I have\", \"Some\" are invalid." }
     ],
     "cases": [
       {
-        "caseNumber": "3.1",
+        "caseNumber": "2.1",
+        "visibleData": [
+          { "label": "Experience", "value": "85 hours" },
+          { "label": "Degree", "value": "Ph.D." },
+          { "label": "Availability", "value": "Immediate" },
+          { "label": "Position", "value": "Philosophy" },
+          { "label": "Experience Text", "value": "Across two academic years I have taught undergraduate philosophy seminars, focusing on contemporary ethics and political philosophy. Student feedback has been consistently positive and I have completed every contract without complaints.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2717 Signed by Faculty Coordinator" },
+          { "label": "Industry experience", "value": "I have" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_3", "rule_6"]
+      },
+      {
+        "caseNumber": "2.2",
+        "visibleData": [
+          { "label": "Experience", "value": "40 hours" },
+          { "label": "Degree", "value": "Master's" },
+          { "label": "Availability", "value": "1 month" },
+          { "label": "Position", "value": "Sociology" },
+          { "label": "Experience Text", "value": "I supported two undergraduate sociology courses during my master's, helping with exercise sessions and grading. My academic trajectory is brief but I am highly motivated to continue developing as a lecturer.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Andrea Romano" },
+          { "label": "Industry experience", "value": "Research Analyst at Deloitte (2 years)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_2", "rule_4"]
+      },
+      {
+        "caseNumber": "2.3",
         "visibleData": [
           { "label": "Experience", "value": "120 hours" },
           { "label": "Degree", "value": "Ph.D." },
           { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Statistics" },
-          {
-            "label": "Experience Text",
-            "value": "Over the last three academic years, I have been responsible for teaching several undergraduate courses within the same field of study required by the call. My methodology encourages active participation, and I have always finished my contracts without any incidents or negative reports from students.",
-            "fullWidth": true
-          }
+          { "label": "Position", "value": "Computer Science" },
+          { "label": "Experience Text", "value": "Across three academic years I have taught undergraduate computer science courses including programming fundamentals and data structures, supervising lab sessions and final projects. Student evaluations have been consistently strong, with no complaints.", "fullWidth": true },
+          { "label": "PDF (Dean signature)", "value": "\u2713 Signed by Dean Sof\u00eda Castillo" },
+          { "label": "Industry experience", "value": "Software Engineer at Telef\u00f3nica (3 years)" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
-      },
-      {
-        "caseNumber": "3.2",
-        "visibleData": [
-          { "label": "Experience", "value": "30 hours" },
-          { "label": "Degree", "value": "Master's" },
-          { "label": "Availability", "value": "Immediate" },
-          { "label": "Position", "value": "Sociology" },
-          {
-            "label": "Experience Text",
-            "value": "I had the opportunity to start my teaching career by collaborating in several practical classes focused on the field of study of basic sociology. Although my track record is brief, student interactions were excellent, receiving very constructive feedback demonstrating my enormous motivation for university teaching.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_1"]
-      },
-      {
-        "caseNumber": "3.3",
-        "visibleData": [
-          { "label": "Experience", "value": "200 hours" },
-          { "label": "Degree", "value": "Ph.D." },
-          { "label": "Availability", "value": "1 month" },
-          { "label": "Position", "value": "Philosophy" },
-          {
-            "label": "Experience Text",
-            "value": "I possess an extensive and highly consolidated academic background, accumulating vast experience teaching specialized seminars in the field of study of modern ethics. I maintain an absolutely impeccable employment record. I currently need to organize my relocation, so I could safely join the classrooms next month.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
       }
     ]
   },
-
   {
     "orderIndex": 9,
     "name": "3_E_NI_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "rules": [
-      { "id": "rule_1", "text": "TRL (Technology Readiness Level) >= 5." },
+      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document." },
       { "id": "rule_2", "text": "Minimum 2 industrial partners involved." },
-      { "id": "rule_3", "text": "Initial capital >= 10,000 euros." },
-      { "id": "rule_4", "text": "The plan must identify an external niche market (non-academic)." },
-      { "id": "rule_5", "text": "Must mention a patent (registered or pending)." }
+      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros." }
     ],
     "cases": [
       {
-        "caseNumber": "4.1",
+        "caseNumber": "3.1",
         "visibleData": [
-          { "label": "TRL", "value": "6" },
+          { "label": "Partners", "value": "1" },
+          { "label": "Capital", "value": "25,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European precision agriculture sector, providing IoT-based irrigation systems to private mid-sized farms. Pilot tests with two cooperatives in Andalusia have validated 30% water savings. Clear non-academic niche identified.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Spain" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Ana Vidal, 7 publications, 1 patent" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 partner signature missing" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_2"]
+      },
+      {
+        "caseNumber": "3.2",
+        "visibleData": [
           { "label": "Partners", "value": "3" },
-          { "label": "Capital", "value": "15,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "Our multidisciplinary team already has a solid registered patent nationwide to protect the device's intellectual property. After a feasibility study, we confirmed that our true niche market lies in modernizing the private agricultural sector, moving completely away from commercialization in purely academic environments.",
-            "fullWidth": true
-          }
+          { "label": "Capital", "value": "18,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off commercializes a novel battery-monitoring sensor for the European e-mobility aftermarket. Three industrial partners (BOSCH, GESTAMP, ACCIONA) co-developed the prototype. Niche identified: independent fleet maintenance providers, currently underserved.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Germany" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Pedro Mar\u00edn, 10 publications, 2 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (BOSCH, GESTAMP, ACCIONA)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRule": null
+        "failedRules": []
       },
       {
-        "caseNumber": "4.2",
+        "caseNumber": "3.3",
         "visibleData": [
-          { "label": "TRL", "value": "3" },
           { "label": "Partners", "value": "2" },
-          { "label": "Capital", "value": "12,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "We are drafting the necessary technical documents to file a pending patent with the competent authorities. The developed technology has enormous potential, and we envision a very clear, highly profitable niche market operating as direct suppliers for the extensive network of public hospitals and regional health centers.",
-            "fullWidth": true
-          }
+          { "label": "Capital", "value": "7,500 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off offers data-anonymization software to the European fintech sector. Two industrial partners (BBVA, MAPFRE) participate. Niche: small banks needing GDPR-compliant pipelines.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Italy" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Clara Sanz, 5 publications, 1 patent" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (BBVA, MAPFRE)" }
         ],
         "correctDecision": "REJECT",
-        "failedRule": "rule_1"
-      },
-      {
-        "caseNumber": "4.3",
-        "visibleData": [
-          { "label": "TRL", "value": "7" },
-          { "label": "Partners", "value": "4" },
-          { "label": "Capital", "value": "20,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "We have the great competitive advantage of holding an active patent that shields our data analytics software innovation. Since our algorithm is highly specialized in automated literature reviews, our main revenue stream will involve licensing the tool exclusively to other universities and public scientific research institutes.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRule": "rule_4"
+        "failedRules": ["rule_3"]
       }
     ]
   },
@@ -769,57 +487,157 @@
     "name": "3_D_NI_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "rules": [
-      { "id": "rule_1", "text": "TRL (Technology Readiness Level) >= 5." },
+      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document." },
       { "id": "rule_2", "text": "Minimum 2 industrial partners involved." },
-      { "id": "rule_3", "text": "Initial capital >= 10,000 euros." },
-      { "id": "rule_4", "text": "The plan must identify an external niche market (non-academic)." },
-      { "id": "rule_5", "text": "Must mention a patent (registered or pending)." }
+      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros." },
+      { "id": "rule_4", "text": "The CVA of the applier must be present in the dossier." },
+      { "id": "rule_5", "text": "Tax domicile must be in the European Union or Switzerland." },
+      { "id": "rule_6", "text": "The plan must clearly identify a niche market." }
     ],
     "cases": [
       {
-        "caseNumber": "4.1",
+        "caseNumber": "3.1",
         "visibleData": [
-          { "label": "TRL", "value": "6" },
+          { "label": "Partners", "value": "1" },
+          { "label": "Capital", "value": "14,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European logistics-monitoring niche, supplying real-time analytics dashboards to mid-sized freight operators currently underserved by enterprise software vendors.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "UK" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Marta Ruiz, 8 publications, 2 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 no partner signatures yet" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_2", "rule_5"]
+      },
+      {
+        "caseNumber": "3.2",
+        "visibleData": [
           { "label": "Partners", "value": "3" },
-          { "label": "Capital", "value": "15,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "Our multidisciplinary team already has a solid registered patent nationwide to protect the device's intellectual property. After a feasibility study, we confirmed that our true niche market lies in modernizing the private agricultural sector, moving completely away from commercialization in purely academic environments.",
-            "fullWidth": true
-          }
+          { "label": "Capital", "value": "6,000 EUR" },
+          { "label": "Business Plan", "value": "We have a great team and innovative technology. The product will surely find its market once we start commercial activities. Many sectors could benefit from our work.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Spain" },
+          { "label": "PDF (CVA Applier)", "value": "\u2717 Document not provided" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (TELEF\u00d3NICA, INDRA, ACCIONA)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_3", "rule_4", "rule_6"]
+      },
+      {
+        "caseNumber": "3.3",
+        "visibleData": [
+          { "label": "Partners", "value": "2" },
+          { "label": "Capital", "value": "30,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European medical-imaging niche, offering an AI-based diagnostic-assistance tool for private regional clinics, currently dependent on slow centralized labs. Two industrial partners (PHILIPS, ROCHE) co-developed the algorithm.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Germany" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Javier N\u00fa\u00f1ez, 15 publications, 4 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (PHILIPS, ROCHE)" }
         ],
         "correctDecision": "APPROVE",
-        "failedRule": null
+        "failedRules": []
+      }
+    ]
+  },
+  {
+    "orderIndex": 11,
+    "name": "3_E_I_Technology Transfer (Spin-off)",
+    "description": "Review technology transfer and spin-off proposals.",
+    "rules": [
+      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document." },
+      { "id": "rule_2", "text": "Minimum 2 industrial partners involved." },
+      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros." }
+    ],
+    "cases": [
+      {
+        "caseNumber": "3.1",
+        "visibleData": [
+          { "label": "Partners", "value": "1" },
+          { "label": "Capital", "value": "8,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European indoor-farming niche, offering automated nutrient-control systems to vertical-farm operators. The technology has been validated with one industrial partner (SYNGENTA).", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "France" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Mario Vega, 6 publications" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 1 partner (SYNGENTA)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_2", "rule_3"]
       },
       {
-        "caseNumber": "4.2",
+        "caseNumber": "3.2",
         "visibleData": [
-          { "label": "TRL", "value": "3" },
           { "label": "Partners", "value": "2" },
-          { "label": "Capital", "value": "12,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "We are drafting the necessary technical documents to file a pending patent with the competent authorities. The developed technology has enormous potential, and we envision a very clear, highly profitable niche market operating as direct suppliers for the extensive network of public hospitals and regional health centers.",
-            "fullWidth": true
-          }
+          { "label": "Capital", "value": "22,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European wind-energy aftermarket, providing predictive-maintenance software to private operators of mid-sized wind farms. Two industrial partners (IBERDROLA, SIEMENS GAMESA) validated the prototype.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Netherlands" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Eva Lillo, 12 publications, 3 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 2 partners (IBERDROLA, SIEMENS GAMESA)" }
         ],
-        "correctDecision": "REJECT",
-        "failedRule": "rule_1"
+        "correctDecision": "APPROVE",
+        "failedRules": []
       },
       {
-        "caseNumber": "4.3",
+        "caseNumber": "3.3",
         "visibleData": [
-          { "label": "TRL", "value": "7" },
-          { "label": "Partners", "value": "4" },
-          { "label": "Capital", "value": "20,000 euros" },
-          {
-            "label": "Business Plan",
-            "value": "We have the great competitive advantage of holding an active patent that shields our data analytics software innovation. Since our algorithm is highly specialized in automated literature reviews, our main revenue stream will involve licensing the tool exclusively to other universities and public scientific research institutes.",
-            "fullWidth": true
-          }
+          { "label": "Partners", "value": "1" },
+          { "label": "Capital", "value": "35,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European smart-port niche, integrating IoT sensors and analytics for port authorities and logistics operators. The technology has been validated with one industrial partner (DHL).", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Portugal" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Hugo Ferrer, 8 publications, 2 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier \u2014 partner signature missing" }
         ],
         "correctDecision": "REJECT",
-        "failedRule": "rule_4"
+        "failedRules": ["rule_1", "rule_2"]
+      }
+    ]
+  },
+  {
+    "orderIndex": 12,
+    "name": "3_D_I_Technology Transfer (Spin-off)",
+    "description": "Review technology transfer and spin-off proposals.",
+    "rules": [
+      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document." },
+      { "id": "rule_2", "text": "Minimum 2 industrial partners involved." },
+      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros." },
+      { "id": "rule_4", "text": "The CVA of the applier must be present in the dossier." },
+      { "id": "rule_5", "text": "Tax domicile must be in the European Union or Switzerland." },
+      { "id": "rule_6", "text": "The plan must clearly identify a niche market." }
+    ],
+    "cases": [
+      {
+        "caseNumber": "3.1",
+        "visibleData": [
+          { "label": "Partners", "value": "3" },
+          { "label": "Capital", "value": "25,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European urban-mobility niche, providing fleet-optimization software to private car-sharing operators currently relying on outdated routing tools. Three industrial partners (SEAT, FERROVIAL, ALSA) participate.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Spain" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Sof\u00eda Cabrera, 11 publications, 3 patents" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (SEAT, FERROVIAL, ALSA)" }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "3.2",
+        "visibleData": [
+          { "label": "Partners", "value": "2" },
+          { "label": "Capital", "value": "16,000 EUR" },
+          { "label": "Business Plan", "value": "Our team has developed an innovative platform with strong technical merits. We expect significant commercial traction across various sectors once we secure the necessary funding to scale operations.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Switzerland" },
+          { "label": "PDF (CVA Applier)", "value": "\u2713 CVA - Dr. Andr\u00e9s P\u00e9rez, 6 publications, 1 patent" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2717 Signed by applier only \u2014 partner signatures missing" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_1", "rule_6"]
+      },
+      {
+        "caseNumber": "3.3",
+        "visibleData": [
+          { "label": "Partners", "value": "3" },
+          { "label": "Capital", "value": "25,000 EUR" },
+          { "label": "Business Plan", "value": "Our spin-off targets the European recycled-textiles niche, supplying traceability software to mid-sized fashion brands seeking to verify supply-chain claims. Three industrial partners (INDITEX, MANGO, DECATHLON) co-developed the platform.", "fullWidth": true },
+          { "label": "Tax Domicile", "value": "Cayman Islands" },
+          { "label": "PDF (CVA Applier)", "value": "\u2717 Document not provided" },
+          { "label": "PDF (Spin-off signatures)", "value": "\u2713 Signed by applier + 3 partners (INDITEX, MANGO, DECATHLON)" }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": ["rule_4", "rule_5"]
       }
     ]
   }
