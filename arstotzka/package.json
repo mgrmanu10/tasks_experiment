@@ -10,7 +10,7 @@
     "test": "node --test --test-reporter=spec src",
     "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts",
     "generate:pdfs": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts",
-    "db:reset": "npm run generate:pdfs && npx prisma migrate reset --force"
+    "db:reset": "npm run generate:pdfs && npx prisma db push --force-reset --accept-data-loss && npx prisma db seed"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed/seed.ts"
