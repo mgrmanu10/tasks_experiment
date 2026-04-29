@@ -219,6 +219,8 @@ model EndQuestionnaire {
   internalControl27 String
   internalControl28 String
 
+  internalControlScore Int
+
   comments String?
 
   createdAt DateTime @default(now())
