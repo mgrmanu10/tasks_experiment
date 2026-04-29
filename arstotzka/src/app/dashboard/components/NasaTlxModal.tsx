@@ -106,34 +106,42 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
     
     const overallWorkloadScore = totalScore / 15
 
-    // 4. Enviar al Backend
-    const response = await submitNasaTlx({
-      taskId,
-      taskType,
-      taskName,
-      ratings,
-      weights,
-      overallScore: overallWorkloadScore
-    })
+    try {
+      // 4. Enviar al Backend
+      console.log('Submitting NASA-TLX with taskId:', taskId)
+      const response = await submitNasaTlx({
+        taskId,
+        taskType,
+        taskName,
+        ratings,
+        weights,
+        overallScore: overallWorkloadScore
+      })
+      console.log('NASA-TLX submission response:', response)
 
-    // 5. Descargar CSV localmente (como fallback o respaldo principal)
-    if (response?.csvContent && response?.fileName) {
-      try {
-        const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.setAttribute('href', url)
-        link.setAttribute('download', response.fileName)
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-      } catch (err) {
-        console.error('Error downloading CSV:', err)
+      // 5. Descargar CSV localmente (como fallback o respaldo principal)
+      if (response?.csvContent && response?.fileName) {
+        try {
+          const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
+          const url = URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.setAttribute('href', url)
+          link.setAttribute('download', response.fileName)
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+        } catch (err) {
+          console.error('Error downloading CSV:', err)
+        }
       }
-    }
 
-    setIsSubmitting(false)
-    onComplete()
+      setIsSubmitting(false)
+      onComplete()
+    } catch (error) {
+      console.error('Error submitting NASA-TLX:', error)
+      alert('Error al guardar NASA-TLX: ' + (error as Error).message)
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -177,7 +185,11 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
                       max="10" 
                       step="1"
                       value={ratings[dim.id]} 
-                      onChange={(e) => handleRatingChange(dim.id, parseInt(e.target.value))}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value)
+                        const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(10, Math.round(raw))) : 5
+                        handleRatingChange(dim.id, clamped)
+                      }}
                       className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                     />
                     <span className="text-xs font-medium text-slate-400 uppercase">{t.tlxHigh}</span>
