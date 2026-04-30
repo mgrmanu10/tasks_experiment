@@ -493,6 +493,19 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         <div className="bg-slate-50 border-t border-slate-200 p-4 text-center text-sm font-medium text-slate-500 italic">
           {t.dashboardAwaiting}
         </div>
+        {stampDecision && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+            <div className={`animate-stamp-slam border-4 border-dashed px-8 py-4 ${
+              stampDecision === 'APPROVE'
+                ? 'border-green-600 text-green-700 bg-green-50/80'
+                : 'border-red-700 text-red-800 bg-red-50/80'
+            }`}>
+              <span className="text-4xl font-black uppercase tracking-wider" style={{ fontFamily: "'Courier New', Courier, monospace" }}>
+                {stampDecision === 'APPROVE' ? 'APPROVED' : 'REJECTED'}
+              </span>
+            </div>
+          </div>
+        )}
       </section>
 
       <aside className="h-full flex flex-col gap-6">
