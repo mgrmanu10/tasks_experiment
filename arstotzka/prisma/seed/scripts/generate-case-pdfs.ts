@@ -12,7 +12,7 @@ const OUTPUT_DIR = path.join(__dirname, '..', '..', '..', 'public', 'attachments
 
 const LABELS = {
   en: {
-    dean: {
+    full_professor: {
       title: 'Teaching Experience Certificate',
       subtitle: 'University of Arstotzka — Faculty Accreditation Office',
       certifies: 'This is to certify that',
@@ -51,7 +51,7 @@ const LABELS = {
     },
   },
   es: {
-    dean: {
+    full_professor: {
       title: 'Certificado de Experiencia Docente',
       subtitle: 'Universidad de Arstotzka — Oficina de Acreditación del Profesorado',
       certifies: 'Se certifica que',
@@ -118,33 +118,33 @@ function generateDeanPdf (dossier: DossierData, c: CaseData, outFile: string) {
   const doc = new PDFDocument({ size: 'A4', margin: 60 })
   doc.pipe(fs.createWriteStream(outFile))
 
-  const signatureLine = getValue(c.visibleData, 'PDF (Dean signature)')
+  const signatureLine = getValue(c.visibleData, 'PDF (Full Professor signature)')
   // Parse signer name out of the descriptor: "✓ Signed by Dean X" or "✗ Signed by Y (not Dean)"
   const signerMatch = signatureLine.match(/Signed by ([^(]+?)(?:\s*\(.*\))?$/)
   const signerName = signerMatch ? signerMatch[1].trim() : 'Unknown'
 
   doc.fontSize(16).text('UNIVERSITY OF ARSTOTZKA', { align: 'center' })
-  doc.fontSize(10).text(L.dean.subtitle, { align: 'center' })
+  doc.fontSize(10).text(L.full_professor.subtitle, { align: 'center' })
   doc.moveDown(2)
 
-  doc.fontSize(12).text(L.dean.title.toUpperCase(), { align: 'center', underline: true })
+  doc.fontSize(12).text(L.full_professor.title.toUpperCase(), { align: 'center', underline: true })
   doc.moveDown(2)
 
   doc.fontSize(11)
-  doc.text(`${L.dean.position}: ${getValue(c.visibleData, 'Position')}`)
-  doc.text(`${L.dean.hoursOf}: ${getValue(c.visibleData, 'Experience')}`)
-  doc.text(`${L.dean.degree}: ${getValue(c.visibleData, 'Degree')}`)
-  doc.text(`${L.dean.availability}: ${getValue(c.visibleData, 'Availability')}`)
+  doc.text(`${L.full_professor.position}: ${getValue(c.visibleData, 'Position')}`)
+  doc.text(`${L.full_professor.hoursOf}: ${getValue(c.visibleData, 'Experience')}`)
+  doc.text(`${L.full_professor.degree}: ${getValue(c.visibleData, 'Degree')}`)
+  doc.text(`${L.full_professor.availability}: ${getValue(c.visibleData, 'Availability')}`)
   doc.moveDown(2)
 
-  doc.text(`${L.dean.certifies} ${signerName} ${L.dean.hasCompleted} ${getValue(c.visibleData, 'Experience')} ${L.dean.hoursOf}.`)
+  doc.text(`${L.full_professor.certifies}  ${L.full_professor.hasCompleted} ${getValue(c.visibleData, 'Experience')} ${L.full_professor.hoursOf}.`)
   doc.moveDown(4)
 
   doc.text('_______________________________________')
-  doc.text(`${L.dean.signedBy}: ${signerName}`)
+  doc.text(`${L.full_professor.signedBy}: ${signerName}`)
   doc.moveDown(0.5)
   doc.fontSize(9).fillColor('gray')
-  doc.text(`${L.dean.date}: ${new Date().toISOString().slice(0, 10)}`)
+  doc.text(`${L.full_professor.date}: ${new Date().toISOString().slice(0, 10)}`)
 
   doc.end()
 }
@@ -219,7 +219,7 @@ function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string)
   doc.moveDown(1)
 
   doc.fontSize(11).text(`${L.spinoff.applier}:`)
-  doc.text('  Dr. Applier Name - _________________________ [electronically signed and verified]')
+  doc.text('  Dr. Applier Name - [electronically signed and verified]')
   doc.moveDown(1)
 
   doc.text(`${L.spinoff.partners}:`)
@@ -227,7 +227,7 @@ function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string)
     doc.fillColor('red').text(`  ${L.spinoff.noPartners}`).fillColor('black')
   } else {
     for (const p of partners) {
-      doc.text(`  ${p} - _________________________ [electronically signed and verified]`)
+      doc.text(`  ${p} - [electronically signed and verified]`)
     }
   }
 
@@ -252,7 +252,7 @@ async function main () {
       if (!c.attachments) continue
       for (const att of c.attachments) {
         const out = path.join(OUTPUT_DIR, att.fileName)
-        if (att.fileName.endsWith('_dean.pdf')) {
+        if (att.fileName.endsWith('_full_professor.pdf')) {
           generateDeanPdf(d, c, out)
         } else if (att.fileName.endsWith('_cva.pdf')) {
           generateCvaPdf(d, c, out)

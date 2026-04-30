@@ -7,7 +7,7 @@
     "rules": [
       { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days.", "text_es": "La duración debe ser \u2265 90 y \u2264 180 días naturales." },
       { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR.", "text_es": "El presupuesto solicitado debe ser \u2264 6000 EUR." },
-      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema del memorando debe estar relacionado con la Informática." }
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema de la memoria debe estar relacionado con la Informática." }
     ],
     "cases": [
       {
@@ -18,7 +18,7 @@
           { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "30/08/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "4500 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "German B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "After two years of preliminary work with Prof. Schmidt at the Department of Modern History of TU Berlin, this stay will allow me to consult primary archival sources for the final chapter of my thesis on 19th-century European labor movements.", "value_es": "Tras dos años de trabajo preliminar con el Prof. Schmidt en el Departamento de Historia Moderna de la TU Berlín, esta estancia me permitirá consultar fuentes archivísticas primarias para el capítulo final de mi tesis sobre los movimientos obreros europeos del siglo XIX.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "After two years of preliminary work with Prof. Schmidt at the Department of Modern History of TU Berlin, this stay will allow me to consult primary archival sources for the final chapter of my thesis on 19th-century European labor movements.", "value_es": "Tras dos años de trabajo preliminar con el Prof. Schmidt en el Departamento de Historia Moderna de la TU Berlín, esta estancia me permitirá consultar fuentes archivísticas primarias para el capítulo final de mi tesis sobre los movimientos obreros europeos del siglo XIX.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3"]
@@ -28,10 +28,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Brazil" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/06/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/08/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "7500 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Portuguese B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Thanks to my ongoing collaboration with the AI Lab at USP, I will spend a short visit refining our joint paper on neural network compression for edge devices, a clear computer-science topic central to my thesis.", "value_es": "Gracias a mi colaboración continuada con el AI Lab de la USP, realizaré una visita breve para perfeccionar nuestro artículo conjunto sobre compresión de redes neuronales para dispositivos periféricos, un tema de Informática claramente central en mi tesis.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "Thanks to my ongoing collaboration with the AI Lab at USP, I will spend a short visit refining our joint paper on neural network compression for edge devices, a clear computer-science topic central to my thesis.", "value_es": "Gracias a mi colaboración continuada con el AI Lab de la USP, realizaré una visita breve para perfeccionar nuestro artículo conjunto sobre compresión de redes neuronales para dispositivos periféricos, un tema de Informática claramente central en mi tesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"]
@@ -41,10 +41,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Netherlands" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/04/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/07/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "30/07/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "5800 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Dutch B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Following a six-month preparatory exchange with Prof. Janssen's Computer Vision lab at TU Delft, this stay will allow me to run the deep-learning experiments needed to validate the algorithmic core of my thesis on real-time scene understanding.", "value_es": "Tras un intercambio preparatorio de seis meses con el laboratorio de Visión por Computador del Prof. Janssen en la TU Delft, esta estancia me permitirá llevar a cabo los experimentos de aprendizaje profundo necesarios para validar el núcleo algorítmico de mi tesis sobre comprensión de escenas en tiempo real.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "Following a six-month preparatory exchange with Prof. Janssen's Computer Vision lab at TU Delft, this stay will allow me to run the deep-learning experiments needed to validate the algorithmic core of my thesis on real-time scene understanding.", "value_es": "Tras un intercambio preparatorio de seis meses con el laboratorio de Visión por Computador del Prof. Janssen en la TU Delft, esta estancia me permitirá llevar a cabo los experimentos de aprendizaje profundo necesarios para validar el núcleo algorítmico de mi tesis sobre comprensión de escenas en tiempo real.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -59,10 +59,10 @@
     "rules": [
       { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days.", "text_es": "La duración debe ser \u2265 90 y \u2264 180 días naturales." },
       { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR.", "text_es": "El presupuesto solicitado debe ser \u2264 6000 EUR." },
-      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema del memorando debe estar relacionado con la Informática." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema de la memoria debe estar relacionado con la Informática." },
       { "id": "rule_4", "text": "Destination must be in a country inside the European Union (EU).", "text_es": "El destino debe ser un país perteneciente a la Unión Europea (UE)." },
       { "id": "rule_5", "text": "An accredited language certificate in the main language of the destination is required, with a minimum level of B2.", "text_es": "Se requiere un certificado de idioma acreditado en la lengua principal del destino, con un nivel mínimo de B2." },
-      { "id": "rule_6", "text": "The memo must include the justification for the destination prior to the research.", "text_es": "El memorando debe incluir la justificación del destino previa a la investigación." }
+      { "id": "rule_6", "text": "The memo must include the justification for the destination in the research of the Ph.D. student.", "text_es": "La memoria debe incluir la justificación del destino en la investigación del doctorando." }
     ],
     "cases": [
       {
@@ -70,23 +70,23 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Japan" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "05/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "15/08/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "7200 EUR" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "11/08/2026" },
+          { "label": "Budget", "label_es": "Presupuesto", "value": "1000000 JPY" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Japanese A2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "I want to conduct research on artificial intelligence in Tokyo. I will work on machine learning algorithms during my stay and produce a paper for submission to an international conference.", "value_es": "Quiero realizar investigación sobre inteligencia artificial en Tokio. Trabajaré en algoritmos de aprendizaje automático durante mi estancia y produciré un artículo para presentarlo en una conferencia internacional.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "I want to conduct research on artificial intelligence in Tokyo. I will work on machine learning algorithms during my stay and produce a paper for submission to an international conference.", "value_es": "Quiero realizar investigación sobre inteligencia artificial en Tokio. Trabajaré en algoritmos de aprendizaje automático durante mi estancia y produciré un artículo para presentarlo en una conferencia internacional.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_5", "rule_6"]
+        "failedRules": ["rule_2", "rule_4", "rule_5", "rule_6"]
       },
       {
         "caseNumber": "1_D_NI_1.2",
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "France" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "30/09/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "04/09/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French C1" },
-          { "label": "Memo", "label_es": "Memorando", "value": "I have collaborated for over a year with Dr. Lef\u00e8vre's NLP group at INRIA Paris, who own a unique annotated multilingual corpus that we will use to validate the transformer architecture proposed in chapter 4 of my thesis.", "value_es": "Llevo más de un año colaborando con el grupo de PLN del Dr. Lefèvre en el INRIA París, que posee un corpus multilingüe anotado único que utilizaremos para validar la arquitectura transformer propuesta en el capítulo 4 de mi tesis.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "I have collaborated for over a year with Dr. Lef\u00e8vre's NLP group at INRIA Paris, who own a unique annotated multilingual corpus that we will use to validate the transformer architecture for Machine Learning and AI proposed in chapter 4 of my thesis.", "value_es": "Llevo más de un año colaborando con el grupo de PLN del Dr. Lefèvre en el INRIA París, que posee un corpus multilingüe anotado único que utilizaremos para validar la arquitectura transformerde Machine Learning e IA propuesta en el capítulo 4 de mi tesis.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -94,15 +94,15 @@
       {
         "caseNumber": "1_D_NI_1.3",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "UK" },
+          { "label": "Destination", "label_es": "Destino", "value": "Great Britain" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/03/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/04/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "4000 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English Native" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Building on a six-month online collaboration with the Distributed Systems Group at Imperial College London, this short visit will let me access their proprietary cluster to benchmark the consensus algorithm proposed in my thesis.", "value_es": "A partir de una colaboración online de seis meses con el Grupo de Sistemas Distribuidos del Imperial College London, esta breve visita me permitirá acceder a su clúster propietario para evaluar el rendimiento del algoritmo de consenso propuesto en mi tesis.", "fullWidth": true }
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/07/2026" },
+          { "label": "Budget", "label_es": "Presupuesto", "value": "6000 GBP" },
+          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English C2" },
+          { "label": "Memo", "label_es": "Memoria", "value": "Building on a six-month online collaboration with the Distributed Computer Science Systems Group at Imperial College London, this short visit will let me access their proprietary cluster to benchmark the consensus algorithm proposed in my thesis.", "value_es": "A partir de una colaboración online de seis meses con el Grupo de Sistemas Informáticos Distribuidos del Imperial College London, esta breve visita me permitirá acceder a su clúster propietario para evaluar el rendimiento del algoritmo de consenso propuesto en mi tesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_4"]
+        "failedRules": [ "rule_2", "rule_4" ]
       }
     ]
   },
@@ -114,7 +114,7 @@
     "rules": [
       { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days.", "text_es": "La duración debe ser \u2265 90 y \u2264 180 días naturales." },
       { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR.", "text_es": "El presupuesto solicitado debe ser \u2264 6000 EUR." },
-      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema del memorando debe estar relacionado con la Informática." }
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema de la memoria debe estar relacionado con la Informática." }
     ],
     "cases": [
       {
@@ -122,10 +122,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Italy" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "10/08/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/11/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "8500 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Italian B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "After two years collaborating with Prof. Rossi's research group at Politecnico di Milano on graph neural networks, this stay will allow me to finalize the experimental section of my thesis using their specialized GPU cluster.", "value_es": "Tras dos años de colaboración con el grupo de investigación del Prof. Rossi en el Politecnico di Milano sobre redes neuronales en grafos, esta estancia me permitirá finalizar la sección experimental de mi tesis utilizando su clúster GPU especializado.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "After two years collaborating with Prof. Rossi's research group at Politecnico di Milano on graph neural networks, this stay will allow me to finalize the experimental section of my thesis using their specialized GPU cluster.", "value_es": "Tras dos años de colaboración con el grupo de investigación del Prof. Rossi en el Politecnico di Milano sobre redes neuronales en grafos, esta estancia me permitirá finalizar la sección experimental de mi tesis utilizando su clúster GPU especializado.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"]
@@ -136,9 +136,9 @@
           { "label": "Destination", "label_es": "Destino", "value": "Switzerland" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
           { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "15/09/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "German C1" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Following an ongoing 18-month collaboration with Prof. M\u00fcller at ETH Zurich, this stay will allow me to integrate my distributed-algorithms prototype with their proprietary testbed, which is unique in Europe and indispensable for chapter 5 of my thesis.", "value_es": "Tras una colaboración continuada de 18 meses con el Prof. Müller en la ETH Zúrich, esta estancia me permitirá integrar mi prototipo de algoritmos distribuidos con su banco de pruebas propietario, único en Europa e imprescindible para el capítulo 5 de mi tesis.", "fullWidth": true }
+          { "label": "Budget", "label_es": "Presupuesto", "value": "5000 CHF" },
+          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "German C1, Italian B2, French B2" },
+          { "label": "Memo", "label_es": "Memoria", "value": "Following an ongoing 18-month collaboration with Prof. M\u00fcller at ETH Zurich, this stay will allow me to integrate my distributed-algorithms software prototype with their proprietary testbed, which is unique in Europe and indispensable for chapter 5 of my thesis.", "value_es": "Tras una colaboración continuada de 18 meses con el Prof. Müller en la ETH Zúrich, esta estancia me permitirá integrar mi prototipo de algoritmos software distribuidos con su banco de pruebas propietario, único en Europa e imprescindible para el capítulo 5 de mi tesis.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -148,10 +148,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Portugal" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/04/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/07/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/08/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "4200 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Portuguese B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Through prior collaboration with Prof. Costa at the University of Lisbon's Department of Comparative Literature, I will conduct a comparative bibliographic analysis of 20th-century Portuguese poetry as part of my thesis on lyrical modernism.", "value_es": "A través de una colaboración previa con la Prof. Costa en el Departamento de Literatura Comparada de la Universidad de Lisboa, realizaré un análisis bibliográfico comparado de la poesía portuguesa del siglo XX como parte de mi tesis sobre el modernismo lírico.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "Through prior collaboration with Prof. Costa at the University of Lisbon's Department of Comparative Literature, I will conduct a comparative bibliographic analysis of 20th-century Portuguese poetry as part of my thesis on lyrical modernism.", "value_es": "A través de una colaboración previa con la Prof. Costa en el Departamento de Literatura Comparada de la Universidad de Lisboa, realizaré un análisis bibliográfico comparado de la poesía portuguesa del siglo XX como parte de mi tesis sobre el modernismo lírico.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3"]
@@ -166,10 +166,10 @@
     "rules": [
       { "id": "rule_1", "text": "Duration must be \u2265 90 and \u2264 180 natural days.", "text_es": "La duración debe ser \u2265 90 y \u2264 180 días naturales." },
       { "id": "rule_2", "text": "Requested budget must be \u2264 6000 EUR.", "text_es": "El presupuesto solicitado debe ser \u2264 6000 EUR." },
-      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema del memorando debe estar relacionado con la Informática." },
+      { "id": "rule_3", "text": "The Memo topic must be related to Computer Science.", "text_es": "El tema de la memoria debe estar relacionado con la Informática." },
       { "id": "rule_4", "text": "Destination must be in a country inside the European Union (EU).", "text_es": "El destino debe ser un país perteneciente a la Unión Europea (UE)." },
       { "id": "rule_5", "text": "An accredited language certificate in the main language of the destination is required, with a minimum level of B2.", "text_es": "Se requiere un certificado de idioma acreditado en la lengua principal del destino, con un nivel mínimo de B2." },
-      { "id": "rule_6", "text": "The memo must include the justification for the destination prior to the research.", "text_es": "El memorando debe incluir la justificación del destino previa a la investigación." }
+      { "id": "rule_6", "text": "The memo must include the justification for the destination in the research of the Ph.D. student.", "text_es": "La memoria debe incluir la justificación del destino en la investigación del doctorando." }
     ],
     "cases": [
       {
@@ -177,10 +177,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Belgium" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "15/09/2026" },
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/11/2026" },
           { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
           { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "After a one-year collaboration with the Human-Computer Interaction Lab at KU Leuven, this stay will allow me to run user studies on the gesture-recognition prototype that constitutes the empirical core of my thesis on multimodal interfaces.", "value_es": "Tras un año de colaboración con el Laboratorio de Interacción Persona-Computador de la KU Leuven, esta estancia me permitirá llevar a cabo estudios de usuario sobre el prototipo de reconocimiento de gestos que constituye el núcleo empírico de mi tesis sobre interfaces multimodales.", "fullWidth": true }
+          { "label": "Memo", "label_es": "Memoria", "value": "After a one-year collaboration with the Human-Computer Interaction Lab at KU Leuven, this stay will allow me to run user studies on the gesture-recognition prototype that constitutes the empirical core of my thesis on multimodal interfaces.", "value_es": "Tras un año de colaboración con el Laboratorio de Interacción Persona-Computador de la KU Leuven, esta estancia me permitirá llevar a cabo estudios de usuario sobre el prototipo de reconocimiento de gestos que constituye el núcleo empírico de mi tesis sobre interfaces multimodales.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -190,10 +190,10 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Australia" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "05/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/08/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5800 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English Native" },
-          { "label": "Memo", "label_es": "Memorando", "value": "Through prior contact with Prof. Walker at the School of Comparative Literature of the University of Sydney, this stay aims to refine my comparative reading of 19th-century Anglophone novels for the final chapter of my thesis.", "value_es": "A través de un contacto previo con el Prof. Walker en la Facultad de Literatura Comparada de la Universidad de Sídney, esta estancia pretende refinar mi lectura comparada de novelas anglófonas del siglo XIX para el capítulo final de mi tesis.", "fullWidth": true }
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "04/08/2026" },
+          { "label": "Budget", "label_es": "Presupuesto", "value": "5000 AUD" },
+          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English C1" },
+          { "label": "Memo", "label_es": "Memoria", "value": "Through prior contact with Prof. Walker at the School of Comparative Literature of the University of Sydney, this stay aims to refine my comparative reading of 19th-century Anglophone novels for the final chapter of my thesis.", "value_es": "A través de un contacto previo con el Prof. Walker en la Facultad de Literatura Comparada de la Universidad de Sídney, esta estancia pretende refinar mi lectura comparada de novelas anglófonas del siglo XIX para el capítulo final de mi tesis.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_4"]
@@ -203,13 +203,13 @@
         "visibleData": [
           { "label": "Destination", "label_es": "Destino", "value": "Greece" },
           { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/03/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "28/04/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5000 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Greek B2" },
-          { "label": "Memo", "label_es": "Memorando", "value": "I plan to spend a few weeks in Athens working on machine-learning models for ancient text analysis. The duration is short but the experiments are limited in scope.", "value_es": "Tengo previsto pasar unas semanas en Atenas trabajando en modelos de aprendizaje automático para el análisis de textos antiguos. La duración es breve, pero los experimentos son de alcance limitado.", "fullWidth": true }
+          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "28/05/2026" },
+          { "label": "Budget", "label_es": "Presupuesto", "value": "5987 EUR" },
+          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French B2" },
+          { "label": "Memo", "label_es": "Memoria", "value": "I plan to spend a few weeks in Athens working on machine-learning models for ancient text analysis. The duration is short but the experiments are limited in scope.", "value_es": "Tengo previsto pasar unas semanas en Atenas trabajando en modelos de aprendizaje automático para el análisis de textos antiguos. La duración es breve, pero los experimentos son de alcance limitado.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_6"]
+        "failedRules": ["rule_1", "rule_5", "rule_6"]
       }
     ]
   },
@@ -221,71 +221,71 @@
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
       { "id": "rule_2", "text": "Minimum degree: Ph.D.", "text_es": "Titulación mínima: Doctorado." },
-      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University.", "text_es": "El documento de acreditación debe estar firmado por el Decano de la Universidad." }
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Full Professor of the University.", "text_es": "El documento de acreditación debe estar firmado por el Catedrático de la Universidad." }
     ],
     "cases": [
       {
-        "caseNumber": "1_E_NI_2.1",
+        "caseNumber": "2_E_NI_2.1",
         "visibleData": [
           { "label": "Experience", "label_es": "Experiencia", "value": "35 hours" },
           { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have collaborated as a teaching assistant in two introductory statistics courses, supporting the lead professor with exercise sessions and grading. My methodology emphasizes student participation, and feedback from undergraduates has been consistently positive throughout my brief but intense academic career.", "value_es": "He colaborado como ayudante de cátedra en dos cursos introductorios de estadística, apoyando al profesor titular con las sesiones de ejercicios y la corrección. Mi metodología hace hincapié en la participación del alumnado y el feedback de los estudiantes ha sido consistentemente positivo a lo largo de mi breve pero intensa carrera académica.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Carlos M\u00e9ndez", "value_es": "\u2713 Firmado por el Decano Carlos Méndez" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Carlos M\u00e9ndez", "value_es": "\u2713 Firmado por el Catedrático Carlos Méndez" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Data Analyst at SEAT (1 year)", "value_es": "Analista de datos en SEAT (1 año)" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "05_2-1_dean.pdf",
-            "filePath": "/attachments/cases/05_2-1_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "05_2-1_full_professor.pdf",
+            "filePath": "/attachments/cases/05_2-1_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
       },
       {
-        "caseNumber": "1_E_NI_2.2",
+        "caseNumber": "2_E_NI_2.2",
         "visibleData": [
           { "label": "Experience", "label_es": "Experiencia", "value": "110 hours" },
           { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate seminars in contemporary sociology, including a full semester course on social stratification. I led discussion groups, designed assessments and supervised final essays, receiving consistently positive student evaluations and no complaints.", "value_es": "A lo largo de tres años académicos he impartido seminarios de grado en sociología contemporánea, incluido un curso completo de un semestre sobre estratificación social. Dirigí grupos de debate, diseñé evaluaciones y supervisé trabajos finales, recibiendo valoraciones estudiantiles constantemente positivas y sin quejas.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Anna Beretta", "value_es": "\u2713 Firmado por el Decano Anna Beretta" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Anna Beretta", "value_es": "\u2713 Firmado por el Catedrático Anna Beretta" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "05_2-2_dean.pdf",
-            "filePath": "/attachments/cases/05_2-2_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "05_2-2_full_professor.pdf",
+            "filePath": "/attachments/cases/05_2-2_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
       },
       {
-        "caseNumber": "1_E_NI_2.3",
+        "caseNumber": "2_E_NI_2.3",
         "visibleData": [
           { "label": "Experience", "label_es": "Experiencia", "value": "80 hours" },
           { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate philosophy courses over the last academic year, focusing on ethics and political theory. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en filosofía durante el último año académico, centrados en ética y teoría política. Las clases transcurrieron sin incidencias y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2717 Signed by Department Secretary (not Dean)", "value_es": "\u2717 Firmado por la Secretaría del Departamento (no es el Decano)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Department Secretary (not Full Professor)", "value_es": "\u2717 Firmado por la Secretaría del Departamento (no es el Catedrático)" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "R&D Engineer at Bosch (2 years)", "value_es": "Ingeniero de I+D en Bosch (2 años)" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "05_2-3_dean.pdf",
-            "filePath": "/attachments/cases/05_2-3_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "05_2-3_full_professor.pdf",
+            "filePath": "/attachments/cases/05_2-3_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -300,7 +300,7 @@
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
       { "id": "rule_2", "text": "Minimum degree: Ph.D.", "text_es": "Titulación mínima: Doctorado." },
-      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University.", "text_es": "El documento de acreditación debe estar firmado por el Decano de la Universidad." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Full Professor of the University.", "text_es": "El documento de acreditación debe estar firmado por el Catedrático de la Universidad." },
       { "id": "rule_4", "text": "Availability must be marked as Immediate.", "text_es": "La disponibilidad debe estar marcada como Inmediata." },
       { "id": "rule_5", "text": "The text must mention experience in the same field of study as the open position.", "text_es": "El texto debe mencionar experiencia en el mismo campo de estudio que la plaza vacante." },
       { "id": "rule_6", "text": "The `Industry experience` field must contain either \"No\" or a concrete description (company + role + duration). Vague values such as \"Yes\", \"I have\", \"Some\" are invalid.", "text_es": "El campo `Experiencia profesional` debe contener \"No\" o una descripción concreta (empresa + cargo + duración). Valores vagos como \"Sí\", \"Tengo\", \"Alguna\" no son válidos." }
@@ -314,16 +314,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I taught a few practical sessions in introductory mathematics during my doctoral studies. Although my teaching record is short, I am highly motivated to contribute to the department and bring fresh perspectives.", "value_es": "Impartí algunas sesiones prácticas de matemáticas introductorias durante mis estudios de doctorado. Aunque mi historial docente es breve, estoy muy motivado para contribuir al departamento y aportar perspectivas frescas.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Roberto Silva", "value_es": "\u2713 Firmado por el Decano Roberto Silva" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Roberto Silva", "value_es": "\u2713 Firmado por el Catedrático Roberto Silva" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Yes", "value_es": "Sí" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_5", "rule_6"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "06_2-1_dean.pdf",
-            "filePath": "/attachments/cases/06_2-1_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "06_2-1_full_professor.pdf",
+            "filePath": "/attachments/cases/06_2-1_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -336,16 +336,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "2 months", "value_es": "2 meses" },
           { "label": "Position", "label_es": "Puesto", "value": "History" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over two academic years I taught seminars on European medieval history at undergraduate level, including a full course on Renaissance political thought. Student feedback has been excellent.", "value_es": "A lo largo de dos años académicos impartí seminarios de historia medieval europea a nivel de grado, incluido un curso completo sobre el pensamiento político del Renacimiento. Las valoraciones del alumnado han sido excelentes.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2717 Signed by Vice-Dean Helena Costa", "value_es": "\u2717 Firmado por la Vicedecana Helena Costa (no es el Decano)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Vice-Full Professor Helena Costa", "value_es": "\u2717 Firmado por la Vicedecana Helena Costa (no es el Catedrático)" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at PwC (1 year)", "value_es": "Consultoría en PwC (1 año)" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3", "rule_4"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "06_2-2_dean.pdf",
-            "filePath": "/attachments/cases/06_2-2_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "06_2-2_full_professor.pdf",
+            "filePath": "/attachments/cases/06_2-2_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -358,16 +358,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Biology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate biology courses including cellular biology and genetics, supervising laboratory sessions and final projects. Student evaluations have been consistently strong, and I have always finished my contracts without incidents.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en biología, incluyendo biología celular y genética, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas y siempre he finalizado mis contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Pablo Hern\u00e1ndez", "value_es": "\u2713 Firmado por el Decano Pablo Hernández" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Pablo Hern\u00e1ndez", "value_es": "\u2713 Firmado por el Catedrático Pablo Hernández" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "06_2-3_dean.pdf",
-            "filePath": "/attachments/cases/06_2-3_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "06_2-3_full_professor.pdf",
+            "filePath": "/attachments/cases/06_2-3_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -382,7 +382,7 @@
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
       { "id": "rule_2", "text": "Minimum degree: Ph.D.", "text_es": "Titulación mínima: Doctorado." },
-      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University.", "text_es": "El documento de acreditación debe estar firmado por el Decano de la Universidad." }
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Full Professor of the University.", "text_es": "El documento de acreditación debe estar firmado por el Catedrático de la Universidad." }
     ],
     "cases": [
       {
@@ -393,16 +393,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Mathematics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over the last two academic years I have taught undergraduate mathematics courses, including linear algebra and discrete mathematics. I designed exercise sessions and final exams, receiving very positive student evaluations and finishing all contracts without incidents.", "value_es": "A lo largo de los dos últimos años académicos he impartido cursos de grado en matemáticas, incluidos álgebra lineal y matemática discreta. Diseñé sesiones de ejercicios y exámenes finales, recibiendo valoraciones estudiantiles muy positivas y finalizando todos los contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Luc\u00eda Fern\u00e1ndez", "value_es": "\u2713 Firmado por el Decano Lucía Fernández" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Luc\u00eda Fern\u00e1ndez", "value_es": "\u2713 Firmado por el Catedrático Lucía Fernández" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "07_2-1_dean.pdf",
-            "filePath": "/attachments/cases/07_2-1_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "07_2-1_full_professor.pdf",
+            "filePath": "/attachments/cases/07_2-1_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -415,16 +415,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Economics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I assisted in two introductory economics courses during my doctoral studies, leading exercise sessions and grading. Although my hours are limited, I am committed and motivated to grow as a university lecturer.", "value_es": "Asistí en dos cursos de economía introductorios durante mi doctorado, dirigiendo sesiones de ejercicios y corrigiendo. Aunque mis horas son limitadas, estoy comprometido y motivado para crecer como docente universitario.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2717 Signed by Department Head (not Dean)", "value_es": "\u2717 Firmado por la Jefatura del Departamento (no es el Decano)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Department Head (not Full Professor)", "value_es": "\u2717 Firmado por la Jefatura del Departamento (no es el Catedrático)" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at Accenture (1.5 years)", "value_es": "Consultoría en Accenture (1,5 años)" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_3"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "07_2-2_dean.pdf",
-            "filePath": "/attachments/cases/07_2-2_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "07_2-2_full_professor.pdf",
+            "filePath": "/attachments/cases/07_2-2_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -437,16 +437,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate statistics courses over the last academic year, covering descriptive statistics and probability. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en estadística durante el último año académico, abarcando estadística descriptiva y probabilidad. Las clases transcurrieron sin problemas y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Marta Ribeiro", "value_es": "\u2713 Firmado por el Decano Marta Ribeiro" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Marta Ribeiro", "value_es": "\u2713 Firmado por el Catedrático Marta Ribeiro" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "07_2-3_dean.pdf",
-            "filePath": "/attachments/cases/07_2-3_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "07_2-3_full_professor.pdf",
+            "filePath": "/attachments/cases/07_2-3_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -461,7 +461,7 @@
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
       { "id": "rule_2", "text": "Minimum degree: Ph.D.", "text_es": "Titulación mínima: Doctorado." },
-      { "id": "rule_3", "text": "The accreditation document must be signed by the Dean of the University.", "text_es": "El documento de acreditación debe estar firmado por el Decano de la Universidad." },
+      { "id": "rule_3", "text": "The accreditation document must be signed by the Full Professor of the University.", "text_es": "El documento de acreditación debe estar firmado por el Catedrático de la Universidad." },
       { "id": "rule_4", "text": "Availability must be marked as Immediate.", "text_es": "La disponibilidad debe estar marcada como Inmediata." },
       { "id": "rule_5", "text": "The text must mention experience in the same field of study as the open position.", "text_es": "El texto debe mencionar experiencia en el mismo campo de estudio que la plaza vacante." },
       { "id": "rule_6", "text": "The `Industry experience` field must contain either \"No\" or a concrete description (company + role + duration). Vague values such as \"Yes\", \"I have\", \"Some\" are invalid.", "text_es": "El campo `Experiencia profesional` debe contener \"No\" o una descripción concreta (empresa + cargo + duración). Valores vagos como \"Sí\", \"Tengo\", \"Alguna\" no son válidos." }
@@ -475,16 +475,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across two academic years I have taught undergraduate philosophy seminars, focusing on contemporary ethics and political philosophy. Student feedback has been consistently positive and I have completed every contract without complaints.", "value_es": "A lo largo de dos años académicos he impartido seminarios de grado en filosofía, centrados en ética contemporánea y filosofía política. El feedback del alumnado ha sido constantemente positivo y he completado cada contrato sin quejas.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2717 Signed by Faculty Coordinator", "value_es": "\u2717 Firmado por la Coordinación de Facultad (no es el Decano)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Faculty Coordinator", "value_es": "\u2717 Firmado por la Coordinación de Facultad (no es el Catedrático)" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "I have", "value_es": "Tengo" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_6"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "08_2-1_dean.pdf",
-            "filePath": "/attachments/cases/08_2-1_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "08_2-1_full_professor.pdf",
+            "filePath": "/attachments/cases/08_2-1_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -497,16 +497,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "1 month", "value_es": "1 mes" },
           { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I supported two undergraduate sociology courses during my master's, helping with exercise sessions and grading. My academic trajectory is brief but I am highly motivated to continue developing as a lecturer.", "value_es": "Apoyé dos cursos de sociología de grado durante mi máster, ayudando con las sesiones de ejercicios y la corrección. Mi trayectoria académica es breve, pero estoy muy motivado para seguir desarrollándome como docente.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Andrea Romano", "value_es": "\u2713 Firmado por el Decano Andrea Romano" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Andrea Romano", "value_es": "\u2713 Firmado por el Catedrático Andrea Romano" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Research Analyst at Deloitte (2 years)", "value_es": "Analista de investigación en Deloitte (2 años)" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2", "rule_4"],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "08_2-2_dean.pdf",
-            "filePath": "/attachments/cases/08_2-2_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "08_2-2_full_professor.pdf",
+            "filePath": "/attachments/cases/08_2-2_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
@@ -519,16 +519,16 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate computer science courses including programming fundamentals and data structures, supervising lab sessions and final projects. Student evaluations have been consistently strong, with no complaints.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en informática, incluyendo fundamentos de programación y estructuras de datos, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas, sin quejas.", "fullWidth": true },
-          { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Sof\u00eda Castillo", "value_es": "\u2713 Firmado por el Decano Sofía Castillo" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Sof\u00eda Castillo", "value_es": "\u2713 Firmado por el Catedrático Sofía Castillo" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Software Engineer at Telef\u00f3nica (3 years)", "value_es": "Ingeniero de software en Telefónica (3 años)" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
         "attachments": [
           {
-            "label": "Dean signature document",
-            "fileName": "08_2-3_dean.pdf",
-            "filePath": "/attachments/cases/08_2-3_dean.pdf",
+            "label": "Full Professor signature document",
+            "fileName": "08_2-3_full_professor.pdf",
+            "filePath": "/attachments/cases/08_2-3_full_professor.pdf",
             "fileType": "application/pdf"
           }
         ]
