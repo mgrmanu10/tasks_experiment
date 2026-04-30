@@ -300,7 +300,9 @@ export const TRANSLATIONS = {
     resultsFinalScoreLabel: 'Final score',
     resultsFinalScoreFormula: 'Base time {base} + penalty {penalty} = {total}',
     resultsLeaderboardCta: 'View full leaderboard',
-    resultsPositionLabel: 'Position #{n}'
+    resultsPositionLabel: 'Position #{n}',
+    languageSwitchToEnglish: 'Switch to English',
+    languageSwitchToSpanish: 'Switch to Spanish',
   },
   es: {
     languageLabel: 'Idioma',
@@ -571,7 +573,9 @@ export const TRANSLATIONS = {
     resultsFinalScoreLabel: 'Puntuación final',
     resultsFinalScoreFormula: 'Tiempo base {base} + penalización {penalty} = {total}',
     resultsLeaderboardCta: 'Ver clasificación completa',
-    resultsPositionLabel: 'Posición #{n}'
+    resultsPositionLabel: 'Posición #{n}',
+    languageSwitchToEnglish: 'Cambiar a inglés',
+    languageSwitchToSpanish: 'Cambiar a español',
   }
 } as const
 
