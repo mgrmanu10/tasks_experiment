@@ -5,7 +5,7 @@ import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseCorrectness, formatVerdictExportColumns, type VerdictMode } from './verdict'
 
-export async function getExperimentData() {
+export async function getExperimentData(language: 'en' | 'es' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
@@ -50,6 +50,24 @@ export async function getExperimentData() {
     }))
   }))
 
+  const { localizeRules, localizeVisibleData } = await import('@/lib/dossier-localization')
+
+  const localizedDossiers = normalizedDossiers.map(dossier => ({
+    ...dossier,
+    rules: localizeRules(dossier.rules, language),
+    cases: dossier.cases.map(c => ({
+      ...c,
+      visibleData: localizeVisibleData(c.visibleData, language),
+      attachments: c.attachments.map(att => ({
+        ...att,
+        filePath: att.filePath.replace(
+          '/attachments/cases/',
+          `/attachments/cases/${language}/`
+        )
+      }))
+    }))
+  }))
+
   const allSessions = await prisma.taskSession.findMany({
     where: { userId: authUserId }
   })
@@ -63,7 +81,7 @@ export async function getExperimentData() {
     include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
   })
 
-  return { dossiers: normalizedDossiers, session, allSessions }
+  return { dossiers: localizedDossiers, session, allSessions }
 }
 
 export async function startDossier(dossierId: string) {

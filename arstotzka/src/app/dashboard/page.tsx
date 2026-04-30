@@ -6,13 +6,11 @@ import prisma from '@/lib/prisma'
 import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
 import { getExperimentData } from './actions'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
+import { TRANSLATIONS, type Language } from '@/lib/i18n'
 
 export default async function DashboardPage() {
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
-  const language = getLanguageFromCookie(cookieStore.get(LANGUAGE_COOKIE_NAME)?.value ?? DEFAULT_LANGUAGE)
-  const t = TRANSLATIONS[language]
 
   if (!authUserId) {
     redirect('/')
@@ -31,8 +29,11 @@ export default async function DashboardPage() {
     redirect('/questionnaire')
   }
 
+  const language = (user.language === 'es' ? 'es' : 'en') as Language
+  const t = TRANSLATIONS[language]
+
   // Load experiment data for the client
-  const { dossiers, session, allSessions } = await getExperimentData()
+  const { dossiers, session, allSessions } = await getExperimentData(language)
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
