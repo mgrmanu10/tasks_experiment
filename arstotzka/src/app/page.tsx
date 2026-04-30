@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { loginUser } from '@/app/actions'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
+import Image from 'next/image'
+import logoImg from '@/assets/logo.png'
 
 export default function Home() {
   const defaultUsername = `participant-XXX`
@@ -94,6 +96,9 @@ export default function Home() {
                 </Link>
                 </div>
               </div>
+              <Image src={logoImg} alt="Arstotzka Logo" className="h-20 w-auto mt-20 mb-2 mx-auto" />
+                              <p className="mt-2 text-lg font-semibold tracking-[0.18em] text-slate-900">{t.welcomeOffice}</p>
+                <p className="mt-1 text-xs font-bold tracking-[0.28em] text-slate-500">{t.welcomeOrganization}</p>
             </div>
           </aside>
         </div>
