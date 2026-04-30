@@ -1,14 +1,12 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
+import { TRANSLATIONS } from '@/lib/i18n'
 import EndQuestionnaireClient from './components/EndQuestionnaireClient'
 
 export default async function EndQuestionnairePage() {
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
-  const language = getLanguageFromCookie(cookieStore.get(LANGUAGE_COOKIE_NAME)?.value ?? DEFAULT_LANGUAGE)
-  const t = TRANSLATIONS[language]
 
   if (!authUserId) {
     redirect('/')
@@ -22,6 +20,9 @@ export default async function EndQuestionnairePage() {
   if (!user) {
     redirect('/')
   }
+
+  const language = (user.language === 'es' ? 'es' : 'en') as 'en' | 'es'
+  const t = TRANSLATIONS[language]
 
   if (!user.baselineQuestionnaire) {
     redirect('/questionnaire')

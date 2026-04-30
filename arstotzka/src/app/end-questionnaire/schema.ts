@@ -108,3 +108,19 @@ export const LOCUS_OPTION_LABELS_ES: Record<typeof LOCUS_OPTIONS[number], string
   D: 'D: Frecuentemente (alrededor del 70% del tiempo)',
   E: 'E: Habitualmente (más del 90% del tiempo)'
 }
+
+export const EXPERTISE_OPTIONS_ES = ['Nunca', 'Raramente', 'Ocasionalmente', 'A veces', 'Frecuentemente', 'Casi siempre'] as const
+export const LEARNING_OPTIONS_ES = ['En absoluto', 'Probablemente no', 'No lo sé', 'Probablemente sí', 'Totalmente seguro/a'] as const
+export const TASK_DELEGATED_OPTIONS_ES = ['Soporte', 'Comunicación', 'Intelectual'] as const
+export const STRESSFUL_FEATURE_OPTIONS_ES = ['Dificultad de la tarea', 'Interrupciones', 'Presión temporal'] as const
+
+export function getLocalizedSchemaOptions(lang: 'en' | 'es') {
+  return {
+    expertiseOptions: lang === 'es' ? [...EXPERTISE_OPTIONS_ES] : [...EXPERTISE_OPTIONS],
+    learningOptions: lang === 'es' ? [...LEARNING_OPTIONS_ES] : [...LEARNING_OPTIONS],
+    taskDelegatedOptions: lang === 'es' ? [...TASK_DELEGATED_OPTIONS_ES] : [...TASK_DELEGATED_OPTIONS],
+    stressfulFeatureOptions: lang === 'es' ? [...STRESSFUL_FEATURE_OPTIONS_ES] : [...STRESSFUL_FEATURE_OPTIONS],
+    locusOptionLabels: lang === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS,
+    internalControlItems: lang === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS,
+  }
+}

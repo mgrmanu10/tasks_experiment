@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { submitQuestionnaire } from '@/app/actions'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS, type TranslationKey } from '@/lib/i18n'
+import { TRANSLATIONS, type TranslationKey } from '@/lib/i18n'
 import {
   GENDER_OPTIONS, GENDER_TRANSLATION_KEYS,
   STUDIES_OPTIONS, STUDIES_TRANSLATION_KEYS,
@@ -17,8 +17,6 @@ import {
 export default async function QuestionnairePage() {
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
-  const language = getLanguageFromCookie(cookieStore.get(LANGUAGE_COOKIE_NAME)?.value ?? DEFAULT_LANGUAGE)
-  const t = TRANSLATIONS[language] as Record<TranslationKey, string>
 
   if (!authUserId) {
     redirect('/')
@@ -26,12 +24,15 @@ export default async function QuestionnairePage() {
 
   const user = await prisma.user.findUnique({
     where: { id: authUserId },
-    include: { baselineQuestionnaire: true }
+    select: { language: true, baselineQuestionnaire: true, username: true }
   })
 
   if (!user) {
     redirect('/')
   }
+
+  const language = (user.language === 'es' ? 'es' : 'en') as 'en' | 'es'
+  const t = TRANSLATIONS[language] as Record<TranslationKey, string>
 
   if (user.baselineQuestionnaire) {
     redirect('/dashboard') // Already filled
