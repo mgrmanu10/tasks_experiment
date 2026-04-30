@@ -187,6 +187,7 @@ export async function buildFullExperimentPdf(input: {
   ])
 
   // --- Dossiers ---
+  drawSectionTitle(PL.dossiersSection)
   input.dossiers.forEach(dossier => {
     doc.addPage()
     drawSectionTitle(`${PL.dossier} ${dossier.orderIndex}: ${dossier.dossierName}`)
