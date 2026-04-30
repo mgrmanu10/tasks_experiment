@@ -84,6 +84,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
   const timerExpiredFiredRef = useRef(false)
+  const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
+  const stampTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
 
