@@ -164,6 +164,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [currentSession, isTimerRunning, remainingTime, elapsedTime, currentCaseIndex])
 
+  useEffect(() => {
+    return () => {
+      if (stampTimeoutRef.current) {
+        clearTimeout(stampTimeoutRef.current)
+      }
+    }
+  }, [])
+
   const handleSelectDossier = async (dossierId: string) => {
     if (showExperimentCompleteModal) return
 
@@ -206,13 +214,21 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       availableRuleIds: selectedDossier?.rules.map(rule => rule.id) || []
     })
 
-    if (!selectedDossier || !currentSession || !isTimerRunning || showExperimentCompleteModal || verdictResolution.errorKey) return
+    if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal || verdictResolution.errorKey) return
+
+    // Show stamp first
+    setStampDecision(decision)
     window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
-    setPendingDecision(decision)
-    setLikertScaleCase10('')
-    setLikertError('')
     setIsTimerRunning(false)
-    setShowLikertModal(true)
+
+    // After animation completes, hide stamp and show modal
+    stampTimeoutRef.current = setTimeout(() => {
+      setStampDecision(null)
+      setPendingDecision(decision)
+      setLikertScaleCase10('')
+      setLikertError('')
+      setShowLikertModal(true)
+    }, 500)
   }
 
   const handleLikertConfirm = async () => {
