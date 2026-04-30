@@ -333,7 +333,7 @@
         "visibleData": [
           { "label": "Experience", "label_es": "Experiencia", "value": "90 hours" },
           { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "2 months" },
+          { "label": "Availability", "label_es": "Disponibilidad", "value": "2 months", "value_es": "2 meses" },
           { "label": "Position", "label_es": "Puesto", "value": "History" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over two academic years I taught seminars on European medieval history at undergraduate level, including a full course on Renaissance political thought. Student feedback has been excellent.", "value_es": "A lo largo de dos años académicos impartí seminarios de historia medieval europea a nivel de grado, incluido un curso completo sobre el pensamiento político del Renacimiento. Las valoraciones del alumnado han sido excelentes.", "fullWidth": true },
           { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2717 Signed by Vice-Dean Helena Costa", "value_es": "\u2717 Firmado por la Vicedecana Helena Costa (no es el Decano)" },
@@ -494,7 +494,7 @@
         "visibleData": [
           { "label": "Experience", "label_es": "Experiencia", "value": "40 hours" },
           { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "1 month" },
+          { "label": "Availability", "label_es": "Disponibilidad", "value": "1 month", "value_es": "1 mes" },
           { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I supported two undergraduate sociology courses during my master's, helping with exercise sessions and grading. My academic trajectory is brief but I am highly motivated to continue developing as a lecturer.", "value_es": "Apoyé dos cursos de sociología de grado durante mi máster, ayudando con las sesiones de ejercicios y la corrección. Mi trayectoria académica es breve, pero estoy muy motivado para seguir desarrollándome como docente.", "fullWidth": true },
           { "label": "PDF (Dean signature)", "label_es": "PDF (firma del Decano)", "value": "\u2713 Signed by Dean Andrea Romano", "value_es": "\u2713 Firmado por el Decano Andrea Romano" },
