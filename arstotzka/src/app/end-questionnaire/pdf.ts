@@ -1,4 +1,51 @@
-import { INTERNAL_CONTROL_ITEMS, LOCUS_OPTION_LABELS } from './schema'
+import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES, LOCUS_OPTION_LABELS, LOCUS_OPTION_LABELS_ES } from './schema'
+
+const PDF_LABELS = {
+  en: {
+    generatedOn: 'Generated on',
+    participant: 'Participant',
+    baselineSection: 'BASELINE QUESTIONNAIRE',
+    dossiersSection: 'EXPERIMENT DOSSIERS',
+    endSection: 'END QUESTIONNAIRE',
+    locusSection: 'INTERNAL LOCUS OF CONTROL',
+    score: 'Score',
+    decision: 'Decision',
+    verdict: 'Verdict',
+    timeSpent: 'Time spent',
+    breachedRules: 'Breached rules',
+    correct: 'Correct',
+    nasaTlx: 'NASA-TLX',
+    comments: 'Comments',
+    noComments: 'No comments provided.',
+    sessionStatus: 'Session status',
+    totalScore: 'ICI Total Score',
+    caseNumber: 'Case',
+    dossier: 'Dossier',
+    none: 'None',
+  },
+  es: {
+    generatedOn: 'Generado el',
+    participant: 'Participante',
+    baselineSection: 'CUESTIONARIO INICIAL',
+    dossiersSection: 'EXPEDIENTES DEL EXPERIMENTO',
+    endSection: 'CUESTIONARIO FINAL',
+    locusSection: 'LOCUS DE CONTROL INTERNO',
+    score: 'Puntuación',
+    decision: 'Decisión',
+    verdict: 'Veredicto',
+    timeSpent: 'Tiempo empleado',
+    breachedRules: 'Reglas incumplidas',
+    correct: 'Correcto',
+    nasaTlx: 'NASA-TLX',
+    comments: 'Comentarios',
+    noComments: 'Sin comentarios.',
+    sessionStatus: 'Estado de la sesión',
+    totalScore: 'Puntuación total ICI',
+    caseNumber: 'Caso',
+    dossier: 'Expediente',
+    none: 'Ninguna',
+  }
+}
 
 type BaselineSnapshot = {
   age: number
@@ -74,7 +121,10 @@ export async function buildFullExperimentPdf(input: {
   baselineQuestionnaire: BaselineSnapshot
   dossiers: DossierSnapshot[]
   endQuestionnaire: EndSnapshot
+  language: 'en' | 'es'
 }): Promise<Buffer> {
+  const PL = PDF_LABELS[input.language]
+
   // Dynamic import so PDF generation is optional in environments without pdfkit
   const PDFDocument = (await import('pdfkit')).default
 
@@ -104,15 +154,19 @@ export async function buildFullExperimentPdf(input: {
     })
   }
 
+  // Language-appropriate locus items and labels
+  const items = input.language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS
+  const locusLabels = input.language === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS
+
   // --- Header ---
   doc.font('Helvetica-Bold').fontSize(18).fillColor('#0f172a').text('Full Experiment Report')
   doc.moveDown(0.2)
-  doc.font('Helvetica').fontSize(10).fillColor('#475569').text(`Participant: ${input.participantNumber} (${input.participantId})`)
+  doc.font('Helvetica').fontSize(10).fillColor('#475569').text(`${PL.participant}: ${input.participantNumber} (${input.participantId})`)
   doc.text(`Email: ${input.endQuestionnaire.email ?? '-'}`)
-  doc.text(`Generated: ${new Date().toISOString()}`)
+  doc.text(`${PL.generatedOn}: ${new Date().toISOString()}`)
 
   // --- Baseline ---
-  drawSectionTitle('Baseline Questionnaire')
+  drawSectionTitle(PL.baselineSection)
   drawKeyValueTable([
     { label: 'Age', value: String(input.baselineQuestionnaire.age) },
     { label: 'Gender', value: input.baselineQuestionnaire.gender },
@@ -135,9 +189,9 @@ export async function buildFullExperimentPdf(input: {
   // --- Dossiers ---
   input.dossiers.forEach(dossier => {
     doc.addPage()
-    drawSectionTitle(`Dossier ${dossier.orderIndex}: ${dossier.dossierName}`)
+    drawSectionTitle(`${PL.dossier} ${dossier.orderIndex}: ${dossier.dossierName}`)
     drawKeyValueTable([
-      { label: 'Session status', value: dossier.sessionStatus },
+      { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: 'Total elapsed (secs)', value: String(dossier.elapsedTimeSecs) }
     ])
 
@@ -146,17 +200,17 @@ export async function buildFullExperimentPdf(input: {
     doc.moveDown(0.2)
     doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
     dossier.cases.forEach(caseItem => {
-      doc.font('Helvetica-Bold').text(`Case ${caseItem.caseNumber}`)
+      doc.font('Helvetica-Bold').text(`${PL.caseNumber} ${caseItem.caseNumber}`)
       doc.font('Helvetica')
-      doc.text(`  Decision: ${caseItem.decision} | Verdict: ${caseItem.verdictMode}`)
-      doc.text(`  Breached rules: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
-      doc.text(`  Time spent: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
-      doc.text(`  Correct: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
+      doc.text(`  ${PL.decision}: ${caseItem.decision} | ${PL.verdict}: ${caseItem.verdictMode}`)
+      doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
+      doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
+      doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
       doc.moveDown(0.2)
     })
 
     doc.moveDown(0.3)
-    doc.font('Helvetica-Bold').fontSize(11).text('NASA-TLX')
+    doc.font('Helvetica-Bold').fontSize(11).text(PL.nasaTlx)
     doc.moveDown(0.2)
     drawKeyValueTable([
       { label: 'Mental demand', value: String(dossier.nasaTlx.mentalDemand) },
@@ -177,11 +231,11 @@ export async function buildFullExperimentPdf(input: {
 
   // --- End questionnaire ---
   doc.addPage()
-  drawSectionTitle('End Questionnaire')
+  drawSectionTitle(PL.endSection)
   drawKeyValueTable([
     { label: 'Date', value: input.endQuestionnaire.date },
     { label: 'Time', value: input.endQuestionnaire.time },
-    { label: 'Participant', value: input.endQuestionnaire.participantNumber },
+    { label: PL.participant, value: input.endQuestionnaire.participantNumber },
     { label: 'Expertise frequency', value: input.endQuestionnaire.expertiseFrequency },
     { label: 'Willingness (repetitive)', value: String(input.endQuestionnaire.willingnessRepetitiveTasks) },
     { label: 'Willingness (different)', value: String(input.endQuestionnaire.willingnessDifferentTasks) },
@@ -191,14 +245,14 @@ export async function buildFullExperimentPdf(input: {
     { label: 'Stressful feature', value: input.endQuestionnaire.stressfulFeature }
   ])
 
-  drawSectionTitle('Internal Locus of Control Orientation')
+  drawSectionTitle(PL.locusSection)
   doc.font('Helvetica').fontSize(8).fillColor('#475569').text(
-    Object.values(LOCUS_OPTION_LABELS).join('  •  '),
+    Object.values(locusLabels).join('  •  '),
     { width: 540 }
   )
   doc.moveDown(0.4)
 
-  INTERNAL_CONTROL_ITEMS.forEach((item, index) => {
+  items.forEach((item, index) => {
     const value = input.endQuestionnaire.internalLocusResponses[index] || '-'
     doc.font('Helvetica-Bold').fontSize(9).fillColor('#0f172a').text(`${item.id}. `, { continued: true })
     doc.font('Helvetica').text(`${item.text}  `, { continued: true })
@@ -207,12 +261,12 @@ export async function buildFullExperimentPdf(input: {
 
   doc.moveDown(0.6)
   doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a')
-    .text(`Internal Control Score: ${input.endQuestionnaire.internalControlScore} / 140`)
+    .text(`${PL.totalScore}: ${input.endQuestionnaire.internalControlScore} / 140`)
   doc.font('Helvetica').fontSize(9).fillColor('#475569')
     .text('(28 = minimum internal locus, 140 = maximum internal locus)')
 
-  drawSectionTitle('Comments')
-  doc.font('Helvetica').fontSize(10).fillColor('#0f172a').text(input.endQuestionnaire.comments || '-', { width: 540 })
+  drawSectionTitle(PL.comments)
+  doc.font('Helvetica').fontSize(10).fillColor('#0f172a').text(input.endQuestionnaire.comments || PL.noComments, { width: 540 })
 
   doc.end()
   await finished

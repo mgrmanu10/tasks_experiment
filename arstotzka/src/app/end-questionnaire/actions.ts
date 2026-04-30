@@ -230,6 +230,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
     await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
 
+    // Fetch user language from DB
+    const userWithLang = await prisma.user.findUnique({ where: { id: authUserId }, select: { language: true } })
+    const language = userWithLang?.language === 'es' ? 'es' : 'en'
+
     let pdfBuffer: Buffer | null = null
     try {
       const { buildFullExperimentPdf } = await import('./pdf')
@@ -256,7 +260,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             return String(user.endQuestionnaire?.[key] ?? '')
           }),
           internalControlScore: user.endQuestionnaire.internalControlScore
-        }
+        },
+        language,
       })
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
       await fs.writeFile(pdfFilePath, pdfBuffer)
