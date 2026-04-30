@@ -588,3 +588,12 @@ export function normalizeLanguage(value: string | null | undefined): Language {
 export function getLanguageFromCookie(value: string | null | undefined): Language {
   return normalizeLanguage(value)
 }
+
+// Returns the language stored for the authenticated user in DB.
+// Falls back to default if user not found.
+export async function getUserLanguage(userId: string): Promise<Language> {
+  const { default: prisma } = await import('./prisma')
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { language: true } })
+  const lang = user?.language
+  return lang === 'es' || lang === 'en' ? lang : DEFAULT_LANGUAGE
+}
