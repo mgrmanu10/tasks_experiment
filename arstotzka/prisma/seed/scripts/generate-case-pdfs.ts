@@ -2,9 +2,70 @@ const PDFDocument = require('pdfkit') as any
 const fs = require('fs') as typeof import('fs')
 const path = require('path') as typeof import('path')
 
+const args = process.argv.slice(2)
+const langArg = args.find((a: string) => a.startsWith('--lang='))
+const LANG: 'en' | 'es' = langArg?.split('=')[1] === 'es' ? 'es' : 'en'
+
 const dossiers = require('../seed_data/dossiers.json')
 
-const OUTPUT_DIR = path.join(__dirname, '..', '..', '..', 'public', 'attachments', 'cases')
+const OUTPUT_DIR = path.join(__dirname, '..', '..', '..', 'public', 'attachments', 'cases', LANG)
+
+const LABELS = {
+  en: {
+    dean: {
+      title: 'Teaching Experience Certificate',
+      subtitle: 'University of Arstotzka — Faculty Accreditation Office',
+      certifies: 'This is to certify that',
+      hasCompleted: 'has completed',
+      hoursOf: 'hours of university teaching experience',
+      degree: 'Degree',
+      availability: 'Availability',
+      signedBy: 'Signed by',
+      date: 'Date',
+      position: 'Position applied for',
+    },
+    cva: {
+      title: 'Academic Curriculum Vitae',
+      notProvided: 'Document not provided',
+      notProvidedBody: 'The applicant has not submitted a CVA document.',
+    },
+    spinoff: {
+      title: 'Spin-off Constitution Contract',
+      partners: 'Industrial Partners',
+      capital: 'Initial Capital',
+      taxDomicile: 'Tax Domicile',
+      signatures: 'Signatures',
+    },
+  },
+  es: {
+    dean: {
+      title: 'Certificado de Experiencia Docente',
+      subtitle: 'Universidad de Arstotzka — Oficina de Acreditación del Profesorado',
+      certifies: 'Se certifica que',
+      hasCompleted: 'ha completado',
+      hoursOf: 'horas de experiencia docente universitaria',
+      degree: 'Titulación',
+      availability: 'Disponibilidad',
+      signedBy: 'Firmado por',
+      date: 'Fecha',
+      position: 'Plaza solicitada',
+    },
+    cva: {
+      title: 'Currículum Vitae Académico',
+      notProvided: 'Documento no aportado',
+      notProvidedBody: 'El solicitante no ha presentado un documento CVA.',
+    },
+    spinoff: {
+      title: 'Contrato de Constitución de Spin-off',
+      partners: 'Socios Industriales',
+      capital: 'Capital Inicial',
+      taxDomicile: 'Domicilio Fiscal',
+      signatures: 'Firmas',
+    },
+  },
+}
+
+const L = LABELS[LANG]
 
 interface CaseData {
   caseNumber: string
@@ -19,7 +80,7 @@ interface DossierData {
 }
 
 function ensureDir (dir: string) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(dir, { recursive: true })
 }
 
 function getValue (visibleData: CaseData['visibleData'], label: string): string {
@@ -36,28 +97,28 @@ function generateDeanPdf (dossier: DossierData, c: CaseData, outFile: string) {
   const signerMatch = signatureLine.match(/Signed by ([^(]+?)(?:\s*\(.*\))?$/)
   const signerName = signerMatch ? signerMatch[1].trim() : 'Unknown'
 
-  doc.fontSize(16).text('UNIVERSITY OF EXEMPLAR', { align: 'center' })
-  doc.fontSize(10).text('Faculty of Academic Affairs', { align: 'center' })
+  doc.fontSize(16).text('UNIVERSITY OF ARSTOTZKA', { align: 'center' })
+  doc.fontSize(10).text(L.dean.subtitle, { align: 'center' })
   doc.moveDown(2)
 
-  doc.fontSize(12).text('TEACHING EXPERIENCE CERTIFICATE', { align: 'center', underline: true })
+  doc.fontSize(12).text(L.dean.title.toUpperCase(), { align: 'center', underline: true })
   doc.moveDown(2)
 
   doc.fontSize(11)
-  doc.text(`Position applied for: ${getValue(c.visibleData, 'Position')}`)
-  doc.text(`Total teaching hours: ${getValue(c.visibleData, 'Experience')}`)
-  doc.text(`Highest degree: ${getValue(c.visibleData, 'Degree')}`)
-  doc.text(`Availability: ${getValue(c.visibleData, 'Availability')}`)
+  doc.text(`${L.dean.position}: ${getValue(c.visibleData, 'Position')}`)
+  doc.text(`${L.dean.hoursOf}: ${getValue(c.visibleData, 'Experience')}`)
+  doc.text(`${L.dean.degree}: ${getValue(c.visibleData, 'Degree')}`)
+  doc.text(`${L.dean.availability}: ${getValue(c.visibleData, 'Availability')}`)
   doc.moveDown(2)
 
-  doc.text('I hereby certify that the information declared by the applicant is true and accurate to the best of my knowledge.')
+  doc.text(`${L.dean.certifies} ${signerName} ${L.dean.hasCompleted} ${getValue(c.visibleData, 'Experience')} ${L.dean.hoursOf}.`)
   doc.moveDown(4)
 
   doc.text('_______________________________________')
-  doc.text(signerName)
+  doc.text(`${L.dean.signedBy}: ${signerName}`)
   doc.moveDown(0.5)
   doc.fontSize(9).fillColor('gray')
-  doc.text(`Date: ${new Date().toISOString().slice(0, 10)}`)
+  doc.text(`${L.dean.date}: ${new Date().toISOString().slice(0, 10)}`)
 
   doc.end()
 }
@@ -70,9 +131,9 @@ function generateCvaPdf (dossier: DossierData, c: CaseData, outFile: string) {
   const isMissing = cvaDescriptor.startsWith('\u2717') // ✗
 
   if (isMissing) {
-    doc.fontSize(14).fillColor('red').text('CVA \u2014 Document not provided', { align: 'center' })
+    doc.fontSize(14).fillColor('red').text(`${L.cva.title} \u2014 ${L.cva.notProvided}`, { align: 'center' })
     doc.moveDown(2)
-    doc.fontSize(11).fillColor('black').text('The applier did not attach the required Curriculum Vitae Academico (CVA). Decision-making body should treat this dossier as having no CVA evidence.', { align: 'left' })
+    doc.fontSize(11).fillColor('black').text(L.cva.notProvidedBody, { align: 'left' })
     doc.end()
     return
   }
@@ -83,15 +144,15 @@ function generateCvaPdf (dossier: DossierData, c: CaseData, outFile: string) {
   const pubsPart = parsed[1] || ''
   const patentsPart = parsed[2] || ''
 
-  doc.fontSize(16).text('CURRICULUM VITAE ACADEMICO', { align: 'center' })
+  doc.fontSize(16).text(L.cva.title.toUpperCase(), { align: 'center' })
   doc.moveDown(2)
 
   doc.fontSize(12).text(`Name: ${namePart}`)
-  doc.text(`Affiliation: University of Exemplar \u2014 Department of Engineering`)
+  doc.text(`Affiliation: University of Arstotzka \u2014 Department of Engineering`)
   doc.moveDown(1)
 
   doc.fontSize(11).text('Education:')
-  doc.fontSize(10).text('  - Ph.D., 2018 - University of Exemplar')
+  doc.fontSize(10).text('  - Ph.D., 2018 - University of Arstotzka')
   doc.text('  - M.Sc., 2014 - Politecnico Reference')
   doc.text('  - B.Sc., 2012 - University of Origin')
   doc.moveDown(1)
@@ -119,23 +180,23 @@ function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string)
   const partnersMatch = descriptor.match(/\(([^)]+)\)/)
   const partners = partnersMatch ? partnersMatch[1].split(',').map((s) => s.trim()) : []
 
-  doc.fontSize(16).text('SPIN-OFF CONSTITUTION CONTRACT', { align: 'center' })
+  doc.fontSize(16).text(L.spinoff.title.toUpperCase(), { align: 'center' })
   doc.fontSize(10).text('and Patent Co-ownership Annex', { align: 'center' })
   doc.moveDown(2)
 
   doc.fontSize(11).text(`Project name: ${dossier.name.replace(/^\d_[A-Z_]+_/, '')}`)
-  doc.text(`Initial capital: ${getValue(c.visibleData, 'Capital')}`)
-  doc.text(`Tax domicile: ${getValue(c.visibleData, 'Tax Domicile') || 'Not specified'}`)
+  doc.text(`${L.spinoff.capital}: ${getValue(c.visibleData, 'Capital')}`)
+  doc.text(`${L.spinoff.taxDomicile}: ${getValue(c.visibleData, 'Tax Domicile') || 'Not specified'}`)
   doc.moveDown(2)
 
-  doc.fontSize(12).text('Signatures:', { underline: true })
+  doc.fontSize(12).text(`${L.spinoff.signatures}:`, { underline: true })
   doc.moveDown(1)
 
   doc.fontSize(11).text('Applier:')
   doc.text('  Dr. Applier Name - _________________________ [signed]')
   doc.moveDown(1)
 
-  doc.text('Industrial Partners:')
+  doc.text(`${L.spinoff.partners}:`)
   if (partners.length === 0) {
     doc.fillColor('red').text('  (no partners listed)').fillColor('black')
   } else {
@@ -179,7 +240,7 @@ async function main () {
       }
     }
   }
-  console.log(`Done. ${count} PDFs generated.`)
+  console.log(`Done. ${count} PDFs generated in ${OUTPUT_DIR}`)
 }
 
 main().catch((e: unknown) => {
