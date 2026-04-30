@@ -303,6 +303,8 @@ export const TRANSLATIONS = {
     resultsPositionLabel: 'Position #{n}',
     languageSwitchToEnglish: 'Switch to English',
     languageSwitchToSpanish: 'Switch to Spanish',
+    dossierTimerExpiredTitle: 'Time is up!',
+    dossierTimerExpiredBody: 'The dossier time has expired. You must still continue working on it, but a 60-second penalty has been added to your final score.',
   },
   es: {
     languageLabel: 'Idioma',
@@ -576,6 +578,8 @@ export const TRANSLATIONS = {
     resultsPositionLabel: 'Posición #{n}',
     languageSwitchToEnglish: 'Cambiar a inglés',
     languageSwitchToSpanish: 'Cambiar a español',
+    dossierTimerExpiredTitle: '¡Se acabó el tiempo!',
+    dossierTimerExpiredBody: 'El tiempo del expediente ha expirado. ¡Sigue trabajando en él! Se han añadido 60 segundos de penalización a tu puntuación final.',
   }
 } as const
 

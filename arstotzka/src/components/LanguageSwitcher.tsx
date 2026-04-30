@@ -2,10 +2,16 @@
 
 import { useRouter } from 'next/navigation'
 import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, type Language } from '@/lib/i18n'
+import Image from 'next/image'
+import gbFlag from '@/app/gb.png'
+import esFlag from '@/app/es.png'
 
 type Props = { currentLanguage: Language }
 
-const FLAG: Record<Language, string> = { en: '🇬🇧', es: '🇪🇸' }
+const FLAGS: Record<Language, { src: string, width: number, height: number }> = {
+  en: gbFlag,
+  es: esFlag,
+}
 const LANGUAGES: Language[] = ['en', 'es']
 
 export default function LanguageSwitcher({ currentLanguage }: Props) {
@@ -27,13 +33,19 @@ export default function LanguageSwitcher({ currentLanguage }: Props) {
           onClick={() => handleChange(lang)}
           aria-label={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
           title={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
-          className={`px-3 py-1.5 rounded-full transition-colors text-xl leading-none ${
+          className={`px-3 py-1.5 rounded-full transition-colors ${
             lang === currentLanguage
               ? 'bg-slate-900 ring-2 ring-slate-900 ring-offset-1'
               : 'hover:bg-slate-100'
           }`}
         >
-          {FLAG[lang]}
+          <Image
+            src={FLAGS[lang].src}
+            alt={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+            width={20}
+            height={20}
+            className="rounded-full"
+          />
         </button>
       ))}
     </div>

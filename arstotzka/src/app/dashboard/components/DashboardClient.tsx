@@ -81,6 +81,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [verdictMode, setVerdictMode] = useState<VerdictMode | null>(null)
   const [breachedRuleIds, setBreachedRuleIds] = useState<string[]>([])
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
+  const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
+  const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
+  const timerExpiredFiredRef = useRef(false)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
 
@@ -126,6 +129,21 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     caseTimerRef.current = setTimeout(() => setTimeSpentOnCase(t => t + 1), 1000)
     return () => clearTimeout(caseTimerRef.current!)
   }, [isTimerRunning, timeSpentOnCase])
+
+  // Show toast once when dossier timer hits 0
+  useEffect(() => {
+    if (remainingTime === 0 && isTimerRunning && !timerExpiredFiredRef.current) {
+      timerExpiredFiredRef.current = true
+      setShowTimerExpiredToast(true)
+      const id = setTimeout(() => setShowTimerExpiredToast(false), 6000)
+      return () => clearTimeout(id)
+    }
+  }, [remainingTime, isTimerRunning])
+
+  // Reset the fired flag when a new dossier session starts
+  useEffect(() => {
+    timerExpiredFiredRef.current = false
+  }, [currentSession?.id])
 
   useEffect(() => {
     const handleBeforeUnload = () => {
@@ -291,6 +309,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setVerdictMode(null)
     setBreachedRuleIds([])
     setTimeSpentOnCase(0)
+    window.dispatchEvent(new Event('arstotzka:experiment:complete'))
+    setIsRedirectingToEnd(true)
     window.location.href = '/end-questionnaire'
   }
 
@@ -304,6 +324,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const currentRules = selectedDossier?.rules || []
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.name
+
+  if (isRedirectingToEnd) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-slate-700" />
+      </div>
+    )
+  }
 
   return (
     <div className="flex-1 max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
@@ -577,6 +605,29 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-slate-200 focus:ring-offset-2 focus:outline-none"
             >
               {t.dashboardConfirmCancel}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showTimerExpiredToast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[120] w-full max-w-sm animate-in slide-in-from-top-4 duration-300">
+          <div className="bg-red-700 text-white rounded-xl shadow-2xl px-5 py-4 flex items-start gap-3">
+            <svg className="w-5 h-5 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <div>
+              <p className="font-bold text-sm">{t.dossierTimerExpiredTitle}</p>
+              <p className="text-sm text-red-100 mt-0.5">{t.dossierTimerExpiredBody}</p>
+            </div>
+            <button
+              onClick={() => setShowTimerExpiredToast(false)}
+              className="ml-auto shrink-0 text-red-200 hover:text-white transition-colors"
+              aria-label="Close"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
         </div>

@@ -1,14 +1,17 @@
 import prisma from './prisma'
 
 export const FAILURE_PENALTY_SECONDS = 60
+export const TIMER_EXPIRED_PENALTY_SECONDS = 60
 
 // ---------- Pure helpers (unit-tested) ----------
 
-export type FinalScoreInput = { baseTimeSeconds: number; failedCases: number }
+export type FinalScoreInput = { baseTimeSeconds: number; failedCases: number; expiredDossiers?: number }
 export type FinalScoreResult = FinalScoreInput & { penaltySeconds: number; finalScoreSeconds: number }
 
 export function computeFinalScore(input: FinalScoreInput): FinalScoreResult {
-  const penaltySeconds = input.failedCases * FAILURE_PENALTY_SECONDS
+  const failurePenalty = input.failedCases * FAILURE_PENALTY_SECONDS
+  const expiredPenalty = (input.expiredDossiers ?? 0) * TIMER_EXPIRED_PENALTY_SECONDS
+  const penaltySeconds = failurePenalty + expiredPenalty
   return {
     ...input,
     penaltySeconds,
@@ -77,9 +80,10 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
 
   const sessions = await prisma.taskSession.findMany({
     where: { userId, taskType: 'DOSSIER', status: 'COMPLETED' },
-    select: { taskId: true, elapsedTime: true }
+    select: { taskId: true, elapsedTime: true, remainingTime: true }
   })
   const elapsedByDossier = new Map(sessions.map(s => [s.taskId, s.elapsedTime]))
+  const expiredDossierIds = new Set(sessions.filter(s => s.remainingTime === 0).map(s => s.taskId))
 
   const responses = await prisma.dossierCaseResponse.findMany({
     where: { userId },
@@ -89,6 +93,7 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
 
   let baseTimeSeconds = 0
   let failedCases = 0
+  let expiredDossiers = 0
   const perDossier: DossierBreakdown[] = []
 
   for (const d of dossiers) {
@@ -99,6 +104,7 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
       if (ok) correct++
       else failedCases++
     }
+    if (expiredDossierIds.has(d.id)) expiredDossiers++
     baseTimeSeconds += time
     perDossier.push({
       dossierId: d.id,
@@ -110,7 +116,7 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
     })
   }
 
-  const final = computeFinalScore({ baseTimeSeconds, failedCases })
+  const final = computeFinalScore({ baseTimeSeconds, failedCases, expiredDossiers })
 
   return {
     userId: user.id,

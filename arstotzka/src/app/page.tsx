@@ -29,9 +29,9 @@ export default function Home() {
         <div className="grid gap-0 lg:grid-cols-[1.25fr_0.75fr]">
           <section className="px-6 sm:px-10 py-8 sm:py-10 bg-[linear-gradient(180deg,rgba(248,250,252,1)_0%,rgba(255,255,255,1)_100%)]">
             <div className="max-w-2xl">
-              <div className="mb-6 inline-flex rounded-full bg-slate-900 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-white">
+              {/* <div className="mb-6 inline-flex rounded-full bg-slate-900 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-white">
                 {t.welcomeSubject}
-              </div>
+              </div> */}
 
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">{t.welcomeGreeting}</h1>
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeBody}</p>

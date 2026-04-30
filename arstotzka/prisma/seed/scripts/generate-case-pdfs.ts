@@ -219,7 +219,7 @@ function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string)
   doc.moveDown(1)
 
   doc.fontSize(11).text(`${L.spinoff.applier}:`)
-  doc.text('  Dr. Applier Name - _________________________ [signed]')
+  doc.text('  Dr. Applier Name - _________________________ [electronically signed and verified]')
   doc.moveDown(1)
 
   doc.text(`${L.spinoff.partners}:`)
@@ -227,7 +227,7 @@ function generateSpinoffPdf (dossier: DossierData, c: CaseData, outFile: string)
     doc.fillColor('red').text(`  ${L.spinoff.noPartners}`).fillColor('black')
   } else {
     for (const p of partners) {
-      doc.text(`  ${p} - _________________________ [signed]`)
+      doc.text(`  ${p} - _________________________ [electronically signed and verified]`)
     }
   }
 
