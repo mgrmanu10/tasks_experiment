@@ -18,3 +18,28 @@ body {
     text-wrap: balance;
   }
 }
+
+@keyframes stamp-slam {
+  0% {
+    transform: scale(3) rotate(-15deg);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.9) rotate(3deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05) rotate(-1deg);
+  }
+  70% {
+    transform: scale(0.98) rotate(0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-stamp-slam {
+  animation: stamp-slam 0.4s ease-out forwards;
+}
