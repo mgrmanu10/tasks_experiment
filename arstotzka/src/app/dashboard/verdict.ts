@@ -81,3 +81,82 @@ export function evaluateCaseCorrectness(args: {
     isCorrect: decisionCorrect && rulesCorrect
   }
 }
+
+export type RuleMark = 'PASS' | 'DENIED'
+
+export type RuleResponseEvaluation = {
+  ruleId: string
+  userMark: RuleMark
+  correctMark: RuleMark
+  isCorrect: boolean
+}
+
+export type CaseScoreEvaluation = {
+  decision: 'APPROVE' | 'REJECT'
+  decisionCorrect: boolean
+  rulesCorrect: boolean
+  isCorrect: boolean
+  correctRulesCount: number
+  totalRulesCount: number
+  caseAccuracy: number
+  casePerformance: number
+  ruleEvaluations: RuleResponseEvaluation[]
+}
+
+export function evaluateCaseScore(args: {
+  userMarks: ReadonlyArray<{ ruleId: string; mark: RuleMark }>
+  availableRuleIds: readonly string[]
+  correctDecision: string
+  failedRule: string | null | undefined
+  timeSpentSeconds: number
+}): CaseScoreEvaluation {
+  const failedSet = new Set(
+    (args.failedRule ?? '')
+      .split(/,\s*/)
+      .map(s => s.trim())
+      .filter(Boolean)
+  )
+
+  const correctByRule = new Map<string, RuleMark>()
+  for (const ruleId of args.availableRuleIds) {
+    correctByRule.set(ruleId, failedSet.has(ruleId) ? 'DENIED' : 'PASS')
+  }
+
+  const userByRule = new Map<string, RuleMark>()
+  for (const m of args.userMarks) {
+    if (correctByRule.has(m.ruleId)) userByRule.set(m.ruleId, m.mark)
+  }
+
+  const ruleEvaluations: RuleResponseEvaluation[] = []
+  let correctRulesCount = 0
+  for (const ruleId of args.availableRuleIds) {
+    const correctMark = correctByRule.get(ruleId)!
+    const userMark = userByRule.get(ruleId) ?? 'PASS'
+    const isCorrect = userMark === correctMark
+    if (isCorrect) correctRulesCount++
+    ruleEvaluations.push({ ruleId, userMark, correctMark, isCorrect })
+  }
+
+  const totalRulesCount = args.availableRuleIds.length
+  const caseAccuracy = totalRulesCount > 0 ? correctRulesCount / totalRulesCount : 0
+
+  const userDecision: 'APPROVE' | 'REJECT' = ruleEvaluations.some(r => r.userMark === 'DENIED') ? 'REJECT' : 'APPROVE'
+  const decisionCorrect = userDecision === args.correctDecision
+  const rulesCorrect = correctRulesCount === totalRulesCount
+  const isCorrect = decisionCorrect && rulesCorrect
+
+  const safeTime = Math.max(args.timeSpentSeconds, 1)
+  const casePerformance = caseAccuracy / safeTime
+
+  return {
+    decision: userDecision,
+    decisionCorrect,
+    rulesCorrect,
+    isCorrect,
+    correctRulesCount,
+    totalRulesCount,
+    caseAccuracy,
+    casePerformance,
+    ruleEvaluations
+  }
+}
