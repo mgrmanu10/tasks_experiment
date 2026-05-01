@@ -19,7 +19,7 @@ type WarmupClientProps = {
 type CaseDecision = {
   caseNumber: string
   decision: 'APPROVE' | 'REJECT'
-  breachedRules: string[]
+  ruleMarks: Record<string, 'PASS' | 'DENIED'>
   likert: number
 }
 
@@ -39,9 +39,9 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
 
   // Per-case form state
   const [pendingDecision, setPendingDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
-  const [pendingBreachedRules, setPendingBreachedRules] = useState<string[]>([])
   const [pendingLikert, setPendingLikert] = useState<string>('')
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
 
   const caseTimer = useCaseTimer()
 
@@ -54,19 +54,32 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     ? activeDossier.cases[activeState.currentCaseIndex] ?? null
     : null
 
+  const allRulesMarked = activeDossier
+    ? activeDossier.rules.every(r => ruleMarks[r.id])
+    : false
+  const anyDenied = activeDossier
+    ? activeDossier.rules.some(r => ruleMarks[r.id] === 'DENIED')
+    : false
+  const canApprove = !!(activeDossier && allRulesMarked && !anyDenied)
+  const canReject = !!(allRulesMarked && anyDenied)
+
   const handleSelectDossier = (orderIndex: number) => {
     if (dossierStates[orderIndex]?.completed) return
     setActiveDossierIndex(orderIndex)
     resetPendingForm()
+    setRuleMarks({})
     caseTimer.reset()
     caseTimer.start()
   }
 
   const resetPendingForm = () => {
     setPendingDecision(null)
-    setPendingBreachedRules([])
     setPendingLikert('')
     setValidationError(null)
+  }
+
+  const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
+    setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
 
   const handleSubmitCase = () => {
@@ -75,8 +88,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
       setValidationError(language === 'es' ? 'Selecciona una decisión.' : 'Select a decision.')
       return
     }
-    if (pendingDecision === 'REJECT' && pendingBreachedRules.length === 0) {
-      setValidationError(language === 'es' ? 'Selecciona al menos una regla infringida.' : 'Select at least one breached rule.')
+    if (!allRulesMarked) {
+      setValidationError(language === 'es' ? 'Marca todas las reglas.' : 'Mark all rules.')
       return
     }
     const likertNum = Number(pendingLikert)
@@ -88,7 +101,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     const newDecision: CaseDecision = {
       caseNumber: activeCase.caseNumber,
       decision: pendingDecision,
-      breachedRules: pendingDecision === 'REJECT' ? pendingBreachedRules : [],
+      ruleMarks: { ...ruleMarks },
       likert: likertNum
     }
 
@@ -102,6 +115,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
 
     setDossierStates(prev => ({ ...prev, [activeDossier.orderIndex]: updatedState }))
     resetPendingForm()
+    setRuleMarks({})
     caseTimer.reset()
     caseTimer.start()
 
@@ -228,52 +242,98 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
 
               <section className="border-t border-slate-200 pt-4 space-y-3">
                 <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
-                <div className="flex gap-3">
-                  <button type="button" onClick={() => { setPendingDecision('APPROVE'); setPendingBreachedRules([]) }}
-                    className={`px-4 py-2 rounded-md border ${pendingDecision === 'APPROVE' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300'}`}>
+                <div className="rounded-lg border border-slate-200 overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                      <tr>
+                        <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
+                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRulePass}</th>
+                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeDossier.rules.map((rule, idx) => (
+                        <tr key={rule.id} className="border-t border-slate-100">
+                          <td className="px-3 py-3 text-slate-700">
+                            <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
+                          </td>
+                          <td className="text-center">
+                            <input
+                              type="radio"
+                              name={`rule-${rule.id}`}
+                              checked={ruleMarks[rule.id] === 'PASS'}
+                              onChange={() => handleRuleMark(rule.id, 'PASS')}
+                              aria-label={`${t.dashboardRulePass} — ${rule.text}`}
+                              className="h-4 w-4 text-green-600 focus:ring-green-500"
+                            />
+                          </td>
+                          <td className="text-center">
+                            <input
+                              type="radio"
+                              name={`rule-${rule.id}`}
+                              checked={ruleMarks[rule.id] === 'DENIED'}
+                              onChange={() => handleRuleMark(rule.id, 'DENIED')}
+                              aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
+                              className="h-4 w-4 text-red-600 focus:ring-red-500"
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!allRulesMarked && (
+                  <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
+                )}
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => { setPendingDecision('APPROVE'); }}
+                    disabled={!canApprove}
+                    className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
+                      canApprove
+                        ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700'
+                        : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                    }`}
+                  >
                     {t.dashboardApprove}
                   </button>
-                  <button type="button" onClick={() => setPendingDecision('REJECT')}
-                    className={`px-4 py-2 rounded-md border ${pendingDecision === 'REJECT' ? 'bg-red-600 text-white border-red-700' : 'bg-white text-slate-700 border-slate-300'}`}>
+                  <button
+                    type="button"
+                    onClick={() => { setPendingDecision('REJECT'); }}
+                    disabled={!canReject}
+                    className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
+                      canReject
+                        ? 'bg-red-800 text-white border-red-900 hover:bg-red-900'
+                        : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                    }`}
+                  >
                     {t.dashboardReject}
                   </button>
                 </div>
 
-                {pendingDecision === 'REJECT' && (
-                  <div className="bg-red-50 border border-red-200 rounded-md px-3 py-2">
-                    <p className="text-sm font-medium text-red-900 mb-2">{t.dashboardVerdictBreachedRulesTitle}</p>
-                    <div className="space-y-1">
-                      {activeDossier.rules.map(r => (
-                        <label key={r.id} className="flex items-start gap-2 text-sm text-slate-700">
-                          <input
-                            type="checkbox"
-                            checked={pendingBreachedRules.includes(r.id)}
-                            onChange={e => {
-                              setPendingBreachedRules(prev => e.target.checked ? [...prev, r.id] : prev.filter(x => x !== r.id))
-                            }}
-                          />
-                          <span>{r.text}</span>
-                        </label>
-                      ))}
-                    </div>
+                {pendingDecision && (
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t.dashboardCognitiveLoadLabel}</label>
+                    <input
+                      type="number" min={0} max={10} step={1}
+                      value={pendingLikert}
+                      onChange={e => setPendingLikert(e.target.value)}
+                      placeholder={t.dashboardCognitiveLoadPlaceholder}
+                      className="w-32 px-3 py-2 border border-slate-300 rounded-md"
+                    />
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">{t.dashboardCognitiveLoadLabel}</label>
-                  <input
-                    type="number" min={0} max={10} step={1}
-                    value={pendingLikert}
-                    onChange={e => setPendingLikert(e.target.value)}
-                    placeholder={t.dashboardCognitiveLoadPlaceholder}
-                    className="w-32 px-3 py-2 border border-slate-300 rounded-md"
-                  />
-                </div>
-
                 {validationError && <p className="text-sm text-red-600">{validationError}</p>}
 
-                <button type="button" onClick={handleSubmitCase}
-                  className="bg-blue-700 hover:bg-blue-800 text-white font-medium px-4 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={handleSubmitCase}
+                  disabled={!pendingDecision || !allRulesMarked}
+                  className="bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium px-4 py-2 rounded-md"
+                >
                   {t.dashboardCognitiveLoadSubmit}
                 </button>
               </section>
