@@ -140,60 +140,69 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   const userId = cookies().get('auth_user_id')?.value
   if (!userId) throw new Error('Not authenticated')
 
+  // Verify the session belongs to the user
+  const session = await prisma.taskSession.findFirst({
+    where: { id: data.sessionId, userId },
+    select: { id: true, dossierId: true }
+  })
+  if (!session) throw new Error('Session not found or does not belong to user')
+
   const caseRecord = await prisma.dossierCase.findUnique({
     where: { id: data.caseId },
     select: {
       correctDecision: true,
       failedRule: true,
+      dossierId: true,
       dossier: { select: { rules: true } }
     }
   })
   if (!caseRecord) throw new Error('Case not found')
+  if (caseRecord.dossierId !== session.dossierId) {
+    throw new Error('Case does not belong to active session dossier')
+  }
 
   // Parse rules JSON to get rule IDs
-  const rulesArray = JSON.parse(caseRecord.dossier.rules) as { id: string; text: string }[]
+  let rulesArray: { id: string; text: string }[]
+  try {
+    rulesArray = JSON.parse(caseRecord.dossier.rules) as { id: string; text: string }[]
+  } catch {
+    throw new Error(`Dossier rules malformed for case ${data.caseId}`)
+  }
   const availableRuleIds = rulesArray.map(r => r.id)
+
+  // Validate correctDecision narrows to a known literal
+  if (caseRecord.correctDecision !== 'APPROVE' && caseRecord.correctDecision !== 'REJECT') {
+    throw new Error(`Invalid correctDecision for case ${data.caseId}`)
+  }
 
   // Evaluate
   const evaluation = evaluateCaseScore({
     userMarks: data.ruleMarks,
     availableRuleIds,
-    correctDecision: caseRecord.correctDecision as 'APPROVE' | 'REJECT',
+    correctDecision: caseRecord.correctDecision,
     failedRule: caseRecord.failedRule,
     timeSpentSeconds: data.timeSpent
   })
 
+  const responsePayload = {
+    decision: evaluation.decision,
+    verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
+    timeSpent: data.timeSpent,
+    likert_scale_case_10: data.likertScaleCase10,
+    decisionCorrect: evaluation.decisionCorrect,
+    rulesCorrect: evaluation.rulesCorrect,
+    isCorrect: evaluation.isCorrect,
+    correctRulesCount: evaluation.correctRulesCount,
+    totalRulesCount: evaluation.totalRulesCount,
+    caseAccuracy: evaluation.caseAccuracy,
+    casePerformance: evaluation.casePerformance
+  }
+
   await prisma.$transaction(async (tx) => {
     const upsert = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId, caseId: data.caseId } },
-      create: {
-        userId,
-        caseId: data.caseId,
-        decision: evaluation.decision,
-        verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
-        timeSpent: data.timeSpent,
-        likert_scale_case_10: data.likertScaleCase10,
-        decisionCorrect: evaluation.decisionCorrect,
-        rulesCorrect: evaluation.rulesCorrect,
-        isCorrect: evaluation.isCorrect,
-        correctRulesCount: evaluation.correctRulesCount,
-        totalRulesCount: evaluation.totalRulesCount,
-        caseAccuracy: evaluation.caseAccuracy,
-        casePerformance: evaluation.casePerformance
-      },
-      update: {
-        decision: evaluation.decision,
-        verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
-        timeSpent: data.timeSpent,
-        likert_scale_case_10: data.likertScaleCase10,
-        decisionCorrect: evaluation.decisionCorrect,
-        rulesCorrect: evaluation.rulesCorrect,
-        isCorrect: evaluation.isCorrect,
-        correctRulesCount: evaluation.correctRulesCount,
-        totalRulesCount: evaluation.totalRulesCount,
-        caseAccuracy: evaluation.caseAccuracy,
-        casePerformance: evaluation.casePerformance
-      }
+      create: { userId, caseId: data.caseId, ...responsePayload },
+      update: responsePayload
     })
 
     // Replace per-rule responses
@@ -218,16 +227,17 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
         data: deniedRules.map(r => ({ responseId: upsert.id, ruleId: r.ruleId }))
       })
     }
-  })
 
-  await prisma.taskSession.update({
-    where: { id: data.sessionId },
-    data: {
-      remainingTime: data.remainingTime,
-      elapsedTime: data.elapsedTime,
-      currentCaseIndex: data.nextCaseIndex,
-      status: data.isDossierComplete ? 'COMPLETED' : 'IN_PROGRESS'
-    }
+    // Atomic session update inside the same transaction
+    await tx.taskSession.update({
+      where: { id: data.sessionId },
+      data: {
+        remainingTime: data.remainingTime,
+        elapsedTime: data.elapsedTime,
+        currentCaseIndex: data.nextCaseIndex,
+        status: data.isDossierComplete ? 'COMPLETED' : 'IN_PROGRESS'
+      }
+    })
   })
 
   revalidatePath('/dashboard')
