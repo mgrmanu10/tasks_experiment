@@ -12,6 +12,14 @@ function formatSeconds(total: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
+function formatAccuracy(a: number): string {
+  return `${(a * 100).toFixed(1)}%`
+}
+
+function formatPerformance(p: number): string {
+  return p.toFixed(4)
+}
+
 export default function LeaderboardTable({
   scores,
   currentUserId,
@@ -42,10 +50,9 @@ export default function LeaderboardTable({
             <tr>
               <th className="px-4 py-2">{t.leaderboardColumnRank}</th>
               <th className="px-4 py-2">{t.leaderboardColumnParticipant}</th>
-              <th className="px-4 py-2">{t.leaderboardColumnDossierTime}</th>
-              <th className="px-4 py-2">{t.leaderboardColumnFailedCases}</th>
-              <th className="px-4 py-2">{t.leaderboardColumnPenalty}</th>
-              <th className="px-4 py-2 font-semibold">{t.leaderboardColumnFinalScore}</th>
+              <th className="px-4 py-2">{t.leaderboardColumnGlobalAccuracy}</th>
+              <th className="px-4 py-2">{t.leaderboardColumnTotalTime}</th>
+              <th className="px-4 py-2 font-semibold">{t.leaderboardColumnGlobalPerformance}</th>
             </tr>
           </thead>
           <tbody>
@@ -62,10 +69,9 @@ export default function LeaderboardTable({
                 >
                   <td className="px-4 py-2">{i + 1}</td>
                   <td className="px-4 py-2">{s.username}</td>
-                  <td className="px-4 py-2">{formatSeconds(s.baseTimeSeconds)}</td>
-                  <td className="px-4 py-2">{s.failedCases}</td>
-                  <td className="px-4 py-2">{formatSeconds(s.penaltySeconds)}</td>
-                  <td className="px-4 py-2 font-semibold">{formatSeconds(s.finalScoreSeconds)}</td>
+                  <td className="px-4 py-2">{formatAccuracy(s.globalAccuracy)}</td>
+                  <td className="px-4 py-2">{formatSeconds(s.totalTimeSeconds)}</td>
+                  <td className="px-4 py-2 font-semibold">{formatPerformance(s.globalPerformance)}</td>
                 </tr>
               )
             })}
