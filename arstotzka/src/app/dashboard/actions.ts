@@ -433,7 +433,8 @@ export async function submitNasaTlx(data: {
           'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
-            `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`
+            `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
+            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`
           ]),
           'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
           'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
@@ -454,7 +455,19 @@ export async function submitNasaTlx(data: {
               verdictMode: (dec?.verdictMode === 'NO_RULES_BREACHED' || dec?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? dec.verdictMode : null,
               breachedRuleIds: dec?.breachedRules?.map(rule => rule.ruleId) ?? []
             })
-            return [verdictColumns[0], verdictColumns[1], verdictColumns[2], dec?.timeSpent || 0, dec?.likert_scale_case_10 ?? 'N/A', c.correctDecision || 'N/A', c.failedRule || '']
+            const fmt = (v: number | undefined | null, digits = 4): number | string =>
+              v === undefined || v === null || Number.isNaN(v) ? '' : Number(v.toFixed(digits))
+            return [
+              verdictColumns[0], verdictColumns[1], verdictColumns[2],
+              dec?.timeSpent || 0,
+              dec?.likert_scale_case_10 ?? 'N/A',
+              c.correctDecision || 'N/A',
+              c.failedRule || '',
+              dec?.correctRulesCount ?? '',
+              dec?.totalRulesCount ?? '',
+              fmt(dec?.caseAccuracy),
+              fmt(dec?.casePerformance)
+            ]
           }),
           submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
           submission.mentalWeight, submission.physicalWeight, submission.temporalWeight, submission.performanceWeight, submission.effortWeight, submission.frustrationWeight,

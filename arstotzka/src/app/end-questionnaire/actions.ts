@@ -16,6 +16,7 @@ import {
 } from './schema'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './export'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
+import { computeUserScore } from '@/lib/scoring'
 
 const ensureValue = <T extends readonly (string | number)[]>(
   options: T,
@@ -135,15 +136,23 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       where: { userId: authUserId, taskType: 'DOSSIER' }
     })
 
+    const userScore = await computeUserScore(authUserId)
+    const perDossierScore = new Map(
+      (userScore?.perDossier ?? []).map(d => [d.dossierId, d])
+    )
+
     const dossierData = dossiers.map(dossier => {
       const session = sessions.find(s => s.dossierId === dossier.id)
       const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
+      const dScore = perDossierScore.get(dossier.id)
 
       return {
         orderIndex: dossier.orderIndex,
         dossierName: dossier.name,
         sessionStatus: session?.status || 'NOT_STARTED',
         elapsedTimeSecs: session?.elapsedTime || 0,
+        dossierAccuracy: dScore?.dossierAccuracy,
+        dossierPerformance: dScore?.dossierPerformance,
         cases: dossier.cases.map(c => {
           const decision = decisions.find(d => d.caseId === c.id)
           const verdictColumns = formatVerdictExportColumns({
@@ -159,7 +168,11 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             timeSpentSecs: decision?.timeSpent || 0,
             likertScaleCase10: decision?.likert_scale_case_10 ?? '',
             correctDecision: c.correctDecision || '',
-            failedRule: c.failedRule || ''
+            failedRule: c.failedRule || '',
+            correctRulesCount: decision?.correctRulesCount,
+            totalRulesCount: decision?.totalRulesCount,
+            caseAccuracy: decision?.caseAccuracy,
+            casePerformance: decision?.casePerformance
           }
         }),
         nasaTlx: {
@@ -182,6 +195,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
     const csvData = buildFullExperimentCsvData({
       participantId: user.username,
+      globalAccuracy: userScore?.globalAccuracy,
+      globalPerformance: userScore?.globalPerformance,
+      totalTimeSecs: userScore?.totalTimeSeconds,
       baselineQuestionnaire: {
         age: user.baselineQuestionnaire.age,
         gender: user.baselineQuestionnaire.gender,
@@ -262,6 +278,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           internalControlScore: user.endQuestionnaire.internalControlScore
         },
         language,
+        globalAccuracy: userScore?.globalAccuracy,
+        globalPerformance: userScore?.globalPerformance,
+        totalTimeSecs: userScore?.totalTimeSeconds
       })
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
       await fs.writeFile(pdfFilePath, pdfBuffer)
@@ -321,15 +340,23 @@ export async function getFullExperimentDownload() {
     where: { userId: authUserId, taskType: 'DOSSIER' }
   })
 
+  const userScore = await computeUserScore(authUserId)
+  const perDossierScore = new Map(
+    (userScore?.perDossier ?? []).map(d => [d.dossierId, d])
+  )
+
   const dossierData = dossiers.map(dossier => {
     const session = sessions.find(s => s.dossierId === dossier.id)
     const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
+    const dScore = perDossierScore.get(dossier.id)
 
     return {
       orderIndex: dossier.orderIndex,
       dossierName: dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
+      dossierAccuracy: dScore?.dossierAccuracy,
+      dossierPerformance: dScore?.dossierPerformance,
       cases: dossier.cases.map(c => {
         const decision = decisions.find(d => d.caseId === c.id)
         const verdictColumns = formatVerdictExportColumns({
@@ -345,7 +372,11 @@ export async function getFullExperimentDownload() {
           timeSpentSecs: decision?.timeSpent || 0,
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
-          failedRule: c.failedRule || ''
+          failedRule: c.failedRule || '',
+          correctRulesCount: decision?.correctRulesCount,
+          totalRulesCount: decision?.totalRulesCount,
+          caseAccuracy: decision?.caseAccuracy,
+          casePerformance: decision?.casePerformance
         }
       }),
       nasaTlx: {
@@ -368,6 +399,9 @@ export async function getFullExperimentDownload() {
 
   const csvData = buildFullExperimentCsvData({
     participantId: user.username,
+    globalAccuracy: userScore?.globalAccuracy,
+    globalPerformance: userScore?.globalPerformance,
+    totalTimeSecs: userScore?.totalTimeSeconds,
     baselineQuestionnaire: {
       age: user.baselineQuestionnaire.age,
       gender: user.baselineQuestionnaire.gender,

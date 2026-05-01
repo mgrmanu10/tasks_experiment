@@ -71,6 +71,8 @@ type DossierSnapshot = {
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
+  dossierAccuracy?: number
+  dossierPerformance?: number
   cases: {
     caseNumber: string
     decision: string
@@ -80,6 +82,10 @@ type DossierSnapshot = {
     likertScaleCase10: number | string
     correctDecision: string
     failedRule: string
+    correctRulesCount?: number
+    totalRulesCount?: number
+    caseAccuracy?: number
+    casePerformance?: number
   }[]
   nasaTlx: {
     mentalDemand: number
@@ -115,6 +121,16 @@ type EndSnapshot = {
   email?: string | null
 }
 
+const formatPct = (value: number | undefined | null, digits = 2): string => {
+  if (value === undefined || value === null || Number.isNaN(value)) return '-'
+  return `${(value * 100).toFixed(digits)}%`
+}
+
+const formatNum = (value: number | undefined | null, digits = 4): string => {
+  if (value === undefined || value === null || Number.isNaN(value)) return '-'
+  return value.toFixed(digits)
+}
+
 export async function buildFullExperimentPdf(input: {
   participantNumber: string
   participantId: string
@@ -122,6 +138,9 @@ export async function buildFullExperimentPdf(input: {
   dossiers: DossierSnapshot[]
   endQuestionnaire: EndSnapshot
   language: 'en' | 'es'
+  globalAccuracy?: number
+  globalPerformance?: number
+  totalTimeSecs?: number
 }): Promise<Buffer> {
   const PL = PDF_LABELS[input.language]
 
@@ -193,7 +212,9 @@ export async function buildFullExperimentPdf(input: {
     drawSectionTitle(`${PL.dossier} ${dossier.orderIndex}: ${dossier.dossierName}`)
     drawKeyValueTable([
       { label: PL.sessionStatus, value: dossier.sessionStatus },
-      { label: 'Total elapsed (secs)', value: String(dossier.elapsedTimeSecs) }
+      { label: 'Total elapsed (secs)', value: String(dossier.elapsedTimeSecs) },
+      { label: 'Accuracy', value: formatPct(dossier.dossierAccuracy) },
+      { label: 'Performance', value: formatNum(dossier.dossierPerformance) }
     ])
 
     doc.moveDown(0.3)
@@ -207,6 +228,10 @@ export async function buildFullExperimentPdf(input: {
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
       doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
+      const rulesCountStr = (caseItem.correctRulesCount !== undefined && caseItem.totalRulesCount !== undefined)
+        ? `${caseItem.correctRulesCount}/${caseItem.totalRulesCount}`
+        : '-'
+      doc.text(`  Correct rules: ${rulesCountStr} | Accuracy: ${formatPct(caseItem.caseAccuracy)} | Performance: ${formatNum(caseItem.casePerformance)}`)
       doc.moveDown(0.2)
     })
 
@@ -268,6 +293,14 @@ export async function buildFullExperimentPdf(input: {
 
   drawSectionTitle(PL.comments)
   doc.font('Helvetica').fontSize(10).fillColor('#0f172a').text(input.endQuestionnaire.comments || PL.noComments, { width: 540 })
+
+  // --- Global summary ---
+  drawSectionTitle('GLOBAL SUMMARY')
+  drawKeyValueTable([
+    { label: 'Global accuracy', value: formatPct(input.globalAccuracy) },
+    { label: 'Global performance', value: formatNum(input.globalPerformance) },
+    { label: 'Total time (secs)', value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' }
+  ])
 
   doc.end()
   await finished
