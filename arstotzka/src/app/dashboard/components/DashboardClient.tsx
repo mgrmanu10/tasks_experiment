@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import NasaTlxModal from './NasaTlxModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
+import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
-import { resolveVerdictSubmission, type VerdictMode } from '../verdict'
 
 type Attachment = {
   id: string
@@ -73,13 +73,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [showNasaTlx, setShowNasaTlx] = useState(false)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
-  const [timeSpentOnCase, setTimeSpentOnCase] = useState(0)
   const [showLikertModal, setShowLikertModal] = useState(false)
   const [pendingDecision, setPendingDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
   const [likertError, setLikertError] = useState('')
-  const [verdictMode, setVerdictMode] = useState<VerdictMode | null>(null)
-  const [breachedRuleIds, setBreachedRuleIds] = useState<string[]>([])
+  const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
@@ -89,22 +87,22 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
+  const caseTimer = useCaseTimer()
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
-  const caseTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-  const handleVerdictModeChange = (nextMode: VerdictMode) => {
-    setVerdictMode(nextMode)
-    setBreachedRuleIds([])
+  const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
+    setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
 
-  const handleRuleToggle = (ruleId: string) => {
-    setBreachedRuleIds(prev => (
-      prev.includes(ruleId)
-        ? prev.filter(id => id !== ruleId)
-        : [...prev, ruleId]
-    ))
-  }
+  const allRulesMarked = selectedDossier
+    ? selectedDossier.rules.every(r => ruleMarks[r.id])
+    : false
+  const anyDenied = selectedDossier
+    ? selectedDossier.rules.some(r => ruleMarks[r.id] === 'DENIED')
+    : false
+  const canApprove = !!(selectedDossier && allRulesMarked && !anyDenied)
+  const canReject = !!(allRulesMarked && anyDenied)
 
   useEffect(() => {
     if (!initialSession) return
@@ -115,7 +113,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setCurrentCaseIndex(initialSession.currentCaseIndex)
     setRemainingTime(initialSession.remainingTime)
     setElapsedTime(initialSession.elapsedTime || 0)
+    caseTimer.reset()
+    caseTimer.start()
     setIsTimerRunning(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSession, dossiers])
 
   useEffect(() => {
@@ -126,12 +127,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }, 1000)
     return () => clearTimeout(timerRef.current!)
   }, [isTimerRunning, remainingTime, elapsedTime])
-
-  useEffect(() => {
-    if (!isTimerRunning) return
-    caseTimerRef.current = setTimeout(() => setTimeSpentOnCase(t => t + 1), 1000)
-    return () => clearTimeout(caseTimerRef.current!)
-  }, [isTimerRunning, timeSpentOnCase])
 
   // Show toast once when dossier timer hits 0
   useEffect(() => {
@@ -200,28 +195,24 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setCurrentCaseIndex(newSession.currentCaseIndex)
     setRemainingTime(newSession.remainingTime)
     setElapsedTime(newSession.elapsedTime || 0)
-    setTimeSpentOnCase(0)
-    setVerdictMode(null)
-    setBreachedRuleIds([])
+    setRuleMarks({})
+    caseTimer.reset()
+    caseTimer.start()
     setIsTimerRunning(true)
     setPendingDossierId(null)
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
-    const verdictResolution = resolveVerdictSubmission({
-      verdictMode: verdictMode || 'NO_RULES_BREACHED',
-      breachedRuleIds,
-      availableRuleIds: selectedDossier?.rules.map(rule => rule.id) || []
-    })
+    if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal) return
+    if (decision === 'APPROVE' && !canApprove) return
+    if (decision === 'REJECT' && !canReject) return
 
-    if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal || verdictResolution.errorKey) return
-
-    // Show stamp first
+    // Pause case timer & global timer
+    caseTimer.pause()
     setStampDecision(decision)
     window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
     setIsTimerRunning(false)
 
-    // After animation completes, hide stamp and show modal
     stampTimeoutRef.current = setTimeout(() => {
       setStampDecision(null)
       setPendingDecision(decision)
@@ -250,20 +241,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setShowLikertModal(false)
     setLikertError('')
 
-    const verdictResolution = resolveVerdictSubmission({
-      verdictMode: verdictMode || 'NO_RULES_BREACHED',
-      breachedRuleIds,
-      availableRuleIds: selectedDossier.rules.map(rule => rule.id)
-    })
-    if (!verdictResolution.decision) return
-
     await submitCaseDecision({
       sessionId: currentSession.id,
       caseId: currentCase.id,
-      decision: verdictResolution.decision,
-      timeSpent: timeSpentOnCase,
-      verdictMode: verdictResolution.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
-      breachedRuleIds: verdictResolution.breachedRuleIds,
+      ruleMarks: selectedDossier.rules.map(r => ({ ruleId: r.id, mark: ruleMarks[r.id] })),
+      timeSpent: caseTimer.elapsedSeconds,
       likertScaleCase10: likertValue,
       remainingTime,
       elapsedTime,
@@ -277,9 +259,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     } else {
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
-      setTimeSpentOnCase(0)
-      setVerdictMode(null)
-      setBreachedRuleIds([])
+      setRuleMarks({})
+      caseTimer.reset()
+      caseTimer.start()
       setIsTimerRunning(true)
     }
 
@@ -311,9 +293,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(0)
     setElapsedTime(0)
     setIsTimerRunning(false)
-    setVerdictMode(null)
-    setBreachedRuleIds([])
-    setTimeSpentOnCase(0)
+    setRuleMarks({})
+    caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
   }
 
@@ -325,9 +306,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(0)
     setElapsedTime(0)
     setIsTimerRunning(false)
-    setVerdictMode(null)
-    setBreachedRuleIds([])
-    setTimeSpentOnCase(0)
+    setRuleMarks({})
+    caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment:complete'))
     setIsRedirectingToEnd(true)
     window.location.href = '/end-questionnaire'
@@ -463,47 +443,48 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <div className="md:col-span-2 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => handleVerdictModeChange('NO_RULES_BREACHED')}
-                      className={`rounded-lg border p-4 text-left transition-colors ${verdictMode === 'NO_RULES_BREACHED' ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white hover:bg-slate-50'}`}
-                    >
-                      <div className="text-sm font-semibold text-slate-900">{t.dashboardVerdictNoBreachesTitle}</div>
-                      <div className="text-xs text-slate-500 mt-1">{t.dashboardVerdictNoBreachesBody}</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleVerdictModeChange('ONE_OR_MORE_RULES_WERE_BREACHED')}
-                      className={`rounded-lg border p-4 text-left transition-colors ${verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED' ? 'border-blue-500 bg-blue-50' : 'border-slate-300 bg-white hover:bg-slate-50'}`}
-                    >
-                      <div className="text-sm font-semibold text-slate-900">{t.dashboardVerdictBreachesTitle}</div>
-                      <div className="text-xs text-slate-500 mt-1">{t.dashboardVerdictBreachesBody}</div>
-                    </button>
+                  <div className="rounded-lg border border-slate-200 overflow-hidden">
+                    <table className="w-full text-sm">
+                      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                        <tr>
+                          <th className="text-left px-3 py-2">{t.dashboardRules}</th>
+                          <th className="text-center px-3 py-2 w-24">{t.dashboardRulePass || 'Pass'}</th>
+                          <th className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied || 'Denied'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentRules.map((rule, idx) => (
+                          <tr key={rule.id} className="border-t border-slate-100">
+                            <td className="px-3 py-3 text-slate-700">
+                              <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
+                            </td>
+                            <td className="text-center">
+                              <input
+                                type="radio"
+                                name={`rule-${rule.id}`}
+                                checked={ruleMarks[rule.id] === 'PASS'}
+                                onChange={() => handleRuleMark(rule.id, 'PASS')}
+                                className="h-4 w-4 text-green-600 focus:ring-green-500"
+                              />
+                            </td>
+                            <td className="text-center">
+                              <input
+                                type="radio"
+                                name={`rule-${rule.id}`}
+                                checked={ruleMarks[rule.id] === 'DENIED'}
+                                onChange={() => handleRuleMark(rule.id, 'DENIED')}
+                                className="h-4 w-4 text-red-600 focus:ring-red-500"
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
+                  {!allRulesMarked && (
+                    <p className="mt-2 text-xs text-slate-500">{t.dashboardMarkAllRules || 'Mark every rule before submitting.'}</p>
+                  )}
                 </div>
-
-                {verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED' && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <div className="text-sm font-semibold text-slate-900 mb-3">{t.dashboardVerdictBreachedRulesTitle}</div>
-                    <div className="space-y-2">
-                      {currentRules.map(rule => (
-                        <label key={rule.id} className="flex gap-3 rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700">
-                          <input
-                            type="checkbox"
-                            checked={breachedRuleIds.includes(rule.id)}
-                            onChange={() => handleRuleToggle(rule.id)}
-                            className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
-                          />
-                          <span>{rule.text}</span>
-                        </label>
-                      ))}
-                    </div>
-                    {breachedRuleIds.length === 0 && (
-                      <p className="mt-3 text-xs text-rose-600">{t.dashboardVerdictBreachedRulesRequired}</p>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -538,19 +519,25 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 {formatTime(remainingTime)}
               </strong>
             </div>
+            <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100 mt-3">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardCaseTime || 'CASE TIME'}</span>
+              <strong className="text-3xl font-mono font-bold tracking-tighter text-slate-800">
+                {formatCaseTime(caseTimer.elapsedSeconds)}
+              </strong>
+            </div>
           </div>
 
           <div className="flex flex-col gap-4">
     <button
               onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isTimerRunning || verdictMode !== 'NO_RULES_BREACHED' || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isTimerRunning || !canApprove || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isTimerRunning || verdictMode !== 'ONE_OR_MORE_RULES_WERE_BREACHED' || breachedRuleIds.length === 0 || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isTimerRunning || !canReject || showExperimentCompleteModal}
               className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}
@@ -711,6 +698,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 setPendingDecision(null)
                 setLikertScaleCase10('')
                 window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
+                caseTimer.start()
                 setIsTimerRunning(true)
               }}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
