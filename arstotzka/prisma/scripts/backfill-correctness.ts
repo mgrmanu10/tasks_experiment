@@ -33,6 +33,11 @@ async function main() {
       continue
     }
     const userDecision = r.decision
+    if (r.case.correctDecision !== 'APPROVE' && r.case.correctDecision !== 'REJECT') {
+      console.warn(`Skipping response ${r.id}: invalid correctDecision "${r.case.correctDecision}"`)
+      skipped++
+      continue
+    }
     const correctness = evaluateCaseCorrectness({
       userDecision,
       userBreachedRuleIds: r.breachedRules.map(b => b.ruleId),
