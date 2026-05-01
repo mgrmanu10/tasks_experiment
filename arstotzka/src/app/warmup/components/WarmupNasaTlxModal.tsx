@@ -58,7 +58,7 @@ export default function WarmupNasaTlxModal({ taskName, language, onComplete }: P
   const handleSubmit = () => {
     const allAnswered = PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])
     if (!allAnswered) {
-      alert(language === 'es' ? 'Por favor responda todas las comparaciones antes de enviar.' : 'Please answer all comparisons before submitting.')
+      alert(t.tlxAlertAll)
       return
     }
     onComplete()
