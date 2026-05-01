@@ -203,6 +203,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
+    if (stampDecision) return  // already animating, ignore double-clicks
     if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal) return
     if (decision === 'APPROVE' && !canApprove) return
     if (decision === 'REJECT' && !canReject) return
@@ -241,10 +242,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setShowLikertModal(false)
     setLikertError('')
 
+    // Invariant: caller (Approve/Reject buttons) is only enabled when allRulesMarked is true.
+    const completeRuleMarks = selectedDossier.rules.map(r => {
+      const mark = ruleMarks[r.id]
+      if (!mark) throw new Error(`Missing mark for rule ${r.id}`)
+      return { ruleId: r.id, mark }
+    })
+
     await submitCaseDecision({
       sessionId: currentSession.id,
       caseId: currentCase.id,
-      ruleMarks: selectedDossier.rules.map(r => ({ ruleId: r.id, mark: ruleMarks[r.id] })),
+      ruleMarks: completeRuleMarks,
       timeSpent: caseTimer.elapsedSeconds,
       likertScaleCase10: likertValue,
       remainingTime,
@@ -287,6 +295,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const handleCloseModal = () => {
     setShowCompletionModal(false)
+    if (stampTimeoutRef.current) {
+      clearTimeout(stampTimeoutRef.current)
+      stampTimeoutRef.current = null
+    }
+    setStampDecision(null)
     setSelectedDossier(null)
     setCurrentSession(null)
     setCurrentCaseIndex(0)
@@ -300,6 +313,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const handleCloseExperimentCompleteModal = () => {
     setShowExperimentCompleteModal(false)
+    if (stampTimeoutRef.current) {
+      clearTimeout(stampTimeoutRef.current)
+      stampTimeoutRef.current = null
+    }
+    setStampDecision(null)
     setSelectedDossier(null)
     setCurrentSession(null)
     setCurrentCaseIndex(0)
@@ -447,9 +465,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                     <table className="w-full text-sm">
                       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                         <tr>
-                          <th className="text-left px-3 py-2">{t.dashboardRules}</th>
-                          <th className="text-center px-3 py-2 w-24">{t.dashboardRulePass || 'Pass'}</th>
-                          <th className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied || 'Denied'}</th>
+                          <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
+                          <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRulePass}</th>
+                          <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -464,6 +482,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'PASS'}
                                 onChange={() => handleRuleMark(rule.id, 'PASS')}
+                                aria-label={`${t.dashboardRulePass} — ${rule.text}`}
                                 className="h-4 w-4 text-green-600 focus:ring-green-500"
                               />
                             </td>
@@ -473,6 +492,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'DENIED'}
                                 onChange={() => handleRuleMark(rule.id, 'DENIED')}
+                                aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
                                 className="h-4 w-4 text-red-600 focus:ring-red-500"
                               />
                             </td>
@@ -482,7 +502,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                     </table>
                   </div>
                   {!allRulesMarked && (
-                    <p className="mt-2 text-xs text-slate-500">{t.dashboardMarkAllRules || 'Mark every rule before submitting.'}</p>
+                    <p className="mt-2 text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
                   )}
                 </div>
               </div>
@@ -520,7 +540,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               </strong>
             </div>
             <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100 mt-3">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardCaseTime || 'CASE TIME'}</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardCaseTime}</span>
               <strong className="text-3xl font-mono font-bold tracking-tighter text-slate-800">
                 {formatCaseTime(caseTimer.elapsedSeconds)}
               </strong>
