@@ -1,5 +1,11 @@
 # tasks_experiment
 
+## App Setup (assuming that you have Node already installed)
+```bash
+cd arstotzka
+npm install
+```
+
 ## Database Setup
 The project uses a lightweight SQLite database stored locally in `prisma/dev.db`.
 
@@ -14,3 +20,18 @@ npx prisma db seed
 ```
 
 If you change the Prisma schema, run `npx prisma db push` again and restart the app.
+
+To execute pdf script and obtain all the pdfs for the corresponding dossiers:
+
+```bash
+generate:pdfs:en
+generate:pdfs:es
+```
+
+## Run the app
+
+```bash
+npm run dev
+```
+
+Checkout packages.json to see more commands
