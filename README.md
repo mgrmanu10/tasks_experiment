@@ -24,8 +24,8 @@ If you change the Prisma schema, run `npx prisma db push` again and restart the 
 To execute pdf script and obtain all the pdfs for the corresponding dossiers:
 
 ```bash
-generate:pdfs:en
-generate:pdfs:es
+npm run generate:pdfs:en
+npm run generate:pdfs:es
 ```
 
 ## Run the app
