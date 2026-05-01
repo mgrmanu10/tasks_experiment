@@ -6,38 +6,39 @@ import { redirect } from 'next/navigation'
 
 export async function loginUser(formData: FormData) {
   const username = formData.get('username') as string
+  if (!username) throw new Error('Username is required')
 
-  if (!username) {
-    throw new Error('Username is required')
-  }
+  const cookieStore = cookies()
+  const langCookie = cookieStore.get('arstotzka_lang')?.value
+  const language = langCookie === 'es' ? 'es' : 'en'
 
-  // Check if user exists, including their baseline questionnaire status
   let user = await prisma.user.findUnique({
     where: { username },
     include: { baselineQuestionnaire: true }
   })
 
-  // Register automatically if it doesn't exist
   if (!user) {
     user = await prisma.user.create({
-      data: { username },
+      data: { username, language },
+      include: { baselineQuestionnaire: true }
+    })
+  } else {
+    // Update language on every login so the selector on the landing page is honoured
+    user = await prisma.user.update({
+      where: { username },
+      data: { language },
       include: { baselineQuestionnaire: true }
     })
   }
 
-  // Set auth cookie
-  cookies().set('auth_user_id', user.id, {
+  cookieStore.set('auth_user_id', user.id, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 60 * 60 * 24 * 7, // 1 week
+    maxAge: 60 * 60 * 24 * 7,
     path: '/'
   })
 
-  // Redirect based on questionnaire completion
-  if (!user.baselineQuestionnaire) {
-    redirect('/questionnaire')
-  }
-
+  if (!user.baselineQuestionnaire) redirect('/questionnaire')
   redirect('/dashboard')
 }
 

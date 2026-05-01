@@ -1,0 +1,417 @@
+'use server'
+
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import prisma from '@/lib/prisma'
+import {
+  EXPERTISE_OPTIONS,
+  WILLINGNESS_OPTIONS,
+  LEARNING_OPTIONS,
+  STRESS_OPTIONS,
+  TASK_DELEGATED_OPTIONS,
+  STRESSFUL_FEATURE_OPTIONS,
+  LOCUS_OPTIONS,
+  INTERNAL_CONTROL_ITEMS,
+  calculateInternalControlScore
+} from './schema'
+import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './export'
+import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
+
+const ensureValue = <T extends readonly (string | number)[]>(
+  options: T,
+  value: string | null | undefined
+): T[number] => {
+  const match = options.find(option => String(option) === String(value ?? ''))
+  if (match === undefined) {
+    throw new Error('endValidationRequired')
+  }
+  return match
+}
+
+export async function submitEndQuestionnaire(formData: FormData) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) {
+    throw new Error('Not authenticated')
+  }
+
+  const date = String(formData.get('date') ?? '').trim()
+  const time = String(formData.get('time') ?? '').trim()
+  const participantNumber = String(formData.get('participantNumber') ?? '').trim()
+
+  if (!date || !time || !participantNumber) {
+    throw new Error('endValidationRequired')
+  }
+
+  const expertiseFrequency = ensureValue(EXPERTISE_OPTIONS, formData.get('expertiseFrequency') as string)
+  const willingnessRepetitiveTasks = ensureValue(WILLINGNESS_OPTIONS, formData.get('willingnessRepetitiveTasks') as string)
+  const willingnessDifferentTasks = ensureValue(WILLINGNESS_OPTIONS, formData.get('willingnessDifferentTasks') as string)
+  const learningImprovement = ensureValue(LEARNING_OPTIONS, formData.get('learningImprovement') as string)
+  const stressSelfFeeling = ensureValue(STRESS_OPTIONS, formData.get('stressSelfFeeling') as string)
+  const taskDelegatedPreference = ensureValue(TASK_DELEGATED_OPTIONS, formData.get('taskDelegatedPreference') as string)
+  const stressfulFeature = ensureValue(STRESSFUL_FEATURE_OPTIONS, formData.get('stressfulFeature') as string)
+
+  const locusAnswers = INTERNAL_CONTROL_ITEMS.reduce<Record<string, string>>((acc, item) => {
+    const value = ensureValue(LOCUS_OPTIONS, formData.get(`internalControl_${item.id}`) as string)
+    acc[`internalControl${item.id}`] = value
+    return acc
+  }, {}) as Record<`internalControl${number}`, string>
+
+  const locusAnswerArray = INTERNAL_CONTROL_ITEMS.map(item =>
+    String(formData.get(`internalControl_${item.id}`) ?? '')
+  )
+  const internalControlScore = calculateInternalControlScore(locusAnswerArray)
+
+  const comments = String(formData.get('comments') ?? '').trim() || null
+  const rawEmail = String(formData.get('email') ?? '').trim()
+  const email =
+    rawEmail.length > 0 &&
+    rawEmail.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)
+      ? rawEmail
+      : null
+
+  const baseData = {
+    date,
+    time,
+    participantNumber,
+    expertiseFrequency,
+    willingnessRepetitiveTasks: Number(willingnessRepetitiveTasks),
+    willingnessDifferentTasks: Number(willingnessDifferentTasks),
+    learningImprovement,
+    stressSelfFeeling: Number(stressSelfFeeling),
+    taskDelegatedPreference,
+    stressfulFeature,
+    ...locusAnswers,
+    internalControlScore,
+    comments
+  } as const
+
+  const [saved] = await prisma.$transaction([
+    prisma.endQuestionnaire.upsert({
+      where: { userId: authUserId },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      update: baseData as any,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      create: { userId: authUserId, ...baseData } as any
+    }),
+    prisma.user.update({
+      where: { id: authUserId },
+      data: { email }
+    })
+  ])
+
+  await generateAndSendFullExperimentExports(authUserId, participantNumber, saved.createdAt)
+
+  redirect('/end-questionnaire/thank-you')
+}
+
+async function generateAndSendFullExperimentExports(authUserId: string, participantNumber: string, createdAt: Date) {
+  try {
+    const fs = await import('fs/promises')
+    const path = await import('path')
+
+    const user = await prisma.user.findUnique({
+      where: { id: authUserId },
+      include: { baselineQuestionnaire: true, endQuestionnaire: true }
+    })
+    if (!user || !user.baselineQuestionnaire || !user.endQuestionnaire) {
+      console.warn('⚠️ Missing baseline or end questionnaire for user', authUserId)
+      return
+    }
+
+    const dossiers = await prisma.dossier.findMany({
+      orderBy: { orderIndex: 'asc' },
+      include: { cases: { orderBy: { orderIndex: 'asc' } } }
+    })
+
+    const sessions = await prisma.taskSession.findMany({
+      where: { userId: authUserId, taskType: 'DOSSIER' }
+    })
+    const decisions = await prisma.dossierCaseResponse.findMany({
+      where: { userId: authUserId },
+      include: { breachedRules: true }
+    })
+    const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
+      where: { userId: authUserId, taskType: 'DOSSIER' }
+    })
+
+    const dossierData = dossiers.map(dossier => {
+      const session = sessions.find(s => s.dossierId === dossier.id)
+      const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
+
+      return {
+        orderIndex: dossier.orderIndex,
+        dossierName: dossier.name,
+        sessionStatus: session?.status || 'NOT_STARTED',
+        elapsedTimeSecs: session?.elapsedTime || 0,
+        cases: dossier.cases.map(c => {
+          const decision = decisions.find(d => d.caseId === c.id)
+          const verdictColumns = formatVerdictExportColumns({
+            decision: decision?.decision === 'APPROVE' || decision?.decision === 'REJECT' ? decision.decision : null,
+            verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
+            breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
+          })
+          return {
+            caseNumber: c.caseNumber,
+            decision: verdictColumns[0],
+            verdictMode: verdictColumns[1],
+            breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
+            timeSpentSecs: decision?.timeSpent || 0,
+            likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+            correctDecision: c.correctDecision || '',
+            failedRule: c.failedRule || ''
+          }
+        }),
+        nasaTlx: {
+          mentalDemand: tlx?.mentalDemand ?? 0,
+          physicalDemand: tlx?.physicalDemand ?? 0,
+          temporalDemand: tlx?.temporalDemand ?? 0,
+          performance: tlx?.performance ?? 0,
+          effort: tlx?.effort ?? 0,
+          frustration: tlx?.frustration ?? 0,
+          mentalWeight: tlx?.mentalWeight ?? 0,
+          physicalWeight: tlx?.physicalWeight ?? 0,
+          temporalWeight: tlx?.temporalWeight ?? 0,
+          performanceWeight: tlx?.performanceWeight ?? 0,
+          effortWeight: tlx?.effortWeight ?? 0,
+          frustrationWeight: tlx?.frustrationWeight ?? 0,
+          overallScore: tlx?.overallWorkloadScore ?? 0
+        }
+      }
+    })
+
+    const csvData = buildFullExperimentCsvData({
+      participantId: user.username,
+      baselineQuestionnaire: {
+        age: user.baselineQuestionnaire.age,
+        gender: user.baselineQuestionnaire.gender,
+        study: user.baselineQuestionnaire.study,
+        work: user.baselineQuestionnaire.work,
+        computerUse: user.baselineQuestionnaire.computerUse,
+        dominantHand: user.baselineQuestionnaire.dominantHand,
+        wearGlasses: user.baselineQuestionnaire.wearGlasses,
+        drowsiness: user.baselineQuestionnaire.drowsiness,
+        hunger: user.baselineQuestionnaire.hunger,
+        timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
+        timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
+        timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
+        timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
+        timeSinceStress: user.baselineQuestionnaire.timeSinceStress,
+        heartDisease: user.baselineQuestionnaire.heartDisease,
+        heartMedicine: user.baselineQuestionnaire.heartMedicine
+      },
+      dossiers: dossierData,
+      endQuestionnaire: {
+        date: user.endQuestionnaire.date,
+        time: user.endQuestionnaire.time,
+        participantNumber: user.endQuestionnaire.participantNumber,
+        expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
+        willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
+        willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
+        learningImprovement: user.endQuestionnaire.learningImprovement,
+        stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
+        taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
+        stressfulFeature: user.endQuestionnaire.stressfulFeature,
+        internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
+          const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
+          return String(user.endQuestionnaire?.[key] ?? '')
+        }),
+        internalControlScore: user.endQuestionnaire.internalControlScore,
+        comments: user.endQuestionnaire.comments || '',
+        email: user.email
+      }
+    })
+
+    const exportPaths = buildFullExperimentExportPaths(participantNumber || user.username, createdAt)
+
+    const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
+    await fs.mkdir(exportFolder, { recursive: true })
+
+    const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
+    await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
+
+    // Fetch user language from DB
+    const userWithLang = await prisma.user.findUnique({ where: { id: authUserId }, select: { language: true } })
+    const language = userWithLang?.language === 'es' ? 'es' : 'en'
+
+    let pdfBuffer: Buffer | null = null
+    try {
+      const { buildFullExperimentPdf } = await import('./pdf')
+      pdfBuffer = await buildFullExperimentPdf({
+        participantNumber: participantNumber || user.username,
+        participantId: user.username,
+        baselineQuestionnaire: user.baselineQuestionnaire,
+        dossiers: dossierData,
+        endQuestionnaire: {
+          date: user.endQuestionnaire.date,
+          time: user.endQuestionnaire.time,
+          participantNumber: user.endQuestionnaire.participantNumber,
+          expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
+          willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
+          willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
+          learningImprovement: user.endQuestionnaire.learningImprovement,
+          stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
+          taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
+          stressfulFeature: user.endQuestionnaire.stressfulFeature,
+          comments: user.endQuestionnaire.comments || '',
+          email: user.email,
+          internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
+            const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
+            return String(user.endQuestionnaire?.[key] ?? '')
+          }),
+          internalControlScore: user.endQuestionnaire.internalControlScore
+        },
+        language,
+      })
+      const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
+      await fs.writeFile(pdfFilePath, pdfBuffer)
+    } catch (err) {
+      console.error('❌ Could not generate PDF for participant', user.username)
+      if (err instanceof Error) {
+        console.error('   message:', err.message)
+        console.error('   stack:', err.stack)
+      } else {
+        console.error('   error:', err)
+      }
+      pdfBuffer = null
+    }
+
+    const experimentEmail = process.env.EXPERIMENT_EMAIL
+    if (experimentEmail) {
+      const { sendFullExperimentEmail } = await import('@/lib/mailer')
+      await sendFullExperimentEmail(
+        experimentEmail,
+        user.username,
+        participantNumber || user.username,
+        csvData.csvContent,
+        exportPaths.csvFileName,
+        pdfBuffer,
+        exportPaths.pdfFileName
+      )
+    }
+  } catch (err) {
+    console.error('❌ Error generating full experiment export:', err)
+  }
+}
+
+export async function getFullExperimentDownload() {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  const user = await prisma.user.findUnique({
+    where: { id: authUserId },
+    include: { baselineQuestionnaire: true, endQuestionnaire: true }
+  })
+  if (!user || !user.baselineQuestionnaire || !user.endQuestionnaire) {
+    return { csvContent: '', csvFileName: '' }
+  }
+
+  const dossiers = await prisma.dossier.findMany({
+    orderBy: { orderIndex: 'asc' },
+    include: { cases: { orderBy: { orderIndex: 'asc' } } }
+  })
+  const sessions = await prisma.taskSession.findMany({
+    where: { userId: authUserId, taskType: 'DOSSIER' }
+  })
+  const decisions = await prisma.dossierCaseResponse.findMany({
+    where: { userId: authUserId },
+    include: { breachedRules: true }
+  })
+  const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
+    where: { userId: authUserId, taskType: 'DOSSIER' }
+  })
+
+  const dossierData = dossiers.map(dossier => {
+    const session = sessions.find(s => s.dossierId === dossier.id)
+    const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
+
+    return {
+      orderIndex: dossier.orderIndex,
+      dossierName: dossier.name,
+      sessionStatus: session?.status || 'NOT_STARTED',
+      elapsedTimeSecs: session?.elapsedTime || 0,
+      cases: dossier.cases.map(c => {
+        const decision = decisions.find(d => d.caseId === c.id)
+        const verdictColumns = formatVerdictExportColumns({
+          decision: decision?.decision === 'APPROVE' || decision?.decision === 'REJECT' ? decision.decision : null,
+          verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
+          breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
+        })
+        return {
+          caseNumber: c.caseNumber,
+          decision: verdictColumns[0],
+          verdictMode: verdictColumns[1],
+          breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
+          timeSpentSecs: decision?.timeSpent || 0,
+          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+          correctDecision: c.correctDecision || '',
+          failedRule: c.failedRule || ''
+        }
+      }),
+      nasaTlx: {
+        mentalDemand: tlx?.mentalDemand ?? 0,
+        physicalDemand: tlx?.physicalDemand ?? 0,
+        temporalDemand: tlx?.temporalDemand ?? 0,
+        performance: tlx?.performance ?? 0,
+        effort: tlx?.effort ?? 0,
+        frustration: tlx?.frustration ?? 0,
+        mentalWeight: tlx?.mentalWeight ?? 0,
+        physicalWeight: tlx?.physicalWeight ?? 0,
+        temporalWeight: tlx?.temporalWeight ?? 0,
+        performanceWeight: tlx?.performanceWeight ?? 0,
+        effortWeight: tlx?.effortWeight ?? 0,
+        frustrationWeight: tlx?.frustrationWeight ?? 0,
+        overallScore: tlx?.overallWorkloadScore ?? 0
+      }
+    }
+  })
+
+  const csvData = buildFullExperimentCsvData({
+    participantId: user.username,
+    baselineQuestionnaire: {
+      age: user.baselineQuestionnaire.age,
+      gender: user.baselineQuestionnaire.gender,
+      study: user.baselineQuestionnaire.study,
+      work: user.baselineQuestionnaire.work,
+      computerUse: user.baselineQuestionnaire.computerUse,
+      dominantHand: user.baselineQuestionnaire.dominantHand,
+      wearGlasses: user.baselineQuestionnaire.wearGlasses,
+      drowsiness: user.baselineQuestionnaire.drowsiness,
+      hunger: user.baselineQuestionnaire.hunger,
+      timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
+      timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
+      timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
+      timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
+      timeSinceStress: user.baselineQuestionnaire.timeSinceStress,
+      heartDisease: user.baselineQuestionnaire.heartDisease,
+      heartMedicine: user.baselineQuestionnaire.heartMedicine
+    },
+    dossiers: dossierData,
+    endQuestionnaire: {
+      date: user.endQuestionnaire.date,
+      time: user.endQuestionnaire.time,
+      participantNumber: user.endQuestionnaire.participantNumber,
+      expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
+      willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
+      willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
+      learningImprovement: user.endQuestionnaire.learningImprovement,
+      stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
+      taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
+      stressfulFeature: user.endQuestionnaire.stressfulFeature,
+      internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
+        const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
+        return String(user.endQuestionnaire?.[key] ?? '')
+      }),
+      internalControlScore: user.endQuestionnaire.internalControlScore,
+      comments: user.endQuestionnaire.comments || '',
+      email: user.email
+    }
+  })
+
+  const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
+
+  return {
+    csvContent: csvData.csvContent,
+    csvFileName: exportPaths.csvFileName
+  }
+}

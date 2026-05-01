@@ -15,7 +15,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Administrative Decision Office - University of Arstotzka",
+  title: "Arstotzka",
   description: "Application Assessment Platform",
 };
 

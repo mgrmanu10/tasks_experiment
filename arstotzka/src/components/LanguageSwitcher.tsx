@@ -1,13 +1,20 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, SUPPORTED_LANGUAGES, TRANSLATIONS, type Language } from '@/lib/i18n'
+import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, type Language } from '@/lib/i18n'
+import Image from 'next/image'
+import gbFlag from '@/app/gb.png'
+import esFlag from '@/app/es.png'
 
-type LanguageSwitcherProps = {
-  currentLanguage: Language
+type Props = { currentLanguage: Language }
+
+const FLAGS: Record<Language, { src: string, width: number, height: number }> = {
+  en: gbFlag,
+  es: esFlag,
 }
+const LANGUAGES: Language[] = ['en', 'es']
 
-export default function LanguageSwitcher({ currentLanguage }: LanguageSwitcherProps) {
+export default function LanguageSwitcher({ currentLanguage }: Props) {
   const router = useRouter()
 
   const handleChange = (language: Language) => {
@@ -15,32 +22,32 @@ export default function LanguageSwitcher({ currentLanguage }: LanguageSwitcherPr
     router.refresh()
   }
 
+  const t = TRANSLATIONS[currentLanguage]
+
   return (
-    <div className="flex items-center justify-center gap-3 text-sm">
-      <span className="text-slate-500 uppercase tracking-wide font-semibold">
-        {TRANSLATIONS[currentLanguage].languageLabel}
-      </span>
-      <div className="inline-flex rounded-full border border-slate-300 bg-white p-1 shadow-sm">
-        {SUPPORTED_LANGUAGES.map(language => (
-          <button
-            key={language}
-            type="button"
-            onClick={() => handleChange(language)}
-            className={`px-4 py-1.5 rounded-full transition-colors font-medium ${language === currentLanguage ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
-            {TRANSLATIONS[currentLanguage][language === 'en' ? 'languageEnglish' : 'languageSpanish']}
-          </button>
-        ))}
-      </div>
-      {currentLanguage !== DEFAULT_LANGUAGE && (
+    <div className="inline-flex rounded-full border border-slate-300 bg-white p-1 shadow-sm">
+      {LANGUAGES.map(lang => (
         <button
+          key={lang}
           type="button"
-          onClick={() => handleChange(DEFAULT_LANGUAGE)}
-          className="sr-only"
+          onClick={() => handleChange(lang)}
+          aria-label={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+          title={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+          className={`px-3 py-1.5 rounded-full transition-colors ${
+            lang === currentLanguage
+              ? 'bg-slate-900 ring-2 ring-slate-900 ring-offset-1'
+              : 'hover:bg-slate-100'
+          }`}
         >
-          Reset language
+          <Image
+            src={FLAGS[lang].src}
+            alt={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+            width={20}
+            height={20}
+            className="rounded-full"
+          />
         </button>
-      )}
+      ))}
     </div>
   )
 }

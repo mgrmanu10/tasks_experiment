@@ -33,18 +33,21 @@ async function main() {
           caseNumber: caseData.caseNumber,
           visibleData: JSON.stringify(caseData.visibleData),
           correctDecision: caseData.correctDecision,
-          failedRule: caseData.failedRule
+          failedRule: Array.isArray(caseData.failedRules)
+            ? (caseData.failedRules.length > 0 ? caseData.failedRules.join(', ') : null)
+            : caseData.failedRule ?? null
         }
       })
 
-      if (dossierData.orderIndex === 1 && caseData.caseNumber === '1.1') {
+      const attachments = Array.isArray(caseData.attachments) ? caseData.attachments : []
+      for (const att of attachments) {
         await prisma.attachment.create({
           data: {
             caseId: dossierCase.id,
-            label: 'Supporting memo scan',
-            fileName: '1-1-supporting-note.pdf',
-            filePath: '/attachments/1-1-supporting-note.pdf',
-            fileType: 'application/pdf'
+            label: att.label,
+            fileName: att.fileName,
+            filePath: att.filePath,
+            fileType: att.fileType
           }
         })
       }

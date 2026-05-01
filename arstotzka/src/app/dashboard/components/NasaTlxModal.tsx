@@ -20,6 +20,8 @@ type TlxTranslationKey =
   | 'tlxEffortDesc'
   | 'tlxFrustrationDesc'
 
+const RATING_KEYS = ['mental', 'physical', 'temporal', 'performance', 'effort', 'frustration'] as const
+
 const DIMENSIONS: { id: DimensionKey; labelKey: TlxTranslationKey; descKey: TlxTranslationKey }[] = [
   { id: 'mental', labelKey: 'tlxMental', descKey: 'tlxMentalDesc' },
   { id: 'physical', labelKey: 'tlxPhysical', descKey: 'tlxPhysicalDesc' },
@@ -75,65 +77,85 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
   }
 
   const handleSubmit = async () => {
-    // 1. Validar que se han contestado todas las comparaciones
+    // 1. Validate all pairwise comparisons answered
     const allAnswered = PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])
     if (!allAnswered) {
       alert(t.tlxAlertAll)
       return
     }
 
+    // 2. Validate all ratings are finite numbers in [0, 10]
+    const allRatingsValid = RATING_KEYS.every(k =>
+      Number.isFinite(ratings[k]) && ratings[k] >= 0 && ratings[k] <= 10
+    )
+    if (!allRatingsValid) {
+      console.error('[NasaTlxModal] invalid ratings detected before submit', ratings)
+      alert(t.tlxValidationRatings)
+      return
+    }
+
     setIsSubmitting(true)
 
-    // 2. Calcular Pesos (Weights)
-    // Cada vez que una dimensión es elegida en la fase 2, suma 1 punto. Total = 15. Max per dim = 5.
+    // 3. Compute weights (each in [0, 5], sum must be 15)
     const weights: Record<DimensionKey, number> = {
-      mental: 0, physical: 0, temporal: 0, performance: 0, effort: 0, frustration: 0
+      mental: 0, physical: 0, temporal: 0, performance: 0, effort: 0, frustration: 0,
     }
-    
     Object.values(comparisons).forEach((winner) => {
       if (winner) weights[winner] += 1
     })
 
-    // 3. Calcular overallWorkloadScore (Rango 0 - 100)
-    // Formula: Suma de (Rating ajustado a 100 * Peso) / 15
-    let totalScore = 0
-    Object.keys(ratings).forEach((k) => {
-      const dim = k as DimensionKey
-      const rawRating0to100 = ratings[dim] * 10 // Convertir el slider 0-10 a 0-100 para la BD
-      const weightedScore = rawRating0to100 * weights[dim]
-      totalScore += weightedScore
-    })
-    
-    const overallWorkloadScore = totalScore / 15
-
-    // 4. Enviar al Backend
-    const response = await submitNasaTlx({
-      taskId,
-      taskType,
-      taskName,
-      ratings,
-      weights,
-      overallScore: overallWorkloadScore
-    })
-
-    // 5. Descargar CSV localmente (como fallback o respaldo principal)
-    if (response?.csvContent && response?.fileName) {
-      try {
-        const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.setAttribute('href', url)
-        link.setAttribute('download', response.fileName)
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-      } catch (err) {
-        console.error('Error downloading CSV:', err)
-      }
+    // 4. Compute Overall Workload Score (0–100)
+    //    formula: Σ(rating_0_100 × weight) / 15
+    const ratingsTo100: Record<DimensionKey, number> = {
+      mental: ratings.mental * 10,
+      physical: ratings.physical * 10,
+      temporal: ratings.temporal * 10,
+      performance: ratings.performance * 10,
+      effort: ratings.effort * 10,
+      frustration: ratings.frustration * 10,
     }
+    const totalWeighted = RATING_KEYS.reduce(
+      (sum, k) => sum + ratingsTo100[k] * weights[k],
+      0
+    )
+    const overallWorkloadScore = totalWeighted / 15
 
-    setIsSubmitting(false)
-    onComplete()
+    try {
+      // 4. Enviar al Backend
+      console.log('Submitting NASA-TLX with taskId:', taskId)
+      const response = await submitNasaTlx({
+        taskId,
+        taskType,
+        taskName,
+        ratings,
+        weights,
+        overallScore: overallWorkloadScore
+      })
+      console.log('NASA-TLX submission response:', response)
+
+      // 5. Descargar CSV localmente (como fallback o respaldo principal)
+      if (response?.csvContent && response?.fileName) {
+        try {
+          const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
+          const url = URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.setAttribute('href', url)
+          link.setAttribute('download', response.fileName)
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+        } catch (err) {
+          console.error('Error downloading CSV:', err)
+        }
+      }
+
+      setIsSubmitting(false)
+      onComplete()
+    } catch (error) {
+      console.error('Error submitting NASA-TLX:', error)
+      alert(t.tlxSubmitError + ' ' + (error as Error).message)
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -168,16 +190,20 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mb-4">{t[dim.descKey]}</p>
-                  
+
                   <div className="flex items-center gap-4">
                     <span className="text-xs font-medium text-slate-400 uppercase">{t.tlxLow}</span>
-                    <input 
-                      type="range" 
-                      min="0" 
-                      max="10" 
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
                       step="1"
-                      value={ratings[dim.id]} 
-                      onChange={(e) => handleRatingChange(dim.id, parseInt(e.target.value))}
+                      value={ratings[dim.id]}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value)
+                        const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(10, Math.round(raw))) : 5
+                        handleRatingChange(dim.id, clamped)
+                      }}
                       className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                     />
                     <span className="text-xs font-medium text-slate-400 uppercase">{t.tlxHigh}</span>
@@ -246,9 +272,6 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
                     {isSubmitting ? t.tlxSaving : t.tlxSubmit}
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 text-center">
-                  {t.tlxSavedNote}
-                </p>
               </div>
             </div>
           )}
