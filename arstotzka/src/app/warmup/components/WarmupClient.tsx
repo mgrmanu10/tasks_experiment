@@ -41,6 +41,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   const [pendingDecision, setPendingDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const [pendingLikert, setPendingLikert] = useState<string>('')
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [showLikertModal, setShowLikertModal] = useState(false)
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
 
   const caseTimer = useCaseTimer()
@@ -82,47 +83,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
 
-  const handleSubmitCase = () => {
-    if (!activeDossier || !activeCase || !activeState) return
-    if (!pendingDecision) {
-      setValidationError(language === 'es' ? 'Selecciona una decisión.' : 'Select a decision.')
-      return
-    }
-    if (!allRulesMarked) {
-      setValidationError(language === 'es' ? 'Marca todas las reglas.' : 'Mark all rules.')
-      return
-    }
-    const likertNum = Number(pendingLikert)
-    if (pendingLikert === '' || Number.isNaN(likertNum) || likertNum < 0 || likertNum > 10) {
-      setValidationError(language === 'es' ? 'Introduce un valor entre 0 y 10.' : 'Enter a value between 0 and 10.')
-      return
-    }
 
-    const newDecision: CaseDecision = {
-      caseNumber: activeCase.caseNumber,
-      decision: pendingDecision,
-      ruleMarks: { ...ruleMarks },
-      likert: likertNum
-    }
-
-    const updatedState: DossierState = {
-      ...activeState,
-      decisions: [...activeState.decisions, newDecision],
-      currentCaseIndex: activeState.currentCaseIndex + 1
-    }
-
-    const isLastCase = updatedState.currentCaseIndex >= activeDossier.cases.length
-
-    setDossierStates(prev => ({ ...prev, [activeDossier.orderIndex]: updatedState }))
-    resetPendingForm()
-    setRuleMarks({})
-    caseTimer.reset()
-    caseTimer.start()
-
-    if (isLastCase) {
-      setShowNasaTlx(true)
-    }
-  }
 
   const handleNasaTlxComplete = () => {
     if (!activeDossier) return
@@ -289,7 +250,12 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => { setPendingDecision('APPROVE'); }}
+                    onClick={() => {
+                  if (!canApprove) return
+                  setPendingDecision('APPROVE')
+                  caseTimer.pause()
+                  setShowLikertModal(true)
+                }}
                     disabled={!canApprove}
                     className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
                       canApprove
@@ -301,7 +267,12 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setPendingDecision('REJECT'); }}
+                    onClick={() => {
+                  if (!canReject) return
+                  setPendingDecision('REJECT')
+                  caseTimer.pause()
+                  setShowLikertModal(true)
+                }}
                     disabled={!canReject}
                     className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
                       canReject
@@ -313,34 +284,112 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                   </button>
                 </div>
 
-                {pendingDecision && (
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">{t.dashboardCognitiveLoadLabel}</label>
-                    <input
-                      type="number" min={0} max={10} step={1}
-                      value={pendingLikert}
-                      onChange={e => setPendingLikert(e.target.value)}
-                      placeholder={t.dashboardCognitiveLoadPlaceholder}
-                      className="w-32 px-3 py-2 border border-slate-300 rounded-md"
-                    />
-                  </div>
+                {!allRulesMarked && (
+                  <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
                 )}
-
-                {validationError && <p className="text-sm text-red-600">{validationError}</p>}
-
-                <button
-                  type="button"
-                  onClick={handleSubmitCase}
-                  disabled={!pendingDecision || !allRulesMarked}
-                  className="bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium px-4 py-2 rounded-md"
-                >
-                  {t.dashboardCognitiveLoadSubmit}
-                </button>
               </section>
             </div>
           )}
         </main>
       </div>
+
+      {showLikertModal && pendingDecision && activeCase && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
+            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', activeCase.caseNumber)}</p>
+
+            <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              value={pendingLikert}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^0-9]/g, '')
+                setPendingLikert(value)
+                if (value === '') {
+                  setValidationError(language === 'es' ? 'Por favor, introduzca un valor entre 0 y 10.' : 'Please enter a value between 0 and 10.')
+                  return
+                }
+                if (Number(value) > 10) {
+                  setValidationError(language === 'es' ? 'El valor debe estar entre 0 y 10.' : 'The value must be between 0 and 10.')
+                  return
+                }
+                setValidationError(null)
+              }}
+              onKeyDown={(e) => {
+                if (['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-', '.'].includes(e.key)) e.preventDefault()
+              }}
+              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500 mb-6"
+              placeholder={t.dashboardCognitiveLoadPlaceholder}
+            />
+            {validationError && <p className="text-sm text-red-600 font-medium mb-4">{validationError}</p>}
+
+            <button
+              onClick={() => {
+                if (!activeDossier || !activeCase || !activeState) return
+                const likertValue = Number(pendingLikert)
+                if (pendingLikert === '') {
+                  setValidationError(language === 'es' ? 'Por favor, introduzca un valor entre 0 y 10.' : 'Please enter a value between 0 and 10.')
+                  return
+                }
+                if (!Number.isInteger(likertValue) || likertValue < 0 || likertValue > 10) {
+                  setValidationError(language === 'es' ? 'El valor debe estar entre 0 y 10.' : 'The value must be between 0 and 10.')
+                  return
+                }
+
+                const newDecision: CaseDecision = {
+                  caseNumber: activeCase.caseNumber,
+                  decision: pendingDecision!,
+                  ruleMarks: { ...ruleMarks },
+                  likert: likertValue
+                }
+
+                const updatedState: DossierState = {
+                  ...activeState,
+                  decisions: [...activeState.decisions, newDecision],
+                  currentCaseIndex: activeState.currentCaseIndex + 1
+                }
+
+                const isLastCase = updatedState.currentCaseIndex >= activeDossier.cases.length
+
+                setDossierStates(prev => ({ ...prev, [activeDossier.orderIndex]: updatedState }))
+                setShowLikertModal(false)
+                setPendingDecision(null)
+                setPendingLikert('')
+                setValidationError(null)
+                setRuleMarks({})
+                caseTimer.reset()
+                caseTimer.start()
+
+                if (isLastCase) {
+                  setShowNasaTlx(true)
+                }
+              }}
+              className="w-full bg-blue-700 hover:bg-blue-800 text-white font-medium py-3 rounded-md transition-colors"
+            >
+              {t.dashboardCognitiveLoadSubmit}
+            </button>
+            <button
+              onClick={() => {
+                setShowLikertModal(false)
+                setPendingDecision(null)
+                setPendingLikert('')
+                setValidationError(null)
+                caseTimer.start()
+              }}
+              className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
+            >
+              {t.dashboardCognitiveLoadBack}
+            </button>
+          </div>
+        </div>
+      )}
 
       {showNasaTlx && activeDossier && (
         <WarmupNasaTlxModal
