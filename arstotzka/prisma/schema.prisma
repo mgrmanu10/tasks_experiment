@@ -95,10 +95,16 @@ model DossierCaseResponse {
   likert_scale_case_10 Int? // 0-10 cognitive load rating for this case
   interruptionFlag     Boolean                           @default(false)
   breachedRules        DossierCaseResponseBreachedRule[]
+  ruleResponses        DossierCaseRuleResponse[]
 
   decisionCorrect Boolean @default(false)
   rulesCorrect    Boolean @default(false)
   isCorrect       Boolean @default(false)
+
+  correctRulesCount Int   @default(0)
+  totalRulesCount   Int   @default(0)
+  caseAccuracy      Float @default(0)
+  casePerformance   Float @default(0)
 
   createdAt DateTime @default(now())
 
@@ -110,6 +116,18 @@ model DossierCaseResponseBreachedRule {
   responseId String
   response   DossierCaseResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
   ruleId     String
+
+  @@unique([responseId, ruleId])
+}
+
+model DossierCaseRuleResponse {
+  id          String              @id @default(cuid())
+  responseId  String
+  response    DossierCaseResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  ruleId      String
+  userMark    String // "PASS" or "DENIED"
+  correctMark String // "PASS" or "DENIED"
+  isCorrect   Boolean             @default(false)
 
   @@unique([responseId, ruleId])
 }
