@@ -6,6 +6,7 @@ import type { Language } from '@/lib/i18n'
 import { TRANSLATIONS } from '@/lib/i18n'
 import type { WarmupDossier, WarmupCase } from '../data'
 import WarmupNasaTlxModal from './WarmupNasaTlxModal'
+import { useCaseTimer, formatCaseTime } from '../../dashboard/hooks/useCaseTimer'
 
 type Labels = Record<keyof typeof TRANSLATIONS['en'], string>
 
@@ -42,6 +43,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   const [pendingLikert, setPendingLikert] = useState<string>('')
   const [validationError, setValidationError] = useState<string | null>(null)
 
+const caseTimer = useCaseTimer()
+
   const activeDossier = useMemo(
     () => activeDossierIndex !== null ? dossiers.find(d => d.orderIndex === activeDossierIndex) ?? null : null,
     [activeDossierIndex, dossiers]
@@ -55,6 +58,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     if (dossierStates[orderIndex]?.completed) return
     setActiveDossierIndex(orderIndex)
     resetPendingForm()
+    caseTimer.reset()
+    caseTimer.start()
   }
 
   const resetPendingForm = () => {
@@ -97,6 +102,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
 
     setDossierStates(prev => ({ ...prev, [activeDossier.orderIndex]: updatedState }))
     resetPendingForm()
+    caseTimer.reset()
+    caseTimer.start()
 
     if (isLastCase) {
       setShowNasaTlx(true)
@@ -194,6 +201,9 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 <p className="text-sm text-slate-600 mt-1">{activeDossier.description}</p>
                 <p className="text-xs text-slate-500 mt-2">
                   {t.dashboardProgress}: {activeState.currentCaseIndex + 1} / {activeDossier.cases.length}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  {t.dashboardCaseTime}: {formatCaseTime(caseTimer.elapsedSeconds)}
                 </p>
               </header>
 
