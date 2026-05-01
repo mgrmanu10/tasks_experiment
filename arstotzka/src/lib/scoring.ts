@@ -1,33 +1,16 @@
 import prisma from './prisma'
 
-export const FAILURE_PENALTY_SECONDS = 60
-export const TIMER_EXPIRED_PENALTY_SECONDS = 60
-
-// ---------- Pure helpers (unit-tested) ----------
-
-export type FinalScoreInput = { baseTimeSeconds: number; failedCases: number; expiredDossiers?: number }
-export type FinalScoreResult = FinalScoreInput & { penaltySeconds: number; finalScoreSeconds: number }
-
-export function computeFinalScore(input: FinalScoreInput): FinalScoreResult {
-  const failurePenalty = input.failedCases * FAILURE_PENALTY_SECONDS
-  const expiredPenalty = (input.expiredDossiers ?? 0) * TIMER_EXPIRED_PENALTY_SECONDS
-  const penaltySeconds = failurePenalty + expiredPenalty
-  return {
-    ...input,
-    penaltySeconds,
-    finalScoreSeconds: input.baseTimeSeconds + penaltySeconds
-  }
-}
+// ---------- Pure helpers ----------
 
 export type RankableScore = {
   userId: string
-  finalScoreSeconds: number
+  globalPerformance: number
   experimentFinishedAt: Date
 }
 
 export function rankUserScores<T extends RankableScore>(scores: readonly T[]): T[] {
   return [...scores].sort((a, b) => {
-    if (a.finalScoreSeconds !== b.finalScoreSeconds) return a.finalScoreSeconds - b.finalScoreSeconds
+    if (a.globalPerformance !== b.globalPerformance) return b.globalPerformance - a.globalPerformance
     return a.experimentFinishedAt.getTime() - b.experimentFinishedAt.getTime()
   })
 }
@@ -44,6 +27,23 @@ export function isUserEligibleForLeaderboard(args: {
   return true
 }
 
+/**
+ * Mean of per-case performances within a dossier.
+ */
+export function computeDossierPerformance(casePerformances: readonly number[]): number {
+  if (casePerformances.length === 0) return 0
+  return casePerformances.reduce((sum, p) => sum + p, 0) / casePerformances.length
+}
+
+/**
+ * Mean of per-case performances across all cases (the leaderboard metric).
+ * Higher is better.
+ */
+export function computeGlobalPerformance(allCasePerformances: readonly number[]): number {
+  if (allCasePerformances.length === 0) return 0
+  return allCasePerformances.reduce((sum, p) => sum + p, 0) / allCasePerformances.length
+}
+
 // ---------- DB-touching aggregations ----------
 
 export type DossierBreakdown = {
@@ -53,16 +53,19 @@ export type DossierBreakdown = {
   correctCases: number
   totalCases: number
   timeSeconds: number
+  dossierAccuracy: number
+  dossierPerformance: number
 }
 
 export type UserScore = {
   userId: string
   username: string
   experimentFinishedAt: Date
-  baseTimeSeconds: number
-  failedCases: number
-  penaltySeconds: number
-  finalScoreSeconds: number
+  totalTimeSeconds: number
+  totalCorrectRules: number
+  totalRules: number
+  globalAccuracy: number
+  globalPerformance: number
   perDossier: DossierBreakdown[]
 }
 
@@ -78,54 +81,75 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
     orderBy: { orderIndex: 'asc' }
   })
 
-  const sessions = await prisma.taskSession.findMany({
-    where: { userId, taskType: 'DOSSIER', status: 'COMPLETED' },
-    select: { taskId: true, elapsedTime: true, remainingTime: true }
-  })
-  const elapsedByDossier = new Map(sessions.map(s => [s.taskId, s.elapsedTime]))
-  const expiredDossierIds = new Set(sessions.filter(s => s.remainingTime === 0).map(s => s.taskId))
-
   const responses = await prisma.dossierCaseResponse.findMany({
     where: { userId },
-    select: { caseId: true, isCorrect: true }
+    select: {
+      caseId: true,
+      isCorrect: true,
+      timeSpent: true,
+      caseAccuracy: true,
+      casePerformance: true,
+      correctRulesCount: true,
+      totalRulesCount: true
+    }
   })
-  const correctnessByCase = new Map(responses.map(r => [r.caseId, r.isCorrect]))
+  const responseByCase = new Map(responses.map(r => [r.caseId, r]))
 
-  let baseTimeSeconds = 0
-  let failedCases = 0
-  let expiredDossiers = 0
+  let totalTimeSeconds = 0
+  let totalCorrectRules = 0
+  let totalRules = 0
+  const allCasePerformances: number[] = []
   const perDossier: DossierBreakdown[] = []
 
   for (const d of dossiers) {
-    const time = elapsedByDossier.get(d.id) ?? 0
-    let correct = 0
+    let dossierTime = 0
+    let correctCases = 0
+    const dossierPerformances: number[] = []
+
     for (const c of d.cases) {
-      const ok = correctnessByCase.get(c.id)
-      if (ok) correct++
-      else failedCases++
+      const r = responseByCase.get(c.id)
+      if (r) {
+        dossierTime += r.timeSpent
+        if (r.isCorrect) correctCases++
+        dossierPerformances.push(r.casePerformance)
+        allCasePerformances.push(r.casePerformance)
+        totalCorrectRules += r.correctRulesCount
+        totalRules += r.totalRulesCount
+      } else {
+        // Missing response: count zero performance for fairness
+        dossierPerformances.push(0)
+        allCasePerformances.push(0)
+      }
     }
-    if (expiredDossierIds.has(d.id)) expiredDossiers++
-    baseTimeSeconds += time
+
+    totalTimeSeconds += dossierTime
+    const dossierAccuracy = d.cases.length > 0 ? correctCases / d.cases.length : 0
+    const dossierPerformance = computeDossierPerformance(dossierPerformances)
+
     perDossier.push({
       dossierId: d.id,
       dossierName: d.name,
       orderIndex: d.orderIndex,
-      correctCases: correct,
+      correctCases,
       totalCases: d.cases.length,
-      timeSeconds: time
+      timeSeconds: dossierTime,
+      dossierAccuracy,
+      dossierPerformance
     })
   }
 
-  const final = computeFinalScore({ baseTimeSeconds, failedCases, expiredDossiers })
+  const globalAccuracy = totalRules > 0 ? totalCorrectRules / totalRules : 0
+  const globalPerformance = computeGlobalPerformance(allCasePerformances)
 
   return {
     userId: user.id,
     username: user.username,
     experimentFinishedAt: user.experimentFinishedAt,
-    baseTimeSeconds: final.baseTimeSeconds,
-    failedCases: final.failedCases,
-    penaltySeconds: final.penaltySeconds,
-    finalScoreSeconds: final.finalScoreSeconds,
+    totalTimeSeconds,
+    totalCorrectRules,
+    totalRules,
+    globalAccuracy,
+    globalPerformance,
     perDossier
   }
 }
