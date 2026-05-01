@@ -243,10 +243,6 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                     </tbody>
                   </table>
                 </div>
-                {!allRulesMarked && (
-                  <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
-                )}
-
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
@@ -394,7 +390,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
       {showNasaTlx && activeDossier && (
         <WarmupNasaTlxModal
           taskName={activeDossier.name}
-          labels={t}
+          language={language}
           onComplete={handleNasaTlxComplete}
         />
       )}
