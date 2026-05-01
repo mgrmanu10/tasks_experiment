@@ -43,7 +43,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   const [pendingLikert, setPendingLikert] = useState<string>('')
   const [validationError, setValidationError] = useState<string | null>(null)
 
-const caseTimer = useCaseTimer()
+  const caseTimer = useCaseTimer()
 
   const activeDossier = useMemo(
     () => activeDossierIndex !== null ? dossiers.find(d => d.orderIndex === activeDossierIndex) ?? null : null,
