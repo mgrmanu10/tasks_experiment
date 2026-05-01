@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { evaluateCaseCorrectness, formatVerdictExportColumns, type VerdictMode } from './verdict'
+import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 
 export async function getExperimentData(language: 'en' | 'es' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
@@ -124,65 +124,98 @@ export async function startDossier(dossierId: string) {
   return session
 }
 
-export async function submitCaseDecision(data: {
+type SubmitCaseDecisionInput = {
   sessionId: string
   caseId: string
-  decision: 'APPROVE' | 'REJECT'
+  ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
   timeSpent: number
-  verdictMode: VerdictMode
-  breachedRuleIds: string[]
   likertScaleCase10: number
   remainingTime: number
   elapsedTime: number
   nextCaseIndex: number
   isDossierComplete: boolean
-}) {
-  const authUserId = cookies().get('auth_user_id')?.value
-  if (!authUserId) throw new Error('Not authenticated')
+}
 
-  const uniqueBreachedRuleIds = Array.from(new Set(data.breachedRuleIds))
+export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
+  const userId = cookies().get('auth_user_id')?.value
+  if (!userId) throw new Error('Not authenticated')
 
-  await prisma.$transaction(async tx => {
-    const caseGroundTruth = await tx.dossierCase.findUniqueOrThrow({
-      where: { id: data.caseId },
-      select: { correctDecision: true, failedRule: true }
-    })
+  const caseRecord = await prisma.dossierCase.findUnique({
+    where: { id: data.caseId },
+    select: {
+      correctDecision: true,
+      failedRule: true,
+      dossier: { select: { rules: true } }
+    }
+  })
+  if (!caseRecord) throw new Error('Case not found')
 
-    const correctness = evaluateCaseCorrectness({
-      userDecision: data.decision,
-      userBreachedRuleIds: uniqueBreachedRuleIds,
-      correctDecision: caseGroundTruth.correctDecision,
-      failedRule: caseGroundTruth.failedRule
-    })
+  // Parse rules JSON to get rule IDs
+  const rulesArray = JSON.parse(caseRecord.dossier.rules) as { id: string; text: string }[]
+  const availableRuleIds = rulesArray.map(r => r.id)
 
-    const response = await tx.dossierCaseResponse.upsert({
-      where: { userId_caseId: { userId: authUserId, caseId: data.caseId } },
-      update: {
-        decision: data.decision,
-        verdictMode: data.verdictMode,
-        timeSpent: data.timeSpent,
-        likert_scale_case_10: data.likertScaleCase10,
-        decisionCorrect: correctness.decisionCorrect,
-        rulesCorrect: correctness.rulesCorrect,
-        isCorrect: correctness.isCorrect
-      },
+  // Evaluate
+  const evaluation = evaluateCaseScore({
+    userMarks: data.ruleMarks,
+    availableRuleIds,
+    correctDecision: caseRecord.correctDecision as 'APPROVE' | 'REJECT',
+    failedRule: caseRecord.failedRule,
+    timeSpentSeconds: data.timeSpent
+  })
+
+  await prisma.$transaction(async (tx) => {
+    const upsert = await tx.dossierCaseResponse.upsert({
+      where: { userId_caseId: { userId, caseId: data.caseId } },
       create: {
-        userId: authUserId,
+        userId,
         caseId: data.caseId,
-        decision: data.decision,
-        verdictMode: data.verdictMode,
+        decision: evaluation.decision,
+        verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
         timeSpent: data.timeSpent,
         likert_scale_case_10: data.likertScaleCase10,
-        decisionCorrect: correctness.decisionCorrect,
-        rulesCorrect: correctness.rulesCorrect,
-        isCorrect: correctness.isCorrect
+        decisionCorrect: evaluation.decisionCorrect,
+        rulesCorrect: evaluation.rulesCorrect,
+        isCorrect: evaluation.isCorrect,
+        correctRulesCount: evaluation.correctRulesCount,
+        totalRulesCount: evaluation.totalRulesCount,
+        caseAccuracy: evaluation.caseAccuracy,
+        casePerformance: evaluation.casePerformance
+      },
+      update: {
+        decision: evaluation.decision,
+        verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
+        timeSpent: data.timeSpent,
+        likert_scale_case_10: data.likertScaleCase10,
+        decisionCorrect: evaluation.decisionCorrect,
+        rulesCorrect: evaluation.rulesCorrect,
+        isCorrect: evaluation.isCorrect,
+        correctRulesCount: evaluation.correctRulesCount,
+        totalRulesCount: evaluation.totalRulesCount,
+        caseAccuracy: evaluation.caseAccuracy,
+        casePerformance: evaluation.casePerformance
       }
     })
 
-    await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: response.id } })
-    if (uniqueBreachedRuleIds.length > 0) {
+    // Replace per-rule responses
+    await tx.dossierCaseRuleResponse.deleteMany({ where: { responseId: upsert.id } })
+    if (evaluation.ruleEvaluations.length > 0) {
+      await tx.dossierCaseRuleResponse.createMany({
+        data: evaluation.ruleEvaluations.map(r => ({
+          responseId: upsert.id,
+          ruleId: r.ruleId,
+          userMark: r.userMark,
+          correctMark: r.correctMark,
+          isCorrect: r.isCorrect
+        }))
+      })
+    }
+
+    // Keep legacy breachedRules for backwards compat (only DENIED rules)
+    await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
+    const deniedRules = evaluation.ruleEvaluations.filter(r => r.userMark === 'DENIED')
+    if (deniedRules.length > 0) {
       await tx.dossierCaseResponseBreachedRule.createMany({
-        data: uniqueBreachedRuleIds.map(ruleId => ({ responseId: response.id, ruleId }))
+        data: deniedRules.map(r => ({ responseId: upsert.id, ruleId: r.ruleId }))
       })
     }
   })
