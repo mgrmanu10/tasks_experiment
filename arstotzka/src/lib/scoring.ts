@@ -53,6 +53,7 @@ export type DossierBreakdown = {
   correctCases: number
   totalCases: number
   timeSeconds: number
+  /** Fraction of fully-correct cases (case-level), not a rule-level mean. */
   dossierAccuracy: number
   dossierPerformance: number
 }
@@ -87,7 +88,6 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
       caseId: true,
       isCorrect: true,
       timeSpent: true,
-      caseAccuracy: true,
       casePerformance: true,
       correctRulesCount: true,
       totalRulesCount: true

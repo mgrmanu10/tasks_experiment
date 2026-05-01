@@ -52,3 +52,8 @@ test('global performance is mean of all cases', () => {
   assert.equal(computeGlobalPerformance([0.01, 0.02, 0.03, 0.04]), 0.025)
   assert.equal(computeGlobalPerformance([]), 0)
 })
+
+test('global performance treats missing responses as zero', () => {
+  // 3 cases, one with missing response represented as 0
+  assert.equal(computeGlobalPerformance([0.04, 0, 0.02]), 0.02)
+})
