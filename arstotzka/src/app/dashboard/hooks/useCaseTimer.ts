@@ -50,6 +50,7 @@ export function useCaseTimer() {
     }
   }, [])
 
+  /** Reset to 0ms and pause. Always stops the timer. */
   const reset = useCallback(() => {
     stateRef.current = { accumulatedMs: 0, runStartedAt: null }
     forceTick(t => t + 1)
@@ -57,12 +58,14 @@ export function useCaseTimer() {
 
   const elapsedMs = getElapsedMs()
   return {
+    // Reactive value: updates ~every 250ms while running. Use this for rendering.
     elapsedMs,
     elapsedSeconds: Math.floor(elapsedMs / 1000),
     isRunning: stateRef.current.runStartedAt !== null,
     start,
     pause,
     reset,
+    // Imperative read: precise wallclock value at the moment of the call. Use on submit.
     getElapsedMs
   }
 }
