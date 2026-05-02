@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Link from 'next/link'
 import type { Language } from '@/lib/i18n'
 import { TRANSLATIONS } from '@/lib/i18n'
@@ -43,8 +43,30 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   const [validationError, setValidationError] = useState<string | null>(null)
   const [showLikertModal, setShowLikertModal] = useState(false)
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
+  const [dossierTimer, setDossierTimer] = useState(180) // 3 minutes in seconds
+  const [isDossierTimerRunning, setIsDossierTimerRunning] = useState(false)
 
   const caseTimer = useCaseTimer()
+
+  useEffect(() => {
+    if (!isDossierTimerRunning) return
+    const interval = setInterval(() => {
+      setDossierTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(interval)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [isDossierTimerRunning])
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60)
+    const s = seconds % 60
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+  }
 
   const activeDossier = useMemo(
     () => activeDossierIndex !== null ? dossiers.find(d => d.orderIndex === activeDossierIndex) ?? null : null,
@@ -71,6 +93,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     setRuleMarks({})
     caseTimer.reset()
     caseTimer.start()
+    setDossierTimer(180)
+    setIsDossierTimerRunning(true)
   }
 
   const resetPendingForm = () => {
@@ -88,6 +112,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   const handleNasaTlxComplete = () => {
     if (!activeDossier) return
     setShowNasaTlx(false)
+    setIsDossierTimerRunning(false)
 
     setDossierStates(prev => ({
       ...prev,
