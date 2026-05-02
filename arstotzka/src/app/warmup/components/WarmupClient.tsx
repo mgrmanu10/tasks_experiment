@@ -227,93 +227,66 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 </div>
               </section>
 
-              <section className="border-t border-slate-200 pt-4 space-y-3">
-                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
-                <div className="rounded-lg border border-slate-200 overflow-hidden">
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
-                      <tr>
-                        <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
-                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRulePass}</th>
-                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeDossier.rules.map((rule, idx) => (
-                        <tr key={rule.id} className="border-t border-slate-100">
-                          <td className="px-3 py-3 text-slate-700">
-                            <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
-                          </td>
-                          <td className="text-center">
-                            <input
-                              type="radio"
-                              name={`rule-${rule.id}`}
-                              checked={ruleMarks[rule.id] === 'PASS'}
-                              onChange={() => handleRuleMark(rule.id, 'PASS')}
-                              aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                              className="h-4 w-4 text-green-600 focus:ring-green-500"
-                            />
-                          </td>
-                          <td className="text-center">
-                            <input
-                              type="radio"
-                              name={`rule-${rule.id}`}
-                              checked={ruleMarks[rule.id] === 'DENIED'}
-                              onChange={() => handleRuleMark(rule.id, 'DENIED')}
-                              aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                              className="h-4 w-4 text-red-600 focus:ring-red-500"
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="flex gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                  if (!canApprove) return
-                  setPendingDecision('APPROVE')
-                  caseTimer.pause()
-                  setShowLikertModal(true)
-                }}
-                    disabled={!canApprove}
-                    className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
-                      canApprove
-                        ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700'
-                        : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                    }`}
-                  >
-                    {t.dashboardApprove}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                  if (!canReject) return
-                  setPendingDecision('REJECT')
-                  caseTimer.pause()
-                  setShowLikertModal(true)
-                }}
-                    disabled={!canReject}
-                    className={`flex-1 px-4 py-2 rounded-md border text-sm font-medium ${
-                      canReject
-                        ? 'bg-red-800 text-white border-red-900 hover:bg-red-900'
-                        : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                    }`}
-                  >
-                    {t.dashboardReject}
-                  </button>
-                </div>
 
-                {!allRulesMarked && (
-                  <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
-                )}
-              </section>
             </div>
           )}
-        </main>
-      </div>
+         </main>
+         <aside className="h-full flex flex-col gap-6">
+           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5 relative overflow-hidden">
+             {!activeDossier && <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10" />}
+
+             <div className="grid grid-cols-1 gap-4 text-center mb-6">
+               <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100">
+                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                   {t.dashboardTimeRemaining}
+                 </span>
+                 <strong className={`text-4xl font-mono font-bold tracking-tighter ${dossierTimer < 30 && isDossierTimerRunning ? 'text-red-600 animate-pulse' : 'text-slate-800'}`}>
+                   {formatTime(dossierTimer)}
+                 </strong>
+               </div>
+               <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100 mt-3">
+                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardCaseTime}</span>
+                 <strong className="text-3xl font-mono font-bold tracking-tighter text-slate-800">
+                   {formatCaseTime(caseTimer.elapsedSeconds)}
+                 </strong>
+               </div>
+             </div>
+
+             <div className="flex flex-col gap-4">
+               <button
+                 onClick={() => {
+                   if (!canApprove) return
+                   setPendingDecision('APPROVE')
+                   caseTimer.pause()
+                   setShowLikertModal(true)
+                 }}
+                 disabled={!activeDossier || !isDossierTimerRunning || !canApprove}
+                 className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
+               >
+                 {t.dashboardApprove}
+               </button>
+               <button
+                 onClick={() => {
+                   if (!canReject) return
+                   setPendingDecision('REJECT')
+                   caseTimer.pause()
+                   setShowLikertModal(true)
+                 }}
+                 disabled={!activeDossier || !isDossierTimerRunning || !canReject}
+                 className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
+               >
+                 {t.dashboardReject}
+               </button>
+             </div>
+           </div>
+
+           <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
+             <p className="text-sm text-blue-800 leading-relaxed">
+               <strong>{t.dashboardGoalLabel}:</strong> {t.dashboardGoalBody}
+             </p>
+           </div>
+         </aside>
+       </div>
 
       {showLikertModal && pendingDecision && activeCase && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
