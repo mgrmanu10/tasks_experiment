@@ -130,7 +130,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+      <div className="max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
         {/* Left panel: dossier list */}
         <aside className="bg-white border border-slate-200 rounded-lg p-4">
           <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">{t.dashboardActiveDossier}</h2>
