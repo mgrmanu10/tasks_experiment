@@ -54,6 +54,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
       setDossierTimer(prev => {
         if (prev <= 1) {
           clearInterval(interval)
+          setIsDossierTimerRunning(false)
           return 0
         }
         return prev - 1
