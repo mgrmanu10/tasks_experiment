@@ -157,33 +157,48 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
       </div>
 
       <div className="max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
-        {/* Left panel: dossier list */}
-        <aside className="bg-white border border-slate-200 rounded-lg p-4">
-          <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">{t.dashboardActiveDossier}</h2>
-          <ul className="space-y-2">
-            {dossiers.map(d => {
-              const state = dossierStates[d.orderIndex]
-              const isActive = activeDossier?.orderIndex === d.orderIndex
-              const isCompleted = state?.completed
-              return (
-                <li key={d.orderIndex}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectDossier(d.orderIndex)}
-                    disabled={isCompleted}
-                    className={`w-full text-left px-3 py-2 rounded-md border text-sm ${
-                      isActive ? 'bg-blue-50 border-blue-300 text-blue-900' :
-                      isCompleted ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed' :
-                      'bg-white border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="font-medium">{d.name}</div>
-                    {isCompleted && <div className="text-xs mt-1">{t.dashboardAlreadyCompleted}</div>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+        {/* Left panel: dossier list + rules */}
+        <aside className="h-full flex flex-col gap-6">
+          <div className="bg-white border border-slate-200 rounded-lg p-4">
+            <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">{t.dashboardActiveDossier}</h2>
+            <ul className="space-y-2">
+              {dossiers.map(d => {
+                const state = dossierStates[d.orderIndex]
+                const isActive = activeDossier?.orderIndex === d.orderIndex
+                const isCompleted = state?.completed
+                return (
+                  <li key={d.orderIndex}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectDossier(d.orderIndex)}
+                      disabled={isCompleted}
+                      className={`w-full text-left px-3 py-2 rounded-md border text-sm ${
+                        isActive ? 'bg-blue-50 border-blue-300 text-blue-900' :
+                        isCompleted ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed' :
+                        'bg-white border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="font-medium">{d.name}</div>
+                      {isCompleted && <div className="text-xs mt-1">{t.dashboardAlreadyCompleted}</div>}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          {activeDossier && (
+            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 flex-1 overflow-y-auto">
+              <h3 className="font-medium text-slate-900 mb-3">{activeDossier.name} {t.dashboardRules}</h3>
+              <div className="space-y-3">
+                {activeDossier.rules.map((rule, idx) => (
+                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
+                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </aside>
 
         {/* Right: case area */}
@@ -208,11 +223,51 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 </p>
               </header>
 
-              <section>
-                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-2">{t.dashboardRules}</h2>
-                <ol className="list-decimal pl-6 space-y-1 text-sm text-slate-700">
-                  {activeDossier.rules.map(r => <li key={r.id}>{r.text}</li>)}
-                </ol>
+              <section className="border-t border-slate-200 pt-4 space-y-3">
+                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
+                <div className="rounded-lg border border-slate-200 overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                      <tr>
+                        <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
+                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRulePass}</th>
+                        <th scope="col" className="text-center px-3 py-2 w-24">{t.dashboardRuleDenied}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeDossier.rules.map((rule, idx) => (
+                        <tr key={rule.id} className="border-t border-slate-100">
+                          <td className="px-3 py-3 text-slate-700">
+                            <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
+                          </td>
+                          <td className="text-center">
+                            <input
+                              type="radio"
+                              name={`rule-${rule.id}`}
+                              checked={ruleMarks[rule.id] === 'PASS'}
+                              onChange={() => handleRuleMark(rule.id, 'PASS')}
+                              aria-label={`${t.dashboardRulePass} — ${rule.text}`}
+                              className="h-4 w-4 text-green-600 focus:ring-green-500"
+                            />
+                          </td>
+                          <td className="text-center">
+                            <input
+                              type="radio"
+                              name={`rule-${rule.id}`}
+                              checked={ruleMarks[rule.id] === 'DENIED'}
+                              onChange={() => handleRuleMark(rule.id, 'DENIED')}
+                              aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
+                              className="h-4 w-4 text-red-600 focus:ring-red-500"
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!allRulesMarked && (
+                  <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
+                )}
               </section>
 
               <section className="border-t border-slate-200 pt-4">
