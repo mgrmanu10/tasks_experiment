@@ -434,14 +434,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                   return (
                     <div key={idx} className="md:col-span-2">
                       <div className="flex items-center gap-2 mb-3">
-                        <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                         <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
                       </div>
                       <div
-                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-[15px] leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
+                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-[15px] leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
                         style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
                       >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
@@ -450,6 +450,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                     </div>
                   )
                 }
+                // Non-narrative fields are absent from visibleData after the data rewrite; this is a safe guard.
                 return null
               })}
 
