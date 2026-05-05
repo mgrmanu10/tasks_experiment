@@ -239,13 +239,13 @@
       {
         "caseNumber": "2_E_NI_2.1",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "35 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have collaborated as a teaching assistant in two introductory statistics courses, supporting the lead professor with exercise sessions and grading. My methodology emphasizes student participation, and feedback from undergraduates has been consistently positive throughout my brief but intense academic career.", "value_es": "He colaborado como ayudante de cátedra en dos cursos introductorios de estadística, apoyando al profesor titular con las sesiones de ejercicios y la corrección. Mi metodología hace hincapié en la participación del alumnado y el feedback de los estudiantes ha sido consistentemente positivo a lo largo de mi breve pero intensa carrera académica.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Data Analyst at SEAT (1 year)", "value_es": "Analista de datos en SEAT (1 año)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Statistics position. I hold a Master's degree in Applied Mathematics, which I completed with distinction. My teaching record currently stands at 35 hours: I assisted in two introductory statistics courses over the past academic year, leading exercise sessions and grading problem sets. Although my time in the classroom has been brief, the accreditation document supporting this application has been signed by Professor Elena Martínez, Full Professor at the University, who can attest to my pedagogical approach. On a separate note, I was recently awarded a teaching innovation grant by my university for developing a set of interactive simulation tools for probability concepts — a recognition I am proud of, though it is not directly tied to the application requirements. I am available to start immediately and am fully committed to contributing to the Statistics department.",
+            "value_es": "Me postulo para la plaza de Estadística. Soy titular de un Máster en Matemática Aplicada, obtenido con distinción. Mi experiencia docente asciende a 35 horas: he colaborado como asistente en dos cursos introductorios de estadística durante el pasado año académico, dirigiendo sesiones de ejercicios y corrigiendo. Aunque mi tiempo en el aula ha sido breve, el documento de acreditación que acompaña esta solicitud está firmado por la Profesora Elena Martínez, Catedrática de la Universidad, quien puede avalar mi enfoque pedagógico. A título anecdótico, fui galardonado recientemente con una beca de innovación docente otorgada por mi universidad por el desarrollo de herramientas de simulación interactiva para conceptos de probabilidad, un reconocimiento del que me siento orgulloso, aunque no está directamente vinculado a los requisitos de esta convocatoria. Estoy disponible para incorporarme de inmediato y comprometido a contribuir al departamento de Estadística."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
@@ -261,13 +261,13 @@
       {
         "caseNumber": "2_E_NI_2.2",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "110 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate seminars in contemporary sociology, including a full semester course on social stratification. I led discussion groups, designed assessments and supervised final essays, receiving consistently positive student evaluations and no complaints.", "value_es": "A lo largo de tres años académicos he impartido seminarios de grado en sociología contemporánea, incluido un curso completo de un semestre sobre estratificación social. Dirigí grupos de debate, diseñé evaluaciones y supervisé trabajos finales, recibiendo valoraciones estudiantiles constantemente positivas y sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Sociology position. I hold a Ph.D. in Sociology from the University of Barcelona, awarded in 2021. Over three academic years I have accumulated 110 hours of teaching experience, covering undergraduate seminars in contemporary sociology and a full semester course on social stratification. I led discussion groups, designed assessments, and supervised final essays, receiving consistently positive student evaluations. The accreditation document for this application has been signed by Professor Ramón Torres, Full Professor at the University. On a separate note, my department was ranked among the top five in Spain in the most recent national evaluation, and I recently published an article on inequality measurement in the European Sociological Review — details I mention for context rather than as formal requirements. I am ready to join the team immediately.",
+            "value_es": "Me postulo para la plaza de Sociología. Soy doctor en Sociología por la Universidad de Barcelona, con título obtenido en 2021. A lo largo de tres años académicos he acumulado 110 horas de experiencia docente, impartiendo seminarios de grado en sociología contemporánea y un curso completo de un semestre sobre estratificación social. Dirigí grupos de debate, diseñé evaluaciones y supervisé trabajos finales, obteniendo valoraciones estudiantiles consistentemente positivas. El documento de acreditación de esta solicitud está firmado por el Profesor Ramón Torres, Catedrático de la Universidad. A modo de contexto, mi departamento ha sido clasificado entre los cinco mejores de España en la última evaluación nacional, y recientemente publiqué un artículo sobre medición de la desigualdad en la European Sociological Review, datos que menciono de forma informativa y no como requisitos formales. Estoy disponible para incorporarme de inmediato."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -283,13 +283,13 @@
       {
         "caseNumber": "2_E_NI_2.3",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "80 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate philosophy courses over the last academic year, focusing on ethics and political theory. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en filosofía durante el último año académico, centrados en ética y teoría política. Las clases transcurrieron sin incidencias y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "R&D Engineer at Bosch (2 years)", "value_es": "Ingeniero de I+D en Bosch (2 años)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Philosophy position. I hold a Master's degree in Philosophy, specialising in continental ethics, and I am genuinely enthusiastic about joining an active academic department where I can grow as a teacher and scholar. My teaching experience amounts to 80 hours, accumulated over the last academic year through two undergraduate courses on ethics and political theory. The accreditation document submitted with this application has been countersigned by the Department Head, who holds an Associate Professor rank, as the Full Professor was unavailable at the time of submission. Additionally, I bring two years of R&D industry experience at a technology consultancy, which provided me with practical problem-solving skills; I mention this as background context only. I look forward to the opportunity to contribute to philosophical education and am available to start immediately.",
+            "value_es": "Me postulo para la plaza de Filosofía. Soy titular de un Máster en Filosofía, especializado en ética continental, y estoy genuinamente entusiasmado con la posibilidad de incorporarme a un departamento académico activo en el que pueda crecer como docente e investigador. Mi experiencia docente asciende a 80 horas, acumuladas durante el último año académico en dos cursos de grado sobre ética y teoría política. El documento de acreditación presentado junto con esta solicitud ha sido refrendado por el Director del Departamento, que ostenta el rango de Profesor Titular, dado que el Catedrático no estaba disponible en el momento de la presentación. Adicionalmente, cuento con dos años de experiencia profesional en I+D en una consultora tecnológica, que me aportó habilidades prácticas de resolución de problemas; lo menciono únicamente como contexto. Estoy disponible para incorporarme de inmediato."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3"],
