@@ -11,6 +11,14 @@ function formatSeconds(total: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
+function formatAccuracy(a: number): string {
+  return `${(a * 100).toFixed(1)}%`
+}
+
+function formatPerformance(p: number): string {
+  return p.toFixed(4)
+}
+
 export default function ResultsView({
   score,
   position,
@@ -36,37 +44,42 @@ export default function ResultsView({
                 <th className="px-4 py-2">{t.resultsColumnDossier}</th>
                 <th className="px-4 py-2">{t.resultsColumnCorrect}</th>
                 <th className="px-4 py-2">{t.resultsColumnTime}</th>
-                <th className="px-4 py-2">{t.resultsColumnStatus}</th>
+                <th className="px-4 py-2">{t.resultsDossierAccuracy}</th>
+                <th className="px-4 py-2">{t.resultsDossierPerformance}</th>
               </tr>
             </thead>
             <tbody>
-              {score.perDossier.map(d => {
-                const allCorrect = d.correctCases === d.totalCases
-                return (
-                  <tr key={d.dossierId} className="border-t text-sm">
-                    <td className="px-4 py-2">{d.dossierName}</td>
-                    <td className="px-4 py-2">{d.correctCases}/{d.totalCases}</td>
-                    <td className="px-4 py-2">{formatSeconds(d.timeSeconds)}</td>
-                    <td className={'px-4 py-2 ' + (allCorrect ? 'text-emerald-700' : 'text-red-700')}>
-                      {allCorrect ? t.resultsStatusAllCorrect : t.resultsStatusHasErrors}
-                    </td>
-                  </tr>
-                )
-              })}
+              {score.perDossier.map(d => (
+                <tr key={d.dossierId} className="border-t text-sm">
+                  <td className="px-4 py-2">{d.dossierName}</td>
+                  <td className="px-4 py-2">{d.correctCases}/{d.totalCases}</td>
+                  <td className="px-4 py-2">{formatSeconds(d.timeSeconds)}</td>
+                  <td className="px-4 py-2">{formatAccuracy(d.dossierAccuracy)}</td>
+                  <td className="px-4 py-2">{formatPerformance(d.dossierPerformance)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </section>
 
         <section className="rounded-md bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-800">{t.resultsFinalScoreLabel}</h2>
-          <p className="mt-2 text-slate-700">
-            {t.resultsFinalScoreFormula
-              .replace('{base}', formatSeconds(score.baseTimeSeconds))
-              .replace('{penalty}', formatSeconds(score.penaltySeconds))
-              .replace('{total}', formatSeconds(score.finalScoreSeconds))}
-          </p>
+          <dl className="mt-3 space-y-1 text-slate-700">
+            <div className="flex justify-between">
+              <dt>{t.leaderboardColumnTotalTime}</dt>
+              <dd className="font-mono">{formatSeconds(score.totalTimeSeconds)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>{t.resultsAccuracy}</dt>
+              <dd className="font-mono">{formatAccuracy(score.globalAccuracy)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>{t.resultsPerformance}</dt>
+              <dd className="font-mono font-semibold">{formatPerformance(score.globalPerformance)}</dd>
+            </div>
+          </dl>
           {position > 0 && (
-            <p className="mt-1 text-slate-600">
+            <p className="mt-3 text-slate-600">
               {t.resultsPositionLabel.replace('{n}', String(position))}
             </p>
           )}

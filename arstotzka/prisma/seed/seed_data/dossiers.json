@@ -65,45 +65,63 @@
       { "id": "rule_6", "text": "The memo must include the justification for the destination in the research of the Ph.D. student.", "text_es": "La memoria debe incluir la justificación del destino en la investigación del doctorando." }
     ],
     "cases": [
-      {
-        "caseNumber": "1_D_NI_1.1",
-        "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Japan" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "05/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "11/08/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "1000000 JPY" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Japanese A2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "I want to conduct research on artificial intelligence in Tokyo. I will work on machine learning algorithms during my stay and produce a paper for submission to an international conference.", "value_es": "Quiero realizar investigación sobre inteligencia artificial en Tokio. Trabajaré en algoritmos de aprendizaje automático durante mi estancia y produciré un artículo para presentarlo en una conferencia internacional.", "fullWidth": true }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_4", "rule_5", "rule_6"]
-      },
-      {
-        "caseNumber": "1_D_NI_1.2",
-        "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "France" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "04/09/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French C1" },
-          { "label": "Memo", "label_es": "Memoria", "value": "I have collaborated for over a year with Dr. Lef\u00e8vre's NLP group at INRIA Paris, who own a unique annotated multilingual corpus that we will use to validate the transformer architecture for Machine Learning and AI proposed in chapter 4 of my thesis.", "value_es": "Llevo más de un año colaborando con el grupo de PLN del Dr. Lefèvre en el INRIA París, que posee un corpus multilingüe anotado único que utilizaremos para validar la arquitectura transformerde Machine Learning e IA propuesta en el capítulo 4 de mi tesis.", "fullWidth": true }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "1_D_NI_1.3",
-        "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Great Britain" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/03/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/07/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "6000 GBP" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English C2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "Building on a six-month online collaboration with the Distributed Computer Science Systems Group at Imperial College London, this short visit will let me access their proprietary cluster to benchmark the consensus algorithm proposed in my thesis.", "value_es": "A partir de una colaboración online de seis meses con el Grupo de Sistemas Informáticos Distribuidos del Imperial College London, esta breve visita me permitirá acceder a su clúster propietario para evaluar el rendimiento del algoritmo de consenso propuesto en mi tesis.", "fullWidth": true }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [ "rule_2", "rule_4" ]
-      }
+{
+      "caseNumber": "1_D_NI_1.1",
+      "visibleData": [
+        { "label": "Destination", "label_es": "Destino", "value": "Japan" },
+        { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "05/05/2026" },
+        { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "11/08/2026" },
+        { "label": "Budget", "label_es": "Presupuesto", "value": "6000 EUR" },
+        { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Japanese A2" },
+        {
+          "label": "Memo",
+          "label_es": "Memoria",
+          "value": "This research stay at the Intelligent Systems Laboratory in Tokyo, scheduled from 05/05/2026 to 11/08/2026, focuses on optimizing machine learning algorithms for detecting cognitive biases. The host center is a reference in the Asian node and its Principal Investigator leads high-impact publications in English; however, the daily operational dynamics, technical cluster documentation, and internal review seminars are managed entirely in Japanese to maintain local team cohesion. My current A2 level accreditation allows for basic social interaction in the Minato urban environment, but it is likely that the depth of technical debates on advanced heuristics will require a linguistic competence that transcends my current capacity, which I attempt to compensate for through the use of translation tools and autonomous study of specialized terminology. Regarding the suitability of the destination, the international prestige of the Japanese institution has been prioritized, even while recognizing that centers within the European Excellence Network and laboratories in my own faculty possess identical GPU computing infrastructures and parallel research lines in algorithmic ethics that would allow the thesis objectives to be met without the logistical costs of transcontinental travel. To cover the 14-week stay, a budget of 6,000 EUR is requested. After deducting approximately 1,200 EUR for air travel and mandatory visa and insurance costs, the monthly remainder for housing and subsistence is at the lower limit of current market prices in Tokyo. This estimate, adjusted to cost-of-living indices from previous periods, poses a reasonable uncertainty regarding the feasibility of financing the entire stay and consumable materials without additional external contributions before the end of the period in August.",
+          "value_es": "Esta propuesta de estancia de investigación en el Laboratorio de Sistemas Inteligentes de Tokio, programada del 05/05/2026 al 11/08/2026, se centra en la optimización de algoritmos de aprendizaje automático para la detección de sesgos cognitivos. El centro receptor es una referencia en el nodo asiático y su Investigador Principal lidera publicaciones de alto impacto en inglés; sin embargo, la dinámica operativa diaria, la documentación técnica del clúster y los seminarios de revisión interna se gestionan íntegramente en japonés para mantener la cohesión del equipo local. Mi acreditación actual de nivel A2 me permite una interacción social básica en el entorno urbano de Minato, pero es probable que la profundidad de los debates técnicos sobre heurísticas avanzadas requiera una competencia lingüística que trasciende mi capacidad actual, la cual intento compensar mediante el uso de herramientas de traducción y el estudio autónomo de terminología especializada. En cuanto a la idoneidad del destino, se ha priorizado el prestigio internacional de la institución japonesa, aun reconociendo que centros dentro de la Red de Excelencia Europea y laboratorios en mi propia facultad cuentan con infraestructuras de computación GPU idénticas y líneas de investigación paralelas en ética algorítmica que permitirían cumplir los objetivos de la tesis sin los costes logísticos de un desplazamiento transcontinental. Para cubrir las 14 semanas de estancia, se solicita un presupuesto de 6.000 EUR. Tras deducir aproximadamente 1,200 EUR destinados al transporte aéreo y los gastos obligatorios de visado y seguros, el remanente mensual para alojamiento y manutención se sitúa en el límite inferior de los precios de mercado actuales en Tokio. Esta estimación, ajustada a índices de coste de vida de periodos anteriores, plantea una incertidumbre razonable sobre la viabilidad de financiar la totalidad de la estancia y los materiales fungibles sin aportaciones externas adicionales antes de finalizar el periodo en agosto.",
+          "fullWidth": true
+        }
+      ],
+      "correctDecision": "REJECT",
+      "failedRules": ["rule_2", "rule_4", "rule_5", "rule_6"]
+    },
+    {
+      "caseNumber": "1_D_NI_1.2",
+      "visibleData": [
+        { "label": "Destination", "label_es": "Destino", "value": "France" },
+        { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
+        { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "04/09/2026" },
+        { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
+        { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French C1" },
+        {
+          "label": "Memo",
+          "label_es": "Memoria",
+          "value": "This research stay at INRIA Paris is designed to consolidate a collaboration of over fourteen months with Dr. Lefèvre's Natural Language Processing group. The primary objective is the empirical validation of the transformer architecture for ML and AI developed in my doctoral thesis, using a unique annotated multilingual corpus that is exclusively hosted on the Parisian center's local servers. Given my C1 certification in French, I will fully integrate into the daily laboratory seminars and the supervision of technical protocols, which are conducted in the local language, ensuring a direct transfer of knowledge without linguistic mediation. The stay, covering the period from June 1st to September 4th, 2026, is essential because this specific dataset has no equivalent in other accessible institutions, making this destination an irreplaceable requirement for the completion of my fourth chapter. The budget of 5500 EUR has been meticulously calculated to cover the high costs of a three-month stay in the capital during a period of high academic and tourist activity, including specialized insurance and accommodation in the university residence network, where rates remain stable despite the general inflation in the area.",
+          "value_es": "Esta estancia de investigación en el INRIA París está diseñada para consolidar una colaboración de más de catorce meses con el grupo de Procesamiento de Lenguaje Natural del Dr. Lefèvre. El objetivo primordial es la validación empírica de la arquitectura transformer para ML e IA desarrollada en mi tesis doctoral, utilizando para ello un corpus multilingüe anotado único que se encuentra alojado exclusivamente en los servidores locales del centro parisino. Dada mi certificación C1 en francés, me integraré plenamente en los seminarios diarios del laboratorio y en la supervisión de protocolos técnicos, los cuales se desarrollan en la lengua local, garantizando una transferencia directa de conocimiento sin mediaciones lingüísticas. La estancia, que cubre el periodo del 1 de junio al 4 de septiembre de 2026, resulta imprescindible debido a que este conjunto de datos específico no posee equivalente en otras instituciones accesibles, convirtiendo este destino en un requisito insustituible para la finalización de mi cuarto capítulo. El presupuesto de 5500 EUR ha sido calculado meticulosamente para afrontar los elevados costes de una estancia de tres meses en la capital durante un periodo de alta actividad académica y turística, incluyendo seguros especializados y alojamiento en la red de residencias universitarias, donde las tarifas se mantienen estables pese a la inflación general de la zona.",
+          "fullWidth": true
+        }
+      ],
+      "correctDecision": "APPROVE",
+      "failedRules": []
+    },
+    {
+      "caseNumber": "1_D_NI_1.3",
+      "visibleData": [
+        { "label": "Destination", "label_es": "Destino", "value": "Great Britain" },
+        { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/03/2026" },
+        { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/07/2026" },
+        { "label": "Budget", "label_es": "Presupuesto", "value": "6000 GBP" },
+        { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English C2" },
+        {
+          "label": "Memo",
+          "label_es": "Memoria",
+          "value": "This research stay at Imperial College London aims to formalize the online collaboration maintained since late 2025 with the Distributed Computer Science Systems Group. The visit, scheduled from March 10th to July 20th, 2026, is intended to facilitate the benchmarking of the consensus algorithm developed in my doctoral research. Although I hold a C2 level in English, which allows me to lead international publications, the host group has recently integrated a series of regional sub-projects where the technical documentation and internal brainstorming sessions are occasionally conducted in a vernacular technical jargon or localized socio-linguistic codes that could represent a subtle barrier for a non-native, despite my high formal proficiency. Regarding the choice of destination, while the proprietary cluster at Imperial offers high-performance features, similar cloud-based benchmarking environments and distributed computing clusters are currently available through the European Open Science Cloud (EOSC) or at the Supercomputing Center in my home region, which could potentially host these same tests. However, the prestige of the London-based group remains a significant draw for my professional profile. The 6000 GBP budget reflects the high costs of London's housing market, though the current economic volatility and the specific duration of the stay—nearly nineteen weeks—suggest that the funds will be strictly allocated to basic subsistence and university fees, leaving little margin for contingencies.",
+          "value_es": "Esta estancia de investigación en el Imperial College London pretende formalizar la colaboración online mantenida desde finales de 2025 con el Grupo de Sistemas Informáticos Distribuidos. La visita, programada del 10 de marzo al 20 de julio de 2026, tiene como objetivo facilitar la evaluación de rendimiento (benchmarking) del algoritmo de consenso desarrollado en mi investigación doctoral. A pesar de contar con un nivel C2 de inglés, que me permite liderar publicaciones internacionales, el grupo receptor ha integrado recientemente una serie de subproyectos regionales donde la documentación técnica y las sesiones de lluvia de ideas internas se realizan ocasionalmente en una jerga técnica vernácula o códigos sociolingüísticos localizados que podrían representar una barrera sutil para un no nativo, pese a mi alta competencia formal. En cuanto a la elección del destino, si bien el clúster propietario del Imperial ofrece características de alto rendimiento, actualmente existen entornos de benchmarking basados en la nube y clústeres de computación distribuida similares disponibles a través de la European Open Science Cloud (EOSC) o en el Centro de Supercomputación de mi región de origen, que podrían potencialmente albergar estas mismas pruebas. No obstante, el prestigio del grupo londinense sigue siendo un atractivo significativo para mi perfil profesional. El presupuesto de 6000 GBP refleja los elevados costes del mercado de la vivienda en Londres, aunque la volatilidad económica actual y la duración específica de la estancia —casi diecinueve semanas— sugieren que los fondos se destinarán estrictamente a subsistencia básica y tasas universitarias, dejando poco margen para imprevistos.",
+          "fullWidth": true
+        }
+      ],
+      "correctDecision": "REJECT",
+      "failedRules": [ "rule_2", "rule_4" ]
+    }
     ]
   },
   {
@@ -215,8 +233,8 @@
   },
   {
     "orderIndex": 5,
-    "name": "2_E_NI_Substitute Adjunct Professor",
-    "description": "Evaluate substitute adjunct professor applications.",
+    "name": "2_E_NI_Assistant Professor Contract",
+    "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
@@ -232,7 +250,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have collaborated as a teaching assistant in two introductory statistics courses, supporting the lead professor with exercise sessions and grading. My methodology emphasizes student participation, and feedback from undergraduates has been consistently positive throughout my brief but intense academic career.", "value_es": "He colaborado como ayudante de cátedra en dos cursos introductorios de estadística, apoyando al profesor titular con las sesiones de ejercicios y la corrección. Mi metodología hace hincapié en la participación del alumnado y el feedback de los estudiantes ha sido consistentemente positivo a lo largo de mi breve pero intensa carrera académica.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Carlos M\u00e9ndez", "value_es": "\u2713 Firmado por el Catedrático Carlos Méndez" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Data Analyst at SEAT (1 year)", "value_es": "Analista de datos en SEAT (1 año)" }
         ],
         "correctDecision": "REJECT",
@@ -254,7 +272,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate seminars in contemporary sociology, including a full semester course on social stratification. I led discussion groups, designed assessments and supervised final essays, receiving consistently positive student evaluations and no complaints.", "value_es": "A lo largo de tres años académicos he impartido seminarios de grado en sociología contemporánea, incluido un curso completo de un semestre sobre estratificación social. Dirigí grupos de debate, diseñé evaluaciones y supervisé trabajos finales, recibiendo valoraciones estudiantiles constantemente positivas y sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Anna Beretta", "value_es": "\u2713 Firmado por el Catedrático Anna Beretta" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
@@ -276,7 +294,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate philosophy courses over the last academic year, focusing on ethics and political theory. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en filosofía durante el último año académico, centrados en ética y teoría política. Las clases transcurrieron sin incidencias y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Department Secretary (not Full Professor)", "value_es": "\u2717 Firmado por la Secretaría del Departamento (no es el Catedrático)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "R&D Engineer at Bosch (2 years)", "value_es": "Ingeniero de I+D en Bosch (2 años)" }
         ],
         "correctDecision": "REJECT",
@@ -294,8 +312,8 @@
   },
   {
     "orderIndex": 6,
-    "name": "2_D_NI_Substitute Adjunct Professor",
-    "description": "Evaluate substitute adjunct professor applications.",
+    "name": "2_D_NI_Assistant Professor Contract",
+    "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
@@ -314,7 +332,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I taught a few practical sessions in introductory mathematics during my doctoral studies. Although my teaching record is short, I am highly motivated to contribute to the department and bring fresh perspectives.", "value_es": "Impartí algunas sesiones prácticas de matemáticas introductorias durante mis estudios de doctorado. Aunque mi historial docente es breve, estoy muy motivado para contribuir al departamento y aportar perspectivas frescas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Roberto Silva", "value_es": "\u2713 Firmado por el Catedrático Roberto Silva" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Yes", "value_es": "Sí" }
         ],
         "correctDecision": "REJECT",
@@ -336,7 +354,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "2 months", "value_es": "2 meses" },
           { "label": "Position", "label_es": "Puesto", "value": "History" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over two academic years I taught seminars on European medieval history at undergraduate level, including a full course on Renaissance political thought. Student feedback has been excellent.", "value_es": "A lo largo de dos años académicos impartí seminarios de historia medieval europea a nivel de grado, incluido un curso completo sobre el pensamiento político del Renacimiento. Las valoraciones del alumnado han sido excelentes.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Vice-Full Professor Helena Costa", "value_es": "\u2717 Firmado por la Vicedecana Helena Costa (no es el Catedrático)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at PwC (1 year)", "value_es": "Consultoría en PwC (1 año)" }
         ],
         "correctDecision": "REJECT",
@@ -358,7 +376,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Biology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate biology courses including cellular biology and genetics, supervising laboratory sessions and final projects. Student evaluations have been consistently strong, and I have always finished my contracts without incidents.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en biología, incluyendo biología celular y genética, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas y siempre he finalizado mis contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Pablo Hern\u00e1ndez", "value_es": "\u2713 Firmado por el Catedrático Pablo Hernández" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
@@ -376,8 +394,8 @@
   },
   {
     "orderIndex": 7,
-    "name": "2_E_I_Substitute Adjunct Professor",
-    "description": "Evaluate substitute adjunct professor applications.",
+    "name": "2_E_I_Assistant Professor Contract",
+    "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
@@ -393,7 +411,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Mathematics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over the last two academic years I have taught undergraduate mathematics courses, including linear algebra and discrete mathematics. I designed exercise sessions and final exams, receiving very positive student evaluations and finishing all contracts without incidents.", "value_es": "A lo largo de los dos últimos años académicos he impartido cursos de grado en matemáticas, incluidos álgebra lineal y matemática discreta. Diseñé sesiones de ejercicios y exámenes finales, recibiendo valoraciones estudiantiles muy positivas y finalizando todos los contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Luc\u00eda Fern\u00e1ndez", "value_es": "\u2713 Firmado por el Catedrático Lucía Fernández" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "APPROVE",
@@ -415,7 +433,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Economics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I assisted in two introductory economics courses during my doctoral studies, leading exercise sessions and grading. Although my hours are limited, I am committed and motivated to grow as a university lecturer.", "value_es": "Asistí en dos cursos de economía introductorios durante mi doctorado, dirigiendo sesiones de ejercicios y corrigiendo. Aunque mis horas son limitadas, estoy comprometido y motivado para crecer como docente universitario.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Department Head (not Full Professor)", "value_es": "\u2717 Firmado por la Jefatura del Departamento (no es el Catedrático)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at Accenture (1.5 years)", "value_es": "Consultoría en Accenture (1,5 años)" }
         ],
         "correctDecision": "REJECT",
@@ -437,7 +455,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate statistics courses over the last academic year, covering descriptive statistics and probability. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en estadística durante el último año académico, abarcando estadística descriptiva y probabilidad. Las clases transcurrieron sin problemas y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Marta Ribeiro", "value_es": "\u2713 Firmado por el Catedrático Marta Ribeiro" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
         ],
         "correctDecision": "REJECT",
@@ -455,8 +473,8 @@
   },
   {
     "orderIndex": 8,
-    "name": "2_D_I_Substitute Adjunct Professor",
-    "description": "Evaluate substitute adjunct professor applications.",
+    "name": "2_D_I_Assistant Professor Contract",
+    "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
       { "id": "rule_1", "text": "Teaching experience \u2265 50 hours.", "text_es": "Experiencia docente \u2265 50 horas." },
@@ -475,7 +493,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across two academic years I have taught undergraduate philosophy seminars, focusing on contemporary ethics and political philosophy. Student feedback has been consistently positive and I have completed every contract without complaints.", "value_es": "A lo largo de dos años académicos he impartido seminarios de grado en filosofía, centrados en ética contemporánea y filosofía política. El feedback del alumnado ha sido constantemente positivo y he completado cada contrato sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2717 Signed by Faculty Coordinator", "value_es": "\u2717 Firmado por la Coordinación de Facultad (no es el Catedrático)" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "I have", "value_es": "Tengo" }
         ],
         "correctDecision": "REJECT",
@@ -497,7 +515,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "1 month", "value_es": "1 mes" },
           { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I supported two undergraduate sociology courses during my master's, helping with exercise sessions and grading. My academic trajectory is brief but I am highly motivated to continue developing as a lecturer.", "value_es": "Apoyé dos cursos de sociología de grado durante mi máster, ayudando con las sesiones de ejercicios y la corrección. Mi trayectoria académica es breve, pero estoy muy motivado para seguir desarrollándome como docente.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Andrea Romano", "value_es": "\u2713 Firmado por el Catedrático Andrea Romano" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Research Analyst at Deloitte (2 years)", "value_es": "Analista de investigación en Deloitte (2 años)" }
         ],
         "correctDecision": "REJECT",
@@ -519,7 +537,7 @@
           { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
           { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
           { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate computer science courses including programming fundamentals and data structures, supervising lab sessions and final projects. Student evaluations have been consistently strong, with no complaints.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en informática, incluyendo fundamentos de programación y estructuras de datos, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas, sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "\u2713 Signed by Full Professor Sof\u00eda Castillo", "value_es": "\u2713 Firmado por el Catedrático Sofía Castillo" },
+          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
           { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Software Engineer at Telef\u00f3nica (3 years)", "value_es": "Ingeniero de software en Telefónica (3 años)" }
         ],
         "correctDecision": "APPROVE",
@@ -553,8 +571,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European precision agriculture sector, providing IoT-based irrigation systems to private mid-sized farms. Pilot tests with two cooperatives in Andalusia have validated 30% water savings. Clear non-academic niche identified.", "value_es": "Nuestro spin-off se dirige al sector europeo de la agricultura de precisión, proporcionando sistemas de riego basados en IoT a explotaciones privadas de tamaño mediano. Las pruebas piloto con dos cooperativas de Andalucía han validado un ahorro de agua del 30%. Nicho no académico claramente identificado.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Ana Vidal, 7 publications, 1 patent", "value_es": "\u2713 CVA - Dr. Ana Vidal, 7 publicaciones, 1 patente" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2717 Signed by applier only \u2014 partner signature missing", "value_es": "\u2717 Firmado solo por el solicitante — falta la firma del socio" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
@@ -580,8 +598,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "18,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off commercializes a novel battery-monitoring sensor for the European e-mobility aftermarket. Three industrial partners (BOSCH, GESTAMP, ACCIONA) co-developed the prototype. Niche identified: independent fleet maintenance providers, currently underserved.", "value_es": "Nuestro spin-off comercializa un novedoso sensor de monitorización de baterías para el mercado de posventa de la e-movilidad europea. Tres socios industriales (BOSCH, GESTAMP, ACCIONA) codesarrollaron el prototipo. Nicho identificado: proveedores independientes de mantenimiento de flotas, actualmente desatendidos.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Germany" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Pedro Mar\u00edn, 10 publications, 2 patents", "value_es": "\u2713 CVA - Dr. Pedro Marín, 10 publicaciones, 2 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 3 partners (BOSCH, GESTAMP, ACCIONA)", "value_es": "\u2713 Firmado por el solicitante + 3 socios (BOSCH, GESTAMP, ACCIONA)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -607,8 +625,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "7,500 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off offers data-anonymization software to the European fintech sector. Two industrial partners (BBVA, MAPFRE) participate. Niche: small banks needing GDPR-compliant pipelines.", "value_es": "Nuestro spin-off ofrece software de anonimización de datos al sector fintech europeo. Dos socios industriales (BBVA, MAPFRE) participan. Nicho: bancos pequeños que necesitan pipelines conformes con el RGPD.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Italy" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Clara Sanz, 5 publications, 1 patent", "value_es": "\u2713 CVA - Dr. Clara Sanz, 5 publicaciones, 1 patente" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 2 partners (BBVA, MAPFRE)", "value_es": "\u2713 Firmado por el solicitante + 2 socios (BBVA, MAPFRE)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3"],
@@ -650,8 +668,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "14,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European logistics-monitoring niche, supplying real-time analytics dashboards to mid-sized freight operators currently underserved by enterprise software vendors.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la monitorización logística, suministrando paneles de análisis en tiempo real a operadores de carga de tamaño mediano actualmente desatendidos por los proveedores de software empresarial.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "UK" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Marta Ruiz, 8 publications, 2 patents", "value_es": "\u2713 CVA - Dr. Marta Ruiz, 8 publicaciones, 2 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2717 Signed by applier only \u2014 no partner signatures yet", "value_es": "\u2717 Firmado solo por el solicitante — falta la firma del socio" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2", "rule_5"],
@@ -677,8 +695,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "6,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "We have a great team and innovative technology. The product will surely find its market once we start commercial activities. Many sectors could benefit from our work.", "value_es": "Contamos con un gran equipo y tecnología innovadora. El producto encontrará su mercado sin duda una vez iniciadas las actividades comerciales. Muchos sectores podrían beneficiarse de nuestro trabajo.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2717 Document not provided", "value_es": "\u2717 Documento no aportado" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 3 partners (TELEF\u00d3NICA, INDRA, ACCIONA)", "value_es": "\u2713 Firmado por el solicitante + 3 socios (TELEFÓNICA, INDRA, ACCIONA)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_4", "rule_6"],
@@ -704,8 +722,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "30,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European medical-imaging niche, offering an AI-based diagnostic-assistance tool for private regional clinics, currently dependent on slow centralized labs. Two industrial partners (PHILIPS, ROCHE) co-developed the algorithm.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la imagen médica, ofreciendo una herramienta de asistencia diagnóstica basada en IA para clínicas regionales privadas, actualmente dependientes de laboratorios centralizados lentos. Dos socios industriales (PHILIPS, ROCHE) codesarrollaron el algoritmo.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Germany" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Javier N\u00fa\u00f1ez, 15 publications, 4 patents", "value_es": "\u2713 CVA - Dr. Javier Núñez, 15 publicaciones, 4 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 2 partners (PHILIPS, ROCHE)", "value_es": "\u2713 Firmado por el solicitante + 2 socios (PHILIPS, ROCHE)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -744,8 +762,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "8,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European indoor-farming niche, offering automated nutrient-control systems to vertical-farm operators. The technology has been validated with one industrial partner (SYNGENTA).", "value_es": "Nuestro spin-off se dirige al nicho europeo de la agricultura interior, ofreciendo sistemas automatizados de control de nutrientes a operadores de granjas verticales. La tecnología ha sido validada con un socio industrial (SYNGENTA).", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "France" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Mario Vega, 6 publications", "value_es": "\u2713 CVA - Dr. Mario Vega, 6 publicaciones" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 1 partner (SYNGENTA)", "value_es": "\u2713 Firmado por el solicitante + 1 socio (SYNGENTA)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3"],
@@ -771,8 +789,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "22,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European wind-energy aftermarket, providing predictive-maintenance software to private operators of mid-sized wind farms. Two industrial partners (IBERDROLA, SIEMENS GAMESA) validated the prototype.", "value_es": "Nuestro spin-off se dirige al mercado de posventa de energía eólica europeo, proporcionando software de mantenimiento predictivo a operadores privados de parques eólicos de tamaño mediano. Dos socios industriales (IBERDROLA, SIEMENS GAMESA) validaron el prototipo.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Netherlands" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Eva Lillo, 12 publications, 3 patents", "value_es": "\u2713 CVA - Dr. Eva Lillo, 12 publicaciones, 3 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 2 partners (IBERDROLA, SIEMENS GAMESA)", "value_es": "\u2713 Firmado por el solicitante + 2 socios (IBERDROLA, SIEMENS GAMESA)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -798,8 +816,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "35,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European smart-port niche, integrating IoT sensors and analytics for port authorities and logistics operators. The technology has been validated with one industrial partner (DHL).", "value_es": "Nuestro spin-off se dirige al nicho europeo de los puertos inteligentes, integrando sensores IoT y analítica para autoridades portuarias y operadores logísticos. La tecnología ha sido validada con un socio industrial (DHL).", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Portugal" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Hugo Ferrer, 8 publications, 2 patents", "value_es": "\u2713 CVA - Dr. Hugo Ferrer, 8 publicaciones, 2 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2717 Signed by applier \u2014 partner signature missing", "value_es": "\u2717 Firmado solo por el solicitante — falta la firma del socio" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
@@ -841,8 +859,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European urban-mobility niche, providing fleet-optimization software to private car-sharing operators currently relying on outdated routing tools. Three industrial partners (SEAT, FERROVIAL, ALSA) participate.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la movilidad urbana, proporcionando software de optimización de flotas a operadores privados de car-sharing que actualmente dependen de herramientas de enrutamiento obsoletas. Tres socios industriales (SEAT, FERROVIAL, ALSA) participan.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Sof\u00eda Cabrera, 11 publications, 3 patents", "value_es": "\u2713 CVA - Dr. Sofía Cabrera, 11 publicaciones, 3 patentes" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 3 partners (SEAT, FERROVIAL, ALSA)", "value_es": "\u2713 Firmado por el solicitante + 3 socios (SEAT, FERROVIAL, ALSA)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -868,8 +886,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "16,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our team has developed an innovative platform with strong technical merits. We expect significant commercial traction across various sectors once we secure the necessary funding to scale operations.", "value_es": "Nuestro equipo ha desarrollado una plataforma innovadora con sólidos méritos técnicos. Esperamos una tracción comercial significativa en varios sectores una vez que aseguremos la financiación necesaria para escalar las operaciones.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Switzerland" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2713 CVA - Dr. Andr\u00e9s P\u00e9rez, 6 publications, 1 patent", "value_es": "\u2713 CVA - Dr. Andrés Pérez, 6 publicaciones, 1 patente" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2717 Signed by applier only \u2014 partner signatures missing", "value_es": "\u2717 Firmado solo por el solicitante — falta la firma del socio" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_6"],
@@ -895,8 +913,8 @@
           { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
           { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European recycled-textiles niche, supplying traceability software to mid-sized fashion brands seeking to verify supply-chain claims. Three industrial partners (INDITEX, MANGO, DECATHLON) co-developed the platform.", "value_es": "Nuestro spin-off se dirige al nicho europeo de los textiles reciclados, suministrando software de trazabilidad a marcas de moda de tamaño mediano que buscan verificar las afirmaciones de su cadena de suministro. Tres socios industriales (INDITEX, MANGO, DECATHLON) codesarrollaron la plataforma.", "fullWidth": true },
           { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Cayman Islands" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "\u2717 Document not provided", "value_es": "\u2717 Documento no aportado" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "\u2713 Signed by applier + 3 partners (INDITEX, MANGO, DECATHLON)", "value_es": "\u2713 Firmado por el solicitante + 3 socios (INDITEX, MANGO, DECATHLON)" }
+          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
+          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_4", "rule_5"],

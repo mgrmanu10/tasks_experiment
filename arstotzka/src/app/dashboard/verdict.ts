@@ -6,6 +6,15 @@ type VerdictSubmissionResult = {
   errorKey: string | null
 }
 
+function parseFailedRuleSet(failedRule: string | null | undefined): Set<string> {
+  return new Set(
+    (failedRule ?? '')
+      .split(/,\s*/)
+      .map(s => s.trim())
+      .filter(Boolean)
+  )
+}
+
 export function formatVerdictExportColumns(input: {
   decision: 'APPROVE' | 'REJECT' | null
   verdictMode: VerdictMode | null
@@ -50,17 +59,12 @@ export type CorrectnessEvaluation = {
 export function evaluateCaseCorrectness(args: {
   userDecision: 'APPROVE' | 'REJECT'
   userBreachedRuleIds: readonly string[]
-  correctDecision: string
+  correctDecision: 'APPROVE' | 'REJECT'
   failedRule: string | null | undefined
 }): CorrectnessEvaluation {
   const { userDecision, userBreachedRuleIds, correctDecision, failedRule } = args
 
-  const correctSet = new Set(
-    (failedRule ?? '')
-      .split(/,\s*/)
-      .map(s => s.trim())
-      .filter(Boolean)
-  )
+  const correctSet = parseFailedRuleSet(failedRule)
   const userSet = new Set(userBreachedRuleIds)
 
   const decisionCorrect = userDecision === correctDecision
@@ -79,5 +83,89 @@ export function evaluateCaseCorrectness(args: {
     decisionCorrect,
     rulesCorrect,
     isCorrect: decisionCorrect && rulesCorrect
+  }
+}
+
+export type RuleMark = 'PASS' | 'DENIED'
+
+export type RuleResponseEvaluation = {
+  ruleId: string
+  userMark: RuleMark
+  correctMark: RuleMark
+  isCorrect: boolean
+}
+
+export type CaseScoreEvaluation = {
+  decision: 'APPROVE' | 'REJECT'
+  decisionCorrect: boolean
+  rulesCorrect: boolean
+  isCorrect: boolean
+  correctRulesCount: number
+  totalRulesCount: number
+  caseAccuracy: number
+  casePerformance: number
+  ruleEvaluations: RuleResponseEvaluation[]
+}
+
+/**
+ * Evaluates a user's per-rule marks against the ground truth for a case.
+ *
+ * Performance metric: caseAccuracy / safeTime (correct-rules-fraction per second).
+ * Higher is better. safeTime = max(timeSpentSeconds, 1) avoids divide-by-zero.
+ *
+ * Missing user marks default to 'PASS'. Stray marks for rules not in
+ * availableRuleIds are ignored.
+ */
+export function evaluateCaseScore(args: {
+  userMarks: ReadonlyArray<{ ruleId: string; mark: RuleMark }>
+  availableRuleIds: readonly string[]
+  correctDecision: 'APPROVE' | 'REJECT'
+  failedRule: string | null | undefined
+  timeSpentSeconds: number
+}): CaseScoreEvaluation {
+  const failedSet = parseFailedRuleSet(args.failedRule)
+
+  const correctByRule = new Map<string, RuleMark>()
+  for (const ruleId of args.availableRuleIds) {
+    correctByRule.set(ruleId, failedSet.has(ruleId) ? 'DENIED' : 'PASS')
+  }
+
+  const userByRule = new Map<string, RuleMark>()
+  for (const m of args.userMarks) {
+    if (correctByRule.has(m.ruleId)) userByRule.set(m.ruleId, m.mark)
+  }
+
+  const ruleEvaluations: RuleResponseEvaluation[] = []
+  let correctRulesCount = 0
+  for (const ruleId of args.availableRuleIds) {
+    const correctMark = correctByRule.get(ruleId)!
+    // Default to PASS if user didn't mark this rule (defensive; UI should prevent this)
+    const userMark = userByRule.get(ruleId) ?? 'PASS'
+    const isCorrect = userMark === correctMark
+    if (isCorrect) correctRulesCount++
+    ruleEvaluations.push({ ruleId, userMark, correctMark, isCorrect })
+  }
+
+  const totalRulesCount = args.availableRuleIds.length
+  const caseAccuracy = totalRulesCount > 0 ? correctRulesCount / totalRulesCount : 0
+
+  const userDecision: 'APPROVE' | 'REJECT' = ruleEvaluations.some(r => r.userMark === 'DENIED') ? 'REJECT' : 'APPROVE'
+  const decisionCorrect = userDecision === args.correctDecision
+  const rulesCorrect = correctRulesCount === totalRulesCount
+  const isCorrect = decisionCorrect && rulesCorrect
+
+  const safeTime = Math.max(args.timeSpentSeconds, 1)
+  const casePerformance = caseAccuracy / safeTime
+
+  return {
+    decision: userDecision,
+    decisionCorrect,
+    rulesCorrect,
+    isCorrect,
+    correctRulesCount,
+    totalRulesCount,
+    caseAccuracy,
+    casePerformance,
+    ruleEvaluations
   }
 }

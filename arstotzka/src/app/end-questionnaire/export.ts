@@ -26,6 +26,10 @@ type DossierCase = {
   likertScaleCase10: number | string
   correctDecision: string
   failedRule: string
+  correctRulesCount?: number
+  totalRulesCount?: number
+  caseAccuracy?: number
+  casePerformance?: number
 }
 
 type DossierExport = {
@@ -33,6 +37,8 @@ type DossierExport = {
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
+  dossierAccuracy?: number
+  dossierPerformance?: number
   cases: DossierCase[]
   nasaTlx: {
     mentalDemand: number
@@ -97,11 +103,19 @@ export function buildFullExperimentExportPaths(participantId: string, createdAt:
   }
 }
 
+const formatDecimal = (value: number | undefined | null, digits = 4): number | string => {
+  if (value === undefined || value === null || Number.isNaN(value)) return ''
+  return Number(value.toFixed(digits))
+}
+
 export function buildFullExperimentCsvData(input: {
   participantId: string
   baselineQuestionnaire: BaselineQuestionnaire
   dossiers: DossierExport[]
   endQuestionnaire: EndQuestionnaire
+  globalAccuracy?: number
+  globalPerformance?: number
+  totalTimeSecs?: number
 }) {
   const headers = [
     'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
@@ -147,7 +161,11 @@ export function buildFullExperimentCsvData(input: {
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_TimeSpent_Secs`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Likert_Case_10`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Decision`,
-        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Failed_Rule`
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Failed_Rule`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Rules_Count`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Total_Rules_Count`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Case_Accuracy`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Case_Performance`
       )
       row.push(
         caseItem.decision,
@@ -156,7 +174,11 @@ export function buildFullExperimentCsvData(input: {
         caseItem.timeSpentSecs,
         caseItem.likertScaleCase10,
         caseItem.correctDecision,
-        caseItem.failedRule
+        caseItem.failedRule,
+        caseItem.correctRulesCount ?? '',
+        caseItem.totalRulesCount ?? '',
+        formatDecimal(caseItem.caseAccuracy),
+        formatDecimal(caseItem.casePerformance)
       )
     })
 
@@ -189,6 +211,15 @@ export function buildFullExperimentCsvData(input: {
       dossier.nasaTlx.effortWeight,
       dossier.nasaTlx.frustrationWeight,
       dossier.nasaTlx.overallScore
+    )
+
+    headers.push(
+      `Dossier_${dossier.orderIndex}_Dossier_Accuracy`,
+      `Dossier_${dossier.orderIndex}_Dossier_Performance`
+    )
+    row.push(
+      formatDecimal(dossier.dossierAccuracy),
+      formatDecimal(dossier.dossierPerformance)
     )
   })
 
@@ -224,6 +255,13 @@ export function buildFullExperimentCsvData(input: {
     input.endQuestionnaire.internalControlScore,
     input.endQuestionnaire.comments,
     input.endQuestionnaire.email ?? ''
+  )
+
+  headers.push('Global_Accuracy', 'Global_Performance', 'Total_Time_Secs')
+  row.push(
+    formatDecimal(input.globalAccuracy),
+    formatDecimal(input.globalPerformance),
+    input.totalTimeSecs ?? ''
   )
 
   return {
