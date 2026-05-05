@@ -126,12 +126,13 @@
       {
         "caseNumber": "1_E_I_1.1",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Italy" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "20/11/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "8500 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Italian B2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "After two years collaborating with Prof. Rossi's research group at Politecnico di Milano on graph neural networks, this stay will allow me to finalize the experimental section of my thesis using their specialized GPU cluster.", "value_es": "Tras dos años de colaboración con el grupo de investigación del Prof. Rossi en el Politecnico di Milano sobre redes neuronales en grafos, esta estancia me permitirá finalizar la sección experimental de mi tesis utilizando su clúster GPU especializado.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay at the Politecnico di Milano (Italy) from 1 May to 7 September 2026, a total of 129 natural days. The scientific objective of this stay is to advance the experimental component of my thesis on graph neural networks applied to heterogeneous knowledge graphs, a core topic within computer science. I will work under the supervision of Prof. Rossi in the Machine Learning and Graph Computing group, conducting ablation studies on our jointly developed GNN architecture using the group's GPU cluster. The requested budget for the stay amounts to 8,500 EUR, covering return flights, accommodation in university-affiliated housing, subsistence, and conference registration fees. It is worth noting that the Politecnico di Milano's Department of Electronics, Information and Bioengineering recently received a European innovation excellence award, reflecting the quality of the scientific environment in which this work will be conducted. The combination of shared preliminary results, established working protocols, and exclusive access to the group's proprietary graph benchmark datasets makes this destination the only viable option for completing the experimental core of my thesis within the planned timeline.",
+            "value_es": "Solicito una estancia de investigación doctoral en el Politecnico di Milano (Italia) del 1 de mayo al 7 de septiembre de 2026, con una duración total de 129 días naturales. El objetivo científico de esta estancia es avanzar en el componente experimental de mi tesis sobre redes neuronales en grafos aplicadas a grafos de conocimiento heterogéneos, tema central de la informática. Trabajaré bajo la supervisión del Prof. Rossi en el grupo de Machine Learning y Computación en Grafos, realizando estudios de ablación sobre la arquitectura GNN desarrollada conjuntamente, utilizando el clúster GPU del grupo. El presupuesto solicitado para la estancia asciende a 8.500 EUR, cubriendo vuelos de ida y vuelta, alojamiento en residencia universitaria, manutención e inscripción a conferencias. Cabe destacar que el Departamento de Electrónica, Información e Ingeniería Biomédica del Politecnico di Milano recibió recientemente un premio europeo de excelencia en innovación, lo que refleja la calidad del entorno científico en el que se desarrollará este trabajo. La combinación de resultados preliminares compartidos, protocolos de trabajo consolidados y el acceso exclusivo a los conjuntos de datos de referencia en grafos del grupo hacen de este destino la única opción viable para completar el núcleo experimental de mi tesis dentro del calendario previsto."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"]
@@ -139,12 +140,13 @@
       {
         "caseNumber": "1_E_I_1.2",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Switzerland" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "15/09/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5000 CHF" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "German C1, Italian B2, French B2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "Following an ongoing 18-month collaboration with Prof. M\u00fcller at ETH Zurich, this stay will allow me to integrate my distributed-algorithms software prototype with their proprietary testbed, which is unique in Europe and indispensable for chapter 5 of my thesis.", "value_es": "Tras una colaboración continuada de 18 meses con el Prof. Müller en la ETH Zúrich, esta estancia me permitirá integrar mi prototipo de algoritmos software distribuidos con su banco de pruebas propietario, único en Europa e imprescindible para el capítulo 5 de mi tesis.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay at ETH Zurich (Switzerland) from 1 June to 15 September 2026, totalling 106 natural days. The focus of my thesis is distributed algorithms for fault-tolerant consensus in large-scale networked systems, a topic squarely within computer science. Over the past 18 months I have collaborated remotely with Prof. Müller's Distributed Computing Group, and this stay will allow me to integrate my software prototype with their proprietary testbed — an environment that replicates real-world Byzantine failure scenarios at scale and is not replicated at any other institution in Europe. This integration is essential to complete the empirical validation chapter of my thesis. The requested budget for the stay is 5,000 EUR, covering accommodation in Zurich, daily subsistence, and return flights. It is worth noting that ETH Zurich consistently ranks among the top universities in Europe for computer science, a fact that underscores the scientific calibre of the host environment. The established collaboration with Prof. Müller's group and the exclusive access to their testbed infrastructure make this destination uniquely suited to my research objectives.",
+            "value_es": "Solicito una estancia de investigación doctoral en la ETH Zúrich (Suiza) del 1 de junio al 15 de septiembre de 2026, con una duración total de 106 días naturales. El foco de mi tesis son los algoritmos distribuidos para el consenso tolerante a fallos en sistemas en red a gran escala, tema perteneciente al ámbito de la informática. Durante los últimos 18 meses he colaborado a distancia con el grupo de Computación Distribuida del Prof. Müller, y esta estancia me permitirá integrar mi prototipo de software con su banco de pruebas propietario, un entorno que replica escenarios de fallo bizantino reales a escala y que no está replicado en ninguna otra institución europea. Esta integración es esencial para completar el capítulo de validación empírica de mi tesis. El presupuesto solicitado para la estancia es de 5.000 EUR, cubriendo alojamiento en Zúrich, manutención diaria y vuelos de ida y vuelta. Cabe destacar que la ETH Zúrich se sitúa sistemáticamente entre las mejores universidades de Europa en informática, lo que subraya el nivel científico del entorno receptor. La colaboración consolidada con el grupo del Prof. Müller y el acceso exclusivo a su infraestructura de banco de pruebas hacen de este destino el entorno idóneo para mis objetivos de investigación."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -152,12 +154,13 @@
       {
         "caseNumber": "1_E_I_1.3",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Portugal" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/04/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/08/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "4200 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "Portuguese B2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "Through prior collaboration with Prof. Costa at the University of Lisbon's Department of Comparative Literature, I will conduct a comparative bibliographic analysis of 20th-century Portuguese poetry as part of my thesis on lyrical modernism.", "value_es": "A través de una colaboración previa con la Prof. Costa en el Departamento de Literatura Comparada de la Universidad de Lisboa, realizaré un análisis bibliográfico comparado de la poesía portuguesa del siglo XX como parte de mi tesis sobre el modernismo lírico.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay at the University of Lisbon (Portugal) from 10 April to 25 August 2026, a total of 137 natural days. The requested budget is 4,200 EUR, allocated to accommodation, subsistence, and travel within the country. My thesis examines the emergence of lyrical modernism in early 20th-century Lusophone literature, with particular focus on the tension between symbolist heritage and avant-garde rupture in the work of Fernando Pessoa and his contemporaries — a topic grounded in comparative literature and cultural history. Working with Prof. Costa at the Department of Comparative Literature, I will conduct close readings of manuscript sources held in the National Library of Portugal and cross-reference them with critical editions published after 2010. To manage the large corpus of digitised primary texts, I make use of Python scripts for automated search and sorting of archival metadata, though the analytical and interpretive framework of the project is entirely literary in nature. The budget of 4,200 EUR is sufficient to cover the full period of the stay within the cost-of-living conditions in Lisbon.",
+            "value_es": "Solicito una estancia de investigación doctoral en la Universidad de Lisboa (Portugal) del 10 de abril al 25 de agosto de 2026, con una duración total de 137 días naturales. El presupuesto solicitado es de 4.200 EUR, destinado a alojamiento, manutención y desplazamientos dentro del país. Mi tesis examina la emergencia del modernismo lírico en la literatura lusófona de principios del siglo XX, con especial atención a la tensión entre la herencia simbolista y la ruptura de vanguardia en la obra de Fernando Pessoa y sus contemporáneos, tema propio de la literatura comparada y la historia cultural. Trabajando con la Prof. Costa en el Departamento de Literatura Comparada, realizaré lecturas detalladas de fuentes manuscritas custodiadas en la Biblioteca Nacional de Portugal y las cotejaré con ediciones críticas publicadas después de 2010. Para gestionar el amplio corpus de textos primarios digitalizados, utilizo scripts de Python para la búsqueda automatizada y la clasificación de metadatos archivísticos, aunque el marco analítico e interpretivo del proyecto es enteramente literario. El presupuesto de 4.200 EUR es suficiente para cubrir el período completo de la estancia en las condiciones de coste de vida de Lisboa."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3"]
@@ -181,12 +184,13 @@
       {
         "caseNumber": "1_D_I_1.1",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Belgium" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "01/06/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "25/11/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5500 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French B2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "After a one-year collaboration with the Human-Computer Interaction Lab at KU Leuven, this stay will allow me to run user studies on the gesture-recognition prototype that constitutes the empirical core of my thesis on multimodal interfaces.", "value_es": "Tras un año de colaboración con el Laboratorio de Interacción Persona-Computador de la KU Leuven, esta estancia me permitirá llevar a cabo estudios de usuario sobre el prototipo de reconocimiento de gestos que constituye el núcleo empírico de mi tesis sobre interfaces multimodales.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay at KU Leuven, Belgium, lasting 25 weeks and 3 days, which amounts to 178 natural days. My thesis focuses on gesture recognition for multimodal human-computer interaction, a central topic within computer science. The HCI Lab at KU Leuven operates a dedicated gesture-capture infrastructure with a multi-camera array and motion-tracking suits that is not available at any partner institution in our network; running controlled user studies on the recognition prototype requires physical access to this equipment. The stay budget breaks down as follows: return flights from Madrid to Brussels, 180 EUR; accommodation at 750 EUR per month for five and a half months, totalling 4,125 EUR; mandatory travel insurance, 100 EUR; and research materials and consumables, 120 EUR — amounting to 4,525 EUR in total. I hold a French B2 language certificate, which allows me to participate fully in the institutional life of the university. The collaboration with the KU Leuven HCI group began one year ago and has already produced shared experimental protocols, making this destination essential for the empirical validation of my thesis.",
+            "value_es": "Solicito una estancia de investigación doctoral en la KU Leuven, Bélgica, con una duración de 25 semanas y 3 días, equivalentes a 178 días naturales. Mi tesis se centra en el reconocimiento de gestos para la interacción persona-computador multimodal, tema central de la informática. El Laboratorio de HCI de la KU Leuven dispone de una infraestructura de captura de gestos con una matriz multicámara y trajes de seguimiento de movimiento que no está disponible en ninguna institución asociada de nuestra red; la realización de estudios de usuario controlados sobre el prototipo de reconocimiento requiere acceso físico a este equipamiento. El presupuesto de la estancia se desglosa del siguiente modo: vuelos de ida y vuelta de Madrid a Bruselas, 180 EUR; alojamiento a 750 EUR al mes durante cinco meses y medio, con un total de 4.125 EUR; seguro de viaje obligatorio, 100 EUR; y materiales e insumos de investigación, 120 EUR, lo que suma un total de 4.525 EUR. Poseo un certificado de francés de nivel B2, que me permite participar plenamente en la vida institucional de la universidad. La colaboración con el grupo de HCI de la KU Leuven comenzó hace un año y ya ha producido protocolos experimentales compartidos, lo que hace de este destino un entorno imprescindible para la validación empírica de mi tesis."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -194,12 +198,13 @@
       {
         "caseNumber": "1_D_I_1.2",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Australia" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "05/05/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "04/08/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5000 AUD" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "English C1" },
-          { "label": "Memo", "label_es": "Memoria", "value": "Through prior contact with Prof. Walker at the School of Comparative Literature of the University of Sydney, this stay aims to refine my comparative reading of 19th-century Anglophone novels for the final chapter of my thesis.", "value_es": "A través de un contacto previo con el Prof. Walker en la Facultad de Literatura Comparada de la Universidad de Sídney, esta estancia pretende refinar mi lectura comparada de novelas anglófonas del siglo XIX para el capítulo final de mi tesis.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay of 13 weeks at the University of Sydney, Australia, hosted by Prof. Walker's research group at the School of Comparative Literature. My doctoral thesis examines the representation of social class and moral agency in 19th-century Anglophone novels, focusing on a corpus of British and American works from 1840 to 1900. Prof. Walker's group has been developing an archival collection of annotated first editions and critical correspondence from this period for over a decade, and access to these materials is essential for the final empirical chapter of my thesis; no equivalent resource exists at European institutions. I hold an English C1 certificate, which allows full participation in all academic activities in the host environment. The estimated budget for the stay is structured as follows: return flights from Madrid to Sydney, 900 EUR; accommodation at 800 EUR per month for three months, totalling 2,400 EUR; mandatory travel insurance, 150 EUR; and research materials, 200 EUR — a total of 3,650 EUR. The prior collaboration with Prof. Walker and the unique access to his group's archival resources constitute the primary scientific justification for this destination.",
+            "value_es": "Solicito una estancia de investigación doctoral de 13 semanas en la Universidad de Sídney, Australia, acogida por el grupo del Prof. Walker en la Facultad de Literatura Comparada. Mi tesis doctoral examina la representación de la clase social y la agencia moral en la novela anglófona del siglo XIX, centrada en un corpus de obras británicas y americanas de 1840 a 1900. El grupo del Prof. Walker ha desarrollado durante más de una década una colección archivística de primeras ediciones anotadas y correspondencia crítica de este período, y el acceso a estos materiales es esencial para el capítulo empírico final de mi tesis; no existe ningún recurso equivalente en instituciones europeas. Poseo un certificado de inglés de nivel C1, que permite la participación plena en todas las actividades académicas en el entorno receptor. El presupuesto estimado para la estancia se estructura del siguiente modo: vuelos de ida y vuelta de Madrid a Sídney, 900 EUR; alojamiento a 800 EUR al mes durante tres meses, con un total de 2.400 EUR; seguro de viaje obligatorio, 150 EUR; y materiales de investigación, 200 EUR, sumando un total de 3.650 EUR. La colaboración previa con el Prof. Walker y el acceso exclusivo a los recursos archivísticos de su grupo constituyen la principal justificación científica de este destino."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_4"]
@@ -207,12 +212,13 @@
       {
         "caseNumber": "1_D_I_1.3",
         "visibleData": [
-          { "label": "Destination", "label_es": "Destino", "value": "Greece" },
-          { "label": "Start Mobility", "label_es": "Inicio de la movilidad", "value": "10/03/2026" },
-          { "label": "End Mobility", "label_es": "Fin de la movilidad", "value": "28/05/2026" },
-          { "label": "Budget", "label_es": "Presupuesto", "value": "5987 EUR" },
-          { "label": "Accredited Language", "label_es": "Lengua acreditada", "value": "French B2" },
-          { "label": "Memo", "label_es": "Memoria", "value": "I plan to spend a few weeks in Athens working on machine-learning models for ancient text analysis. The duration is short but the experiments are limited in scope.", "value_es": "Tengo previsto pasar unas semanas en Atenas trabajando en modelos de aprendizaje automático para el análisis de textos antiguos. La duración es breve, pero los experimentos son de alcance limitado.", "fullWidth": true }
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay of 10 weeks and 3 days at the University of Athens, Greece. My thesis applies transformer-based models to ancient Greek manuscript analysis, exploring how large language model architectures can be adapted for historical scripts with limited training data — a topic within the field of computer science. The estimated budget for the stay is structured as follows: return flights from Madrid to Athens, 350 EUR; accommodation at 900 EUR per month for two and a half months, totalling 2,250 EUR; mandatory travel insurance, 100 EUR; and research materials and consumables, 287 EUR — amounting to 2,987 EUR in total, well within the permitted limit. I hold a French B2 language certificate, which I obtained prior to beginning my doctoral programme. Athens seems like an exciting opportunity to work in an interesting collaborative environment, and I believe the stay would have a positive impact on my doctoral trajectory. The University of Athens has active faculty working in computational linguistics, and I look forward to engaging with the local academic community during the planned period.",
+            "value_es": "Solicito una estancia de investigación doctoral de 10 semanas y 3 días en la Universidad de Atenas, Grecia. Mi tesis aplica modelos basados en transformers al análisis de manuscritos en griego antiguo, explorando cómo las arquitecturas de modelos de lenguaje de gran escala pueden adaptarse a escrituras históricas con datos de entrenamiento limitados, tema perteneciente al ámbito de la informática. El presupuesto estimado para la estancia se desglosa del siguiente modo: vuelos de ida y vuelta de Madrid a Atenas, 350 EUR; alojamiento a 900 EUR al mes durante dos meses y medio, con un total de 2.250 EUR; seguro de viaje obligatorio, 100 EUR; y materiales e insumos de investigación, 287 EUR, sumando un total de 2.987 EUR, muy por debajo del límite permitido. Poseo un certificado de francés de nivel B2, obtenido antes de comenzar mi programa doctoral. Atenas parece una oportunidad interesante para trabajar en un entorno colaborativo estimulante, y considero que la estancia tendría un impacto positivo en mi trayectoria doctoral. La Universidad de Atenas cuenta con profesorado activo en lingüística computacional, y espero poder interactuar con la comunidad académica local durante el período previsto."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_5", "rule_6"]
