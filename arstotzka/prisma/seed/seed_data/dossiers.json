@@ -400,13 +400,13 @@
       {
         "caseNumber": "2_E_I_2.1",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "95 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Mathematics" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over the last two academic years I have taught undergraduate mathematics courses, including linear algebra and discrete mathematics. I designed exercise sessions and final exams, receiving very positive student evaluations and finishing all contracts without incidents.", "value_es": "A lo largo de los dos últimos años académicos he impartido cursos de grado en matemáticas, incluidos álgebra lineal y matemática discreta. Diseñé sesiones de ejercicios y exámenes finales, recibiendo valoraciones estudiantiles muy positivas y finalizando todos los contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Mathematics position. I hold a Ph.D. in Mathematics, which I completed in 2022. Over the past three academic years I have accumulated 95 hours of teaching experience, covering undergraduate courses in linear algebra, calculus, and discrete mathematics. I designed exercise sessions, prepared problem sets, and graded final exams, maintaining consistently positive relationships with students. On a personal note, I also tutor privately on weekends — a habit I find rewarding outside of my formal teaching duties, though it is separate from my academic record. The accreditation document submitted with this application has been signed by Professor Ana Serrano, Full Professor at the University, who can attest to the quality of my teaching and academic preparation. I am available to join the Mathematics department immediately and am committed to contributing both to teaching and to departmental activities.",
+            "value_es": "Me postulo para la plaza de Matemáticas. Soy doctor en Matemáticas, título obtenido en 2022. A lo largo de los tres últimos años académicos he acumulado 95 horas de experiencia docente, impartiendo cursos de grado en álgebra lineal, cálculo y matemática discreta. Diseñé sesiones de ejercicios, preparé colecciones de problemas y corregí exámenes finales, manteniendo una relación consistentemente positiva con el alumnado. A título personal, también doy clases particulares los fines de semana, una costumbre que encuentro gratificante fuera de mis obligaciones docentes formales, aunque es ajena a mi expediente académico. El documento de acreditación presentado junto con esta solicitud está firmado por la Profesora Ana Serrano, Catedrática de la Universidad, quien puede avalar la calidad de mi docencia y de mi formación académica. Estoy disponible para incorporarme al departamento de Matemáticas de inmediato y comprometido a contribuir tanto a la docencia como a las actividades departamentales."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -422,13 +422,13 @@
       {
         "caseNumber": "2_E_I_2.2",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "30 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Economics" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I assisted in two introductory economics courses during my doctoral studies, leading exercise sessions and grading. Although my hours are limited, I am committed and motivated to grow as a university lecturer.", "value_es": "Asistí en dos cursos de economía introductorios durante mi doctorado, dirigiendo sesiones de ejercicios y corrigiendo. Aunque mis horas son limitadas, estoy comprometido y motivado para crecer como docente universitario.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at Accenture (1.5 years)", "value_es": "Consultoría en Accenture (1,5 años)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Economics position. I hold a Ph.D. in Economics, awarded in 2023. My teaching experience amounts to 30 hours of teaching experience, gained through assistance in two introductory microeconomics seminars during my doctoral programme, where I led exercise sessions and provided feedback on student assignments. I am aware that my classroom time is still limited, but I am highly motivated to develop further as a lecturer in an academic environment. This application is endorsed by my academic mentor, a Senior Lecturer at the department, who has supervised my doctoral work and supported my teaching development throughout my studies. Beyond academia, I completed 1.5 years of consultancy experience at Accenture prior to beginning my doctorate, which gave me strong analytical and project management skills. I am available to join the Economics department immediately and look forward to the opportunity to grow professionally within the team.",
+            "value_es": "Me postulo para la plaza de Economía. Soy doctor en Economía, con título obtenido en 2023. Mi experiencia docente asciende a 30 horas de docencia, adquiridas colaborando en dos seminarios introductorios de microeconomía durante mi programa doctoral, donde dirigí sesiones de ejercicios y proporcioné retroalimentación sobre las tareas del alumnado. Soy consciente de que mi tiempo frente al aula es todavía limitado, pero estoy muy motivado para seguir desarrollándome como docente en un entorno académico. Esta solicitud está avalada por mi mentor académico, un Profesor Titular del departamento, quien ha supervisado mi trabajo doctoral y apoyado mi desarrollo docente a lo largo de mis estudios. Más allá del ámbito académico, realicé 1,5 años de experiencia en consultoría en Accenture antes de comenzar mi doctorado, lo que me proporcionó sólidas habilidades analíticas y de gestión de proyectos. Estoy disponible para incorporarme al departamento de Economía de inmediato y deseo desarrollarme profesionalmente dentro del equipo."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_3"],
@@ -444,13 +444,13 @@
       {
         "caseNumber": "2_E_I_2.3",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "75 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Statistics" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I have taught two undergraduate statistics courses over the last academic year, covering descriptive statistics and probability. Classes ran smoothly and student feedback was positive throughout.", "value_es": "He impartido dos cursos de grado en estadística durante el último año académico, abarcando estadística descriptiva y probabilidad. Las clases transcurrieron sin problemas y el feedback del alumnado fue positivo durante todo el período.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Statistics position. I hold a Master's degree in Applied Statistics, which I completed with distinction in 2021. Over the past two academic years I have accumulated 75 hours of teaching experience, delivering undergraduate courses in descriptive statistics, probability theory, and introductory data analysis. I supervised exercise sessions, designed assessments, and guided students through their coursework. Student evaluations have consistently praised my clarity and engagement in the classroom, feedback I value greatly as I continue to grow as a teacher. The accreditation document supporting this application has been signed by Professor Luis Molina, Full Professor at the University, who can speak to my pedagogical abilities and academic development. I am available to join the Statistics department immediately and am enthusiastic about contributing to its teaching programme.",
+            "value_es": "Me postulo para la plaza de Estadística. Soy titular de un Máster en Estadística Aplicada, obtenido con distinción en 2021. A lo largo de los dos últimos años académicos he acumulado 75 horas de experiencia docente, impartiendo cursos de grado en estadística descriptiva, teoría de la probabilidad y análisis de datos introductorio. Supervisé sesiones de ejercicios, diseñé evaluaciones y orienté al alumnado en sus trabajos. Las evaluaciones de los estudiantes han elogiado de forma consistente mi claridad y dinamismo en el aula, una retroalimentación que valoro enormemente mientras sigo creciendo como docente. El documento de acreditación que acompaña esta solicitud está firmado por el Profesor Luis Molina, Catedrático de la Universidad, quien puede dar fe de mis capacidades pedagógicas y de mi desarrollo académico. Estoy disponible para incorporarme al departamento de Estadística de inmediato y estoy entusiasmado con la posibilidad de contribuir a su programa docente."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"],
