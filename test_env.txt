@@ -1,1 +1,0 @@
-SMTP_USER="⁠stgallenexpcl@gmail.com"

@@ -39,7 +39,7 @@ export default function Home() {
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeEmailNote}</p>
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeMaterials}</p>
               <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeReady}</p>
-              <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeArstotzkaGlory}</p>
+              {/* <p className="mt-4 text-base leading-7 text-slate-700">{t.welcomeArstotzkaGlory}</p> */}
 
               <div className="mt-8 border-t border-slate-200 pt-6">
                 <p className="text-sm font-medium text-slate-700">{t.welcomeSignOff}</p>

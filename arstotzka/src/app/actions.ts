@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { isReadyConfirmation } from '@/app/questionnaire/validation'
 
 export async function loginUser(formData: FormData) {
   const username = formData.get('username') as string
@@ -52,7 +53,11 @@ export async function submitQuestionnaire(formData: FormData) {
   const age = Number(formData.get('age'))
   if (isNaN(age)) throw new Error('Age must be a number')
 
-    await prisma.baselineQuestionnaire.create({
+  if (!isReadyConfirmation(formData.get('readyConfirmation'))) {
+    throw new Error('Questionnaire confirmation is invalid')
+  }
+
+  await prisma.baselineQuestionnaire.create({
     data: {
       userId: authUserId,
       age: age,
@@ -64,13 +69,13 @@ export async function submitQuestionnaire(formData: FormData) {
       wearGlasses: formData.get('wearGlasses') as string,
       drowsiness: formData.get('drowsiness') as string,
       hunger: formData.get('hunger') as string,
-      
+
       timeSinceSmoke: formData.get('timeSinceSmoke') as string,
       timeSinceCaffeine: formData.get('timeSinceCaffeine') as string,
       timeSinceAlcohol: formData.get('timeSinceAlcohol') as string,
       timeSinceActivity: formData.get('timeSinceActivity') as string,
       timeSinceStress: formData.get('timeSinceStress') as string,
-      
+
       heartDisease: formData.get('heartDisease') as string,
       heartMedicine: formData.get('heartMedicine') as string,
     }

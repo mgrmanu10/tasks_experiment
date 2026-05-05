@@ -474,7 +474,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         {currentRules.map((rule, idx) => (
                           <tr key={rule.id} className="border-t border-slate-100">
                             <td className="px-3 py-3 text-slate-700">
-                              <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
+                              <span className="font-semibold mr-2">Req. {idx + 1}</span>
                             </td>
                             <td className="text-center">
                               <input

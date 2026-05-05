@@ -223,6 +223,18 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 </p>
               </header>
 
+
+              <section className="border-t border-slate-200 pt-4">
+                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-2">Case {activeCase.caseNumber}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {activeCase.visibleData.map((field, idx) => (
+                    <div key={idx} className={`bg-slate-50 border border-slate-200 rounded-md px-3 py-2 ${field.fullWidth ? 'md:col-span-2' : ''}`}>
+                      <div className="text-xs font-semibold text-slate-500 uppercase">{field.label}</div>
+                      <div className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
               <section className="border-t border-slate-200 pt-4 space-y-3">
                 <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
                 <div className="rounded-lg border border-slate-200 overflow-hidden">
@@ -268,18 +280,6 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                 {!allRulesMarked && (
                   <p className="text-xs text-slate-500">{t.dashboardMarkAllRules}</p>
                 )}
-              </section>
-
-              <section className="border-t border-slate-200 pt-4">
-                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-2">Case {activeCase.caseNumber}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {activeCase.visibleData.map((field, idx) => (
-                    <div key={idx} className={`bg-slate-50 border border-slate-200 rounded-md px-3 py-2 ${field.fullWidth ? 'md:col-span-2' : ''}`}>
-                      <div className="text-xs font-semibold text-slate-500 uppercase">{field.label}</div>
-                      <div className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
-                    </div>
-                  ))}
-                </div>
               </section>
 
 
