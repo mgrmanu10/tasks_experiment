@@ -321,13 +321,13 @@
       {
         "caseNumber": "2_D_NI_2.1",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "25 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I taught a few practical sessions in introductory mathematics during my doctoral studies. Although my teaching record is short, I am highly motivated to contribute to the department and bring fresh perspectives.", "value_es": "Impartí algunas sesiones prácticas de matemáticas introductorias durante mis estudios de doctorado. Aunque mi historial docente es breve, estoy muy motivado para contribuir al departamento y aportar perspectivas frescas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Yes", "value_es": "Sí" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Computer Science position. I hold a Ph.D. in Computational Mathematics, awarded in 2023, and my accreditation document has been signed by Professor Isabel Fuentes, Full Professor at the University. I am available to start immediately. During my doctoral studies I led a few introductory mathematics sessions — approximately 12 two-hour sessions spread over two terms — gaining my first experience in front of a classroom. My research background is primarily in numerical methods and optimisation theory, fields I find deeply rewarding to communicate to students. Regarding industry experience, I have relevant industry experience that has complemented my academic training. I am enthusiastic about contributing to the Computer Science curriculum and am eager to develop new course materials.",
+            "value_es": "Me postulo para la plaza de Informática. Soy doctor en Matemática Computacional, con título obtenido en 2023, y el documento de acreditación que acompaña esta solicitud está firmado por la Profesora Isabel Fuentes, Catedrática de la Universidad. Estoy disponible para incorporarme de inmediato. Durante mi doctorado dirigí algunas sesiones de matemáticas introductorias — aproximadamente 12 sesiones de dos horas distribuidas a lo largo de dos cuatrimestres — adquiriendo así mi primera experiencia frente a un aula. Mi trayectoria investigadora se centra principalmente en métodos numéricos y teoría de la optimización, campos que encuentro enormemente gratificantes de transmitir a los estudiantes. En cuanto a experiencia profesional, cuento con experiencia profesional relevante que ha complementado mi formación académica. Estoy entusiasmado con la posibilidad de contribuir al plan de estudios de Informática y con el desarrollo de nuevos materiales docentes."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_5", "rule_6"],
@@ -343,13 +343,13 @@
       {
         "caseNumber": "2_D_NI_2.2",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "90 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "2 months", "value_es": "2 meses" },
-          { "label": "Position", "label_es": "Puesto", "value": "History" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Over two academic years I taught seminars on European medieval history at undergraduate level, including a full course on Renaissance political thought. Student feedback has been excellent.", "value_es": "A lo largo de dos años académicos impartí seminarios de historia medieval europea a nivel de grado, incluido un curso completo sobre el pensamiento político del Renacimiento. Las valoraciones del alumnado han sido excelentes.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Consultancy at PwC (1 year)", "value_es": "Consultoría en PwC (1 año)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open History position. I hold a Master's degree in Medieval European History and have been teaching at undergraduate level for the past two academic years. Over that period I taught 3 hours per week throughout each 30-week term, covering seminars on medieval European history, the Crusades, and feudal economies. Student feedback has been consistently excellent. The application is endorsed by Dr. Alejandro Vidal, Head of the History Department and Associate Professor. Regarding availability, I would be able to start in approximately two months, once I have fulfilled my current contractual obligations. My only industry experience was a one-year consultancy engagement at PwC, where I supported historical data analysis for a heritage preservation project. I am committed to a long-term academic career and look forward to contributing to your History programme.",
+            "value_es": "Me postulo para la plaza de Historia. Soy titular de un Máster en Historia Medieval Europea y he estado impartiendo docencia a nivel de grado durante los dos últimos años académicos. A lo largo de ese período impartí 3 horas semanales durante cada cuatrimestre de 30 semanas, cubriendo seminarios de historia medieval europea, las Cruzadas y las economías feudales. Las valoraciones del alumnado han sido consistentemente excelentes. La solicitud está avalada por el Dr. Alejandro Vidal, Director del Departamento de Historia y Profesor Titular. En cuanto a la disponibilidad, podría incorporarme en aproximadamente dos meses, una vez cumplidas mis obligaciones contractuales actuales. Mi única experiencia profesional fue un encargo de consultoría de un año en PwC, donde apoyé el análisis de datos históricos para un proyecto de preservación del patrimonio. Estoy comprometido con una carrera académica a largo plazo y deseo contribuir al programa de Historia."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3", "rule_4"],
@@ -365,13 +365,13 @@
       {
         "caseNumber": "3_D_NI_2.3",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "140 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Biology" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate biology courses including cellular biology and genetics, supervising laboratory sessions and final projects. Student evaluations have been consistently strong, and I have always finished my contracts without incidents.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en biología, incluyendo biología celular y genética, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas y siempre he finalizado mis contratos sin incidencias.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "No", "value_es": "No" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Biology position. I hold a Ph.D. in Molecular Biology, awarded in 2020. Over three academic years I have accumulated approximately 140 hours of teaching experience, covering undergraduate biology courses including cellular biology, genetics, and introductory biochemistry. I supervised laboratory sessions and guided students through their final projects, receiving consistently strong evaluations throughout. The accreditation document for this application has been signed by Professor Claudia Herrera, Full Professor at the University. I am available to start immediately and have no industry experience outside academia. I am fully committed to research and teaching within the life sciences, and I am excited by the prospect of joining your Biology department.",
+            "value_es": "Me postulo para la plaza de Biología. Soy doctora en Biología Molecular, con título obtenido en 2020. A lo largo de tres años académicos he acumulado aproximadamente 140 horas de experiencia docente, impartiendo cursos de grado en biología, incluyendo biología celular, genética y bioquímica introductoria. Supervisé sesiones de laboratorio y orienté a los estudiantes en sus proyectos finales, recibiendo evaluaciones consistentemente sólidas. El documento de acreditación de esta solicitud ha sido firmado por la Profesora Claudia Herrera, Catedrática de la Universidad. Estoy disponible para incorporarme de inmediato y no tengo experiencia profesional fuera del ámbito académico. Estoy plenamente comprometida con la investigación y la docencia en el ámbito de las ciencias de la vida y me entusiasma la perspectiva de incorporarme al departamento de Biología."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
