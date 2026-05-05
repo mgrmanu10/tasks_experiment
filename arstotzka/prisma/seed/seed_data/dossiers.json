@@ -661,12 +661,13 @@
       {
         "caseNumber": "3_D_NI_3.1",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "1" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "14,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European logistics-monitoring niche, supplying real-time analytics dashboards to mid-sized freight operators currently underserved by enterprise software vendors.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la monitorización logística, suministrando paneles de análisis en tiempo real a operadores de carga de tamaño mediano actualmente desatendidos por los proveedores de software empresarial.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "UK" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project addresses the logistics-monitoring niche, supplying real-time freight-tracking and analytics dashboards to mid-sized freight operators who are currently underserved by large enterprise software vendors. The target segment — regional operators managing between 50 and 500 vehicles — lacks affordable, scalable visibility tools adapted to their operational scale. One industrial partner is involved in the venture; the lead industrial partner has submitted a letter of intent, but formal signatures are pending collection. The venture thus involves only one industrial partner. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is the United Kingdom. The start-up capital comprises 8,000 EUR in founding contributions and 6,000 EUR in committed equipment financing, covering the hardware infrastructure required for the initial deployment phase.",
+            "value_es": "Este proyecto de spin-off aborda el nicho de la monitorización logística, suministrando herramientas de seguimiento de mercancías en tiempo real y paneles de análisis a operadores de carga de tamaño mediano actualmente desatendidos por los grandes proveedores de software empresarial. El segmento objetivo — operadores regionales que gestionan entre 50 y 500 vehículos — carece de herramientas de visibilidad asequibles y escalables adaptadas a su escala operativa. Un único socio industrial está involucrado en la empresa; el socio industrial principal ha presentado una carta de intención, pero la recogida de firmas formales está pendiente. La empresa cuenta, por tanto, con un único socio industrial. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es el Reino Unido. El capital inicial comprende 8.000 EUR en aportaciones fundacionales y 6.000 EUR en financiación de equipos comprometida, cubriendo la infraestructura de hardware necesaria para la fase de despliegue inicial."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2", "rule_5"],
@@ -688,12 +689,13 @@
       {
         "caseNumber": "3_D_NI_3.2",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "3" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "6,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "We have a great team and innovative technology. The product will surely find its market once we start commercial activities. Many sectors could benefit from our work.", "value_es": "Contamos con un gran equipo y tecnología innovadora. El producto encontrará su mercado sin duda una vez iniciadas las actividades comerciales. Muchos sectores podrían beneficiarse de nuestro trabajo.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project is built around a proprietary digital platform developed by a team with deep technical expertise in applied data science and systems integration. All three industrial partners are listed as signatories in the spin-off contract and patent document alongside the applier, satisfying the formal signature requirement, and the venture involves three industrial partners. The tax domicile of the proposed entity is Spain. Regarding funding, the financial structure consists of 3,000 EUR in founding capital, 2,000 EUR allocated for equipment procurement, and 1,000 EUR earmarked for initial legal and notarial fees. The applicant's CVA will be submitted upon request in a subsequent phase of the evaluation process. Our innovative platform will create value across a wide range of sectors and industries once commercially deployed, and we anticipate growing demand as the market matures.",
+            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma digital propietaria desarrollada por un equipo con profunda experiencia técnica en ciencia de datos aplicada e integración de sistemas. Los tres socios industriales figuran como signatarios en el contrato de spin-off y en el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma, y la empresa cuenta con tres socios industriales. El domicilio fiscal de la entidad propuesta es España. En cuanto a la financiación, la estructura financiera comprende 3.000 EUR de capital fundacional, 2.000 EUR destinados a la adquisición de equipos y 1.000 EUR reservados para gastos legales y notariales iniciales. El CVA del solicitante será presentado a petición en una fase posterior del proceso de evaluación. Nuestra plataforma innovadora creará valor en una amplia gama de sectores e industrias una vez desplegada comercialmente, y anticipamos una demanda creciente a medida que el mercado madure."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_4", "rule_6"],
@@ -715,12 +717,13 @@
       {
         "caseNumber": "3_D_NI_3.3",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "2" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "30,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European medical-imaging niche, offering an AI-based diagnostic-assistance tool for private regional clinics, currently dependent on slow centralized labs. Two industrial partners (PHILIPS, ROCHE) co-developed the algorithm.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la imagen médica, ofreciendo una herramienta de asistencia diagnóstica basada en IA para clínicas regionales privadas, actualmente dependientes de laboratorios centralizados lentos. Dos socios industriales (PHILIPS, ROCHE) codesarrollaron el algoritmo.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Germany" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets a clearly defined niche: private regional clinics that currently depend on slow, centralised diagnostic laboratories for imaging analysis results, creating bottlenecks in patient care pathways. The proposed AI-based diagnostic assistance tool is designed to deliver on-site preliminary image interpretation, reducing turnaround times and enabling clinicians to act faster. Both industrial partners, PHILIPS and ROCHE, have signed the spin-off contract and patent document alongside the applier, satisfying the formal signature requirement. The venture involves two industrial partners, meeting the minimum threshold. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Germany. The initial capitalisation is structured as follows: 14,000 EUR in co-investment from the industrial partners, 10,000 EUR in founding capital, and 6,000 EUR in pre-seed financing secured through a regional innovation grant.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las clínicas regionales privadas que actualmente dependen de laboratorios de diagnóstico centralizados y lentos para obtener los resultados del análisis de imágenes, lo que genera cuellos de botella en las vías de atención al paciente. La herramienta de asistencia diagnóstica basada en IA propuesta está diseñada para ofrecer una interpretación preliminar de imágenes in situ, reduciendo los tiempos de respuesta y permitiendo a los clínicos actuar con mayor rapidez. Ambos socios industriales, PHILIPS y ROCHE, han firmado el contrato de spin-off y el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma. La empresa cuenta con dos socios industriales, alcanzando el umbral mínimo. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es Alemania. La capitalización inicial se estructura del siguiente modo: 14.000 EUR en coinversión de los socios industriales, 10.000 EUR de capital fundacional y 6.000 EUR de financiación pre-semilla obtenida a través de una subvención regional de innovación."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
