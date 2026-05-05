@@ -758,12 +758,13 @@
       {
         "caseNumber": "3_E_I_3.1",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "1" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "8,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European indoor-farming niche, offering automated nutrient-control systems to vertical-farm operators. The technology has been validated with one industrial partner (SYNGENTA).", "value_es": "Nuestro spin-off se dirige al nicho europeo de la agricultura interior, ofreciendo sistemas automatizados de control de nutrientes a operadores de granjas verticales. La tecnología ha sido validada con un socio industrial (SYNGENTA).", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "France" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets the European indoor vertical farming sector, developing an automated nutrient-control system that adjusts mineral concentrations in real time based on plant growth-stage data. The global vertical farming market is projected to exceed 25 billion USD by 2030, with European controlled-environment agriculture operators at the forefront of adoption — a trend that underpins the commercial rationale for this venture. The industrial partner SYNGENTA and the applier have both signed the spin-off contract and patent document, satisfying the formal signature requirement. However, the venture involves only one industrial partner, which falls below the minimum required threshold of two. The initial capital committed to the venture is 8,000 EUR, which falls below the minimum required threshold of 10,000 EUR.",
+            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura vertical en interiores, desarrollando un sistema automatizado de control de nutrientes que ajusta las concentraciones minerales en tiempo real en función de los datos de la fase de crecimiento de las plantas. Se prevé que el mercado mundial de la agricultura vertical supere los 25.000 millones de USD para 2030, con los operadores europeos de agricultura en entornos controlados a la vanguardia de la adopción, una tendencia que sustenta la lógica comercial de esta empresa. El socio industrial SYNGENTA y el solicitante han firmado ambos el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. Sin embargo, la empresa cuenta con un único socio industrial, lo que se sitúa por debajo del umbral mínimo requerido de dos. El capital inicial comprometido asciende a 8.000 EUR, por debajo del umbral mínimo requerido de 10.000 EUR."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2", "rule_3"],
@@ -785,12 +786,13 @@
       {
         "caseNumber": "3_E_I_3.2",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "2" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "22,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European wind-energy aftermarket, providing predictive-maintenance software to private operators of mid-sized wind farms. Two industrial partners (IBERDROLA, SIEMENS GAMESA) validated the prototype.", "value_es": "Nuestro spin-off se dirige al mercado de posventa de energía eólica europeo, proporcionando software de mantenimiento predictivo a operadores privados de parques eólicos de tamaño mediano. Dos socios industriales (IBERDROLA, SIEMENS GAMESA) validaron el prototipo.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Netherlands" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project develops predictive maintenance software for private operators of mid-sized wind farms, enabling condition-based servicing that reduces unplanned downtime and extends asset lifespans. The EU's revised Renewable Energy Directive (RED III) mandates accelerated deployment of wind capacity across member states — a policy driver that is expected to expand the addressable market for digital operations and maintenance tools substantially over the coming decade. Both industrial partners, IBERDROLA and SIEMENS GAMESA, have signed the spin-off contract and patent document together with the applier, satisfying the formal signature requirement. The venture involves two industrial partners, meeting the minimum threshold. The initial capital committed to the venture is 22,000 EUR, exceeding the minimum required. The lead researcher presented core findings at the WindEurope Annual Event, where the approach attracted positive feedback from the operations and maintenance community.",
+            "value_es": "Este proyecto de spin-off desarrolla software de mantenimiento predictivo para operadores privados de parques eólicos de tamaño mediano, posibilitando un mantenimiento basado en el estado que reduce las paradas no planificadas y prolonga la vida útil de los activos. La revisión de la Directiva de Energías Renovables de la UE (RED III) exige el despliegue acelerado de capacidad eólica en los estados miembros, un factor político que se espera amplíe sustancialmente el mercado potencial de las herramientas digitales de operación y mantenimiento durante la próxima década. Ambos socios industriales, IBERDROLA y SIEMENS GAMESA, han firmado el contrato de spin-off y el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma. La empresa cuenta con dos socios industriales, cumpliendo el umbral mínimo. El capital inicial comprometido asciende a 22.000 EUR, superando el mínimo requerido. El investigador principal presentó los resultados principales en el WindEurope Annual Event, donde el enfoque recibió comentarios positivos de la comunidad de operación y mantenimiento."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -812,12 +814,13 @@
       {
         "caseNumber": "3_E_I_3.3",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "1" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "35,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European smart-port niche, integrating IoT sensors and analytics for port authorities and logistics operators. The technology has been validated with one industrial partner (DHL).", "value_es": "Nuestro spin-off se dirige al nicho europeo de los puertos inteligentes, integrando sensores IoT y analítica para autoridades portuarias y operadores logísticos. La tecnología ha sido validada con un socio industrial (DHL).", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Portugal" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets European port authorities seeking to modernise cargo-handling and vessel-traffic management through integrated IoT sensor networks and real-time analytics dashboards. The venture's technology stack was recently recognised with a Smart Port Innovation Award at the International Maritime Technology Forum, underscoring the technical maturity and industry relevance of the solution. The initial capital committed stands at 35,000 EUR, which comfortably exceeds the minimum required threshold. Regarding contractual documentation, only the applier's signature is currently present in the spin-off contract and patent document; the signature of the one industrial partner involved, DHL, is pending formal collection. The venture therefore involves only one industrial partner, which falls below the minimum required threshold of two, and the signature requirement is not met.",
+            "value_es": "Este proyecto de spin-off se dirige a las autoridades portuarias europeas que buscan modernizar la gestión de la manipulación de carga y el tráfico de embarcaciones mediante redes integradas de sensores IoT y paneles de análisis en tiempo real. La pila tecnológica de la empresa fue reconocida recientemente con un Premio a la Innovación en Puertos Inteligentes en el Foro Internacional de Tecnología Marítima, lo que subraya la madurez técnica y la relevancia sectorial de la solución. El capital inicial comprometido asciende a 35.000 EUR, superando ampliamente el umbral mínimo requerido. En cuanto a la documentación contractual, únicamente la firma del solicitante está presente actualmente en el contrato de spin-off y en el documento de patente; la firma del único socio industrial implicado, DHL, está pendiente de recogida formal. La empresa cuenta, por tanto, con un único socio industrial, lo que se sitúa por debajo del umbral mínimo requerido de dos, y el requisito de firma no se cumple."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
