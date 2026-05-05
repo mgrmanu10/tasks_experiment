@@ -858,12 +858,13 @@
       {
         "caseNumber": "3_D_I_3.1",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "3" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European urban-mobility niche, providing fleet-optimization software to private car-sharing operators currently relying on outdated routing tools. Three industrial partners (SEAT, FERROVIAL, ALSA) participate.", "value_es": "Nuestro spin-off se dirige al nicho europeo de la movilidad urbana, proporcionando software de optimización de flotas a operadores privados de car-sharing que actualmente dependen de herramientas de enrutamiento obsoletas. Tres socios industriales (SEAT, FERROVIAL, ALSA) participan.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets a well-defined niche: private car-sharing operators relying on outdated routing tools that generate inefficient vehicle repositioning decisions, increasing idle time and operational costs. The proposed platform uses real-time demand forecasting and dynamic rebalancing algorithms to address this gap. All three industrial partners — SEAT, FERROVIAL, and ALSA — and the applier have signed the spin-off contract and patent document, satisfying the formal signature requirement. The venture involves three industrial partners, meeting and exceeding the minimum threshold. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Spain. The initial capitalisation comprises 10,000 EUR in co-investment from the industrial partners, 8,000 EUR in founding capital, 5,000 EUR secured from a regional accelerator programme, and 2,000 EUR in convertible notes subscribed by founding team members.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho bien definido: los operadores privados de car-sharing que dependen de herramientas de enrutamiento obsoletas que generan decisiones de reposicionamiento de vehículos ineficientes, aumentando el tiempo muerto y los costes operativos. La plataforma propuesta utiliza previsión de demanda en tiempo real y algoritmos de reequilibrio dinámico para abordar este déficit. Los tres socios industriales — SEAT, FERROVIAL y ALSA — y el solicitante han firmado el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. La empresa cuenta con tres socios industriales, cumpliendo y superando el umbral mínimo. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es España. La capitalización inicial comprende 10.000 EUR en coinversión de los socios industriales, 8.000 EUR de capital fundacional, 5.000 EUR obtenidos de un programa regional de aceleración y 2.000 EUR en notas convertibles suscritas por los miembros del equipo fundador."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -885,12 +886,13 @@
       {
         "caseNumber": "3_D_I_3.2",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "2" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "16,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our team has developed an innovative platform with strong technical merits. We expect significant commercial traction across various sectors once we secure the necessary funding to scale operations.", "value_es": "Nuestro equipo ha desarrollado una plataforma innovadora con sólidos méritos técnicos. Esperamos una tracción comercial significativa en varios sectores una vez que aseguremos la financiación necesaria para escalar las operaciones.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Switzerland" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project is founded on a proprietary platform developed by a multidisciplinary team with expertise in data engineering and process automation. The venture involves two industrial partners. Two partners have submitted letters of intent; formal contract signatures are currently being collected across jurisdictions. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Switzerland. The initial capitalisation consists of 9,000 EUR in founding capital, 5,000 EUR in equipment financing, and 2,000 EUR in pre-seed advisory fees. Our platform addresses emerging needs across multiple industries and we anticipate strong commercial traction once operations scale, positioning the venture for growth as adoption of digital process tools accelerates across sectors.",
+            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma propietaria desarrollada por un equipo multidisciplinar con experiencia en ingeniería de datos y automatización de procesos. La empresa cuenta con dos socios industriales. Dos socios han presentado cartas de intención; la recogida de firmas formales del contrato está actualmente en curso en distintas jurisdicciones. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es Suiza. La capitalización inicial se compone de 9.000 EUR de capital fundacional, 5.000 EUR en financiación de equipos y 2.000 EUR en honorarios de asesoramiento pre-semilla. Nuestra plataforma aborda necesidades emergentes en múltiples industrias y anticipamos una fuerte tracción comercial una vez que las operaciones escalen, posicionando la empresa para el crecimiento a medida que la adopción de herramientas de procesos digitales se acelera en todos los sectores."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_6"],
@@ -912,12 +914,13 @@
       {
         "caseNumber": "3_D_I_3.3",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "3" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European recycled-textiles niche, supplying traceability software to mid-sized fashion brands seeking to verify supply-chain claims. Three industrial partners (INDITEX, MANGO, DECATHLON) co-developed the platform.", "value_es": "Nuestro spin-off se dirige al nicho europeo de los textiles reciclados, suministrando software de trazabilidad a marcas de moda de tamaño mediano que buscan verificar las afirmaciones de su cadena de suministro. Tres socios industriales (INDITEX, MANGO, DECATHLON) codesarrollaron la plataforma.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Cayman Islands" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets a clearly defined niche: mid-sized fashion brands seeking to verify supply-chain sustainability claims in response to growing regulatory and consumer pressure around environmental transparency. The platform provides end-to-end traceability from raw material sourcing to finished product labelling. All three industrial partners — INDITEX, MANGO, and DECATHLON — and the applier have signed the spin-off contract and patent document, satisfying the formal signature requirement. The venture involves three industrial partners. The initial capitalisation comprises 12,000 EUR from industrial partners, 8,000 EUR in founding capital, and 5,000 EUR in pre-seed financing. The applicant's CVA will be made available upon formal request and is not currently present in the dossier. The tax domicile of the proposed entity is the Cayman Islands.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las marcas de moda de tamaño mediano que buscan verificar las afirmaciones de sostenibilidad de su cadena de suministro en respuesta a la creciente presión regulatoria y del consumidor en torno a la transparencia medioambiental. La plataforma ofrece trazabilidad de extremo a extremo desde el aprovisionamiento de materias primas hasta el etiquetado del producto terminado. Los tres socios industriales — INDITEX, MANGO y DECATHLON — y el solicitante han firmado el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. La empresa cuenta con tres socios industriales. La capitalización inicial comprende 12.000 EUR procedentes de los socios industriales, 8.000 EUR de capital fundacional y 5.000 EUR de financiación pre-semilla. El CVA del solicitante estará disponible a petición formal y no está actualmente incluido en el expediente. El domicilio fiscal de la entidad propuesta son las Islas Caimán."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_4", "rule_5"],
