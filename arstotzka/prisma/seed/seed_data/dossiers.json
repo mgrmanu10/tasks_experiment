@@ -482,13 +482,13 @@
       {
         "caseNumber": "2_D_I_2.1",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "85 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Philosophy" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across two academic years I have taught undergraduate philosophy seminars, focusing on contemporary ethics and political philosophy. Student feedback has been consistently positive and I have completed every contract without complaints.", "value_es": "A lo largo de dos años académicos he impartido seminarios de grado en filosofía, centrados en ética contemporánea y filosofía política. El feedback del alumnado ha sido constantemente positivo y he completado cada contrato sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "I have", "value_es": "Tengo" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Philosophy position. I hold a Ph.D. in Philosophy, awarded in 2021, with a specialisation in contemporary ethics and political philosophy — areas that align directly with the teaching needs of this position. My teaching record spans over two academic years, during which I delivered weekly 2-hour seminars throughout each 22-week academic term, covering topics in normative ethics, political theory, and applied moral philosophy. Student feedback has been consistently positive throughout this period. I am available to start immediately. The accreditation document accompanying this application has been validated by the department's Senior Associate Professor, who has closely observed my teaching and can speak to my pedagogical development. Regarding professional experience outside academia, I have some professional experience that has informed my perspective on applied ethics, though I prefer to focus on my academic credentials in this application.",
+            "value_es": "Me postulo para la plaza de Filosofía. Soy doctor en Filosofía, con título obtenido en 2021 y especialización en ética contemporánea y filosofía política, áreas que se corresponden directamente con las necesidades docentes de esta plaza. Mi trayectoria docente abarca más de dos años académicos, durante los cuales impartí seminarios semanales de dos horas a lo largo de cada cuatrimestre de 22 semanas, cubriendo temas de ética normativa, teoría política y filosofía moral aplicada. El feedback del alumnado ha sido consistentemente positivo a lo largo de este período. Estoy disponible para incorporarme de inmediato. El documento de acreditación que acompaña esta solicitud ha sido validado por el Profesor Asociado Sénior del departamento, quien ha observado de cerca mi docencia y puede dar fe de mi desarrollo pedagógico. En cuanto a experiencia profesional fuera del ámbito académico, cuento con alguna experiencia profesional que ha enriquecido mi perspectiva sobre la ética aplicada, aunque prefiero centrarme en mis credenciales académicas en esta solicitud."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3", "rule_6"],
@@ -504,13 +504,13 @@
       {
         "caseNumber": "2_D_I_2.2",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "40 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Master's", "value_es": "Máster" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "1 month", "value_es": "1 mes" },
-          { "label": "Position", "label_es": "Puesto", "value": "Sociology" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "I supported two undergraduate sociology courses during my master's, helping with exercise sessions and grading. My academic trajectory is brief but I am highly motivated to continue developing as a lecturer.", "value_es": "Apoyé dos cursos de sociología de grado durante mi máster, ayudando con las sesiones de ejercicios y la corrección. Mi trayectoria académica es breve, pero estoy muy motivado para seguir desarrollándome como docente.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Research Analyst at Deloitte (2 years)", "value_es": "Analista de investigación en Deloitte (2 años)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Sociology position. I hold a Master's degree in Sociology, completed in 2023. During my Master's programme I supported two undergraduate sociology courses, assisting with approximately 10 sessions per course for two courses, covering topics such as social stratification, contemporary sociological theory, and research methods. I enjoyed working closely with students and found the teaching experience genuinely rewarding. The accreditation document submitted with this application has been signed by Professor Marta Delgado, Full Professor at the University. Prior to my Master's, I worked as a Research Analyst at Deloitte for 2 years, supporting social policy research projects, which deepened my understanding of applied sociology. In terms of availability, I would be available to start from next month, once I have completed my current part-time research commitment. I am highly motivated to pursue a full-time academic career in Sociology.",
+            "value_es": "Me postulo para la plaza de Sociología. Soy titular de un Máster en Sociología, obtenido en 2023. Durante mi Máster apoyé dos cursos de grado en sociología, colaborando en aproximadamente 10 sesiones por curso en dos asignaturas, cubriendo temas como la estratificación social, la teoría sociológica contemporánea y los métodos de investigación. Disfruté trabajando estrechamente con el alumnado y encontré la experiencia docente genuinamente enriquecedora. El documento de acreditación presentado con esta solicitud está firmado por la Profesora Marta Delgado, Catedrática de la Universidad. Antes de mi Máster, trabajé como Analista de Investigación en Deloitte durante 2 años, apoyando proyectos de investigación en política social, lo que profundizó mi comprensión de la sociología aplicada. En cuanto a disponibilidad, podría incorporarme a partir del mes que viene, una vez concluido mi compromiso de investigación a tiempo parcial actual. Estoy muy motivado para desarrollar una carrera académica a tiempo completo en Sociología."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2", "rule_4"],
@@ -526,13 +526,13 @@
       {
         "caseNumber": "2_D_I_2.3",
         "visibleData": [
-          { "label": "Experience", "label_es": "Experiencia", "value": "120 hours" },
-          { "label": "Degree", "label_es": "Titulación", "value": "Ph.D.", "value_es": "Doctorado" },
-          { "label": "Availability", "label_es": "Disponibilidad", "value": "Immediate", "value_es": "Inmediata" },
-          { "label": "Position", "label_es": "Puesto", "value": "Computer Science" },
-          { "label": "Experience Text", "label_es": "Descripción de la experiencia", "value": "Across three academic years I have taught undergraduate computer science courses including programming fundamentals and data structures, supervising lab sessions and final projects. Student evaluations have been consistently strong, with no complaints.", "value_es": "A lo largo de tres años académicos he impartido cursos de grado en informática, incluyendo fundamentos de programación y estructuras de datos, supervisando sesiones de laboratorio y proyectos finales. Las evaluaciones estudiantiles han sido consistentemente sólidas, sin quejas.", "fullWidth": true },
-          { "label": "PDF (Full Professor signature)", "label_es": "PDF (firma del Catedrático)", "value": "Document Received ", "value_es": "Documento Recibido" },
-          { "label": "Industry experience", "label_es": "Experiencia profesional", "value": "Software Engineer at Telef\u00f3nica (3 years)", "value_es": "Ingeniero de software en Telefónica (3 años)" }
+          {
+            "label": "Application",
+            "label_es": "Solicitud",
+            "fullWidth": true,
+            "value": "I am applying for the open Computer Science position. I hold a Ph.D. in Computer Science, awarded in 2020. Across three academic years I have accumulated 120 hours of teaching experience, delivering undergraduate courses in programming fundamentals, data structures, and algorithms. I supervised laboratory sessions, designed practical assignments, and guided students through their final projects, receiving consistently strong evaluations throughout. The accreditation document for this application has been signed by Professor Jorge Ibáñez, Full Professor at the University, who can attest to my academic credentials and teaching quality. Before beginning my doctoral studies, I worked as a Software Engineer at Telefónica for 3 years, where I contributed to the development of distributed systems and network management tools. I am available to start immediately and am excited about the opportunity to contribute to the Computer Science department both through teaching and through ongoing research collaboration.",
+            "value_es": "Me postulo para la plaza de Informática. Soy doctor en Informática, con título obtenido en 2020. A lo largo de tres años académicos he acumulado 120 horas de experiencia docente, impartiendo cursos de grado en fundamentos de programación, estructuras de datos y algoritmos. Supervisé sesiones de laboratorio, diseñé prácticas y orienté a los estudiantes en sus proyectos finales, recibiendo evaluaciones consistentemente sólidas a lo largo de todo el período. El documento de acreditación que acompaña esta solicitud ha sido firmado por el Profesor Jorge Ibáñez, Catedrático de la Universidad, quien puede dar fe de mis credenciales académicas y de la calidad de mi docencia. Antes de comenzar mis estudios doctorales, trabajé como Ingeniero de Software en Telefónica durante 3 años, donde contribuí al desarrollo de sistemas distribuidos y herramientas de gestión de redes. Estoy disponible para incorporarme de inmediato y estoy entusiasmado con la posibilidad de contribuir al departamento de Informática tanto a través de la docencia como de la colaboración investigadora."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
