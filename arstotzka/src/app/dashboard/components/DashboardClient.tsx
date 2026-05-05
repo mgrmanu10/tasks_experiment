@@ -429,14 +429,29 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         <div className="p-6 flex-1 overflow-y-auto">
           {selectedDossier && currentCase && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8 animate-in fade-in duration-300">
-              {currentVisibleData.map((field, idx) => (
-                <div key={idx} className={`flex flex-col ${field.fullWidth ? 'md:col-span-2' : ''}`}>
-                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">{field.label}</label>
-                  <div className="text-sm font-medium text-slate-900 px-3 py-2 rounded border bg-slate-50 border-slate-200 whitespace-pre-wrap">
-                    {field.value}
-                  </div>
-                </div>
-              ))}
+              {currentVisibleData.map((field, idx) => {
+                if (field.fullWidth) {
+                  return (
+                    <div key={idx} className="md:col-span-2">
+                      <div className="flex items-center gap-2 mb-3">
+                        <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
+                      </div>
+                      <div
+                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-[15px] leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
+                        style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+                      >
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
+                        {field.value}
+                      </div>
+                    </div>
+                  )
+                }
+                return null
+              })}
 
               {currentCase.attachments.length > 0 && (
                 <div className="md:col-span-2">
