@@ -14,11 +14,7 @@
       {
         "caseNumber": "W1.1",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Anna Müller" },
-          { "label": "Status", "label_es": "Estado", "value": "Enrolled student", "value_es": "Estudiante matriculada" },
-          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "0" },
-          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "5 EUR" },
-          { "label": "Note", "label_es": "Nota", "value": "Renewal requested for the next academic year.", "value_es": "Renovación solicitada para el próximo curso académico.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is a currently enrolled student at the university. Library records show no overdue books on file. The renewal fee of 5 EUR has been paid. The applicant requests renewal of their library card for the next academic year.", "value_es": "La solicitante está matriculada actualmente en la universidad. Los registros de la biblioteca no muestran libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. La solicitante solicita la renovación de su carnet de biblioteca para el próximo curso académico.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -26,11 +22,7 @@
       {
         "caseNumber": "W1.2",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Carlos Pérez" },
-          { "label": "Status", "label_es": "Estado", "value": "Enrolled student", "value_es": "Estudiante matriculado" },
-          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "2" },
-          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "5 EUR" },
-          { "label": "Note", "label_es": "Nota", "value": "Applicant has not returned two textbooks borrowed last semester.", "value_es": "El solicitante no ha devuelto dos libros prestados el semestre pasado.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is a currently enrolled student. Library records show 2 overdue books that have not been returned. The renewal fee of 5 EUR has been paid. The outstanding books were borrowed during the previous semester and remain unreturned.", "value_es": "El solicitante está matriculado actualmente como estudiante. Los registros de la biblioteca muestran 2 libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. Los libros pendientes fueron prestados durante el semestre anterior y no han sido devueltos.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"]
@@ -38,11 +30,7 @@
       {
         "caseNumber": "W1.3",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Liu Wei" },
-          { "label": "Status", "label_es": "Estado", "value": "Visitor (not enrolled)", "value_es": "Visitante (no matriculado)" },
-          { "label": "Overdue books", "label_es": "Libros pendientes", "value": "0" },
-          { "label": "Fee paid", "label_es": "Tasa pagada", "value": "Not paid", "value_es": "No pagada" },
-          { "label": "Note", "label_es": "Nota", "value": "External researcher requesting a courtesy renewal.", "value_es": "Investigador externo solicitando una renovación de cortesía.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is an external researcher visiting the campus and is not enrolled as a student or staff member. Library records show no overdue books. The renewal fee of 5 EUR has not been paid. The applicant is requesting a courtesy renewal as a non-affiliated visitor.", "value_es": "El solicitante es un investigador externo en visita al campus y no está matriculado como estudiante ni personal. Los registros de la biblioteca no muestran libros pendientes. La tasa de renovación de 5 EUR no ha sido abonada. El solicitante pide una renovación de cortesía como visitante no vinculado a la institución.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_3"]
@@ -65,12 +53,7 @@
       {
         "caseNumber": "W2.1",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Maria Rossi" },
-          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Registered 2025-2026", "value_es": "Registrada 2025-2026" },
-          { "label": "Household income", "label_es": "Ingresos familiares", "value": "22000 EUR" },
-          { "label": "Form signed", "label_es": "Formulario firmado", "value": "12 days ago", "value_es": "Hace 12 días" },
-          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Attached", "value_es": "Adjunta" },
-          { "label": "Note", "label_es": "Nota", "value": "All documentation in order.", "value_es": "Toda la documentación en regla.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 22,000 EUR. The application form was signed and dated 12 days ago. A copy of the most recent income statement is attached to the application. All requirements appear to be met.", "value_es": "La solicitante está registrada como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 22.000 EUR. El formulario fue firmado y fechado hace 12 días. Se adjunta copia de la declaración de la renta más reciente. Todos los requisitos parecen cumplirse.", "fullWidth": true }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
@@ -78,12 +61,7 @@
       {
         "caseNumber": "W2.2",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Tom Bakker" },
-          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Registered 2025-2026", "value_es": "Registrado 2025-2026" },
-          { "label": "Household income", "label_es": "Ingresos familiares", "value": "45000 EUR" },
-          { "label": "Form signed", "label_es": "Formulario firmado", "value": "8 days ago", "value_es": "Hace 8 días" },
-          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Attached", "value_es": "Adjunta" },
-          { "label": "Note", "label_es": "Nota", "value": "Income exceeds the established threshold.", "value_es": "Los ingresos superan el umbral establecido.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 45,000 EUR, which exceeds the 30,000 EUR threshold. The application form was signed and dated 8 days ago. A copy of the most recent income statement is attached.", "value_es": "El solicitante está registrado como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 45.000 EUR, lo que supera el umbral de 30.000 EUR. El formulario fue firmado y fechado hace 8 días. Se adjunta copia de la declaración de la renta más reciente.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_2"]
@@ -91,12 +69,7 @@
       {
         "caseNumber": "W2.3",
         "visibleData": [
-          { "label": "Applicant", "label_es": "Solicitante", "value": "Sofía García" },
-          { "label": "Student status", "label_es": "Estado de estudiante", "value": "Not registered", "value_es": "No registrada" },
-          { "label": "Household income", "label_es": "Ingresos familiares", "value": "18000 EUR" },
-          { "label": "Form signed", "label_es": "Formulario firmado", "value": "65 days ago", "value_es": "Hace 65 días" },
-          { "label": "Income statement", "label_es": "Declaración de la renta", "value": "Missing", "value_es": "No adjunta" },
-          { "label": "Note", "label_es": "Nota", "value": "Multiple issues with the application.", "value_es": "Múltiples problemas con la solicitud.", "fullWidth": true }
+          { "label": "Note", "label_es": "Nota", "value": "The applicant is not registered as a student for the current academic year. Annual household income is 18,000 EUR. The application form was signed and dated 65 days ago, exceeding the 30-day limit. No income statement has been attached to the application.", "value_es": "La solicitante no está registrada como estudiante en el curso académico actual. Los ingresos familiares anuales son de 18.000 EUR. El formulario fue firmado y fechado hace 65 días, superando el límite de 30 días. No se ha adjuntado ninguna declaración de la renta a la solicitud.", "fullWidth": true }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_3", "rule_4"]
