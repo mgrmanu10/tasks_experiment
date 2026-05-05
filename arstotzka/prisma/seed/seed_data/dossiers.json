@@ -561,12 +561,13 @@
       {
         "caseNumber": "3_E_NI_3.1",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "1" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "25,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off targets the European precision agriculture sector, providing IoT-based irrigation systems to private mid-sized farms. Pilot tests with two cooperatives in Andalusia have validated 30% water savings. Clear non-academic niche identified.", "value_es": "Nuestro spin-off se dirige al sector europeo de la agricultura de precisión, proporcionando sistemas de riego basados en IoT a explotaciones privadas de tamaño mediano. Las pruebas piloto con dos cooperativas de Andalucía han validado un ahorro de agua del 30%. Nicho no académico claramente identificado.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Spain" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project targets the European precision agriculture sector, offering IoT-based smart irrigation systems to private mid-sized farms. The technology enables real-time soil-moisture monitoring and automated irrigation scheduling, reducing water consumption significantly. Field trials conducted with two agricultural cooperatives in Andalusia demonstrated water savings of approximately 30% compared to conventional irrigation methods — a result that has attracted interest from regional farming associations but remains independent of the formal eligibility criteria. The initial capital committed to the venture stands at 25,000 EUR, which exceeds the minimum threshold required. Regarding the formal contractual documentation, only one industrial partner has signed the spin-off contract and patent document; the applier's own signature is absent from both documents. Furthermore, the venture involves only one industrial partner, which falls below the minimum requirement of two.",
+            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura de precisión, ofreciendo sistemas inteligentes de riego basados en IoT a explotaciones agrícolas privadas de tamaño mediano. La tecnología permite la monitorización en tiempo real de la humedad del suelo y la programación automatizada del riego, reduciendo significativamente el consumo de agua. Los ensayos de campo realizados con dos cooperativas agrícolas en Andalucía demostraron un ahorro de agua de aproximadamente el 30% en comparación con los métodos de riego convencionales, un resultado que ha despertado interés entre las asociaciones agrarias regionales pero que es independiente de los criterios de elegibilidad formales. El capital inicial comprometido asciende a 25.000 EUR, superando el umbral mínimo requerido. En cuanto a la documentación contractual formal, únicamente un socio industrial ha firmado el contrato de spin-off y el documento de patente; la propia firma del solicitante está ausente de ambos documentos. Además, la empresa cuenta con un único socio industrial, lo que se sitúa por debajo del mínimo requerido de dos."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_1", "rule_2"],
@@ -588,12 +589,13 @@
       {
         "caseNumber": "3_E_NI_3.2",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "3" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "18,000 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off commercializes a novel battery-monitoring sensor for the European e-mobility aftermarket. Three industrial partners (BOSCH, GESTAMP, ACCIONA) co-developed the prototype. Niche identified: independent fleet maintenance providers, currently underserved.", "value_es": "Nuestro spin-off comercializa un novedoso sensor de monitorización de baterías para el mercado de posventa de la e-movilidad europea. Tres socios industriales (BOSCH, GESTAMP, ACCIONA) codesarrollaron el prototipo. Nicho identificado: proveedores independientes de mantenimiento de flotas, actualmente desatendidos.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Germany" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project commercialises a novel battery-state monitoring system targeting the European e-mobility aftermarket, specifically independent fleet maintenance providers currently underserved by OEM service networks. Three industrial partners — BOSCH, GESTAMP, and ACCIONA — have all participated in co-developing the prototype and are all listed as signatories in the spin-off contract and patent document; the applier has also signed both documents. The partnership therefore meets both the signing requirement and the minimum threshold of two industrial partners. The initial capital committed to the venture amounts to 18,000 EUR, exceeding the minimum required. Members of the research team have presented related findings at two international conferences on battery management systems, demonstrating the scientific maturity of the underlying technology.",
+            "value_es": "Este proyecto de spin-off comercializa un novedoso sistema de monitorización del estado de baterías dirigido al mercado de posventa europeo de la e-movilidad, concretamente a los proveedores independientes de mantenimiento de flotas actualmente desatendidos por las redes de servicio OEM. Tres socios industriales — BOSCH, GESTAMP y ACCIONA — han participado en el codesarrollo del prototipo y figuran todos ellos como signatarios en el contrato de spin-off y en el documento de patente; el solicitante también ha firmado ambos documentos. La asociación cumple, por tanto, tanto el requisito de firma como el umbral mínimo de dos socios industriales. El capital inicial comprometido asciende a 18.000 EUR, superando el mínimo exigido. Los miembros del equipo de investigación han presentado resultados relacionados en dos congresos internacionales sobre sistemas de gestión de baterías, lo que demuestra la madurez científica de la tecnología subyacente."
+          }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
@@ -615,12 +617,13 @@
       {
         "caseNumber": "3_E_NI_3.3",
         "visibleData": [
-          { "label": "Partners", "label_es": "Socios industriales", "value": "2" },
-          { "label": "Capital", "label_es": "Capital inicial", "value": "7,500 EUR" },
-          { "label": "Business Plan", "label_es": "Plan de negocio", "value": "Our spin-off offers data-anonymization software to the European fintech sector. Two industrial partners (BBVA, MAPFRE) participate. Niche: small banks needing GDPR-compliant pipelines.", "value_es": "Nuestro spin-off ofrece software de anonimización de datos al sector fintech europeo. Dos socios industriales (BBVA, MAPFRE) participan. Nicho: bancos pequeños que necesitan pipelines conformes con el RGPD.", "fullWidth": true },
-          { "label": "Tax Domicile", "label_es": "Domicilio fiscal", "value": "Italy" },
-          { "label": "PDF (CVA Applier)", "label_es": "PDF (CVA del solicitante)", "value": "Document Received", "value_es": "Documento Recibido" },
-          { "label": "PDF (Spin-off signatures)", "label_es": "PDF (firmas del spin-off)", "value": "Document Received", "value_es": "Documento Recibido" }
+          {
+            "label": "Business Plan",
+            "label_es": "Plan de negocio",
+            "fullWidth": true,
+            "value": "This spin-off project offers data-anonymisation software to the European fintech sector, targeting small and mid-sized banks that require GDPR-compliant data processing pipelines but lack the in-house legal and technical capacity to develop them independently. The GDPR enforcement landscape has intensified in recent years, with total fines issued across the EU exceeding 4 billion EUR since the regulation came into force — a market driver that underscores growing institutional demand for compliant data infrastructure. Both industrial partners, BBVA and MAPFRE, are listed as signatories in the spin-off contract and patent document, and the applier has also signed both documents. The venture therefore meets the signing requirement and involves two industrial partners, satisfying the minimum partner threshold. However, the initial capital committed to the venture is 7,500 EUR, which falls below the minimum required threshold of 10,000 EUR.",
+            "value_es": "Este proyecto de spin-off ofrece software de anonimización de datos al sector fintech europeo, dirigido a bancos pequeños y medianos que requieren canales de procesamiento de datos conformes con el RGPD pero carecen de la capacidad jurídica y técnica interna para desarrollarlos de forma independiente. El panorama de aplicación del RGPD se ha intensificado en los últimos años, con multas totales impuestas en toda la UE que superan los 4.000 millones de EUR desde que el reglamento entró en vigor, un factor de mercado que subraya la creciente demanda institucional de infraestructura de datos conforme. Ambos socios industriales, BBVA y MAPFRE, figuran como signatarios en el contrato de spin-off y en el documento de patente, y el solicitante también ha firmado ambos documentos. La empresa cumple, por tanto, el requisito de firma y cuenta con dos socios industriales, satisfaciendo el umbral mínimo de socios. Sin embargo, el capital inicial comprometido asciende a 7.500 EUR, lo que se sitúa por debajo del umbral mínimo exigido de 10.000 EUR."
+          }
         ],
         "correctDecision": "REJECT",
         "failedRules": ["rule_3"],
