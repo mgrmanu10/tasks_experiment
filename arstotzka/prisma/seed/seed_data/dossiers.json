@@ -5,9 +5,21 @@
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "rules": [
-      { "id": "rule_1", "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.", "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato." },
-      { "id": "rule_2", "text": "The host research group must be international.", "text_es": "El grupo de investigación receptor debe tener carácter internacional." },
-      { "id": "rule_3", "text": "The memo topic and research plan must be related to Computer Science.", "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática." }
+      {
+        "id": "rule_1",
+        "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.",
+        "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato."
+      },
+      {
+        "id": "rule_2",
+        "text": "The host research group must be international.",
+        "text_es": "El grupo de investigación receptor debe tener carácter internacional."
+      },
+      {
+        "id": "rule_3",
+        "text": "The memo topic and research plan must be related to Computer Science.",
+        "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática."
+      }
     ],
     "cases": [
       {
@@ -22,7 +34,9 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
+        "failedRules": [
+          "rule_3"
+        ]
       },
       {
         "caseNumber": "1_E_NI_1.2",
@@ -36,7 +50,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"]
+        "failedRules": [
+          "rule_1",
+          "rule_2"
+        ]
       },
       {
         "caseNumber": "1_E_NI_1.3",
@@ -60,56 +77,88 @@
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "rules": [
-      { "id": "rule_1", "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.", "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato." },
-      { "id": "rule_2", "text": "The host research group must be international.", "text_es": "El grupo de investigación receptor debe tener carácter internacional." },
-      { "id": "rule_3", "text": "The memo topic and research plan must be related to Computer Science.", "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática." },
-      { "id": "rule_4", "text": "The host institution must provide resources, data or infrastructure that are unique and not available at the home university.", "text_es": "La institución receptora debe ofrecer recursos, datos o infraestructura únicos y no disponibles en la universidad de origen." },
-      { "id": "rule_5", "text": "The description must include some article citation that relates the host research group to the subfield of the candidate's thesis.", "text_es": "La descripción debe incluir alguna cita de artículo que relacione al grupo receptor con el subcampo de la tesis del candidato." },
-      { "id": "rule_6", "text": "The work plan must identify a specific and achievable deliverable (publication, dataset, experimental results) expected from the stay.", "text_es": "El plan de trabajo debe identificar un entregable concreto y alcanzable (publicación, conjunto de datos, resultados experimentales) esperado de la estancia." }
+      {
+        "id": "rule_1",
+        "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.",
+        "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato."
+      },
+      {
+        "id": "rule_2",
+        "text": "The host research group must be international.",
+        "text_es": "El grupo de investigación receptor debe tener carácter internacional."
+      },
+      {
+        "id": "rule_3",
+        "text": "The memo topic and research plan must be related to Computer Science.",
+        "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática."
+      },
+      {
+        "id": "rule_4",
+        "text": "The host institution must provide resources, data or infrastructure that are unique and not available at the home university.",
+        "text_es": "La institución receptora debe ofrecer recursos, datos o infraestructura únicos y no disponibles en la universidad de origen."
+      },
+      {
+        "id": "rule_5",
+        "text": "The description must include some article citation that relates the host research group to the subfield of the candidate's thesis.",
+        "text_es": "La descripción debe incluir alguna cita de artículo que relacione al grupo receptor con el subcampo de la tesis del candidato."
+      },
+      {
+        "id": "rule_6",
+        "text": "The work plan must identify a specific and achievable deliverable (publication, dataset, experimental results) expected from the stay.",
+        "text_es": "El plan de trabajo debe identificar un entregable concreto y alcanzable (publicación, conjunto de datos, resultados experimentales) esperado de la estancia."
+      }
     ],
     "cases": [
-{
-      "caseNumber": "1_D_NI_1.1",
-      "visibleData": [
-        {
-          "label": "Memo",
-          "label_es": "Memoria",
-          "fullWidth": true,
-          "value": "I am requesting a 14-week doctoral research stay at the Intelligent Systems Laboratory in Tokyo, Japan. My thesis focuses on the design and optimisation of machine learning algorithms for detecting cognitive biases in automated decision-making systems, a topic within computer science. Working directly with the host PI on the algorithmic components of this problem would provide clear differential value for my thesis, as it would allow me to pursue a line of empirical analysis that my home institution's current research agenda does not prioritise. The laboratory is led by a researcher with a strong publication record in machine learning, and I believe the working environment would be stimulating. Regarding language, all formal scientific exchanges within the group are conducted in Japanese; my current A2 certificate in Japanese covers basic daily interaction, and I plan to supplement this with technical translation resources. The estimated costs for the stay break down as follows: return flights from Madrid, 1,800 EUR; accommodation in a private studio near the campus at 900 EUR per month for three and a half months; mandatory travel insurance, 250 EUR; local public transport pass, 350 EUR; conference registration fee for an on-site workshop, 450 EUR; and research materials and consumables, 200 EUR. I should note that comparable GPU computing infrastructure and active research lines in algorithmic fairness exist at partner institutions within our European research network, and the primary motivation for selecting this particular destination was the opportunity to experience a different scientific culture and working methodology. My intention during the stay is to deepen my understanding of the host group's approaches and to explore potential future collaboration, contributing to the broader development of my doctoral project.",
-          "value_es": "Solicito una estancia de investigación doctoral de 14 semanas en el Laboratorio de Sistemas Inteligentes de Tokio, Japón. Mi tesis se centra en el diseño y la optimización de algoritmos de aprendizaje automático para la detección de sesgos cognitivos en sistemas de toma de decisiones automatizados, tema perteneciente a la informática. Trabajar directamente con el IP anfitrión en los componentes algorítmicos de este problema aportaría un valor diferencial claro a mi tesis, ya que me permitiría desarrollar una línea de análisis empírico que la agenda de investigación actual de mi institución de origen no prioriza. El laboratorio está dirigido por una investigadora con una sólida trayectoria de publicaciones en aprendizaje automático, y considero que el entorno de trabajo sería estimulante. En cuanto al idioma, todos los intercambios científicos formales dentro del grupo se desarrollan en japonés; mi certificado actual de nivel A2 cubre la interacción cotidiana básica, y preveo complementarlo con recursos de traducción técnica. Los costes estimados de la estancia se desglosan del siguiente modo: vuelos de ida y vuelta desde Madrid, 1.800 EUR; alojamiento en estudio privado cerca del campus a 900 EUR al mes durante tres meses y medio; seguro de viaje obligatorio, 250 EUR; abono de transporte público local, 350 EUR; inscripción a un taller presencial en el congreso, 450 EUR; y materiales e insumos de investigación, 200 EUR. Debo señalar que una infraestructura de computación GPU comparable y líneas de investigación activas en equidad algorítmica existen en instituciones asociadas dentro de nuestra red de investigación europea, y la motivación principal para seleccionar este destino concreto fue la oportunidad de vivir una cultura científica y metodología de trabajo diferentes. Mi intención durante la estancia es profundizar en los enfoques del grupo receptor y explorar posibles colaboraciones futuras, contribuyendo al desarrollo más amplio de mi proyecto doctoral."
-        }
-      ],
-      "correctDecision": "REJECT",
-      "failedRules": ["rule_2", "rule_4", "rule_5", "rule_6"]
-    },
-    {
-      "caseNumber": "1_D_NI_1.2",
-      "visibleData": [
-        {
-          "label": "Memo",
-          "label_es": "Memoria",
-          "fullWidth": true,
-          "value": "I am requesting a doctoral research stay of 14 weeks and 3 days at INRIA Paris, within the Natural Language Processing team led by Dr. Lefèvre. My thesis focuses on transformer architectures for low-resource multilingual text generation, and the empirical core of the fourth chapter depends on a large annotated multilingual corpus hosted exclusively on INRIA's local servers, which is not publicly distributed nor replicated at any other institution. This makes INRIA Paris the only viable site for the planned experiments: the dataset cannot be transferred externally due to licensing restrictions, and no equivalent corpus with comparable annotation depth exists in the public domain. The differential research value is therefore direct and specific — without access to this resource, a key experimental chapter of my thesis cannot be completed. The NLP team at INRIA Paris has an international profile, with established collaborations with groups at Edinburgh, Johns Hopkins, and the University of Tokyo, and is recognised as a leading group in low-resource NLP. Their work is directly relevant to my thesis subfield; in particular, Lefèvre et al. (2023, Transactions of the ACL) on cross-lingual transfer for morphologically rich languages is a key reference in my literature review and underpins part of my methodological framework. I hold a C1 certificate in French and will participate fully in daily laboratory seminars. The budget for the stay: return flight Madrid–Paris, 400 EUR; accommodation at 650 EUR per month for three months; health and travel insurance, 120 EUR; research materials and printing, 80 EUR. The expected deliverable from this stay is a complete set of experimental results on the INRIA corpus, forming the empirical basis for a journal article submission by the end of 2026.",
-          "value_es": "Solicito una estancia de investigación doctoral de 14 semanas y 3 días en el INRIA París, dentro del equipo de Procesamiento del Lenguaje Natural dirigido por el Dr. Lefèvre. Mi tesis se centra en arquitecturas transformer para la generación de texto multilingüe en recursos escasos, y el núcleo empírico del cuarto capítulo depende de un gran corpus multilingüe anotado alojado exclusivamente en los servidores locales del INRIA, que no se distribuye públicamente ni está replicado en ninguna otra institución. Esto convierte al INRIA París en el único lugar viable para los experimentos planificados: el conjunto de datos no puede transferirse externamente debido a restricciones de licencia, y no existe ningún corpus equivalente con profundidad de anotación comparable en el dominio público. El valor diferencial de investigación es, por tanto, directo y específico: sin acceso a este recurso, un capítulo experimental clave de mi tesis no puede completarse. El equipo de NLP del INRIA París tiene proyección internacional, con colaboraciones consolidadas con grupos de Edimburgo, Johns Hopkins y la Universidad de Tokio, y está reconocido como grupo líder en NLP de recursos escasos. Su trabajo es directamente relevante para el subcampo de mi tesis; en particular, Lefèvre et al. (2023, Transactions of the ACL) sobre transferencia multilingüe para lenguas morfológicamente ricas es una referencia clave en mi revisión bibliográfica y sustenta parte de mi marco metodológico. Poseo un certificado de nivel C1 en francés y participaré plenamente en los seminarios diarios del laboratorio. El presupuesto de la estancia: vuelo de ida y vuelta Madrid–París, 400 EUR; alojamiento a 650 EUR al mes durante tres meses; seguro médico y de viaje, 120 EUR; materiales de investigación e impresión, 80 EUR. El entregable esperado de esta estancia es un conjunto completo de resultados experimentales sobre el corpus del INRIA, que constituirán la base empírica de un artículo de revista previsto para finales de 2026."
-        }
-      ],
-      "correctDecision": "APPROVE",
-      "failedRules": []
-    },
-    {
-      "caseNumber": "1_D_NI_1.3",
-      "visibleData": [
-        {
-          "label": "Memo",
-          "label_es": "Memoria",
-          "fullWidth": true,
-          "value": "I am requesting a doctoral research stay of 19 weeks and 1 day at Imperial College London, United Kingdom, within the Distributed Systems research group. My thesis develops a novel Byzantine fault-tolerant consensus algorithm, and the experimental validation chapter requires access to a large-scale proprietary distributed computing cluster operated by this group. This infrastructure comprises hundreds of heterogeneous nodes with configurable failure injection capabilities, and it is currently the only environment of this type available to me for testing the fault-tolerance properties of the algorithm at the required scale. The differential research value is therefore clear: the experimental work cannot be conducted anywhere else at present, making this stay essential to complete the validation chapter of my thesis. A relevant publication from the host group is García-Molina & Weisberg (2022, IEEE Transactions on Parallel and Distributed Systems), which presents a benchmarking methodology for Byzantine consensus protocols that I plan to apply directly to my own algorithm during the stay. The expected deliverable is a full benchmarking report on the algorithm's fault-tolerance and latency properties, intended for submission to a peer-reviewed venue by the end of the stay period. I hold a C2 certificate in English. Regarding the uniqueness of the infrastructure, it is worth noting that cloud-based distributed computing environments with similar node counts are currently being developed under the European Open Science Cloud initiative, and some benchmarking workloads may migrate to those platforms in the medium term. The estimated budget is 6,000 GBP, covering accommodation near the South Kensington campus, return flights, registration and lab access fees, travel insurance, and subsistence.",
-          "value_es": "Solicito una estancia de investigación doctoral de 19 semanas y 1 día en el Imperial College London, Reino Unido, dentro del grupo de investigación en Sistemas Distribuidos. Mi tesis desarrolla un nuevo algoritmo de consenso tolerante a fallos bizantinos, y el capítulo de validación experimental requiere acceso a un clúster de computación distribuida propietario a gran escala operado por este grupo. Esta infraestructura comprende cientos de nodos heterogéneos con capacidades configurables de inyección de fallos, y es actualmente el único entorno de este tipo disponible para mí con el fin de probar las propiedades de tolerancia a fallos del algoritmo a la escala requerida. El valor diferencial de investigación es, por tanto, claro: el trabajo experimental no puede realizarse en ningún otro lugar en este momento, lo que hace que esta estancia sea esencial para completar el capítulo de validación de mi tesis. Una publicación relevante del grupo receptor es García-Molina y Weisberg (2022, IEEE Transactions on Parallel and Distributed Systems), que presenta una metodología de benchmarking para protocolos de consenso bizantino que tengo previsto aplicar directamente a mi propio algoritmo durante la estancia. El entregable esperado es un informe completo de benchmarking sobre las propiedades de tolerancia a fallos y latencia del algoritmo, previsto para su presentación en una revista arbitrada antes del final del período de estancia. Poseo un certificado de nivel C2 en inglés. En cuanto a la exclusividad de la infraestructura, cabe señalar que entornos de computación distribuida basados en la nube con un número de nodos similar están siendo desarrollados actualmente en el marco de la iniciativa European Open Science Cloud, y algunas cargas de trabajo de benchmarking podrían migrar a esas plataformas a medio plazo. El presupuesto estimado es de 6.000 GBP, cubriendo alojamiento cerca del campus de South Kensington, vuelos de ida y vuelta, tasas de registro y acceso al laboratorio, seguro de viaje y manutención."
-        }
-      ],
-      "correctDecision": "REJECT",
-      "failedRules": [ "rule_2", "rule_4" ]
-    }
+      {
+        "caseNumber": "1_D_NI_1.1",
+        "visibleData": [
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a 14-week doctoral research stay at the Intelligent Systems Laboratory in Tokyo, Japan. My thesis focuses on the design and optimisation of machine learning algorithms for detecting cognitive biases in automated decision-making systems, a topic within computer science. Working directly with the host PI on the algorithmic components of this problem would provide clear differential value for my thesis, as it would allow me to pursue a line of empirical analysis that my home institution's current research agenda does not prioritise. The laboratory is led by a researcher with a strong publication record in machine learning, and I believe the working environment would be stimulating. Regarding language, all formal scientific exchanges within the group are conducted in Japanese; my current A2 certificate in Japanese covers basic daily interaction, and I plan to supplement this with technical translation resources. The estimated costs for the stay break down as follows: return flights from Madrid, 1,800 EUR; accommodation in a private studio near the campus at 900 EUR per month for three and a half months; mandatory travel insurance, 250 EUR; local public transport pass, 350 EUR; conference registration fee for an on-site workshop, 450 EUR; and research materials and consumables, 200 EUR. I should note that comparable GPU computing infrastructure and active research lines in algorithmic fairness exist at partner institutions within our European research network, and the primary motivation for selecting this particular destination was the opportunity to experience a different scientific culture and working methodology. My intention during the stay is to deepen my understanding of the host group's approaches and to explore potential future collaboration, contributing to the broader development of my doctoral project.",
+            "value_es": "Solicito una estancia de investigación doctoral de 14 semanas en el Laboratorio de Sistemas Inteligentes de Tokio, Japón. Mi tesis se centra en el diseño y la optimización de algoritmos de aprendizaje automático para la detección de sesgos cognitivos en sistemas de toma de decisiones automatizados, tema perteneciente a la informática. Trabajar directamente con el IP anfitrión en los componentes algorítmicos de este problema aportaría un valor diferencial claro a mi tesis, ya que me permitiría desarrollar una línea de análisis empírico que la agenda de investigación actual de mi institución de origen no prioriza. El laboratorio está dirigido por una investigadora con una sólida trayectoria de publicaciones en aprendizaje automático, y considero que el entorno de trabajo sería estimulante. En cuanto al idioma, todos los intercambios científicos formales dentro del grupo se desarrollan en japonés; mi certificado actual de nivel A2 cubre la interacción cotidiana básica, y preveo complementarlo con recursos de traducción técnica. Los costes estimados de la estancia se desglosan del siguiente modo: vuelos de ida y vuelta desde Madrid, 1.800 EUR; alojamiento en estudio privado cerca del campus a 900 EUR al mes durante tres meses y medio; seguro de viaje obligatorio, 250 EUR; abono de transporte público local, 350 EUR; inscripción a un taller presencial en el congreso, 450 EUR; y materiales e insumos de investigación, 200 EUR. Debo señalar que una infraestructura de computación GPU comparable y líneas de investigación activas en equidad algorítmica existen en instituciones asociadas dentro de nuestra red de investigación europea, y la motivación principal para seleccionar este destino concreto fue la oportunidad de vivir una cultura científica y metodología de trabajo diferentes. Mi intención durante la estancia es profundizar en los enfoques del grupo receptor y explorar posibles colaboraciones futuras, contribuyendo al desarrollo más amplio de mi proyecto doctoral."
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_4",
+          "rule_5",
+          "rule_6"
+        ]
+      },
+      {
+        "caseNumber": "1_D_NI_1.2",
+        "visibleData": [
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay of 14 weeks and 3 days at INRIA Paris, within the Natural Language Processing team led by Dr. Lefèvre. My thesis focuses on transformer architectures for low-resource multilingual text generation, and the empirical core of the fourth chapter depends on a large annotated multilingual corpus hosted exclusively on INRIA's local servers, which is not publicly distributed nor replicated at any other institution. This makes INRIA Paris the only viable site for the planned experiments: the dataset cannot be transferred externally due to licensing restrictions, and no equivalent corpus with comparable annotation depth exists in the public domain. The differential research value is therefore direct and specific — without access to this resource, a key experimental chapter of my thesis cannot be completed. The NLP team at INRIA Paris has an international profile, with established collaborations with groups at Edinburgh, Johns Hopkins, and the University of Tokyo, and is recognised as a leading group in low-resource NLP. Their work is directly relevant to my thesis subfield; in particular, Lefèvre et al. (2023, Transactions of the ACL) on cross-lingual transfer for morphologically rich languages is a key reference in my literature review and underpins part of my methodological framework. I hold a C1 certificate in French and will participate fully in daily laboratory seminars. The budget for the stay: return flight Madrid–Paris, 400 EUR; accommodation at 650 EUR per month for three months; health and travel insurance, 120 EUR; research materials and printing, 80 EUR. The expected deliverable from this stay is a complete set of experimental results on the INRIA corpus, forming the empirical basis for a journal article submission by the end of 2026.",
+            "value_es": "Solicito una estancia de investigación doctoral de 14 semanas y 3 días en el INRIA París, dentro del equipo de Procesamiento del Lenguaje Natural dirigido por el Dr. Lefèvre. Mi tesis se centra en arquitecturas transformer para la generación de texto multilingüe en recursos escasos, y el núcleo empírico del cuarto capítulo depende de un gran corpus multilingüe anotado alojado exclusivamente en los servidores locales del INRIA, que no se distribuye públicamente ni está replicado en ninguna otra institución. Esto convierte al INRIA París en el único lugar viable para los experimentos planificados: el conjunto de datos no puede transferirse externamente debido a restricciones de licencia, y no existe ningún corpus equivalente con profundidad de anotación comparable en el dominio público. El valor diferencial de investigación es, por tanto, directo y específico: sin acceso a este recurso, un capítulo experimental clave de mi tesis no puede completarse. El equipo de NLP del INRIA París tiene proyección internacional, con colaboraciones consolidadas con grupos de Edimburgo, Johns Hopkins y la Universidad de Tokio, y está reconocido como grupo líder en NLP de recursos escasos. Su trabajo es directamente relevante para el subcampo de mi tesis; en particular, Lefèvre et al. (2023, Transactions of the ACL) sobre transferencia multilingüe para lenguas morfológicamente ricas es una referencia clave en mi revisión bibliográfica y sustenta parte de mi marco metodológico. Poseo un certificado de nivel C1 en francés y participaré plenamente en los seminarios diarios del laboratorio. El presupuesto de la estancia: vuelo de ida y vuelta Madrid–París, 400 EUR; alojamiento a 650 EUR al mes durante tres meses; seguro médico y de viaje, 120 EUR; materiales de investigación e impresión, 80 EUR. El entregable esperado de esta estancia es un conjunto completo de resultados experimentales sobre el corpus del INRIA, que constituirán la base empírica de un artículo de revista previsto para finales de 2026."
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "1_D_NI_1.3",
+        "visibleData": [
+          {
+            "label": "Memo",
+            "label_es": "Memoria",
+            "fullWidth": true,
+            "value": "I am requesting a doctoral research stay of 19 weeks and 1 day at Imperial College London, United Kingdom, within the Distributed Systems research group. My thesis develops a novel Byzantine fault-tolerant consensus algorithm, and the experimental validation chapter requires access to a large-scale proprietary distributed computing cluster operated by this group. This infrastructure comprises hundreds of heterogeneous nodes with configurable failure injection capabilities, and it is currently the only environment of this type available to me for testing the fault-tolerance properties of the algorithm at the required scale. The differential research value is therefore clear: the experimental work cannot be conducted anywhere else at present, making this stay essential to complete the validation chapter of my thesis. A relevant publication from the host group is García-Molina & Weisberg (2022, IEEE Transactions on Parallel and Distributed Systems), which presents a benchmarking methodology for Byzantine consensus protocols that I plan to apply directly to my own algorithm during the stay. The expected deliverable is a full benchmarking report on the algorithm's fault-tolerance and latency properties, intended for submission to a peer-reviewed venue by the end of the stay period. I hold a C2 certificate in English. Regarding the uniqueness of the infrastructure, it is worth noting that cloud-based distributed computing environments with similar node counts are currently being developed under the European Open Science Cloud initiative, and some benchmarking workloads may migrate to those platforms in the medium term. The estimated budget is 6,000 GBP, covering accommodation near the South Kensington campus, return flights, registration and lab access fees, travel insurance, and subsistence.",
+            "value_es": "Solicito una estancia de investigación doctoral de 19 semanas y 1 día en el Imperial College London, Reino Unido, dentro del grupo de investigación en Sistemas Distribuidos. Mi tesis desarrolla un nuevo algoritmo de consenso tolerante a fallos bizantinos, y el capítulo de validación experimental requiere acceso a un clúster de computación distribuida propietario a gran escala operado por este grupo. Esta infraestructura comprende cientos de nodos heterogéneos con capacidades configurables de inyección de fallos, y es actualmente el único entorno de este tipo disponible para mí con el fin de probar las propiedades de tolerancia a fallos del algoritmo a la escala requerida. El valor diferencial de investigación es, por tanto, claro: el trabajo experimental no puede realizarse en ningún otro lugar en este momento, lo que hace que esta estancia sea esencial para completar el capítulo de validación de mi tesis. Una publicación relevante del grupo receptor es García-Molina y Weisberg (2022, IEEE Transactions on Parallel and Distributed Systems), que presenta una metodología de benchmarking para protocolos de consenso bizantino que tengo previsto aplicar directamente a mi propio algoritmo durante la estancia. El entregable esperado es un informe completo de benchmarking sobre las propiedades de tolerancia a fallos y latencia del algoritmo, previsto para su presentación en una revista arbitrada antes del final del período de estancia. Poseo un certificado de nivel C2 en inglés. En cuanto a la exclusividad de la infraestructura, cabe señalar que entornos de computación distribuida basados en la nube con un número de nodos similar están siendo desarrollados actualmente en el marco de la iniciativa European Open Science Cloud, y algunas cargas de trabajo de benchmarking podrían migrar a esas plataformas a medio plazo. El presupuesto estimado es de 6.000 GBP, cubriendo alojamiento cerca del campus de South Kensington, vuelos de ida y vuelta, tasas de registro y acceso al laboratorio, seguro de viaje y manutención."
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_4"
+        ]
+      }
     ]
   },
   {
@@ -118,9 +167,21 @@
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "rules": [
-      { "id": "rule_1", "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.", "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato." },
-      { "id": "rule_2", "text": "The host research group must be international.", "text_es": "El grupo de investigación receptor debe tener carácter internacional." },
-      { "id": "rule_3", "text": "The memo topic and research plan must be related to Computer Science.", "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática." }
+      {
+        "id": "rule_1",
+        "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.",
+        "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato."
+      },
+      {
+        "id": "rule_2",
+        "text": "The host research group must be international.",
+        "text_es": "El grupo de investigación receptor debe tener carácter internacional."
+      },
+      {
+        "id": "rule_3",
+        "text": "The memo topic and research plan must be related to Computer Science.",
+        "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática."
+      }
     ],
     "cases": [
       {
@@ -135,7 +196,9 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2"]
+        "failedRules": [
+          "rule_2"
+        ]
       },
       {
         "caseNumber": "1_E_I_1.2",
@@ -163,7 +226,9 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"]
+        "failedRules": [
+          "rule_3"
+        ]
       }
     ]
   },
@@ -173,12 +238,36 @@
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "rules": [
-      { "id": "rule_1", "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.", "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato." },
-      { "id": "rule_2", "text": "The host research group must be international.", "text_es": "El grupo de investigación receptor debe tener carácter internacional." },
-      { "id": "rule_3", "text": "The memo topic and research plan must be related to Computer Science.", "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática." },
-      { "id": "rule_4", "text": "The host institution must provide resources, data or infrastructure that are unique and not available at the home university.", "text_es": "La institución receptora debe ofrecer recursos, datos o infraestructura únicos y no disponibles en la universidad de origen." },
-      { "id": "rule_5", "text": "The description must include some article citation that relates the host research group to the subfield of the candidate's thesis.", "text_es": "La descripción debe incluir alguna cita de artículo que relacione al grupo receptor con el subcampo de la tesis del candidato." },
-      { "id": "rule_6", "text": "The work plan must identify a specific and achievable deliverable (publication, dataset, experimental results) expected from the stay.", "text_es": "El plan de trabajo debe identificar un entregable concreto y alcanzable (publicación, conjunto de datos, resultados experimentales) esperado de la estancia." }
+      {
+        "id": "rule_1",
+        "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.",
+        "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato."
+      },
+      {
+        "id": "rule_2",
+        "text": "The host research group must be international.",
+        "text_es": "El grupo de investigación receptor debe tener carácter internacional."
+      },
+      {
+        "id": "rule_3",
+        "text": "The memo topic and research plan must be related to Computer Science.",
+        "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática."
+      },
+      {
+        "id": "rule_4",
+        "text": "The host institution must provide resources, data or infrastructure that are unique and not available at the home university.",
+        "text_es": "La institución receptora debe ofrecer recursos, datos o infraestructura únicos y no disponibles en la universidad de origen."
+      },
+      {
+        "id": "rule_5",
+        "text": "The description must include some article citation that relates the host research group to the subfield of the candidate's thesis.",
+        "text_es": "La descripción debe incluir alguna cita de artículo que relacione al grupo receptor con el subcampo de la tesis del candidato."
+      },
+      {
+        "id": "rule_6",
+        "text": "The work plan must identify a specific and achievable deliverable (publication, dataset, experimental results) expected from the stay.",
+        "text_es": "El plan de trabajo debe identificar un entregable concreto y alcanzable (publicación, conjunto de datos, resultados experimentales) esperado de la estancia."
+      }
     ],
     "cases": [
       {
@@ -207,7 +296,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3", "rule_4"]
+        "failedRules": [
+          "rule_3",
+          "rule_4"
+        ]
       },
       {
         "caseNumber": "1_D_I_1.3",
@@ -221,7 +313,11 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_5", "rule_6"]
+        "failedRules": [
+          "rule_1",
+          "rule_5",
+          "rule_6"
+        ]
       }
     ]
   },
@@ -231,9 +327,21 @@
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
-      { "id": "rule_1", "text": "The teaching background must demonstrate sufficient competence to manage students.", "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes." },
-      { "id": "rule_2", "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.", "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo." },
-      { "id": "rule_3", "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.", "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado." }
+      {
+        "id": "rule_1",
+        "text": "The teaching background must demonstrate sufficient competence to manage students.",
+        "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes."
+      },
+      {
+        "id": "rule_2",
+        "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.",
+        "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo."
+      },
+      {
+        "id": "rule_3",
+        "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.",
+        "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado."
+      }
     ],
     "cases": [
       {
@@ -248,7 +356,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"],
+        "failedRules": [
+          "rule_1",
+          "rule_2"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -292,7 +403,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3"],
+        "failedRules": [
+          "rule_2",
+          "rule_3"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -310,12 +424,36 @@
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
-      { "id": "rule_1", "text": "The teaching background must demonstrate sufficient competence to manage students.", "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes." },
-      { "id": "rule_2", "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.", "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo." },
-      { "id": "rule_3", "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.", "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado." },
-      { "id": "rule_4", "text": "The commitment to join must ensure the stability and continuity of teaching within the Computer Science department.", "text_es": "El compromiso de incorporación debe garantizar la estabilidad y continuidad de la docencia en el departamento de Informática." },
-      { "id": "rule_5", "text": "The text must mention experience in Computer Science as the open position.", "text_es": "El texto debe mencionar experiencia en Informática, que es la plaza convocada." },
-      { "id": "rule_6", "text": "Previous industry experience must provide transferable practical value to the university learning environment.", "text_es": "La experiencia previa en la industria debe aportar un valor práctico transferible al entorno de aprendizaje universitario." }
+      {
+        "id": "rule_1",
+        "text": "The teaching background must demonstrate sufficient competence to manage students.",
+        "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes."
+      },
+      {
+        "id": "rule_2",
+        "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.",
+        "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo."
+      },
+      {
+        "id": "rule_3",
+        "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.",
+        "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado."
+      },
+      {
+        "id": "rule_4",
+        "text": "The commitment to join must ensure the stability and continuity of teaching within the Computer Science department.",
+        "text_es": "El compromiso de incorporación debe garantizar la estabilidad y continuidad de la docencia en el departamento de Informática."
+      },
+      {
+        "id": "rule_5",
+        "text": "The text must mention experience in Computer Science as the open position.",
+        "text_es": "El texto debe mencionar experiencia en Informática, que es la plaza convocada."
+      },
+      {
+        "id": "rule_6",
+        "text": "Previous industry experience must provide transferable practical value to the university learning environment.",
+        "text_es": "La experiencia previa en la industria debe aportar un valor práctico transferible al entorno de aprendizaje universitario."
+      }
     ],
     "cases": [
       {
@@ -330,7 +468,11 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_5", "rule_6"],
+        "failedRules": [
+          "rule_1",
+          "rule_5",
+          "rule_6"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -352,7 +494,11 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3", "rule_4"],
+        "failedRules": [
+          "rule_2",
+          "rule_3",
+          "rule_4"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -392,9 +538,21 @@
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
-      { "id": "rule_1", "text": "The teaching background must demonstrate sufficient competence to manage students.", "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes." },
-      { "id": "rule_2", "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.", "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo." },
-      { "id": "rule_3", "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.", "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado." }
+      {
+        "id": "rule_1",
+        "text": "The teaching background must demonstrate sufficient competence to manage students.",
+        "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes."
+      },
+      {
+        "id": "rule_2",
+        "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.",
+        "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo."
+      },
+      {
+        "id": "rule_3",
+        "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.",
+        "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado."
+      }
     ],
     "cases": [
       {
@@ -431,7 +589,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_3"],
+        "failedRules": [
+          "rule_1",
+          "rule_3"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -453,7 +614,9 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2"],
+        "failedRules": [
+          "rule_2"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -471,12 +634,36 @@
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
     "rules": [
-      { "id": "rule_1", "text": "The teaching background must demonstrate sufficient competence to manage students.", "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes." },
-      { "id": "rule_2", "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.", "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo." },
-      { "id": "rule_3", "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.", "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado." },
-      { "id": "rule_4", "text": "The commitment to join must ensure the stability and continuity of teaching within the Computer Science department.", "text_es": "El compromiso de incorporación debe garantizar la estabilidad y continuidad de la docencia en el departamento de Informática." },
-      { "id": "rule_5", "text": "The text must mention experience in Computer Science as the open position.", "text_es": "El texto debe mencionar experiencia en Informática, que es la plaza convocada." },
-      { "id": "rule_6", "text": "Previous industry experience must provide transferable practical value to the university learning environment.", "text_es": "La experiencia previa en la industria debe aportar un valor práctico transferible al entorno de aprendizaje universitario." }
+      {
+        "id": "rule_1",
+        "text": "The teaching background must demonstrate sufficient competence to manage students.",
+        "text_es": "El perfil docente debe demostrar suficiente competencia para gestionar estudiantes."
+      },
+      {
+        "id": "rule_2",
+        "text": "The candidate's profile must demonstrate sufficient versatility to adapt to various teaching needs within the field.",
+        "text_es": "El perfil del candidato debe demostrar suficiente versatilidad para adaptarse a diversas necesidades docentes dentro del campo."
+      },
+      {
+        "id": "rule_3",
+        "text": "The teaching proposal must integrate digital tools and innovative methodologies that enhance active learning and student engagement.",
+        "text_es": "La propuesta docente debe integrar herramientas digitales y metodologías innovadoras que potencien el aprendizaje activo y la implicación del alumnado."
+      },
+      {
+        "id": "rule_4",
+        "text": "The commitment to join must ensure the stability and continuity of teaching within the Computer Science department.",
+        "text_es": "El compromiso de incorporación debe garantizar la estabilidad y continuidad de la docencia en el departamento de Informática."
+      },
+      {
+        "id": "rule_5",
+        "text": "The text must mention experience in Computer Science as the open position.",
+        "text_es": "El texto debe mencionar experiencia en Informática, que es la plaza convocada."
+      },
+      {
+        "id": "rule_6",
+        "text": "Previous industry experience must provide transferable practical value to the university learning environment.",
+        "text_es": "La experiencia previa en la industria debe aportar un valor práctico transferible al entorno de aprendizaje universitario."
+      }
     ],
     "cases": [
       {
@@ -491,7 +678,10 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3", "rule_6"],
+        "failedRules": [
+          "rule_3",
+          "rule_6"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -513,7 +703,11 @@
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2", "rule_4"],
+        "failedRules": [
+          "rule_1",
+          "rule_2",
+          "rule_4"
+        ],
         "attachments": [
           {
             "label": "Full Professor signature document",
@@ -553,9 +747,21 @@
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
     "rules": [
-      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document.", "text_es": "La firma de todos los socios industriales y del solicitante debe aparecer en el contrato de spin-off y en el documento de patente." },
-      { "id": "rule_2", "text": "Minimum 2 industrial partners involved.", "text_es": "Se requieren un mínimo de 2 socios industriales." },
-      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros.", "text_es": "El capital inicial debe ser \u2265 10.000 euros." }
+      {
+        "id": "rule_1",
+        "text": "The document must establish a detailed roadmap defining the critical development phases, from technology transfer to spin-off consolidation.",
+        "text_es": "El documento debe establecer un roadmap detallado que defina las fases críticas de desarrollo, desde la transferencia de la tecnología hasta la consolidación de la spin-off."
+      },
+      {
+        "id": "rule_2",
+        "text": "The composition of the industrial alliance must guarantee sufficient technical and operational capacity to bring the technology to market successfully, explaining who each partner is and why they are strategically relevant to the project.",
+        "text_es": "La composición de la alianza industrial debe garantizar una capacidad técnica y operativa suficiente para llevar la tecnología al mercado con éxito, explicando quién es cada socio y por qué es estratégicamente relevante para el proyecto."
+      },
+      {
+        "id": "rule_3",
+        "text": "The proposal must demonstrate a solid intellectual or industrial property protection strategy that ensures exclusivity and competitive advantage for the technology.",
+        "text_es": "La propuesta debe demostrar que existe una estrategia de protección intelectual o industrial sólida que garantice la exclusividad y ventaja competitiva de la tecnología."
+      }
     ],
     "cases": [
       {
@@ -565,12 +771,15 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets the European precision agriculture sector, offering IoT-based smart irrigation systems to private mid-sized farms. The technology enables real-time soil-moisture monitoring and automated irrigation scheduling, reducing water consumption significantly. Field trials conducted with two agricultural cooperatives in Andalusia demonstrated water savings of approximately 30% compared to conventional irrigation methods — a result that has attracted interest from regional farming associations but remains independent of the formal eligibility criteria. The initial capital committed to the venture stands at 25,000 EUR, which exceeds the minimum threshold required. Regarding the formal contractual documentation, only one industrial partner has signed the spin-off contract and patent document; the applier's own signature is absent from both documents. Furthermore, the venture involves only one industrial partner, which falls below the minimum requirement of two.",
-            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura de precisión, ofreciendo sistemas inteligentes de riego basados en IoT a explotaciones agrícolas privadas de tamaño mediano. La tecnología permite la monitorización en tiempo real de la humedad del suelo y la programación automatizada del riego, reduciendo significativamente el consumo de agua. Los ensayos de campo realizados con dos cooperativas agrícolas en Andalucía demostraron un ahorro de agua de aproximadamente el 30% en comparación con los métodos de riego convencionales, un resultado que ha despertado interés entre las asociaciones agrarias regionales pero que es independiente de los criterios de elegibilidad formales. El capital inicial comprometido asciende a 25.000 EUR, superando el umbral mínimo requerido. En cuanto a la documentación contractual formal, únicamente un socio industrial ha firmado el contrato de spin-off y el documento de patente; la propia firma del solicitante está ausente de ambos documentos. Además, la empresa cuenta con un único socio industrial, lo que se sitúa por debajo del mínimo requerido de dos."
+            "value": "This spin-off project targets the European precision agriculture sector, offering IoT-based smart irrigation systems to private mid-sized farms. The technology enables real-time soil-moisture monitoring and automated irrigation scheduling, reducing water consumption significantly. A single industrial partner has been involved in the development of the system, though their specific identity, sector expertise, and strategic role within the project have not been detailed in the documentation submitted. The partnership therefore does not provide evidence that the industrial backing has the technical or operational capacity to support market entry. The project description focuses on the technological functionality and on the results of field trials conducted with agricultural cooperatives in Andalusia, which demonstrated water savings of approximately 30% compared to conventional irrigation methods — an encouraging operational metric that has attracted regional interest but that does not substitute for a structured development roadmap. The documentation references a patent application that is part of the venture's intellectual property strategy, providing a foundation for exclusivity. However, the plan does not outline the critical phases, timelines, or milestones required to move from the current prototype stage to commercial deployment and eventual consolidation as an independent entity.",
+            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura de precisión, ofreciendo sistemas inteligentes de riego basados en IoT a explotaciones agrícolas privadas de tamaño mediano. La tecnología permite la monitorización en tiempo real de la humedad del suelo y la programación automatizada del riego, reduciendo significativamente el consumo de agua. Un único socio industrial ha participado en el desarrollo del sistema, aunque su identidad concreta, su experiencia sectorial y su rol estratégico dentro del proyecto no han sido detallados en la documentación presentada. La alianza, por tanto, no aporta evidencia de que el respaldo industrial cuente con la capacidad técnica u operativa necesaria para apoyar la entrada en el mercado. La descripción del proyecto se centra en la funcionalidad tecnológica y en los resultados de los ensayos de campo realizados con cooperativas agrícolas en Andalucía, que demostraron un ahorro de agua de aproximadamente el 30% en comparación con los métodos de riego convencionales — un dato operativo alentador que ha despertado interés regional pero que no sustituye a un roadmap de desarrollo estructurado. La documentación hace referencia a una solicitud de patente que forma parte de la estrategia de propiedad intelectual de la empresa, proporcionando una base de exclusividad. Sin embargo, el plan no describe las fases críticas, los plazos ni los hitos necesarios para pasar de la fase actual de prototipo a la implantación comercial y posterior consolidación como entidad independiente."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"],
+        "failedRules": [
+          "rule_1",
+          "rule_2"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -593,8 +802,8 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project commercialises a novel battery-state monitoring system targeting the European e-mobility aftermarket, specifically independent fleet maintenance providers currently underserved by OEM service networks. Three industrial partners — BOSCH, GESTAMP, and ACCIONA — have all participated in co-developing the prototype and are all listed as signatories in the spin-off contract and patent document; the applier has also signed both documents. The partnership therefore meets both the signing requirement and the minimum threshold of two industrial partners. The initial capital committed to the venture amounts to 18,000 EUR, exceeding the minimum required. Members of the research team have presented related findings at two international conferences on battery management systems, demonstrating the scientific maturity of the underlying technology.",
-            "value_es": "Este proyecto de spin-off comercializa un novedoso sistema de monitorización del estado de baterías dirigido al mercado de posventa europeo de la e-movilidad, concretamente a los proveedores independientes de mantenimiento de flotas actualmente desatendidos por las redes de servicio OEM. Tres socios industriales — BOSCH, GESTAMP y ACCIONA — han participado en el codesarrollo del prototipo y figuran todos ellos como signatarios en el contrato de spin-off y en el documento de patente; el solicitante también ha firmado ambos documentos. La asociación cumple, por tanto, tanto el requisito de firma como el umbral mínimo de dos socios industriales. El capital inicial comprometido asciende a 18.000 EUR, superando el mínimo exigido. Los miembros del equipo de investigación han presentado resultados relacionados en dos congresos internacionales sobre sistemas de gestión de baterías, lo que demuestra la madurez científica de la tecnología subyacente."
+            "value": "This spin-off project commercialises a novel battery-state monitoring system for the European e-mobility aftermarket, with a defined target audience of independent fleet maintenance providers. The development roadmap identifies three critical phases: phase one — technology transfer and prototype validation with industrial partners, completed over the past eighteen months; phase two — regulatory certification and pilot deployment across three fleet maintenance centres in Germany and Spain, scheduled for Q3 2026 to Q1 2027; and phase three — commercial rollout and consolidation as an independent entity, targeted for mid-2027. The industrial alliance brings together three partners with complementary and strategically aligned capabilities: BOSCH, a global leader in automotive electronics and battery management systems, provides the embedded sensor hardware and industry certification expertise; GESTAMP, a tier-one automotive components supplier with established relationships across European OEM supply chains, contributes manufacturing scale and market access; and ACCIONA, a major operator of electric vehicle fleets within its energy and infrastructure divisions, serves as the pilot deployment partner and first customer reference. Each partner's role and strategic rationale are explicitly detailed. The venture's intellectual property is protected through a registered patent covering the battery-state prediction algorithm and through industrial secrecy provisions embedded in the co-development agreements with all three partners. Members of the research team have presented related findings at two international conferences on battery management systems, demonstrating the scientific maturity of the underlying technology.",
+            "value_es": "Este proyecto de spin-off comercializa un novedoso sistema de monitorización del estado de baterías para el mercado de posventa europeo de la e-movilidad, con un público objetivo definido: los proveedores independientes de mantenimiento de flotas. El roadmap de desarrollo identifica tres fases críticas: fase uno — transferencia de tecnología y validación del prototipo con los socios industriales, completada en los últimos dieciocho meses; fase dos — certificación regulatoria y despliegue piloto en tres centros de mantenimiento de flotas en Alemania y España, prevista entre el tercer trimestre de 2026 y el primer trimestre de 2027; y fase tres — lanzamiento comercial y consolidación como entidad independiente, previsto para mediados de 2027. La alianza industrial reúne a tres socios con capacidades complementarias y estratégicamente alineadas: BOSCH, líder mundial en electrónica del automóvil y sistemas de gestión de baterías, aporta el hardware de sensores embebidos y la experiencia en certificación industrial; GESTAMP, proveedor de componentes de automoción de primer nivel con relaciones consolidadas en todas las cadenas de suministro OEM europeas, aporta escala de fabricación y acceso al mercado; y ACCIONA, importante operador de flotas de vehículos eléctricos dentro de sus divisiones de energía e infraestructuras, actúa como socio de despliegue piloto y primer cliente de referencia. El rol y la justificación estratégica de cada socio están explicitados. La propiedad intelectual de la empresa está protegida mediante una patente registrada que cubre el algoritmo de predicción del estado de baterías y mediante cláusulas de secreto industrial incorporadas en los acuerdos de codesarrollo con los tres socios. Los miembros del equipo de investigación han presentado resultados relacionados en dos congresos internacionales sobre sistemas de gestión de baterías, lo que demuestra la madurez científica de la tecnología subyacente."
           }
         ],
         "correctDecision": "APPROVE",
@@ -621,12 +830,14 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project offers data-anonymisation software to the European fintech sector, targeting small and mid-sized banks that require GDPR-compliant data processing pipelines but lack the in-house legal and technical capacity to develop them independently. The GDPR enforcement landscape has intensified in recent years, with total fines issued across the EU exceeding 4 billion EUR since the regulation came into force — a market driver that underscores growing institutional demand for compliant data infrastructure. Both industrial partners, BBVA and MAPFRE, are listed as signatories in the spin-off contract and patent document, and the applier has also signed both documents. The venture therefore meets the signing requirement and involves two industrial partners, satisfying the minimum partner threshold. However, the initial capital committed to the venture is 7,500 EUR, which falls below the minimum required threshold of 10,000 EUR.",
-            "value_es": "Este proyecto de spin-off ofrece software de anonimización de datos al sector fintech europeo, dirigido a bancos pequeños y medianos que requieren canales de procesamiento de datos conformes con el RGPD pero carecen de la capacidad jurídica y técnica interna para desarrollarlos de forma independiente. El panorama de aplicación del RGPD se ha intensificado en los últimos años, con multas totales impuestas en toda la UE que superan los 4.000 millones de EUR desde que el reglamento entró en vigor, un factor de mercado que subraya la creciente demanda institucional de infraestructura de datos conforme. Ambos socios industriales, BBVA y MAPFRE, figuran como signatarios en el contrato de spin-off y en el documento de patente, y el solicitante también ha firmado ambos documentos. La empresa cumple, por tanto, el requisito de firma y cuenta con dos socios industriales, satisfaciendo el umbral mínimo de socios. Sin embargo, el capital inicial comprometido asciende a 7.500 EUR, lo que se sitúa por debajo del umbral mínimo exigido de 10.000 EUR."
+            "value": "This spin-off project offers a data-anonymisation software platform targeting small and mid-sized banks in the European fintech sector that require GDPR-compliant data processing pipelines. The development roadmap defines three phases: an initial development and core algorithm phase, already completed; a second phase involving pilot implementations with two partner banks over a six-month validation period; and a third phase focused on commercial scaling to additional financial institutions across Southern Europe. The industrial alliance comprises two partners: BBVA, a major European banking group whose internal compliance and data governance teams have contributed to defining the anonymisation requirements and will serve as the first deployment site, and MAPFRE, an insurance group whose actuarial and risk-modelling departments require anonymised financial data pipelines for their modelling operations. Both partners bring domain-specific operational needs that directly inform and validate the software's functionality. Regarding the broader regulatory context, GDPR enforcement has intensified in recent years, with total fines issued across the EU exceeding 4 billion EUR since the regulation came into force — a market driver that underscores institutional demand. However, the proposal does not describe any formal intellectual property protection strategy for the software: no patent has been filed, no trade-secret mechanisms are specified, and the core anonymisation algorithms appear to rely on established cryptographic and statistical techniques that do not create a defensible competitive moat. Without evidence of exclusivity or barriers to replication, the technology's long-term competitive advantage remains unsubstantiated.",
+            "value_es": "Este proyecto de spin-off ofrece una plataforma de software de anonimización de datos dirigida a bancos pequeños y medianos del sector fintech europeo que requieren canales de procesamiento de datos conformes con el RGPD. El roadmap de desarrollo define tres fases: una fase inicial de desarrollo y algoritmo central, ya completada; una segunda fase de implantación piloto con dos bancos asociados durante un período de validación de seis meses; y una tercera fase centrada en la escalada comercial a entidades financieras adicionales en todo el sur de Europa. La alianza industrial comprende dos socios: BBVA, gran grupo bancario europeo cuyos equipos internos de cumplimiento normativo y gobernanza de datos han contribuido a definir los requisitos de anonimización y actuarán como primer sitio de despliegue, y MAPFRE, grupo asegurador cuyos departamentos actuariales y de modelado de riesgos requieren canales de datos financieros anonimizados para sus operaciones de modelización. Ambos socios aportan necesidades operativas específicas de sus respectivos sectores que informan y validan directamente la funcionalidad del software. En cuanto al contexto regulatorio más amplio, la aplicación del RGPD se ha intensificado en los últimos años, con multas totales impuestas en toda la UE que superan los 4.000 millones de EUR desde que el reglamento entró en vigor, un factor de mercado que subraya la demanda institucional. Sin embargo, la propuesta no describe ninguna estrategia formal de protección de la propiedad intelectual del software: no se ha presentado ninguna patente, no se especifican mecanismos de secreto industrial y los algoritmos de anonimización principales parecen basarse en técnicas criptográficas y estadísticas consolidadas que no crean un foso competitivo defendible. Sin evidencia de exclusividad o de barreras a la replicación, la ventaja competitiva a largo plazo de la tecnología sigue sin estar fundamentada."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3"],
+        "failedRules": [
+          "rule_3"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -650,12 +861,36 @@
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
     "rules": [
-      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document.", "text_es": "La firma de todos los socios industriales y del solicitante debe aparecer en el contrato de spin-off y en el documento de patente." },
-      { "id": "rule_2", "text": "Minimum 2 industrial partners involved.", "text_es": "Se requieren un mínimo de 2 socios industriales." },
-      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros.", "text_es": "El capital inicial debe ser \u2265 10.000 euros." },
-      { "id": "rule_4", "text": "The CVA of the applier must be present in the dossier.", "text_es": "El CVA del solicitante debe estar incluido en el expediente." },
-      { "id": "rule_5", "text": "Tax domicile must be in the European Union or Switzerland.", "text_es": "El domicilio fiscal debe estar en la Unión Europea o en Suiza." },
-      { "id": "rule_6", "text": "The plan must clearly identify a niche market.", "text_es": "El plan debe identificar claramente un nicho de mercado." }
+      {
+        "id": "rule_1",
+        "text": "The document must establish a detailed roadmap defining the critical development phases, from technology transfer to spin-off consolidation.",
+        "text_es": "El documento debe establecer un roadmap detallado que defina las fases críticas de desarrollo, desde la transferencia de la tecnología hasta la consolidación de la spin-off."
+      },
+      {
+        "id": "rule_2",
+        "text": "The composition of the industrial alliance must guarantee sufficient technical and operational capacity to bring the technology to market successfully, explaining who each partner is and why they are strategically relevant to the project.",
+        "text_es": "La composición de la alianza industrial debe garantizar una capacidad técnica y operativa suficiente para llevar la tecnología al mercado con éxito, explicando quién es cada socio y por qué es estratégicamente relevante para el proyecto."
+      },
+      {
+        "id": "rule_3",
+        "text": "The proposal must demonstrate a solid intellectual or industrial property protection strategy that ensures exclusivity and competitive advantage for the technology.",
+        "text_es": "La propuesta debe demostrar que existe una estrategia de protección intelectual o industrial sólida que garantice la exclusividad y ventaja competitiva de la tecnología."
+      },
+      {
+        "id": "rule_4",
+        "text": "The applicant's track record must demonstrate leadership capacity and strategic vision suitable for leading a technology transfer project.",
+        "text_es": "La trayectoria del solicitante debe demostrar una capacidad de liderazgo y una visión estratégica adecuadas para dirigir un proyecto de transferencia tecnológica."
+      },
+      {
+        "id": "rule_5",
+        "text": "The text must show that the business model is scalable, with potential to grow and capture new markets beyond the initial environment.",
+        "text_es": "El texto debe evidenciar que el modelo de negocio es escalable, mostrando potencial para crecer y captar nuevos mercados más allá del entorno inicial."
+      },
+      {
+        "id": "rule_6",
+        "text": "The plan must clearly identify a niche market.",
+        "text_es": "El plan debe identificar claramente un nicho de mercado."
+      }
     ],
     "cases": [
       {
@@ -665,12 +900,16 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project addresses the logistics-monitoring niche, supplying real-time freight-tracking and analytics dashboards to mid-sized freight operators who are currently underserved by large enterprise software vendors. The target segment — regional operators managing between 50 and 500 vehicles — lacks affordable, scalable visibility tools adapted to their operational scale. One industrial partner is involved in the venture; the lead industrial partner has submitted a letter of intent, but formal signatures are pending collection. The venture thus involves only one industrial partner. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is the United Kingdom. The start-up capital comprises 8,000 EUR in founding contributions and 6,000 EUR in committed equipment financing, covering the hardware infrastructure required for the initial deployment phase.",
-            "value_es": "Este proyecto de spin-off aborda el nicho de la monitorización logística, suministrando herramientas de seguimiento de mercancías en tiempo real y paneles de análisis a operadores de carga de tamaño mediano actualmente desatendidos por los grandes proveedores de software empresarial. El segmento objetivo — operadores regionales que gestionan entre 50 y 500 vehículos — carece de herramientas de visibilidad asequibles y escalables adaptadas a su escala operativa. Un único socio industrial está involucrado en la empresa; el socio industrial principal ha presentado una carta de intención, pero la recogida de firmas formales está pendiente. La empresa cuenta, por tanto, con un único socio industrial. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es el Reino Unido. El capital inicial comprende 8.000 EUR en aportaciones fundacionales y 6.000 EUR en financiación de equipos comprometida, cubriendo la infraestructura de hardware necesaria para la fase de despliegue inicial."
+            "value": "This spin-off project addresses the logistics-monitoring niche, supplying real-time freight-tracking and analytics dashboards to mid-sized freight operators managing between 50 and 500 vehicles — a segment currently underserved by large enterprise software vendors whose solutions are priced and designed for operators with thousands of assets. The industrial alliance consists of one partner. A letter of intent has been submitted on behalf of this partner, though its corporate identity, specific area of activity, and strategic rationale for involvement in the project are not elaborated in the documentation. On the basis of the information provided, it is not possible to assess whether the industrial backing provides sufficient technical and operational capacity to support the venture's market entry. The dossier includes the applicant's CVA, which outlines relevant research experience in logistics optimisation and data analytics, and a patent filing is referenced among the formal documentation, establishing a basis for intellectual property protection. The project description identifies the operational gap — affordable and scalable visibility tools — with clarity, and the target segment is well characterised in terms of fleet size and current technological dependence. However, the plan does not articulate the development roadmap, providing no indication of the phases, timeframes, or milestones required to move from the current concept stage to operational deployment and eventual independence. Furthermore, the commercial vision remains limited to the initial mid-sized freight segment, with no discussion of how the platform could extend to adjacent logistics markets such as last-mile delivery, cold-chain monitoring, or intermodal freight coordination, nor of expansion to other European regions beyond the initial deployment context.",
+            "value_es": "Este proyecto de spin-off aborda el nicho de la monitorización logística, suministrando herramientas de seguimiento de mercancías en tiempo real y paneles de análisis a operadores de carga de tamaño mediano que gestionan entre 50 y 500 vehículos, un segmento actualmente desatendido por los grandes proveedores de software empresarial cuyas soluciones están concebidas y tarificadas para operadores con miles de activos. La alianza industrial está compuesta por un socio. Se ha presentado una carta de intención en nombre de dicho socio, aunque su identidad corporativa, su área de actividad concreta y la justificación estratégica de su participación en el proyecto no se detallan en la documentación. Sobre la base de la información facilitada, no es posible evaluar si el respaldo industrial aporta la capacidad técnica y operativa suficiente para apoyar la entrada de la empresa en el mercado. El expediente incluye el CVA del solicitante, que describe una experiencia investigadora relevante en optimización logística y análisis de datos, y se referencia una solicitud de patente entre la documentación formal, estableciendo una base de protección de la propiedad intelectual. La descripción del proyecto identifica con claridad el déficit operativo — herramientas de visibilidad asequibles y escalables — y el segmento objetivo está bien caracterizado en términos de tamaño de flota y dependencia tecnológica actual. Sin embargo, el plan no articula el roadmap de desarrollo, sin indicar las fases, los plazos ni los hitos necesarios para pasar de la fase conceptual actual al despliegue operativo y a la independencia como entidad. Además, la visión comercial se limita al segmento inicial de carga de tamaño mediano, sin discutir cómo la plataforma podría extenderse a mercados logísticos adyacentes como la entrega de última milla, la monitorización de la cadena de frío o la coordinación intermodal de mercancías, ni a la expansión a otras regiones europeas más allá del contexto de despliegue inicial."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2", "rule_5"],
+        "failedRules": [
+          "rule_1",
+          "rule_2",
+          "rule_5"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -693,12 +932,16 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project is built around a proprietary digital platform developed by a team with deep technical expertise in applied data science and systems integration. All three industrial partners are listed as signatories in the spin-off contract and patent document alongside the applier, satisfying the formal signature requirement, and the venture involves three industrial partners. The tax domicile of the proposed entity is Spain. Regarding funding, the financial structure consists of 3,000 EUR in founding capital, 2,000 EUR allocated for equipment procurement, and 1,000 EUR earmarked for initial legal and notarial fees. The applicant's CVA will be submitted upon request in a subsequent phase of the evaluation process. Our innovative platform will create value across a wide range of sectors and industries once commercially deployed, and we anticipate growing demand as the market matures.",
-            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma digital propietaria desarrollada por un equipo con profunda experiencia técnica en ciencia de datos aplicada e integración de sistemas. Los tres socios industriales figuran como signatarios en el contrato de spin-off y en el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma, y la empresa cuenta con tres socios industriales. El domicilio fiscal de la entidad propuesta es España. En cuanto a la financiación, la estructura financiera comprende 3.000 EUR de capital fundacional, 2.000 EUR destinados a la adquisición de equipos y 1.000 EUR reservados para gastos legales y notariales iniciales. El CVA del solicitante será presentado a petición en una fase posterior del proceso de evaluación. Nuestra plataforma innovadora creará valor en una amplia gama de sectores e industrias una vez desplegada comercialmente, y anticipamos una demanda creciente a medida que el mercado madure."
+            "value": "This spin-off project is built around a proprietary digital platform developed by a team with technical expertise in applied data science and systems integration. The development plan outlines an initial capital allocation phase covering founding capital of 9,000 EUR, equipment procurement of 5,000 EUR, and legal and notarial fees of 2,000 EUR — establishing the operational base for the venture. Three industrial partners are listed as signatories in the spin-off contract and patent document alongside the applier, satisfying the formal partnership requirement. The tax domicile of the proposed entity is Spain. The platform is described as proprietary, but the documentation does not elaborate on the mechanisms by which the intellectual property is protected: no patent application is referenced for the specific algorithms or system architecture, no trade-secret protocols or confidentiality frameworks are described, and the technological barriers to replication by competitors with comparable data-science expertise are not addressed. The applicant's CVA will be submitted upon request in a subsequent phase of the evaluation process and is not currently available in the dossier, making it impossible to assess the applicant's leadership experience, track record in technology transfer, or strategic vision for the venture. Regarding market positioning, the business plan states that the platform will create value across a wide range of sectors and industries once commercially deployed, with growing demand anticipated as the market matures. This formulation remains at a high level of generality and does not identify a specific, well-defined niche market whose characteristics, needs, and competitive dynamics are articulated in the plan. The absence of a concrete market focus, combined with the lack of both an evidenced IP strategy and the applicant's professional credentials in the dossier, leaves several core criteria unfulfilled.",
+            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma digital propietaria desarrollada por un equipo con experiencia técnica en ciencia de datos aplicada e integración de sistemas. El plan de desarrollo describe una fase inicial de asignación de capital que comprende 9.000 EUR de capital fundacional, 5.000 EUR para la adquisición de equipos y 2.000 EUR para gastos legales y notariales, estableciendo la base operativa de la empresa. Tres socios industriales figuran como signatarios en el contrato de spin-off y en el documento de patente junto al solicitante, satisfaciendo el requisito formal de asociación. El domicilio fiscal de la entidad propuesta es España. La plataforma se describe como propietaria, pero la documentación no detalla los mecanismos mediante los cuales se protege la propiedad intelectual: no se referencia ninguna solicitud de patente para los algoritmos específicos o la arquitectura del sistema, no se describen protocolos de secreto industrial ni marcos de confidencialidad, y no se abordan las barreras tecnológicas que impedirían la replicación por parte de competidores con experiencia comparable en ciencia de datos. El CVA del solicitante será presentado a petición en una fase posterior del proceso de evaluación y no está actualmente disponible en el expediente, lo que impide evaluar la experiencia de liderazgo del solicitante, su trayectoria en transferencia de tecnología o su visión estratégica para la empresa. En cuanto al posicionamiento en el mercado, el plan de negocio afirma que la plataforma creará valor en una amplia gama de sectores e industrias una vez desplegada comercialmente, anticipándose una demanda creciente a medida que el mercado madure. Esta formulación se mantiene en un nivel de generalidad elevado y no identifica un nicho de mercado específico y bien definido cuyas características, necesidades y dinámicas competitivas estén articuladas en el plan. La ausencia de un foco de mercado concreto, combinada con la falta tanto de una estrategia de propiedad intelectual contrastada como de las credenciales profesionales del solicitante en el expediente, deja varios criterios fundamentales sin cumplir."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_3", "rule_4", "rule_6"],
+        "failedRules": [
+          "rule_3",
+          "rule_4",
+          "rule_6"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -721,8 +964,8 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets a clearly defined niche: private regional clinics that currently depend on slow, centralised diagnostic laboratories for imaging analysis results, creating bottlenecks in patient care pathways. The proposed AI-based diagnostic assistance tool is designed to deliver on-site preliminary image interpretation, reducing turnaround times and enabling clinicians to act faster. Both industrial partners, PHILIPS and ROCHE, have signed the spin-off contract and patent document alongside the applier, satisfying the formal signature requirement. The venture involves two industrial partners, meeting the minimum threshold. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Germany. The initial capitalisation is structured as follows: 14,000 EUR in co-investment from the industrial partners, 10,000 EUR in founding capital, and 6,000 EUR in pre-seed financing secured through a regional innovation grant.",
-            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las clínicas regionales privadas que actualmente dependen de laboratorios de diagnóstico centralizados y lentos para obtener los resultados del análisis de imágenes, lo que genera cuellos de botella en las vías de atención al paciente. La herramienta de asistencia diagnóstica basada en IA propuesta está diseñada para ofrecer una interpretación preliminar de imágenes in situ, reduciendo los tiempos de respuesta y permitiendo a los clínicos actuar con mayor rapidez. Ambos socios industriales, PHILIPS y ROCHE, han firmado el contrato de spin-off y el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma. La empresa cuenta con dos socios industriales, alcanzando el umbral mínimo. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es Alemania. La capitalización inicial se estructura del siguiente modo: 14.000 EUR en coinversión de los socios industriales, 10.000 EUR de capital fundacional y 6.000 EUR de financiación pre-semilla obtenida a través de una subvención regional de innovación."
+            "value": "This spin-off project targets a clearly defined niche: private regional clinics that currently depend on slow, centralised diagnostic laboratories for imaging analysis, creating bottlenecks in patient care pathways. The proposed AI-based diagnostic assistance tool delivers on-site preliminary image interpretation, reducing turnaround times from days to hours. The development roadmap is structured across three phases: phase one — algorithm training and validation on retrospective clinical data, completed over twelve months in partnership with the host university hospital; phase two — regulatory certification under the EU Medical Device Regulation and pilot deployment in five partner clinics across Germany and the Netherlands, scheduled for mid-2026; and phase three — full commercial launch and consolidation as an independent spin-off entity, targeted for early 2027. The industrial alliance comprises two partners whose roles are explicitly strategic: PHILIPS, a global leader in medical imaging equipment and diagnostic software, contributes the imaging hardware integration layer and certification pathways, and ROCHE, a major player in in-vitro diagnostics and laboratory automation, provides access to clinical validation networks and routes to market through its established relationships with European hospital groups. The intellectual property strategy is robust: a patent application covering the AI model architecture and the image pre-processing pipeline has been filed jointly by the host university and the industrial partners, and the core training datasets are protected through data-use agreements with the collaborating clinics. The applicant's CVA is present in the dossier and demonstrates a six-year track record in medical image analysis research, including project leadership roles in two multi-institutional research consortia. The business model is inherently scalable: while the initial deployment targets regional clinics in Germany, the platform is designed to be adapted to additional imaging modalities and to serve analogous clinical settings across other EU member states, with a roadmap for extending the technology to oncology imaging and emergency triage applications. The identified niche — private regional clinics underserved by centralised lab infrastructure — is specific, well-characterised, and demonstrably addressable.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las clínicas regionales privadas que actualmente dependen de laboratorios de diagnóstico centralizados y lentos para el análisis de imágenes, lo que genera cuellos de botella en las vías de atención al paciente. La herramienta de asistencia diagnóstica basada en IA propuesta ofrece una interpretación preliminar de imágenes in situ, reduciendo los tiempos de respuesta de días a horas. El roadmap de desarrollo se estructura en tres fases: fase uno — entrenamiento y validación del algoritmo con datos clínicos retrospectivos, completada en doce meses en colaboración con el hospital universitario anfitrión; fase dos — certificación regulatoria conforme al Reglamento Europeo de Productos Sanitarios y despliegue piloto en cinco clínicas asociadas en Alemania y los Países Bajos, prevista para mediados de 2026; y fase tres — lanzamiento comercial completo y consolidación como entidad spin-off independiente, previsto para principios de 2027. La alianza industrial comprende dos socios cuyos roles son explícitamente estratégicos: PHILIPS, líder mundial en equipos de imagen médica y software de diagnóstico, aporta la capa de integración del hardware de imagen y las vías de certificación, y ROCHE, actor principal en diagnóstico in-vitro y automatización de laboratorios, proporciona acceso a redes de validación clínica y rutas hacia el mercado a través de sus relaciones consolidadas con grupos hospitalarios europeos. La estrategia de propiedad intelectual es sólida: se ha presentado una solicitud de patente que cubre la arquitectura del modelo de IA y el pipeline de preprocesamiento de imágenes, presentada conjuntamente por la universidad anfitriona y los socios industriales, y los conjuntos de datos de entrenamiento principales están protegidos mediante acuerdos de uso de datos con las clínicas colaboradoras. El CVA del solicitante está incluido en el expediente y demuestra una trayectoria de seis años en investigación en análisis de imágenes médicas, incluidos roles de liderazgo de proyecto en dos consorcios de investigación multiinstitucionales. El modelo de negocio es inherentemente escalable: aunque el despliegue inicial se dirige a clínicas regionales en Alemania, la plataforma está diseñada para adaptarse a modalidades de imagen adicionales y para dar servicio a contextos clínicos análogos en otros estados miembros de la UE, con un roadmap de extensión de la tecnología a la imagen oncológica y a las aplicaciones de triaje de urgencias. El nicho identificado — clínicas regionales privadas desatendidas por la infraestructura de laboratorios centralizados — es específico, está bien caracterizado y es demostrablemente abordable."
           }
         ],
         "correctDecision": "APPROVE",
@@ -750,9 +993,21 @@
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
     "rules": [
-      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document.", "text_es": "La firma de todos los socios industriales y del solicitante debe aparecer en el contrato de spin-off y en el documento de patente." },
-      { "id": "rule_2", "text": "Minimum 2 industrial partners involved.", "text_es": "Se requieren un mínimo de 2 socios industriales." },
-      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros.", "text_es": "El capital inicial debe ser \u2265 10.000 euros." }
+      {
+        "id": "rule_1",
+        "text": "The document must establish a detailed roadmap defining the critical development phases, from technology transfer to spin-off consolidation.",
+        "text_es": "El documento debe establecer un roadmap detallado que defina las fases críticas de desarrollo, desde la transferencia de la tecnología hasta la consolidación de la spin-off."
+      },
+      {
+        "id": "rule_2",
+        "text": "The composition of the industrial alliance must guarantee sufficient technical and operational capacity to bring the technology to market successfully, explaining who each partner is and why they are strategically relevant to the project.",
+        "text_es": "La composición de la alianza industrial debe garantizar una capacidad técnica y operativa suficiente para llevar la tecnología al mercado con éxito, explicando quién es cada socio y por qué es estratégicamente relevante para el proyecto."
+      },
+      {
+        "id": "rule_3",
+        "text": "The proposal must demonstrate a solid intellectual or industrial property protection strategy that ensures exclusivity and competitive advantage for the technology.",
+        "text_es": "La propuesta debe demostrar que existe una estrategia de protección intelectual o industrial sólida que garantice la exclusividad y ventaja competitiva de la tecnología."
+      }
     ],
     "cases": [
       {
@@ -762,12 +1017,15 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets the European indoor vertical farming sector, developing an automated nutrient-control system that adjusts mineral concentrations in real time based on plant growth-stage data. The global vertical farming market is projected to exceed 25 billion USD by 2030, with European controlled-environment agriculture operators at the forefront of adoption — a trend that underpins the commercial rationale for this venture. The industrial partner SYNGENTA and the applier have both signed the spin-off contract and patent document, satisfying the formal signature requirement. However, the venture involves only one industrial partner, which falls below the minimum required threshold of two. The initial capital committed to the venture is 8,000 EUR, which falls below the minimum required threshold of 10,000 EUR.",
-            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura vertical en interiores, desarrollando un sistema automatizado de control de nutrientes que ajusta las concentraciones minerales en tiempo real en función de los datos de la fase de crecimiento de las plantas. Se prevé que el mercado mundial de la agricultura vertical supere los 25.000 millones de USD para 2030, con los operadores europeos de agricultura en entornos controlados a la vanguardia de la adopción, una tendencia que sustenta la lógica comercial de esta empresa. El socio industrial SYNGENTA y el solicitante han firmado ambos el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. Sin embargo, la empresa cuenta con un único socio industrial, lo que se sitúa por debajo del umbral mínimo requerido de dos. El capital inicial comprometido asciende a 8.000 EUR, por debajo del umbral mínimo requerido de 10.000 EUR."
+            "value": "This spin-off project targets the European indoor vertical farming sector, developing an automated nutrient-control system that adjusts mineral concentrations in real time based on plant growth-stage data. The development plan traces a logical progression: system design and sensor integration have been completed; controlled-environment validation is underway using pilot installations at two indoor farming facilities; and the subsequent phase involves commercial certification and market entry, with an estimated go-to-market window of eighteen months. The industrial alliance involves one partner: SYNGENTA, a multinational corporation headquartered in Switzerland, has signed the spin-off contract and patent document alongside the applier. SYNGENTA is a major player in the global agricultural inputs sector, with its core business centred on crop protection products, seeds, and agrochemical solutions. The documentation does not elaborate on the specific strategic contribution that SYNGENTA brings to a venture focused on automated nutrient-delivery hardware and software for controlled-environment agriculture, and the fit between the partner's established expertise and the technological requirements of the project is not argued in the proposal. The global vertical farming market is projected to exceed 25 billion USD by 2030, with European operators at the forefront of controlled-environment agriculture adoption — a trend that provides favourable tailwinds for the commercial rationale of this venture, independent of the formal evaluation criteria. Regarding intellectual property, the proposal does not describe any patent filing, industrial secrecy framework, or other protection mechanism that would safeguard the nutrient-control algorithms and sensor integration architecture against replication by competitors in the rapidly growing controlled-environment agriculture sector.",
+            "value_es": "Este proyecto de spin-off se dirige al sector europeo de la agricultura vertical en interiores, desarrollando un sistema automatizado de control de nutrientes que ajusta las concentraciones minerales en tiempo real en función de los datos de la fase de crecimiento de las plantas. El plan de desarrollo traza una progresión lógica: el diseño del sistema y la integración de sensores se han completado; la validación en entorno controlado está en curso utilizando instalaciones piloto en dos centros de agricultura vertical; y la fase siguiente implica la certificación comercial y la entrada en el mercado, con una ventana estimada de comercialización de dieciocho meses. La alianza industrial cuenta con un socio: SYNGENTA, corporación multinacional con sede en Suiza, ha firmado el contrato de spin-off y el documento de patente junto al solicitante. SYNGENTA es un actor principal en el sector mundial de insumos agrícolas, con un negocio principal centrado en productos fitosanitarios, semillas y soluciones agroquímicas. La documentación no detalla la contribución estratégica concreta que SYNGENTA aporta a una empresa centrada en hardware y software de suministro automatizado de nutrientes para la agricultura en entornos controlados, y el encaje entre la experiencia consolidada del socio y los requisitos tecnológicos del proyecto no está argumentado en la propuesta. Se prevé que el mercado mundial de la agricultura vertical supere los 25.000 millones de USD para 2030, con los operadores europeos a la vanguardia de la adopción de la agricultura en entornos controlados, una tendencia que proporciona vientos favorables a la lógica comercial de esta empresa, con independencia de los criterios formales de evaluación. En cuanto a la propiedad intelectual, la propuesta no describe ninguna solicitud de patente, ningún marco de secreto industrial ni ningún otro mecanismo de protección que salvaguarde los algoritmos de control de nutrientes y la arquitectura de integración de sensores frente a la replicación por parte de competidores en el sector de la agricultura en entornos controlados, en rápido crecimiento."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_2", "rule_3"],
+        "failedRules": [
+          "rule_2",
+          "rule_3"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -790,8 +1048,8 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project develops predictive maintenance software for private operators of mid-sized wind farms, enabling condition-based servicing that reduces unplanned downtime and extends asset lifespans. The EU's revised Renewable Energy Directive (RED III) mandates accelerated deployment of wind capacity across member states — a policy driver that is expected to expand the addressable market for digital operations and maintenance tools substantially over the coming decade. Both industrial partners, IBERDROLA and SIEMENS GAMESA, have signed the spin-off contract and patent document together with the applier, satisfying the formal signature requirement. The venture involves two industrial partners, meeting the minimum threshold. The initial capital committed to the venture is 22,000 EUR, exceeding the minimum required. The lead researcher presented core findings at the WindEurope Annual Event, where the approach attracted positive feedback from the operations and maintenance community.",
-            "value_es": "Este proyecto de spin-off desarrolla software de mantenimiento predictivo para operadores privados de parques eólicos de tamaño mediano, posibilitando un mantenimiento basado en el estado que reduce las paradas no planificadas y prolonga la vida útil de los activos. La revisión de la Directiva de Energías Renovables de la UE (RED III) exige el despliegue acelerado de capacidad eólica en los estados miembros, un factor político que se espera amplíe sustancialmente el mercado potencial de las herramientas digitales de operación y mantenimiento durante la próxima década. Ambos socios industriales, IBERDROLA y SIEMENS GAMESA, han firmado el contrato de spin-off y el documento de patente junto al solicitante, satisfaciendo el requisito formal de firma. La empresa cuenta con dos socios industriales, cumpliendo el umbral mínimo. El capital inicial comprometido asciende a 22.000 EUR, superando el mínimo requerido. El investigador principal presentó los resultados principales en el WindEurope Annual Event, donde el enfoque recibió comentarios positivos de la comunidad de operación y mantenimiento."
+            "value": "This spin-off project develops predictive maintenance software for private operators of mid-sized wind farms, enabling condition-based servicing that reduces unplanned downtime and extends asset lifespans. The development roadmap is structured across three phases: phase one — algorithm training and validation using historical turbine sensor data from the partners' operational fleets, completed over fourteen months; phase two — pilot deployment across four wind farms in Spain and Portugal with live condition-monitoring integration, scheduled for the second half of 2026; and phase three — commercial launch as an independent spin-off, with a SaaS subscription model and expansion to additional European markets, targeted for mid-2027. The industrial alliance consists of two partners with explicitly complementary strategic roles: IBERDROLA, one of Europe's largest wind-energy operators, brings an operational fleet of over 6,000 turbines, providing the maintenance data, validation environment, and route to market that are essential for a predictive-maintenance product; and SIEMENS GAMESA, a global wind-turbine manufacturer, contributes proprietary turbine design data, failure-mode expertise, and integration pathways into its digital services platform. Each partner's strategic contribution to the project is clearly justified. The intellectual property of the venture is protected through a registered software patent covering the predictive algorithm and the sensor-data fusion methodology, filed jointly by the host university and the industrial partners. The lead researcher presented core findings at the WindEurope Annual Event, receiving constructive feedback that has informed subsequent development iterations. The EU's revised Renewable Energy Directive (RED III) mandates accelerated wind-capacity deployment across member states — a policy driver expected to expand the addressable market for digital operations and maintenance tools substantially over the coming decade, reinforcing the commercial opportunity independently of the evaluation criteria.",
+            "value_es": "Este proyecto de spin-off desarrolla software de mantenimiento predictivo para operadores privados de parques eólicos de tamaño mediano, posibilitando un mantenimiento basado en el estado que reduce las paradas no planificadas y prolonga la vida útil de los activos. El roadmap de desarrollo se estructura en tres fases: fase uno — entrenamiento y validación de algoritmos utilizando datos históricos de sensores de turbinas de las flotas operativas de los socios, completada en catorce meses; fase dos — despliegue piloto en cuatro parques eólicos de España y Portugal con integración de monitorización de estado en tiempo real, prevista para el segundo semestre de 2026; y fase tres — lanzamiento comercial como spin-off independiente, con modelo de suscripción SaaS y expansión a mercados europeos adicionales, previsto para mediados de 2027. La alianza industrial está compuesta por dos socios con roles estratégicos explícitamente complementarios: IBERDROLA, uno de los mayores operadores de energía eólica de Europa, aporta una flota operativa de más de 6.000 aerogeneradores, proporcionando los datos de mantenimiento, el entorno de validación y la ruta hacia el mercado que son esenciales para un producto de mantenimiento predictivo; y SIEMENS GAMESA, fabricante mundial de aerogeneradores, aporta datos propietarios de diseño de turbinas, experiencia en modos de fallo y vías de integración en su plataforma de servicios digitales. La contribución estratégica de cada socio al proyecto está claramente justificada. La propiedad intelectual de la empresa está protegida mediante una patente de software registrada que cubre el algoritmo predictivo y la metodología de fusión de datos de sensores, presentada conjuntamente por la universidad anfitriona y los socios industriales. El investigador principal presentó los resultados principales en el WindEurope Annual Event, recibiendo comentarios constructivos que han informado las iteraciones de desarrollo posteriores. La revisión de la Directiva de Energías Renovables de la UE (RED III) exige el despliegue acelerado de capacidad eólica en los estados miembros, un factor político que se espera amplíe sustancialmente el mercado potencial de las herramientas digitales de operación y mantenimiento durante la próxima década, reforzando la oportunidad comercial con independencia de los criterios de evaluación."
           }
         ],
         "correctDecision": "APPROVE",
@@ -818,12 +1076,15 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets European port authorities seeking to modernise cargo-handling and vessel-traffic management through integrated IoT sensor networks and real-time analytics dashboards. The venture's technology stack was recently recognised with a Smart Port Innovation Award at the International Maritime Technology Forum, underscoring the technical maturity and industry relevance of the solution. The initial capital committed stands at 35,000 EUR, which comfortably exceeds the minimum required threshold. Regarding contractual documentation, only the applier's signature is currently present in the spin-off contract and patent document; the signature of the one industrial partner involved, DHL, is pending formal collection. The venture therefore involves only one industrial partner, which falls below the minimum required threshold of two, and the signature requirement is not met.",
-            "value_es": "Este proyecto de spin-off se dirige a las autoridades portuarias europeas que buscan modernizar la gestión de la manipulación de carga y el tráfico de embarcaciones mediante redes integradas de sensores IoT y paneles de análisis en tiempo real. La pila tecnológica de la empresa fue reconocida recientemente con un Premio a la Innovación en Puertos Inteligentes en el Foro Internacional de Tecnología Marítima, lo que subraya la madurez técnica y la relevancia sectorial de la solución. El capital inicial comprometido asciende a 35.000 EUR, superando ampliamente el umbral mínimo requerido. En cuanto a la documentación contractual, únicamente la firma del solicitante está presente actualmente en el contrato de spin-off y en el documento de patente; la firma del único socio industrial implicado, DHL, está pendiente de recogida formal. La empresa cuenta, por tanto, con un único socio industrial, lo que se sitúa por debajo del umbral mínimo requerido de dos, y el requisito de firma no se cumple."
+            "value": "This spin-off project targets European port authorities seeking to modernise cargo-handling and vessel-traffic management through integrated IoT sensor networks and real-time analytics dashboards. The proposed technology stack integrates sensor hardware at quayside and warehouse checkpoints with cloud-based analytics for predictive scheduling and congestion management. The venture's technology was recently recognised with a Smart Port Innovation Award at the International Maritime Technology Forum, a distinction that speaks to the technical maturity and industry relevance of the solution and suggests a degree of uniqueness in the market. The industrial alliance consists of one partner: DHL, a global logistics and express delivery group, is identified as the industrial partner. The formal signature of this partner in the spin-off contract and patent document is pending collection. The documentation does not elaborate on the specific strategic contribution that DHL — whose core expertise lies in parcel and freight logistics operations — would bring to a venture focused on port-authority-side IoT infrastructure and maritime traffic analytics, and the fit between the partner's operational profile and the project's technological focus is not argued. Regarding the development plan, the business proposal describes the technology architecture, the operational problem it addresses, and the sectoral context in which it would operate, but it does not define the critical phases, timeframes, or milestones that would constitute a structured roadmap from technology transfer to spin-off consolidation. The capital committed to the venture is 35,000 EUR, which provides a solid financial foundation for the initial deployment.",
+            "value_es": "Este proyecto de spin-off se dirige a las autoridades portuarias europeas que buscan modernizar la gestión de la manipulación de carga y el tráfico de embarcaciones mediante redes integradas de sensores IoT y paneles de análisis en tiempo real. La pila tecnológica propuesta integra hardware de sensores en los puntos de control de muelles y almacenes con análisis basados en la nube para la programación predictiva y la gestión de congestiones. La tecnología de la empresa fue reconocida recientemente con un Premio a la Innovación en Puertos Inteligentes en el Foro Internacional de Tecnología Marítima, una distinción que avala la madurez técnica y la relevancia sectorial de la solución y sugiere un grado de singularidad en el mercado. La alianza industrial cuenta con un socio: DHL, grupo mundial de logística y mensajería exprés, está identificado como el socio industrial. La firma formal de este socio en el contrato de spin-off y en el documento de patente está pendiente de recogida. La documentación no detalla la contribución estratégica concreta que DHL — cuya experiencia principal reside en las operaciones de logística de paquetería y carga — aportaría a una empresa centrada en infraestructura IoT del lado de la autoridad portuaria y análisis de tráfico marítimo, y el encaje entre el perfil operativo del socio y el enfoque tecnológico del proyecto no está argumentado. En cuanto al plan de desarrollo, la propuesta de negocio describe la arquitectura tecnológica, el problema operativo que aborda y el contexto sectorial en el que operaría, pero no define las fases críticas, los plazos ni los hitos que constituirían un roadmap estructurado desde la transferencia de tecnología hasta la consolidación de la spin-off. El capital comprometido asciende a 35.000 EUR, lo que proporciona una base financiera sólida para el despliegue inicial."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_2"],
+        "failedRules": [
+          "rule_1",
+          "rule_2"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -847,12 +1108,36 @@
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
     "rules": [
-      { "id": "rule_1", "text": "The signing of all industrial partners and the applier must appear in the spin-off contract and patent document.", "text_es": "La firma de todos los socios industriales y del solicitante debe aparecer en el contrato de spin-off y en el documento de patente." },
-      { "id": "rule_2", "text": "Minimum 2 industrial partners involved.", "text_es": "Se requieren un mínimo de 2 socios industriales." },
-      { "id": "rule_3", "text": "Initial capital \u2265 10,000 euros.", "text_es": "El capital inicial debe ser \u2265 10.000 euros." },
-      { "id": "rule_4", "text": "The CVA of the applier must be present in the dossier.", "text_es": "El CVA del solicitante debe estar incluido en el expediente." },
-      { "id": "rule_5", "text": "Tax domicile must be in the European Union or Switzerland.", "text_es": "El domicilio fiscal debe estar en la Unión Europea o en Suiza." },
-      { "id": "rule_6", "text": "The plan must clearly identify a niche market.", "text_es": "El plan debe identificar claramente un nicho de mercado." }
+      {
+        "id": "rule_1",
+        "text": "The document must establish a detailed roadmap defining the critical development phases, from technology transfer to spin-off consolidation.",
+        "text_es": "El documento debe establecer un roadmap detallado que defina las fases críticas de desarrollo, desde la transferencia de la tecnología hasta la consolidación de la spin-off."
+      },
+      {
+        "id": "rule_2",
+        "text": "The composition of the industrial alliance must guarantee sufficient technical and operational capacity to bring the technology to market successfully, explaining who each partner is and why they are strategically relevant to the project.",
+        "text_es": "La composición de la alianza industrial debe garantizar una capacidad técnica y operativa suficiente para llevar la tecnología al mercado con éxito, explicando quién es cada socio y por qué es estratégicamente relevante para el proyecto."
+      },
+      {
+        "id": "rule_3",
+        "text": "The proposal must demonstrate a solid intellectual or industrial property protection strategy that ensures exclusivity and competitive advantage for the technology.",
+        "text_es": "La propuesta debe demostrar que existe una estrategia de protección intelectual o industrial sólida que garantice la exclusividad y ventaja competitiva de la tecnología."
+      },
+      {
+        "id": "rule_4",
+        "text": "The applicant's track record must demonstrate leadership capacity and strategic vision suitable for leading a technology transfer project.",
+        "text_es": "La trayectoria del solicitante debe demostrar una capacidad de liderazgo y una visión estratégica adecuadas para dirigir un proyecto de transferencia tecnológica."
+      },
+      {
+        "id": "rule_5",
+        "text": "The text must show that the business model is scalable, with potential to grow and capture new markets beyond the initial environment.",
+        "text_es": "El texto debe evidenciar que el modelo de negocio es escalable, mostrando potencial para crecer y captar nuevos mercados más allá del entorno inicial."
+      },
+      {
+        "id": "rule_6",
+        "text": "The plan must clearly identify a niche market.",
+        "text_es": "El plan debe identificar claramente un nicho de mercado."
+      }
     ],
     "cases": [
       {
@@ -862,8 +1147,8 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets a well-defined niche: private car-sharing operators relying on outdated routing tools that generate inefficient vehicle repositioning decisions, increasing idle time and operational costs. The proposed platform uses real-time demand forecasting and dynamic rebalancing algorithms to address this gap. All three industrial partners — SEAT, FERROVIAL, and ALSA — and the applier have signed the spin-off contract and patent document, satisfying the formal signature requirement. The venture involves three industrial partners, meeting and exceeding the minimum threshold. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Spain. The initial capitalisation comprises 10,000 EUR in co-investment from the industrial partners, 8,000 EUR in founding capital, 5,000 EUR secured from a regional accelerator programme, and 2,000 EUR in convertible notes subscribed by founding team members.",
-            "value_es": "Este proyecto de spin-off se dirige a un nicho bien definido: los operadores privados de car-sharing que dependen de herramientas de enrutamiento obsoletas que generan decisiones de reposicionamiento de vehículos ineficientes, aumentando el tiempo muerto y los costes operativos. La plataforma propuesta utiliza previsión de demanda en tiempo real y algoritmos de reequilibrio dinámico para abordar este déficit. Los tres socios industriales — SEAT, FERROVIAL y ALSA — y el solicitante han firmado el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. La empresa cuenta con tres socios industriales, cumpliendo y superando el umbral mínimo. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es España. La capitalización inicial comprende 10.000 EUR en coinversión de los socios industriales, 8.000 EUR de capital fundacional, 5.000 EUR obtenidos de un programa regional de aceleración y 2.000 EUR en notas convertibles suscritas por los miembros del equipo fundador."
+            "value": "This spin-off project targets a well-defined niche: private car-sharing operators that rely on outdated routing and vehicle-repositioning tools, generating inefficient fleet utilisation, increased idle time, and inflated operational costs. The proposed platform uses real-time demand forecasting and dynamic rebalancing algorithms to optimise vehicle distribution across urban zones. The development roadmap is structured across four phases: phase one — algorithm development and offline validation using historical fleet data from the partners, completed over sixteen months; phase two — live pilot deployment with two car-sharing operators in Madrid and Barcelona, integrating the platform with existing fleet-management systems, scheduled for Q1 2027; phase three — commercial launch with a per-vehicle SaaS pricing model, targeting operators in the Iberian market; and phase four — consolidation as an independent entity and geographic expansion to other European cities with mature car-sharing ecosystems, including Paris and Milan, by mid-2028. The industrial alliance comprises three partners whose roles are explicitly strategic: SEAT, an automotive manufacturer, provides the vehicle telematics and onboard sensor integration layer, enabling direct data feeds from the fleet to the optimisation platform; FERROVIAL, a global infrastructure and mobility-services operator, contributes its expertise in urban mobility operations and its existing relationships with municipal transport authorities, facilitating market access; and ALSA, one of the largest passenger transport operators in Spain, serves as a pilot deployment partner, providing both the operational fleet for live testing and the commercial validation reference for other operators. The intellectual property is protected through a registered patent covering the dynamic rebalancing algorithm and the demand-forecasting methodology, filed jointly by the host university and the industrial partners. The applicant's CVA demonstrates seven years of research and project-leadership experience in urban mobility optimisation, including the coordination of a multi-partner EU-funded research project on smart mobility. The business model is designed for scalability: while the initial deployment focuses on car-sharing operators in Southern Europe, the platform architecture is mode-agnostic and can be extended to bike-sharing, scooter-sharing, and multi-modal fleet operators, with a roadmap for incorporating autonomous vehicle repositioning as the technology matures. The identified niche — operators with inefficient manual or legacy repositioning tools — is specific, underserved, and economically significant.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho bien definido: los operadores privados de car-sharing que dependen de herramientas de enrutamiento y reposicionamiento de vehículos obsoletas, lo que genera una utilización ineficiente de la flota, un aumento del tiempo muerto y costes operativos inflados. La plataforma propuesta utiliza previsión de demanda en tiempo real y algoritmos de reequilibrio dinámico para optimizar la distribución de vehículos en las zonas urbanas. El roadmap de desarrollo se estructura en cuatro fases: fase uno — desarrollo de algoritmos y validación offline con datos históricos de flotas de los socios, completada en dieciséis meses; fase dos — despliegue piloto en vivo con dos operadores de car-sharing en Madrid y Barcelona, integrando la plataforma con los sistemas de gestión de flotas existentes, previsto para el primer trimestre de 2027; fase tres — lanzamiento comercial con un modelo de precios SaaS por vehículo, dirigido a operadores del mercado ibérico; y fase cuatro — consolidación como entidad independiente y expansión geográfica a otras ciudades europeas con ecosistemas de car-sharing maduros, incluyendo París y Milán, para mediados de 2028. La alianza industrial comprende tres socios cuyos roles son explícitamente estratégicos: SEAT, fabricante de automóviles, proporciona la capa de integración de telemática del vehículo y sensores embarcados, permitiendo la transmisión directa de datos desde la flota a la plataforma de optimización; FERROVIAL, operador global de infraestructuras y servicios de movilidad, aporta su experiencia en operaciones de movilidad urbana y sus relaciones consolidadas con autoridades municipales de transporte, facilitando el acceso al mercado; y ALSA, uno de los mayores operadores de transporte de pasajeros de España, actúa como socio de despliegue piloto, proporcionando tanto la flota operativa para las pruebas en vivo como la referencia de validación comercial para otros operadores. La propiedad intelectual está protegida mediante una patente registrada que cubre el algoritmo de reequilibrio dinámico y la metodología de previsión de demanda, presentada conjuntamente por la universidad anfitriona y los socios industriales. El CVA del solicitante demuestra siete años de experiencia investigadora y de liderazgo de proyectos en optimización de la movilidad urbana, incluyendo la coordinación de un proyecto de investigación multi-socio financiado por la UE sobre movilidad inteligente. El modelo de negocio está diseñado para la escalabilidad: aunque el despliegue inicial se centra en operadores de car-sharing del sur de Europa, la arquitectura de la plataforma es independiente del modo de transporte y puede extenderse a operadores de bike-sharing, scooter-sharing y flotas multimodales, con un roadmap para incorporar el reposicionamiento de vehículos autónomos a medida que la tecnología madure. El nicho identificado — operadores con herramientas de reposicionamiento manuales u obsoletas — es específico, está desatendido y es económicamente significativo."
           }
         ],
         "correctDecision": "APPROVE",
@@ -890,12 +1175,15 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project is founded on a proprietary platform developed by a multidisciplinary team with expertise in data engineering and process automation. The venture involves two industrial partners. Two partners have submitted letters of intent; formal contract signatures are currently being collected across jurisdictions. The applicant's CVA is present in the dossier. The tax domicile of the proposed entity is Switzerland. The initial capitalisation consists of 9,000 EUR in founding capital, 5,000 EUR in equipment financing, and 2,000 EUR in pre-seed advisory fees. Our platform addresses emerging needs across multiple industries and we anticipate strong commercial traction once operations scale, positioning the venture for growth as adoption of digital process tools accelerates across sectors.",
-            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma propietaria desarrollada por un equipo multidisciplinar con experiencia en ingeniería de datos y automatización de procesos. La empresa cuenta con dos socios industriales. Dos socios han presentado cartas de intención; la recogida de firmas formales del contrato está actualmente en curso en distintas jurisdicciones. El CVA del solicitante está incluido en el expediente. El domicilio fiscal de la entidad propuesta es Suiza. La capitalización inicial se compone de 9.000 EUR de capital fundacional, 5.000 EUR en financiación de equipos y 2.000 EUR en honorarios de asesoramiento pre-semilla. Nuestra plataforma aborda necesidades emergentes en múltiples industrias y anticipamos una fuerte tracción comercial una vez que las operaciones escalen, posicionando la empresa para el crecimiento a medida que la adopción de herramientas de procesos digitales se acelera en todos los sectores."
+            "value": "This spin-off project is founded on a proprietary platform developed by a multidisciplinary team with expertise in data engineering and process automation. The initial capitalisation consists of 9,000 EUR in founding capital, 5,000 EUR in equipment financing, and 2,000 EUR in pre-seed advisory fees. The industrial alliance involves two partners, both of whom have submitted letters of intent expressing their commitment to the venture. The applicant's CVA is present in the dossier, and the documentation references the team's experience in developing data-driven solutions for operational settings. A spin-off contract and patent document have been prepared, and the platform is described as proprietary. The tax domicile of the proposed entity is Switzerland. In terms of commercial deployment, the business plan describes the platform as addressing emerging needs across multiple industries, with strong commercial traction anticipated once operations scale, positioning the venture for growth as adoption of digital process tools accelerates across sectors. The plan conveys an intention to pursue a broad market opportunity but does not define a specific niche: no particular industry vertical, customer segment, or use case is identified and characterised in terms of its distinct needs, competitive landscape, or addressable size. The documentation also does not establish a development roadmap with defined phases, timeframes, or measurable milestones that would allow an evaluator to assess the feasibility and progression of the project from its current preparatory stage through technology transfer to spin-off consolidation.",
+            "value_es": "Este proyecto de spin-off se fundamenta en una plataforma propietaria desarrollada por un equipo multidisciplinar con experiencia en ingeniería de datos y automatización de procesos. La capitalización inicial se compone de 9.000 EUR de capital fundacional, 5.000 EUR en financiación de equipos y 2.000 EUR en honorarios de asesoramiento pre-semilla. La alianza industrial cuenta con dos socios, que han presentado sendas cartas de intención expresando su compromiso con la empresa. El CVA del solicitante está incluido en el expediente, y la documentación hace referencia a la experiencia del equipo en el desarrollo de soluciones basadas en datos para entornos operativos. Se han preparado un contrato de spin-off y un documento de patente, y la plataforma se describe como propietaria. El domicilio fiscal de la entidad propuesta es Suiza. En cuanto al despliegue comercial, el plan de negocio describe la plataforma como una solución que aborda necesidades emergentes en múltiples industrias, anticipándose una fuerte tracción comercial una vez que las operaciones escalen, posicionando la empresa para el crecimiento a medida que la adopción de herramientas de procesos digitales se acelera en todos los sectores. El plan transmite la intención de perseguir una oportunidad de mercado amplia, pero no define un nicho específico: no se identifica ni se caracteriza ningún sector vertical, segmento de clientes o caso de uso concreto en términos de sus necesidades diferenciadas, su panorama competitivo o su tamaño abordable. La documentación tampoco establece un roadmap de desarrollo con fases definidas, plazos temporales o hitos medibles que permitieran a un evaluador valorar la viabilidad y la progresión del proyecto desde su fase preparatoria actual, pasando por la transferencia de tecnología, hasta la consolidación de la spin-off."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_1", "rule_6"],
+        "failedRules": [
+          "rule_1",
+          "rule_6"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
@@ -918,12 +1206,15 @@
             "label": "Business Plan",
             "label_es": "Plan de negocio",
             "fullWidth": true,
-            "value": "This spin-off project targets a clearly defined niche: mid-sized fashion brands seeking to verify supply-chain sustainability claims in response to growing regulatory and consumer pressure around environmental transparency. The platform provides end-to-end traceability from raw material sourcing to finished product labelling. All three industrial partners — INDITEX, MANGO, and DECATHLON — and the applier have signed the spin-off contract and patent document, satisfying the formal signature requirement. The venture involves three industrial partners. The initial capitalisation comprises 12,000 EUR from industrial partners, 8,000 EUR in founding capital, and 5,000 EUR in pre-seed financing. The applicant's CVA will be made available upon formal request and is not currently present in the dossier. The tax domicile of the proposed entity is the Cayman Islands.",
-            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las marcas de moda de tamaño mediano que buscan verificar las afirmaciones de sostenibilidad de su cadena de suministro en respuesta a la creciente presión regulatoria y del consumidor en torno a la transparencia medioambiental. La plataforma ofrece trazabilidad de extremo a extremo desde el aprovisionamiento de materias primas hasta el etiquetado del producto terminado. Los tres socios industriales — INDITEX, MANGO y DECATHLON — y el solicitante han firmado el contrato de spin-off y el documento de patente, satisfaciendo el requisito formal de firma. La empresa cuenta con tres socios industriales. La capitalización inicial comprende 12.000 EUR procedentes de los socios industriales, 8.000 EUR de capital fundacional y 5.000 EUR de financiación pre-semilla. El CVA del solicitante estará disponible a petición formal y no está actualmente incluido en el expediente. El domicilio fiscal de la entidad propuesta son las Islas Caimán."
+            "value": "This spin-off project targets a clearly defined niche: mid-sized fashion brands seeking to verify supply-chain sustainability claims in response to growing regulatory and consumer pressure around environmental transparency. The platform provides end-to-end traceability from raw material sourcing through manufacturing stages to finished product labelling, integrating supplier data, certification records, and audit trails into a unified visibility dashboard. The development plan describes a progression from raw-material traceability integration through manufacturing-process verification to consumer-facing product labelling — a logical sequence covering the full supply-chain lifecycle. The industrial alliance comprises three partners drawn directly from the target sector: INDITEX, a global fashion retail group, provides the supply-chain complexity and scale that define the platform's requirements; MANGO, a mid-market fashion brand with an extensive and geographically diverse supplier base, contributes the multi-tier supplier verification use case; and DECATHLON, a sporting goods retailer with a strong sustainability reporting agenda, brings product-level traceability needs and serves as a pilot deployment partner. Each partner's strategic relevance within the fashion and retail ecosystem is clear from their market position and operational profile. The intellectual property is protected through a patent document that has been signed by all three industrial partners and the applier. The applicant's CVA is not currently present in the dossier and will be made available upon formal request; consequently, the evaluator cannot assess the applicant's leadership experience, prior track record in technology transfer, or strategic vision for the venture. The tax domicile of the proposed entity is the Cayman Islands. While the market opportunity within the fashion sector is well articulated, the business plan does not discuss how the traceability platform could be scaled or adapted to adjacent industries — such as food and beverage supply chains, electronics manufacturing, or pharmaceutical distribution — where regulatory traceability requirements are equally stringent and the core technology would be transferable. The commercial vision remains confined to the initial fashion and retail vertical, without evidence of a broader scalability strategy.",
+            "value_es": "Este proyecto de spin-off se dirige a un nicho claramente definido: las marcas de moda de tamaño mediano que buscan verificar las afirmaciones de sostenibilidad de su cadena de suministro en respuesta a la creciente presión regulatoria y del consumidor en torno a la transparencia medioambiental. La plataforma ofrece trazabilidad de extremo a extremo desde el aprovisionamiento de materias primas, pasando por las fases de fabricación, hasta el etiquetado del producto terminado, integrando datos de proveedores, registros de certificación y pistas de auditoría en un panel de visibilidad unificado. El plan de desarrollo describe una progresión desde la integración de la trazabilidad de materias primas, pasando por la verificación de los procesos de fabricación, hasta el etiquetado de cara al consumidor, una secuencia lógica que cubre el ciclo de vida completo de la cadena de suministro. La alianza industrial comprende tres socios procedentes directamente del sector objetivo: INDITEX, grupo mundial de venta minorista de moda, aporta la complejidad y la escala de la cadena de suministro que definen los requisitos de la plataforma; MANGO, marca de moda de segmento medio con una base de proveedores extensa y geográficamente diversa, aporta el caso de uso de verificación de proveedores multinivel; y DECATHLON, minorista de artículos deportivos con una sólida agenda de informes de sostenibilidad, aporta las necesidades de trazabilidad a nivel de producto y actúa como socio de despliegue piloto. La relevancia estratégica de cada socio dentro del ecosistema de la moda y la venta minorista es clara a partir de su posición de mercado y su perfil operativo. La propiedad intelectual está protegida mediante un documento de patente firmado por los tres socios industriales y el solicitante. El CVA del solicitante no está actualmente incluido en el expediente y estará disponible a petición formal; en consecuencia, el evaluador no puede valorar la experiencia de liderazgo del solicitante, su trayectoria previa en transferencia de tecnología ni su visión estratégica para la empresa. El domicilio fiscal de la entidad propuesta son las Islas Caimán. Aunque la oportunidad de mercado dentro del sector de la moda está bien articulada, el plan de negocio no discute cómo la plataforma de trazabilidad podría escalarse o adaptarse a sectores adyacentes — como las cadenas de suministro de alimentación y bebidas, la fabricación de productos electrónicos o la distribución farmacéutica — donde los requisitos regulatorios de trazabilidad son igualmente exigentes y la tecnología principal sería transferible. La visión comercial permanece limitada al sector vertical inicial de la moda y la venta minorista, sin evidencia de una estrategia de escalabilidad más amplia."
           }
         ],
         "correctDecision": "REJECT",
-        "failedRules": ["rule_4", "rule_5"],
+        "failedRules": [
+          "rule_4",
+          "rule_5"
+        ],
         "attachments": [
           {
             "label": "CVA of the applier",
