@@ -455,7 +455,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
                       >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
-                        {field.value}
+                        <span dangerouslySetInnerHTML={{ __html: field.value }} />
                       </div>
                     </div>
                   )
