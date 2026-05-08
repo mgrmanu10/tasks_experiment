@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "mock": "node create_mock_participant.js",
+    "png": "node ./scripts/generate_identity_pngs.js",
     "test": "node --test --test-reporter=spec src",
     "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts",
     "generate:pdfs": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=en",
