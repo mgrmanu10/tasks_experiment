@@ -107,8 +107,8 @@ const identities = [
   }
 ]
 
-const W = 700
-const H = 420
+const W = 850
+const H = 540
 
 const outputDir = path.join(__dirname, '..', 'public', 'attachments', 'cases')
 if (!fs.existsSync(outputDir)) {
@@ -121,141 +121,151 @@ if (!fs.existsSync(outputDirEs)) {
   fs.mkdirSync(outputDirEs, { recursive: true })
 }
 
+// Also copy to EN folder for English localization
+const outputDirEn = path.join(__dirname, '..', 'public', 'attachments', 'cases', 'en')
+if (!fs.existsSync(outputDirEn)) {
+  fs.mkdirSync(outputDirEn, { recursive: true })
+}
+
 identities.forEach(person => {
   const canvas = createCanvas(W, H)
   const ctx = canvas.getContext('2d')
 
-  // Background — navy blue gradient
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H)
-  bgGrad.addColorStop(0, '#0d1b3e')
-  bgGrad.addColorStop(0.5, '#1a2a6c')
-  bgGrad.addColorStop(1, '#0d1b3e')
-  ctx.fillStyle = bgGrad
+  // Background — light cream/warm white card
+  ctx.fillStyle = '#F8F4EB'
   roundRect(ctx, 0, 0, W, H, 20)
   ctx.fill()
 
-  // Inner white border
-  ctx.strokeStyle = 'rgba(255,255,255,0.3)'
-  ctx.lineWidth = 2
-  roundRect(ctx, 8, 8, W - 16, H - 16, 16)
+  // Outer border — warm gold
+  ctx.strokeStyle = '#b8860b'
+  ctx.lineWidth = 4
+  roundRect(ctx, 6, 6, W - 12, H - 12, 16)
+  ctx.stroke()
+
+  // Inner thin border
+  ctx.strokeStyle = '#c9a84c'
+  ctx.lineWidth = 1
+  roundRect(ctx, 14, 14, W - 28, H - 28, 12)
   ctx.stroke()
 
   // Header
-  ctx.fillStyle = '#c9a84c'
-  ctx.font = '11px "Arial"'
+  ctx.fillStyle = '#1e293b'
+  ctx.font = 'bold 14px "Arial"'
   ctx.textAlign = 'center'
-  ctx.fillText('REPÚBLICA DE ARSTOTZKA', W / 2, 45)
+  ctx.fillText('ARSTOTZKA REPUBLIC', W / 2, 48)
 
-  ctx.fillStyle = '#ffffff'
-  ctx.font = 'bold 18px "Arial"'
-  ctx.fillText('DOCUMENTO NACIONAL DE IDENTIDAD', W / 2, 72)
+  ctx.fillStyle = '#0f172a'
+  ctx.font = 'bold 22px "Arial"'
+  ctx.fillText('NATIONAL IDENTITY DOCUMENT', W / 2, 82)
 
-  ctx.strokeStyle = '#c9a84c'
-  ctx.lineWidth = 1
+  // Gold separator under title
+  ctx.strokeStyle = '#b8860b'
+  ctx.lineWidth = 1.5
   ctx.beginPath()
-  ctx.moveTo(W / 2 - 160, 80)
-  ctx.lineTo(W / 2 + 160, 80)
+  ctx.moveTo(W / 2 - 200, 95)
+  ctx.lineTo(W / 2 + 200, 95)
   ctx.stroke()
 
-  // Photo placeholder (left side)
-  const photoX = 55
-  const photoY = 100
-  const photoW = 140
-  const photoH = 170
+  // Photo placeholder (left side) — bigger, lighter
+  const photoX = 60
+  const photoY = 115
+  const photoW = 180
+  const photoH = 220
 
-  ctx.fillStyle = '#1e3a5f'
-  ctx.strokeStyle = '#c9a84c'
+  ctx.fillStyle = '#e2e8f0'
+  ctx.strokeStyle = '#94a3b8'
   ctx.lineWidth = 2
   roundRect(ctx, photoX, photoY, photoW, photoH, 8)
   ctx.fill()
   ctx.stroke()
 
   // Silhouette in photo area
-  ctx.fillStyle = '#2a5080'
+  ctx.fillStyle = '#94a3b8'
   ctx.beginPath()
-  ctx.arc(photoX + photoW / 2, photoY + 55, 35, 0, Math.PI * 2)
+  ctx.arc(photoX + photoW / 2, photoY + 70, 45, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.ellipse(photoX + photoW / 2, photoY + 140, 55, 50, 0, Math.PI, 0)
+  ctx.ellipse(photoX + photoW / 2, photoY + 180, 70, 60, 0, Math.PI, 0)
   ctx.fill()
 
   // Label text on photo
-  ctx.fillStyle = '#4a7599'
-  ctx.font = '9px "Arial"'
+  ctx.fillStyle = '#64748b'
+  ctx.font = '11px "Arial"'
   ctx.textAlign = 'center'
-  ctx.fillText('FOTOGRAFÍA', photoX + photoW / 2, photoY + photoH - 12)
+  ctx.fillText('PHOTO', photoX + photoW / 2, photoY + photoH - 16)
 
-  // Data fields (right side)
-  const fieldX = 230
-  let fieldY = 105
-  const labelColor = '#8fa4c4'
-  const valueColor = '#ffffff'
+  // Data fields (right side) — bigger fonts, more spacing
+  const fieldX = 280
+  let fieldY = 125
+  const labelColor = '#1e3a5f'
+  const valueColor = '#0f172a'
 
   const fields = [
-    { label: 'NOMBRE', value: person.nombre },
-    { label: 'APELLIDOS', value: person.apellidos },
-    { label: 'FECHA DE NACIMIENTO', value: person.fechaNacimiento },
-    { label: 'NACIONALIDAD', value: person.nacionalidad },
-    { label: 'DOMICILIO', value: person.direccion },
-    { label: 'VALIDEZ', value: person.fechaValidez }
+    { label: 'NAME / NOMBRE', value: person.nombre },
+    { label: 'SURNAMES / APELLIDOS', value: person.apellidos },
+    { label: 'BIRTH DATE / FECHA DE NACIMIENTO', value: person.fechaNacimiento },
+    { label: 'NATIONALITY / NACIONALIDAD', value: person.nacionalidad },
+    { label: 'ADDRESS / DOMICILIO', value: person.direccion },
+    { label: 'VALIDITY / VALIDEZ', value: person.fechaValidez }
   ]
 
   fields.forEach(f => {
     ctx.fillStyle = labelColor
-    ctx.font = 'bold 10px "Arial"'
+    ctx.font = 'bold 12px "Arial"'
     ctx.textAlign = 'left'
     ctx.fillText(f.label, fieldX, fieldY)
 
     ctx.fillStyle = valueColor
-    ctx.font = '13px "Arial"'
-    ctx.fillText(f.value, fieldX, fieldY + 16)
+    ctx.font = 'bold 17px "Arial"'
+    ctx.fillText(f.value, fieldX, fieldY + 20)
 
     // Subtle separator line
-    ctx.strokeStyle = 'rgba(201, 168, 76, 0.2)'
-    ctx.lineWidth = 0.5
+    ctx.strokeStyle = 'rgba(184, 134, 11, 0.2)'
+    ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.moveTo(fieldX, fieldY + 24)
-    ctx.lineTo(W - 55, fieldY + 24)
+    ctx.moveTo(fieldX, fieldY + 31)
+    ctx.lineTo(W - 55, fieldY + 31)
     ctx.stroke()
 
-    fieldY += 42
+    fieldY += 52
   })
 
   // Document number at bottom
-  ctx.fillStyle = '#c9a84c'
-  ctx.font = 'bold 11px "Arial"'
+  ctx.fillStyle = '#b8860b'
+  ctx.font = 'bold 14px "Arial"'
   ctx.textAlign = 'center'
-  ctx.fillText(`N.º ${person.docNumber}`, W / 2, H - 60)
+  ctx.fillText(`N.º ${person.docNumber}`, W / 2, H - 70)
 
   // Barcode placeholder
-  ctx.strokeStyle = '#c9a84c'
+  ctx.strokeStyle = '#64748b'
   ctx.lineWidth = 1
-  const barcodeX = W / 2 - 120
-  const barcodeY = H - 48
-  const barcodeW = 240
+  const barcodeX = W / 2 - 150
+  const barcodeY = H - 55
+  const barcodeW = 300
   ctx.beginPath()
   ctx.moveTo(barcodeX, barcodeY)
   ctx.lineTo(barcodeX + barcodeW, barcodeY)
   ctx.stroke()
   // Fake barcode lines
-  for (let i = 0; i < 50; i++) {
-    const bx = barcodeX + i * 4.8
-    const bh = 6 + Math.floor(Math.random() * 18)
-    ctx.fillStyle = i % 3 === 0 ? '#ffffff' : '#c9a84c'
-    ctx.fillRect(bx, barcodeY, 2.5, bh)
+  for (let i = 0; i < 60; i++) {
+    const bx = barcodeX + i * 5
+    const bh = 8 + Math.floor(Math.random() * 22)
+    ctx.fillStyle = i % 3 === 0 ? '#F8F4EB' : '#475569'
+    ctx.fillRect(bx, barcodeY, 3, bh)
   }
 
   // Ministry footer
-  ctx.fillStyle = '#8fa4c4'
-  ctx.font = '8px "Arial"'
+  ctx.fillStyle = '#64748b'
+  ctx.font = '10px "Arial"'
   ctx.textAlign = 'center'
-  ctx.fillText('MINISTERIO DEL INTERIOR · REPÚBLICA DE ARSTOTZKA', W / 2, H - 16)
+  ctx.fillText('INTERIOR MINISTRY · ARSTOTZKA REPUBLIC', W / 2, H - 18)
 
   // Save
   const fileName = `${person.id}_dni.png`
   const buffer = canvas.toBuffer('image/png')
   fs.writeFileSync(path.join(outputDir, fileName), buffer)
   fs.writeFileSync(path.join(outputDirEs, fileName), buffer)
+  fs.writeFileSync(path.join(outputDirEn, fileName), buffer)
 
   console.log(`Generated: ${fileName}`)
 })
@@ -263,6 +273,7 @@ identities.forEach(person => {
 console.log(`\nAll ${identities.length} identity cards generated in:`)
 console.log(`  ${outputDir}`)
 console.log(`  ${outputDirEs}`)
+console.log(`  ${outputDirEn}`)
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath()
