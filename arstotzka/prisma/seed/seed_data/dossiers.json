@@ -7,8 +7,8 @@
     "rules": [
       {
         "id": "rule_1",
-        "text": "The values shown in the identity declaration must exactly match those appearing in the identity document.",
-        "text_es": "Los valores que aparecen en la declaración de identidad deben corresponderse exactamente con los que aparecen en el documento de identidad."
+        "text": "The values shown in the declaration must exactly match those appearing in the visa document.",
+        "text_es": "Los valores que aparecen en la declaración deben corresponderse exactamente con los que aparecen en el visado."
       }
     ],
     "cases": [
@@ -41,8 +41,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>CARLOS ALBERTO RUIZ MORENO</strong>, born on <strong>22/07/1992</strong>, of <strong>Mexican</strong> nationality, residing at <strong>Av. Paseo de la Reforma 222, Cuauhtémoc, 06600 CDMX, México</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan consular office, remains valid until <strong>03/11/2029</strong>. I am travelling to Arstotzka for <strong>Work</strong>, having accepted a temporary employment contract, with the intention of remaining in the country for a period of <strong>6 months</strong>. My visa reference number is <strong>ARR-3310-0722-Y</strong>.",
-            "value_es": "Yo, <strong>CARLOS ALBERTO RUIZ MORENO</strong>, nacido el <strong>22/07/1992</strong>, de nacionalidad <strong>Mexicana</strong>, con domicilio en <strong>Av. Paseo de la Reforma 222, Cuauhtémoc, 06600 CDMX, México</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por la oficina consular de Arstotzka, permanece válido hasta el <strong>03/11/2029</strong>. Viajo a Arstotzka por motivo de <strong>Trabajo</strong>, habiendo aceptado un contrato laboral temporal, con la intención de permanecer en el país durante un período de <strong>6 meses</strong>. Mi número de referencia del visado es <strong>ARR-3310-0722-Y</strong>."
+            "value": "I, <strong>CARLOS ALBERTO RUIZ MORENO</strong>, born on <strong>22/07/1992</strong>, of <strong>Mexican</strong> nationality, residing at <strong>Av. Paseo de la Reforma 222, Cuauhtémoc, México</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan consular office, remains valid until <strong>03/11/2029</strong>. I am travelling to Arstotzka for <strong>Work</strong>, having accepted a temporary employment contract, with the intention of remaining in the country for a period of <strong>6 months</strong>. My visa reference number is <strong>ARR-3310-0722-Y</strong>.",
+            "value_es": "Yo, <strong>CARLOS ALBERTO RUIZ MORENO</strong>, nacido el <strong>22/07/1992</strong>, de nacionalidad <strong>Mexicana</strong>, con domicilio en <strong>Av. Paseo de la Reforma 222, Cuauhtémoc, México</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por la oficina consular de Arstotzka, permanece válido hasta el <strong>03/11/2029</strong>. Viajo a Arstotzka por motivo de <strong>Trabajo</strong>, habiendo aceptado un contrato laboral temporal, con la intención de permanecer en el país durante un período de <strong>6 meses</strong>. Mi número de referencia del visado es <strong>ARR-3310-0722-Y</strong>."
           }
         ],
         "correctDecision": "REJECT",
@@ -91,8 +91,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>PIERRE LOUIS DUBOIS</strong>, born on <strong>30/11/1983</strong>, of <strong>French</strong> nationality, residing at <strong>48 Rue du Faubourg Saint-Honoré, 75008 Paris, France</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan administration, remains valid until <strong>12/06/2030</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, with the intention of remaining in the country for a period of <strong>6 months</strong>. My visa reference number is <strong>ARR-1288-1130-W</strong>.",
-            "value_es": "Yo, <strong>PIERRE LOUIS DUBOIS</strong>, nacido el <strong>30/11/1983</strong>, de nacionalidad <strong>Francesa</strong>, con domicilio en <strong>48 Rue du Faubourg Saint-Honoré, 75008 París, Francia</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por la administración de Arstotzka, permanece válido hasta el <strong>12/06/2030</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, con la intención de permanecer en el país durante un período de <strong>6 meses</strong>. Mi número de referencia del visado es <strong>ARR-1288-1130-W</strong>."
+            "value": "I, <strong>PIERRE LOUIS DUBOIS</strong>, born on <strong>30/11/1983</strong>, of <strong>French</strong> nationality, residing at <strong>48 Rue du Faubourg, 75008 Paris, France</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan administration, remains valid until <strong>12/06/2030</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, with the intention of remaining in the country for a period of <strong>6 months</strong>. My visa reference number is <strong>ARR-1288-1130-W</strong>.",
+            "value_es": "Yo, <strong>PIERRE LOUIS DUBOIS</strong>, nacido el <strong>30/11/1983</strong>, de nacionalidad <strong>Francesa</strong>, con domicilio en <strong>48 Rue du Faubourg, 75008 París, Francia</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por la administración de Arstotzka, permanece válido hasta el <strong>12/06/2030</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, con la intención de permanecer en el país durante un período de <strong>6 meses</strong>. Mi número de referencia del visado es <strong>ARR-1288-1130-W</strong>."
           }
         ],
         "correctDecision": "APPROVE",
@@ -163,8 +163,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>JOÃO PEDRO SILVA SANTOS</strong>, born on <strong>14/03/1987</strong>, of <strong>Brazilian</strong> nationality, residing at <strong>Av. Paulista 1578, Bela Vista, 01310-200 São Paulo, Brasil</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan consular services, remains valid until <strong>19/01/2031</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, to visit the northern highlands, with the intention of remaining in the country for a period of <strong>3 days</strong>. My visa reference number is <strong>ARR-7621-0314-T</strong>.",
-            "value_es": "Yo, <strong>JOÃO PEDRO SILVA SANTOS</strong>, nacido el <strong>14/03/1987</strong>, de nacionalidad <strong>Brasileña</strong>, con domicilio en <strong>Av. Paulista 1578, Bela Vista, 01310-200 São Paulo, Brasil</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por los servicios consulares de Arstotzka, permanece válido hasta el <strong>19/01/2031</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, para visitar las tierras altas del norte, con la intención de permanecer en el país durante un período de <strong>3 días</strong>. Mi número de referencia del visado es <strong>ARR-7621-0314-T</strong>."
+            "value": "I, <strong>JOÃO PEDRO SILVA SANTOS</strong>, born on <strong>14/03/1987</strong>, of <strong>Brazilian</strong> nationality, residing at <strong>Av. Paulista 15, Bela Vista, 013 São Paulo, Brasil</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan consular services, remains valid until <strong>19/01/2031</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, to visit the northern highlands, with the intention of remaining in the country for a period of <strong>3 days</strong>. My visa reference number is <strong>ARR-7621-0314-T</strong>.",
+            "value_es": "Yo, <strong>JOÃO PEDRO SILVA SANTOS</strong>, nacido el <strong>14/03/1987</strong>, de nacionalidad <strong>Brasileña</strong>, con domicilio en <strong>Av. Paulista 15, Bela Vista, 013 São Paulo, Brasil</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por los servicios consulares de Arstotzka, permanece válido hasta el <strong>19/01/2031</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, para visitar las tierras altas del norte, con la intención de permanecer en el país durante un período de <strong>3 días</strong>. Mi número de referencia del visado es <strong>ARR-7621-0314-T</strong>."
           }
         ],
         "correctDecision": "REJECT",
@@ -188,8 +188,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>YOUSSEF AMINE BENALI</strong>, born on <strong>03/12/1993</strong>, of <strong>Moroccan</strong> nationality, residing at <strong>245 Boulevard Mohamed V, 20000 Casablanca, Morocco</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan authorities, remains valid until <strong>30/07/2027</strong>. I am travelling to Arstotzka for <strong>Work</strong>, having been recruited by an agricultural technology company, with the intention of remaining in the country for a period of <strong>1 month</strong>. My visa reference number is <strong>ARR-2189-1203-S</strong>.",
-            "value_es": "Yo, <strong>YOUSSEF AMINE BENALI</strong>, nacido el <strong>03/12/1993</strong>, de nacionalidad <strong>Marroquí</strong>, con domicilio en <strong>245 Boulevard Mohamed V, 20000 Casablanca, Marruecos</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por las autoridades de Arstotzka, permanece válido hasta el <strong>30/07/2027</strong>. Viajo a Arstotzka por motivo de <strong>Trabajo</strong>, habiendo sido contratado por una empresa de tecnología agrícola, con la intención de permanecer en el país durante un período de <strong>1 mes</strong>. Mi número de referencia del visado es <strong>ARR-2189-1203-S</strong>."
+            "value": "I, <strong>YOUSSEF AMINE BENALI</strong>, born on <strong>03/12/1993</strong>, of <strong>Moroccan</strong> nationality, residing at <strong>2 Mohamed V, 20000 Casablanca, Morocco</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan authorities, remains valid until <strong>30/07/2027</strong>. I am travelling to Arstotzka for <strong>Work</strong>, having been recruited by an agricultural technology company, with the intention of remaining in the country for a period of <strong>1 month</strong>. My visa reference number is <strong>ARR-2189-1203-S</strong>.",
+            "value_es": "Yo, <strong>YOUSSEF AMINE BENALI</strong>, nacido el <strong>03/12/1993</strong>, de nacionalidad <strong>Marroquí</strong>, con domicilio en <strong>2 Mohamed V, 20000 Casablanca, Marruecos</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por las autoridades de Arstotzka, permanece válido hasta el <strong>30/07/2027</strong>. Viajo a Arstotzka por motivo de <strong>Trabajo</strong>, habiendo sido contratado por una empresa de tecnología agrícola, con la intención de permanecer en el país durante un período de <strong>1 mes</strong>. Mi número de referencia del visado es <strong>ARR-2189-1203-S</strong>."
           }
         ],
         "correctDecision": "APPROVE",
@@ -210,8 +210,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>EMILY ROSE JOHNSON</strong>, born on <strong>27/02/1979</strong>, of <strong>Canadian</strong> nationality, residing at <strong>250 Front Street West, Toronto, ON M5V 3G6, Canada</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan civil registry, remains valid until <strong>15/09/2027</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, to explore the capital and its museums, with the intention of remaining in the country for a period of <strong>3 days</strong>. My visa reference number is <strong>ARR-6558-0227-R</strong>.",
-            "value_es": "Yo, <strong>EMILY ROSE JOHNSON</strong>, nacida el <strong>27/02/1979</strong>, de nacionalidad <strong>Canadiense</strong>, con domicilio en <strong>250 Front Street West, Toronto, ON M5V 3G6, Canadá</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por el registro civil de Arstotzka, permanece válido hasta el <strong>15/09/2027</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, para explorar la capital y sus museos, con la intención de permanecer en el país durante un período de <strong>3 días</strong>. Mi número de referencia del visado es <strong>ARR-6558-0227-R</strong>."
+            "value": "I, <strong>EMILY ROSE JOHNSON</strong>, born on <strong>27/02/1979</strong>, of <strong>Canadian</strong> nationality, residing at <strong>250 Front Street West, Toronto, Canada</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan civil registry, remains valid until <strong>15/09/2027</strong>. I am travelling to Arstotzka for <strong>Tourism</strong>, to explore the capital and its museums, with the intention of remaining in the country for a period of <strong>3 days</strong>. My visa reference number is <strong>ARR-6558-0227-R</strong>.",
+            "value_es": "Yo, <strong>EMILY ROSE JOHNSON</strong>, nacida el <strong>27/02/1979</strong>, de nacionalidad <strong>Canadiense</strong>, con domicilio en <strong>250 Front Street West, Toronto, Canadá</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por el registro civil de Arstotzka, permanece válido hasta el <strong>15/09/2027</strong>. Viajo a Arstotzka por motivo de <strong>Turismo</strong>, para explorar la capital y sus museos, con la intención de permanecer en el país durante un período de <strong>3 días</strong>. Mi número de referencia del visado es <strong>ARR-6558-0227-R</strong>."
           }
         ],
         "correctDecision": "REJECT",
@@ -235,8 +235,8 @@
             "label": "Declaration",
             "label_es": "Declaración",
             "fullWidth": true,
-            "value": "I, <strong>LAURA MARTA VÁZQUEZ HERRERA</strong>, born on <strong>16/06/1989</strong>, of <strong>Argentinian</strong> nationality, residing at <strong>Av. Corrientes 1660, C1042 Buenos Aires, Argentina</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan authorities, remains valid until <strong>08/12/2028</strong>. I am travelling to Arstotzka for a <strong>Family Visit</strong>, to see my brother and meet my newborn niece, with the intention of remaining in the country for a period of <strong>1 month</strong>. My visa reference number is <strong>ARR-3901-0616-Q</strong>.",
-            "value_es": "Yo, <strong>LAURA MARTA VÁZQUEZ HERRERA</strong>, nacida el <strong>16/06/1989</strong>, de nacionalidad <strong>Argentina</strong>, con domicilio en <strong>Av. Corrientes 1660, C1042 Buenos Aires, Argentina</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por las autoridades de Arstotzka, permanece válido hasta el <strong>08/12/2028</strong>. Viajo a Arstotzka por motivo de <strong>Visita Familiar</strong>, para ver a mi hermano y conocer a mi sobrina recién nacida, con la intención de permanecer en el país durante un período de <strong>1 mes</strong>. Mi número de referencia del visado es <strong>ARR-3901-0616-Q</strong>."
+            "value": "I, <strong>LAURA MARTA VÁZQUEZ HERRERA</strong>, born on <strong>16/06/1989</strong>, of <strong>Argentinian</strong> nationality, residing at <strong>Av. Corrientes 16, Buenos Aires, Argentina</strong>, appear before the immigration officer to declare under oath that the information I have provided is true and accurate. My identity document, issued by the Arstotzkan authorities, remains valid until <strong>08/12/2028</strong>. I am travelling to Arstotzka for a <strong>Family Visit</strong>, to see my brother and meet my newborn niece, with the intention of remaining in the country for a period of <strong>1 month</strong>. My visa reference number is <strong>ARR-3901-0616-Q</strong>.",
+            "value_es": "Yo, <strong>LAURA MARTA VÁZQUEZ HERRERA</strong>, nacida el <strong>16/06/1989</strong>, de nacionalidad <strong>Argentina</strong>, con domicilio enAv. Corrientes 16, Buenos Aires, Argentina <strong>Av. Corrientes 16, Buenos Aires, Argentina</strong>, comparezco ante el oficial de inmigración para declarar bajo juramento que la información que he proporcionado es veraz y exacta. Mi documento de identidad, expedido por las autoridades de Arstotzka, permanece válido hasta el <strong>08/12/2028</strong>. Viajo a Arstotzka por motivo de <strong>Visita Familiar</strong>, para ver a mi hermano y conocer a mi sobrina recién nacida, con la intención de permanecer en el país durante un período de <strong>1 mes</strong>. Mi número de referencia del visado es <strong>ARR-3901-0616-Q</strong>."
           }
         ],
         "correctDecision": "REJECT",
@@ -616,14 +616,7 @@
           "rule_1",
           "rule_2"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "05_2-1_full_professor.pdf",
-            "filePath": "/attachments/cases/05_2-1_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_E_NI_2.2",
@@ -638,14 +631,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "05_2-2_full_professor.pdf",
-            "filePath": "/attachments/cases/05_2-2_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_E_NI_2.3",
@@ -663,14 +649,7 @@
           "rule_2",
           "rule_3"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "05_2-3_full_professor.pdf",
-            "filePath": "/attachments/cases/05_2-3_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -729,14 +708,7 @@
           "rule_5",
           "rule_6"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "06_2-1_full_professor.pdf",
-            "filePath": "/attachments/cases/06_2-1_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_D_NI_2.2",
@@ -755,14 +727,7 @@
           "rule_3",
           "rule_4"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "06_2-2_full_professor.pdf",
-            "filePath": "/attachments/cases/06_2-2_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_D_NI_2.3",
@@ -777,14 +742,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "06_2-3_full_professor.pdf",
-            "filePath": "/attachments/cases/06_2-3_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -824,14 +782,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "07_2-1_full_professor.pdf",
-            "filePath": "/attachments/cases/07_2-1_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_E_I_2.2",
@@ -849,14 +800,7 @@
           "rule_1",
           "rule_3"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "07_2-2_full_professor.pdf",
-            "filePath": "/attachments/cases/07_2-2_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_E_I_2.3",
@@ -873,14 +817,7 @@
         "failedRules": [
           "rule_2"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "07_2-3_full_professor.pdf",
-            "filePath": "/attachments/cases/07_2-3_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -938,14 +875,7 @@
           "rule_3",
           "rule_6"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "08_2-1_full_professor.pdf",
-            "filePath": "/attachments/cases/08_2-1_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_D_I_2.2",
@@ -964,14 +894,7 @@
           "rule_2",
           "rule_4"
         ],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "08_2-2_full_professor.pdf",
-            "filePath": "/attachments/cases/08_2-2_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "2_D_I_2.3",
@@ -986,14 +909,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "Full Professor signature document",
-            "fileName": "08_2-3_full_professor.pdf",
-            "filePath": "/attachments/cases/08_2-3_full_professor.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -1036,20 +952,7 @@
           "rule_1",
           "rule_2"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "09_3-1_cva.pdf",
-            "filePath": "/attachments/cases/09_3-1_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "09_3-1_spinoff.pdf",
-            "filePath": "/attachments/cases/09_3-1_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_E_NI_3.2",
@@ -1064,20 +967,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "09_3-2_cva.pdf",
-            "filePath": "/attachments/cases/09_3-2_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "09_3-2_spinoff.pdf",
-            "filePath": "/attachments/cases/09_3-2_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_E_NI_3.3",
@@ -1094,20 +984,7 @@
         "failedRules": [
           "rule_3"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "09_3-3_cva.pdf",
-            "filePath": "/attachments/cases/09_3-3_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "09_3-3_spinoff.pdf",
-            "filePath": "/attachments/cases/09_3-3_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -1166,20 +1043,7 @@
           "rule_2",
           "rule_5"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "10_3-1_cva.pdf",
-            "filePath": "/attachments/cases/10_3-1_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "10_3-1_spinoff.pdf",
-            "filePath": "/attachments/cases/10_3-1_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_D_NI_3.2",
@@ -1198,20 +1062,7 @@
           "rule_4",
           "rule_6"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "10_3-2_cva.pdf",
-            "filePath": "/attachments/cases/10_3-2_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "10_3-2_spinoff.pdf",
-            "filePath": "/attachments/cases/10_3-2_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_D_NI_3.3",
@@ -1226,20 +1077,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "10_3-3_cva.pdf",
-            "filePath": "/attachments/cases/10_3-3_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "10_3-3_spinoff.pdf",
-            "filePath": "/attachments/cases/10_3-3_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -1282,20 +1120,7 @@
           "rule_2",
           "rule_3"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "11_3-1_cva.pdf",
-            "filePath": "/attachments/cases/11_3-1_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "11_3-1_spinoff.pdf",
-            "filePath": "/attachments/cases/11_3-1_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_E_I_3.2",
@@ -1310,20 +1135,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "11_3-2_cva.pdf",
-            "filePath": "/attachments/cases/11_3-2_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "11_3-2_spinoff.pdf",
-            "filePath": "/attachments/cases/11_3-2_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_E_I_3.3",
@@ -1341,20 +1153,7 @@
           "rule_1",
           "rule_2"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "11_3-3_cva.pdf",
-            "filePath": "/attachments/cases/11_3-3_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "11_3-3_spinoff.pdf",
-            "filePath": "/attachments/cases/11_3-3_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   },
@@ -1409,20 +1208,7 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "12_3-1_cva.pdf",
-            "filePath": "/attachments/cases/12_3-1_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "12_3-1_spinoff.pdf",
-            "filePath": "/attachments/cases/12_3-1_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_D_I_3.2",
@@ -1440,20 +1226,7 @@
           "rule_1",
           "rule_6"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "12_3-2_cva.pdf",
-            "filePath": "/attachments/cases/12_3-2_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "12_3-2_spinoff.pdf",
-            "filePath": "/attachments/cases/12_3-2_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       },
       {
         "caseNumber": "3_D_I_3.3",
@@ -1471,20 +1244,7 @@
           "rule_4",
           "rule_5"
         ],
-        "attachments": [
-          {
-            "label": "CVA of the applier",
-            "fileName": "12_3-3_cva.pdf",
-            "filePath": "/attachments/cases/12_3-3_cva.pdf",
-            "fileType": "application/pdf"
-          },
-          {
-            "label": "Spin-off contract signatures",
-            "fileName": "12_3-3_spinoff.pdf",
-            "filePath": "/attachments/cases/12_3-3_spinoff.pdf",
-            "fileType": "application/pdf"
-          }
-        ]
+        "attachments": []
       }
     ]
   }
