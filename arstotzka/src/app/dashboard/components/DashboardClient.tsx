@@ -474,7 +474,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         <img
                           src={currentCase.attachments[0].filePath}
                           alt={currentCase.attachments[0].label}
-                          className="w-full h-auto max-h-[calc(100vh-320px)] object-contain rounded shadow-md border border-slate-200"
+                          className="w-full h-auto max-h-[560px] object-contain rounded shadow-md border border-slate-200"
                         />
                       </div>
                     </div>
