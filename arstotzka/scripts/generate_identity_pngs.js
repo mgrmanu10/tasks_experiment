@@ -1,4 +1,4 @@
-const { createCanvas } = require('canvas')
+const { createCanvas, Image } = require('canvas')
 const fs = require('fs')
 const path = require('path')
 
@@ -25,6 +25,16 @@ const outputDirEn = path.join(outputDir, 'en');
   if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true })
 })
 
+// Load Arstotzka logo
+let logo = null
+try {
+  const logoPath = path.join(__dirname, '..', 'src', 'assets', 'logo.png')
+  const logoBuf = fs.readFileSync(logoPath)
+  logo = new Image()
+  logo.src = logoBuf
+  console.log('Logo loaded:', logo.width, 'x', logo.height)
+} catch (e) { console.warn('Could not load logo, continuing without it:', e.message) }
+
 identities.forEach(person => {
     const canvas = createCanvas(W, H)
     const ctx = canvas.getContext('2d')
@@ -46,22 +56,12 @@ identities.forEach(person => {
     roundRect(ctx, 18, 18, W - 36, H - 36, 16)
     ctx.stroke()
 
-    // Arstotzka emblem (stylized "A" in circle — top left)
-    const ex = 60, ey = 38, er = 28
-    const grad = ctx.createRadialGradient(ex, ey - 5, er * 0.1, ex, ey, er)
-    grad.addColorStop(0, '#b8860b')
-    grad.addColorStop(1, '#1e293b')
-    ctx.fillStyle = '#1e293b'
-    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = grad
-    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#F8F4EB'
-    ctx.font = 'bold 30px "Arial"'
-    ctx.textAlign = 'center'
-    ctx.fillText('A', ex, ey + 11)
-    ctx.strokeStyle = '#b8860b'
-    ctx.lineWidth = 2
-    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.stroke()
+    // Arstotzka logo (top left)
+    if (logo) {
+      const logoW = 65
+      const logoH = (logo.height / logo.width) * logoW
+      ctx.drawImage(logo, 45, 20, logoW, logoH)
+    }
 
     // Header
     ctx.fillStyle = '#1e293b'
@@ -117,7 +117,7 @@ identities.forEach(person => {
       ctx.textAlign = 'left'
       ctx.fillText(f.label, fx, fy)
       ctx.fillStyle = '#0f172a'
-      ctx.font = 'bold 20px "Arial"'
+      ctx.font = 'bold 26px "Arial"'
       ctx.fillText(f.value, fx, fy + 22)
       ctx.strokeStyle = 'rgba(184,134,11,0.2)'
       ctx.lineWidth = 1
