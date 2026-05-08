@@ -1,28 +1,33 @@
-const { createCanvas, registerFont } = require('canvas')
+const { createCanvas } = require('canvas')
 const fs = require('fs')
 const path = require('path')
 
-// 10 identity cards — each person's REAL data (what appears on the PNG).
-// The visibleData in the dossier JSON may differ in exactly 1 field for REJECT cases.
+// 10 identity cards — citizens from around the world applying for visa entry to Arstotzka.
+// Each person's REAL data = what appears on the PNG.
+// The visibleData in the dossier JSON differs in exactly 1 field for REJECT cases.
 const identities = [
   {
     id: 'bt_1',
-    nombre: 'MIGUEL GARCÍA',
-    apellidos: 'FERNÁNDEZ LÓPEZ',
-    direccion: 'Calle Mayor 12, 28013 Madrid, España',
-    nacionalidad: 'Española',
+    nombre: 'KENJI TANAKA',
+    apellidos: 'SATO',
+    direccion: '1-5-2 Shibuya, Shibuya-ku, Tokyo 150-0002, Japan',
+    nacionalidad: 'Japanese',
     fechaNacimiento: '14/03/1987',
     fechaValidez: '15/09/2028',
-    docNumber: 'ARR-8742-0915-X'
+    motivoEstancia: 'Tourism',
+    tiempoEstancia: '1 month',
+    docNumber: 'ARR-8742-0314-X'
   },
   {
     id: 'bt_2',
     nombre: 'CARLOS ALFREDO',
     apellidos: 'RUIZ MORENO',
-    direccion: 'Avenida de la Plata 45, 41020 Sevilla, España',
-    nacionalidad: 'Española',
+    direccion: 'Av. Paseo de la Reforma 222, Cuauhtémoc, 06600 CDMX, México',
+    nacionalidad: 'Mexican',
     fechaNacimiento: '22/07/1992',
     fechaValidez: '03/11/2029',
+    motivoEstancia: 'Work',
+    tiempoEstancia: '6 months',
     docNumber: 'ARR-3310-0722-Y'
   },
   {
@@ -30,119 +35,125 @@ const identities = [
     nombre: 'ELENA MARTA',
     apellidos: 'MARTÍNEZ PÉREZ',
     direccion: 'Calle Gran Vía 78, 28015 Madrid, España',
-    nacionalidad: 'Española',
+    nacionalidad: 'Spanish',
     fechaNacimiento: '05/01/1995',
     fechaValidez: '20/04/2027',
+    motivoEstancia: 'Family Visit',
+    tiempoEstancia: '3 days',
     docNumber: 'ARR-5690-0105-Z'
   },
   {
     id: 'bt_4',
-    nombre: 'JAVIER ANDRÉS',
-    apellidos: 'TORRES GIL',
-    direccion: 'Plaza de Cataluña 3, 08010 Barcelona, España',
-    nacionalidad: 'Española',
+    nombre: 'PIERRE LOUIS',
+    apellidos: 'DUBOIS',
+    direccion: '48 Rue du Faubourg Saint-Honoré, 75008 Paris, France',
+    nacionalidad: 'French',
     fechaNacimiento: '30/11/1983',
     fechaValidez: '12/06/2030',
+    motivoEstancia: 'Tourism',
+    tiempoEstancia: '6 months',
     docNumber: 'ARR-1288-1130-W'
   },
   {
     id: 'bt_5',
-    nombre: 'ISABEL MARÍA',
-    apellidos: 'SÁNCHEZ ORTEGA',
-    direccion: 'Calle Mayor 12, 28014 Madrid, España',
-    nacionalidad: 'Española',
+    nombre: 'KLAUS DIETER',
+    apellidos: 'WAGNER',
+    direccion: 'Unter den Linden 77, 10117 Berlin, Germany',
+    nacionalidad: 'German',
     fechaNacimiento: '18/09/1990',
     fechaValidez: '07/03/2026',
+    motivoEstancia: 'Work',
+    tiempoEstancia: '1 month',
     docNumber: 'ARR-9034-0918-V'
   },
   {
     id: 'bt_6',
-    nombre: 'ANTONIO JOSÉ',
-    apellidos: 'GÓMEZ NAVARRO',
-    direccion: 'Paseo de la Castellana 200, 28046 Madrid, España',
-    nacionalidad: 'Italiana',
+    nombre: 'MARCO ALESSIO',
+    apellidos: 'ROSSI BIANCHI',
+    direccion: 'Via del Corso 320, 00186 Roma, Italia',
+    nacionalidad: 'Italian',
     fechaNacimiento: '10/05/1985',
     fechaValidez: '25/08/2029',
+    motivoEstancia: 'Family Visit',
+    tiempoEstancia: '6 months',
     docNumber: 'ARR-4456-0510-U'
   },
   {
     id: 'bt_7',
-    nombre: 'LUCÍA BEATRIZ',
-    apellidos: 'DÍAZ RAMÍREZ',
-    direccion: 'Calle Serrano 55, 28006 Madrid, España',
-    nacionalidad: 'Española',
+    nombre: 'JOÃO PEDRO',
+    apellidos: 'SILVA SANTOS',
+    direccion: 'Av. Paulista 1578, Bela Vista, 01310-200 São Paulo, Brasil',
+    nacionalidad: 'Brazilian',
     fechaNacimiento: '14/03/1988',
     fechaValidez: '19/01/2031',
+    motivoEstancia: 'Tourism',
+    tiempoEstancia: '3 days',
     docNumber: 'ARR-7621-0314-T'
   },
   {
     id: 'bt_8',
-    nombre: 'PABLO CÉSAR',
-    apellidos: 'CASTRO VEGA',
-    direccion: 'Rambla de Cataluña 120, 08008 Barcelona, España',
-    nacionalidad: 'Española',
+    nombre: 'YOUSSEF AMINE',
+    apellidos: 'BENALI',
+    direccion: '245 Boulevard Mohamed V, 20000 Casablanca, Morocco',
+    nacionalidad: 'Moroccan',
     fechaNacimiento: '03/12/1993',
     fechaValidez: '30/07/2027',
+    motivoEstancia: 'Work',
+    tiempoEstancia: '1 month',
     docNumber: 'ARR-2189-1203-S'
   },
   {
     id: 'bt_9',
-    nombre: 'CARMEN ROSA',
-    apellidos: 'MORALES JIMÉNEZ',
-    direccion: 'Calle Alcalá 320, 28027 Madrid, España',
-    nacionalidad: 'Española',
+    nombre: 'EMILY ROSE',
+    apellidos: 'JOHNSON',
+    direccion: '250 Front Street West, Toronto, ON M5V 3G6, Canada',
+    nacionalidad: 'Canadian',
     fechaNacimiento: '27/02/1979',
     fechaValidez: '15/09/2027',
+    motivoEstancia: 'Work',
+    tiempoEstancia: '3 days',
     docNumber: 'ARR-6558-0227-R'
   },
   {
     id: 'bt_10',
     nombre: 'LAURA MARTA',
     apellidos: 'VÁZQUEZ HERRERA',
-    direccion: 'Avenida Diagonal 640, 08017 Barcelona, España',
-    nacionalidad: 'Española',
+    direccion: 'Av. Corrientes 1660, C1042 Buenos Aires, Argentina',
+    nacionalidad: 'Argentinian',
     fechaNacimiento: '16/06/1989',
     fechaValidez: '08/12/2028',
+    motivoEstancia: 'Family Visit',
+    tiempoEstancia: '6 months',
     docNumber: 'ARR-3901-0616-Q'
   }
 ]
 
 const W = 850
-const H = 540
+const H = 610
 
 const outputDir = path.join(__dirname, '..', 'public', 'attachments', 'cases')
-if (!fs.existsSync(outputDir)) {
-  fs.mkdirSync(outputDir, { recursive: true })
-}
-
-// Also copy to ES folder for Spanish localization
-const outputDirEs = path.join(__dirname, '..', 'public', 'attachments', 'cases', 'es')
-if (!fs.existsSync(outputDirEs)) {
-  fs.mkdirSync(outputDirEs, { recursive: true })
-}
-
-// Also copy to EN folder for English localization
-const outputDirEn = path.join(__dirname, '..', 'public', 'attachments', 'cases', 'en')
-if (!fs.existsSync(outputDirEn)) {
-  fs.mkdirSync(outputDirEn, { recursive: true })
-}
+const outputDirEs = path.join(outputDir, 'es')
+const outputDirEn = path.join(outputDir, 'en');
+[outputDir, outputDirEs, outputDirEn].forEach(d => {
+  if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true })
+})
 
 identities.forEach(person => {
   const canvas = createCanvas(W, H)
   const ctx = canvas.getContext('2d')
 
-  // Background — light cream/warm white card
+  // Background
   ctx.fillStyle = '#F8F4EB'
   roundRect(ctx, 0, 0, W, H, 20)
   ctx.fill()
 
-  // Outer border — warm gold
+  // Outer border
   ctx.strokeStyle = '#b8860b'
   ctx.lineWidth = 4
   roundRect(ctx, 6, 6, W - 12, H - 12, 16)
   ctx.stroke()
 
-  // Inner thin border
+  // Inner border
   ctx.strokeStyle = '#c9a84c'
   ctx.lineWidth = 1
   roundRect(ctx, 14, 14, W - 28, H - 28, 12)
@@ -156,9 +167,9 @@ identities.forEach(person => {
 
   ctx.fillStyle = '#0f172a'
   ctx.font = 'bold 22px "Arial"'
-  ctx.fillText('NATIONAL IDENTITY DOCUMENT', W / 2, 82)
+  ctx.fillText('VISA IDENTITY DOCUMENT', W / 2, 82)
 
-  // Gold separator under title
+  // Separator
   ctx.strokeStyle = '#b8860b'
   ctx.lineWidth = 1.5
   ctx.beginPath()
@@ -166,11 +177,11 @@ identities.forEach(person => {
   ctx.lineTo(W / 2 + 200, 95)
   ctx.stroke()
 
-  // Photo placeholder (left side) — bigger, lighter
+  // Photo
   const photoX = 60
   const photoY = 115
-  const photoW = 180
-  const photoH = 220
+  const photoW = 170
+  const photoH = 210
 
   ctx.fillStyle = '#e2e8f0'
   ctx.strokeStyle = '#94a3b8'
@@ -179,82 +190,72 @@ identities.forEach(person => {
   ctx.fill()
   ctx.stroke()
 
-  // Silhouette in photo area
   ctx.fillStyle = '#94a3b8'
-  ctx.beginPath()
-  ctx.arc(photoX + photoW / 2, photoY + 70, 45, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.ellipse(photoX + photoW / 2, photoY + 180, 70, 60, 0, Math.PI, 0)
-  ctx.fill()
+  ctx.beginPath(); ctx.arc(photoX + photoW / 2, photoY + 65, 42, 0, Math.PI * 2); ctx.fill()
+  ctx.beginPath(); ctx.ellipse(photoX + photoW / 2, photoY + 165, 65, 55, 0, Math.PI, 0); ctx.fill()
 
-  // Label text on photo
   ctx.fillStyle = '#64748b'
   ctx.font = '11px "Arial"'
   ctx.textAlign = 'center'
   ctx.fillText('PHOTO', photoX + photoW / 2, photoY + photoH - 16)
 
-  // Data fields (right side) — bigger fonts, more spacing
-  const fieldX = 280
-  let fieldY = 125
+  // Data fields — 8 fields, tighter spacing
+  const fieldX = 265
+  let fieldY = 118
   const labelColor = '#1e3a5f'
   const valueColor = '#0f172a'
+  const rowH = 47
 
   const fields = [
     { label: 'NAME / NOMBRE', value: person.nombre },
     { label: 'SURNAMES / APELLIDOS', value: person.apellidos },
-    { label: 'BIRTH DATE / FECHA DE NACIMIENTO', value: person.fechaNacimiento },
+    { label: 'BIRTH DATE / FECHA NAC.', value: person.fechaNacimiento },
     { label: 'NATIONALITY / NACIONALIDAD', value: person.nacionalidad },
     { label: 'ADDRESS / DOMICILIO', value: person.direccion },
-    { label: 'VALIDITY / VALIDEZ', value: person.fechaValidez }
+    { label: 'DOC. VALIDITY / VALIDEZ', value: person.fechaValidez },
+    { label: 'REASON FOR STAY / MOTIVO', value: person.motivoEstancia },
+    { label: 'LENGTH OF STAY / DURACIÓN', value: person.tiempoEstancia }
   ]
 
   fields.forEach(f => {
     ctx.fillStyle = labelColor
-    ctx.font = 'bold 12px "Arial"'
+    ctx.font = 'bold 11px "Arial"'
     ctx.textAlign = 'left'
     ctx.fillText(f.label, fieldX, fieldY)
 
     ctx.fillStyle = valueColor
-    ctx.font = 'bold 17px "Arial"'
-    ctx.fillText(f.value, fieldX, fieldY + 20)
+    ctx.font = 'bold 16px "Arial"'
+    ctx.fillText(f.value, fieldX, fieldY + 18)
 
-    // Subtle separator line
     ctx.strokeStyle = 'rgba(184, 134, 11, 0.2)'
-    ctx.lineWidth = 1
+    ctx.lineWidth = 0.8
     ctx.beginPath()
-    ctx.moveTo(fieldX, fieldY + 31)
-    ctx.lineTo(W - 55, fieldY + 31)
+    ctx.moveTo(fieldX, fieldY + 28)
+    ctx.lineTo(W - 50, fieldY + 28)
     ctx.stroke()
 
-    fieldY += 52
+    fieldY += rowH
   })
 
-  // Document number at bottom
+  // Document number
   ctx.fillStyle = '#b8860b'
   ctx.font = 'bold 14px "Arial"'
   ctx.textAlign = 'center'
   ctx.fillText(`N.º ${person.docNumber}`, W / 2, H - 70)
 
-  // Barcode placeholder
+  // Barcode
   ctx.strokeStyle = '#64748b'
   ctx.lineWidth = 1
-  const barcodeX = W / 2 - 150
-  const barcodeY = H - 55
-  const barcodeW = 300
-  ctx.beginPath()
-  ctx.moveTo(barcodeX, barcodeY)
-  ctx.lineTo(barcodeX + barcodeW, barcodeY)
-  ctx.stroke()
-  // Fake barcode lines
+  const bx = W / 2 - 150
+  const by = H - 55
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 300, by); ctx.stroke()
   for (let i = 0; i < 60; i++) {
-    const bx = barcodeX + i * 5
-    const bh = 8 + Math.floor(Math.random() * 22)
+    const x = bx + i * 5
     ctx.fillStyle = i % 3 === 0 ? '#F8F4EB' : '#475569'
-    ctx.fillRect(bx, barcodeY, 3, bh)
+    ctx.fillRect(x, by, 3, 8 + Math.floor(Math.random() * 22))
   }
 
-  // Ministry footer
+  // Footer
   ctx.fillStyle = '#64748b'
   ctx.font = '10px "Arial"'
   ctx.textAlign = 'center'
@@ -266,7 +267,6 @@ identities.forEach(person => {
   fs.writeFileSync(path.join(outputDir, fileName), buffer)
   fs.writeFileSync(path.join(outputDirEs, fileName), buffer)
   fs.writeFileSync(path.join(outputDirEn, fileName), buffer)
-
   console.log(`Generated: ${fileName}`)
 })
 
