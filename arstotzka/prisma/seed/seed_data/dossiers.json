@@ -1,6 +1,156 @@
 [
   {
     "orderIndex": 0,
+    "name": "W_T_1",
+    "description": "Training task: evaluate library card renewal requests.",
+    "description_es": "Tarea de entrenamiento: evaluar solicitudes de renovación de carnet de biblioteca.",
+    "rules": [
+      {
+        "id": "rule_1",
+        "text": "Applicant must be currently enrolled as a student or staff member.",
+        "text_es": "El solicitante debe estar matriculado actualmente como estudiante o personal."
+      },
+      {
+        "id": "rule_2",
+        "text": "Applicant must have no overdue books on record.",
+        "text_es": "El solicitante no debe tener libros pendientes de devolución."
+      },
+      {
+        "id": "rule_3",
+        "text": "Renewal fee of 5 EUR must be paid.",
+        "text_es": "Debe pagarse la tasa de renovación de 5 EUR."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "W1.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is a currently enrolled student at the university. Library records show no overdue books on file. The renewal fee of 5 EUR has been paid. The applicant requests renewal of their library card for the next academic year.",
+            "value_es": "La solicitante está matriculada actualmente en la universidad. Los registros de la biblioteca no muestran libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. La solicitante solicita la renovación de su carnet de biblioteca para el próximo curso académico.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "W1.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is a currently enrolled student. Library records show 2 overdue books that have not been returned. The renewal fee of 5 EUR has been paid. The outstanding books were borrowed during the previous semester and remain unreturned.",
+            "value_es": "El solicitante está matriculado actualmente como estudiante. Los registros de la biblioteca muestran 2 libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. Los libros pendientes fueron prestados durante el semestre anterior y no han sido devueltos.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2"
+        ]
+      },
+      {
+        "caseNumber": "W1.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is an external researcher visiting the campus and is not enrolled as a student or staff member. Library records show no overdue books. The renewal fee of 5 EUR has not been paid. The applicant is requesting a courtesy renewal as a non-affiliated visitor.",
+            "value_es": "El solicitante es un investigador externo en visita al campus y no está matriculado como estudiante ni personal. Los registros de la biblioteca no muestran libros pendientes. La tasa de renovación de 5 EUR no ha sido abonada. El solicitante pide una renovación de cortesía como visitante no vinculado a la institución.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_1",
+          "rule_3"
+        ]
+      }
+    ]
+  },
+  {
+    "orderIndex": 1,
+    "name": "W_T_2",
+    "description": "Training task: evaluate cafeteria discount applications.",
+    "description_es": "Tarea de entrenamiento: evaluar solicitudes de descuento en cafetería.",
+    "rules": [
+      {
+        "id": "rule_1",
+        "text": "Applicant must be a registered student of this academic year.",
+        "text_es": "El solicitante debe ser estudiante registrado del presente curso académico."
+      },
+      {
+        "id": "rule_2",
+        "text": "Annual household income must be below 30000 EUR.",
+        "text_es": "Los ingresos familiares anuales deben ser inferiores a 30000 EUR."
+      },
+      {
+        "id": "rule_3",
+        "text": "Application form must be signed and dated within the last 30 days.",
+        "text_es": "El formulario debe estar firmado y fechado en los últimos 30 días."
+      },
+      {
+        "id": "rule_4",
+        "text": "A copy of the most recent income statement must be attached.",
+        "text_es": "Debe adjuntarse copia de la declaración de la renta más reciente."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "W2.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 22,000 EUR. The application form was signed and dated 12 days ago. A copy of the most recent income statement is attached to the application. All requirements appear to be met.",
+            "value_es": "La solicitante está registrada como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 22.000 EUR. El formulario fue firmado y fechado hace 12 días. Se adjunta copia de la declaración de la renta más reciente. Todos los requisitos parecen cumplirse.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "W2.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 45,000 EUR, which exceeds the 30,000 EUR threshold. The application form was signed and dated 8 days ago. A copy of the most recent income statement is attached.",
+            "value_es": "El solicitante está registrado como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 45.000 EUR, lo que supera el umbral de 30.000 EUR. El formulario fue firmado y fechado hace 8 días. Se adjunta copia de la declaración de la renta más reciente.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2"
+        ]
+      },
+      {
+        "caseNumber": "W2.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "value": "The applicant is not registered as a student for the current academic year. Annual household income is 18,000 EUR. The application form was signed and dated 65 days ago, exceeding the 30-day limit. No income statement has been attached to the application.",
+            "value_es": "La solicitante no está registrada como estudiante en el curso académico actual. Los ingresos familiares anuales son de 18.000 EUR. El formulario fue firmado y fechado hace 65 días, superando el límite de 30 días. No se ha adjuntado ninguna declaración de la renta a la solicitud.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_1",
+          "rule_3",
+          "rule_4"
+        ]
+      }
+    ]
+  },
+  {
+    "orderIndex": 2,
     "name": "B_T_Identities",
     "description": "Baseline task: identity document verification.",
     "description_es": "Tarea baseline: verificación de documento de identidad.",
@@ -256,7 +406,7 @@
     ]
   },
   {
-    "orderIndex": 2,
+    "orderIndex": 3,
     "name": "1_E_NI_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
@@ -328,7 +478,7 @@
     ]
   },
   {
-    "orderIndex": 3,
+    "orderIndex": 4,
     "name": "1_D_NI_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
@@ -418,7 +568,7 @@
     ]
   },
   {
-    "orderIndex": 4,
+    "orderIndex": 5,
     "name": "1_E_I_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
@@ -489,7 +639,7 @@
     ]
   },
   {
-    "orderIndex": 5,
+    "orderIndex": 6,
     "name": "1_D_I_International Mobility (Ph.D.)",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
@@ -578,7 +728,7 @@
     ]
   },
   {
-    "orderIndex": 6,
+    "orderIndex": 7,
     "name": "2_E_NI_Assistant Professor Contract",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
@@ -654,7 +804,7 @@
     ]
   },
   {
-    "orderIndex": 7,
+    "orderIndex": 8,
     "name": "2_D_NI_Assistant Professor Contract",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
@@ -747,7 +897,7 @@
     ]
   },
   {
-    "orderIndex": 8,
+    "orderIndex": 9,
     "name": "2_E_I_Assistant Professor Contract",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
@@ -822,7 +972,7 @@
     ]
   },
   {
-    "orderIndex": 9,
+    "orderIndex": 10,
     "name": "2_D_I_Assistant Professor Contract",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes para plaza de profesor sustituto.",
@@ -914,7 +1064,7 @@
     ]
   },
   {
-    "orderIndex": 10,
+    "orderIndex": 11,
     "name": "3_E_NI_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
@@ -989,7 +1139,7 @@
     ]
   },
   {
-    "orderIndex": 11,
+    "orderIndex": 12,
     "name": "3_D_NI_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
@@ -1082,7 +1232,7 @@
     ]
   },
   {
-    "orderIndex": 12,
+    "orderIndex": 13,
     "name": "3_E_I_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
@@ -1158,7 +1308,7 @@
     ]
   },
   {
-    "orderIndex": 13,
+    "orderIndex": 14,
     "name": "3_D_I_Technology Transfer (Spin-off)",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Revisar propuestas de transferencia tecnológica y spin-off.",
