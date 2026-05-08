@@ -361,7 +361,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   return (
-    <div className="flex-1 max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
+    <div className="flex-1 w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-[280px_1fr_260px] gap-4 items-start h-[calc(100vh-80px)]">
       <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentTimer.isCompleted ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentTimer.isPaused ? 'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
         <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">{t.experimentTimerLabel}</div>
         <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(experimentTimer.elapsedMs)}</div>
@@ -467,15 +467,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               {currentCase.attachments.length > 0 && (
                 <div className="md:col-span-2">
                   {isBaselineTask ? (
-                    <div className="rounded border border-slate-300 bg-white p-3 shadow-sm">
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{t.dashboardAttachmentsLabel}</h4>
-                      <div className="flex justify-center">
+                    <div className="rounded border border-slate-300 bg-white p-2 shadow-sm">
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                      <div className="flex justify-center overflow-hidden rounded">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={currentCase.attachments[0].filePath}
                           alt={currentCase.attachments[0].label}
-                          className="max-w-full h-auto rounded shadow-md border border-slate-200"
-                          style={{ maxHeight: '380px' }}
+                          className="w-full h-auto max-h-[calc(100vh-320px)] object-contain rounded shadow-md border border-slate-200"
                         />
                       </div>
                     </div>
