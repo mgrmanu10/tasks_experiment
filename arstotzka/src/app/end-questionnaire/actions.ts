@@ -18,6 +18,23 @@ import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './ex
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 
+type CaseLapRecord = {
+  caseId: string
+  lapNumber: number
+  sessionTimeMs: number
+}
+
+function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
+  const caseLaps = allLaps.filter(l => l.caseId === caseId)
+  return {
+    lapsCount: caseLaps.length,
+    laps: caseLaps.map(l => ({
+      lapNumber: l.lapNumber,
+      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
+    }))
+  }
+}
+
 const ensureValue = <T extends readonly (string | number)[]>(
   options: T,
   value: string | null | undefined
@@ -164,7 +181,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
             breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
           })
-          const caseLaps = allLaps.filter(l => l.caseId === c.id)
+          const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
           return {
             caseNumber: c.caseNumber,
             decision: verdictColumns[0],
@@ -178,11 +195,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             totalRulesCount: decision?.totalRulesCount,
             caseAccuracy: decision?.caseAccuracy,
             casePerformance: decision?.casePerformance,
-            lapsCount: caseLaps.length,
-            laps: caseLaps.map(l => ({
-              lapNumber: l.lapNumber,
-              sessionTimeSecs: Math.round(l.sessionTimeMs / 1000)
-            }))
+            lapsCount,
+            laps
           }
         }),
         nasaTlx: {
@@ -378,7 +392,7 @@ export async function getFullExperimentDownload() {
           verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
-        const caseLaps = allLaps.filter(l => l.caseId === c.id)
+        const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
         return {
           caseNumber: c.caseNumber,
           decision: verdictColumns[0],
@@ -392,11 +406,8 @@ export async function getFullExperimentDownload() {
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
           casePerformance: decision?.casePerformance,
-          lapsCount: caseLaps.length,
-          laps: caseLaps.map(l => ({
-            lapNumber: l.lapNumber,
-            sessionTimeSecs: Math.round(l.sessionTimeMs / 1000)
-          }))
+          lapsCount,
+          laps
         }
       }),
       nasaTlx: {

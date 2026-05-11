@@ -185,13 +185,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (currentSession && isTimerRunning) {
       setIsTimerRunning(false)
       const currentCase = selectedDossier?.cases[currentCaseIndex]
+      const caseTimeMs = caseTimer.getElapsedMs()
+      caseTimer.pause()
       await saveInterruption(
         currentSession.id,
         remainingTime,
         elapsedTime,
         currentCaseIndex,
         currentCase?.id,
-        caseTimer.getElapsedMs()
+        caseTimeMs
       )
       setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
     }

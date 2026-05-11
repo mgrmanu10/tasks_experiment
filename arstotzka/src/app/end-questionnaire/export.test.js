@@ -53,7 +53,9 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
         timeSpentSecs: 10,
         likertScaleCase10: 7,
         correctDecision: 'APPROVE',
-        failedRule: ''
+        failedRule: '',
+        lapsCount: 0,
+        laps: []
       }],
       nasaTlx: {
         mentalDemand: 10,

@@ -328,6 +328,7 @@ export async function resetUserProgress() {
   await prisma.taskSession.deleteMany({ where: { userId: authUserId } })
   await prisma.dossierCaseResponse.deleteMany({ where: { userId: authUserId } })
   await prisma.nasaTlxSubmission.deleteMany({ where: { userId: authUserId } })
+  await prisma.caseTimeLap.deleteMany({ where: { userId: authUserId } })
   
   revalidatePath('/dashboard')
 }
@@ -539,7 +540,7 @@ export async function submitNasaTlx(data: {
               caseLaps.length,
               ...Array.from({ length: maxLaps }, (_, i) => {
                 const lap = caseLaps[i]
-                return lap ? Math.round(lap.sessionTimeMs / 1000) : ''
+                return lap ? Math.floor(lap.sessionTimeMs / 1000) : ''
               })
             ]
           }),

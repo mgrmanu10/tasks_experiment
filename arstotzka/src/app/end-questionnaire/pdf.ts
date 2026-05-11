@@ -232,8 +232,9 @@ export async function buildFullExperimentPdf(input: {
       doc.font('Helvetica')
       doc.text(`  ${PL.decision}: ${caseItem.decision} | ${PL.verdict}: ${caseItem.verdictMode}`)
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
-      if (caseItem.lapsCount > 0) {
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s  (${caseItem.lapsCount} ${PL.interruptions})`)
+      if (caseItem.lapsCount > 1) {
+        const interruptionCount = caseItem.lapsCount - 1
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s  (${interruptionCount} ${PL.interruptions})`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
           doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
