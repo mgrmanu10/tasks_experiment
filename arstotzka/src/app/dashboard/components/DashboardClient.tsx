@@ -56,11 +56,12 @@ type DashboardClientProps = {
   initialDossiers: Dossier[]
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
+  initialCurrentCaseLapsTotalMs?: number
   language: Language
   authUserId: string
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, language, authUserId }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, initialCurrentCaseLapsTotalMs, language, authUserId }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -88,6 +89,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
   const caseTimer = useCaseTimer()
+  const caseLapsBaseMsRef = useRef(0)
 
   const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
 
@@ -115,7 +117,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setCurrentCaseIndex(initialSession.currentCaseIndex)
     setRemainingTime(initialSession.remainingTime)
     setElapsedTime(initialSession.elapsedTime || 0)
-    caseTimer.reset()
+    caseLapsBaseMsRef.current = initialCurrentCaseLapsTotalMs || 0
+    if (caseLapsBaseMsRef.current > 0) {
+      caseTimer.initFromBase(caseLapsBaseMsRef.current)
+    } else {
+      caseTimer.reset()
+    }
     caseTimer.start()
     setIsTimerRunning(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,11 +155,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (currentSession && isTimerRunning) {
+        const currentCase = selectedDossier?.cases[currentCaseIndex]
         navigator.sendBeacon('/api/interruption', JSON.stringify({
           sessionId: currentSession.id,
           remainingTime,
           elapsedTime,
-          currentCaseIndex
+          currentCaseIndex,
+          caseId: currentCase?.id,
+          caseTimeMs: caseTimer.getElapsedMs()
         }))
       }
     }
@@ -174,7 +184,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     if (currentSession && isTimerRunning) {
       setIsTimerRunning(false)
-      await saveInterruption(currentSession.id, remainingTime, elapsedTime, currentCaseIndex)
+      const currentCase = selectedDossier?.cases[currentCaseIndex]
+      await saveInterruption(
+        currentSession.id,
+        remainingTime,
+        elapsedTime,
+        currentCaseIndex,
+        currentCase?.id,
+        caseTimer.getElapsedMs()
+      )
       setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
     }
 
@@ -198,6 +216,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(newSession.remainingTime)
     setElapsedTime(newSession.elapsedTime || 0)
     setRuleMarks({})
+    caseLapsBaseMsRef.current = 0
     caseTimer.reset()
     caseTimer.start()
     setIsTimerRunning(true)
@@ -264,6 +283,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       caseId: currentCase.id,
       ruleMarks: completeRuleMarks,
       timeSpent: caseTimer.elapsedSeconds,
+      currentSessionTimeMs: caseTimer.getElapsedMs() - caseTimer.getBaseMs(),
       likertScaleCase10: likertValue,
       remainingTime,
       elapsedTime,
@@ -278,6 +298,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
       setRuleMarks({})
+      caseLapsBaseMsRef.current = 0
       caseTimer.reset()
       caseTimer.start()
       setIsTimerRunning(true)
