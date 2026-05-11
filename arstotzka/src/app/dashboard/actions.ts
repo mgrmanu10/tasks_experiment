@@ -490,24 +490,38 @@ export async function submitNasaTlx(data: {
           orderBy: { lapNumber: 'asc' }
         })
 
+        const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
+          where: { response: { userId: authUserId, caseId: { in: caseIds } } }
+        })
+
         const caseLapsMap = new Map<string, typeof allLaps>()
         for (const c of dossier.cases) {
           caseLapsMap.set(c.id, allLaps.filter(l => l.caseId === c.id))
         }
         const maxLaps = Math.max(...dossier.cases.map(c => (caseLapsMap.get(c.id) || []).length), 0)
+        const maxRules = Math.max(...dossier.cases.map(c => {
+          const dec = decisions.find(d => d.caseId === c.id)
+          return allRuleResponses.filter(r => r.responseId === dec?.id).length
+        }), 0)
 
         const headers = [
           'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
           'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
           'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
           'Heart_Disease', 'Heart_Medicine',
-          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs',
+          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
             `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
             `${c.caseNumber}_Laps_Count`,
-            ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`)
+            ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
+            `${c.caseNumber}_DecisionCorrect`, `${c.caseNumber}_RulesCorrect`, `${c.caseNumber}_IsCorrect`, `${c.caseNumber}_Interrupted`,
+            `${c.caseNumber}_RemainingTime_Secs`, `${c.caseNumber}_CreatedAt`,
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_UserMark`),
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_CorrectMark`),
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_IsCorrect`),
+            `${c.caseNumber}_VisibleData`, `${c.caseNumber}_Attachments`
           ]),
           'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
           'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
@@ -520,7 +534,7 @@ export async function submitNasaTlx(data: {
           `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
           `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
           `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-          `"${dossier.name}"`, session.status, session.elapsedTime,
+          `"${dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '',
           ...dossier.cases.flatMap(c => {
             const dec = decisions.find(d => d.caseId === c.id)
             const verdictColumns = formatVerdictExportColumns({
@@ -531,6 +545,10 @@ export async function submitNasaTlx(data: {
             const fmt = (v: number | undefined | null, digits = 4): number | string =>
               v === undefined || v === null || Number.isNaN(v) ? '' : Number(v.toFixed(digits))
             const caseLaps = caseLapsMap.get(c.id) || []
+            const caseRuleResponses = allRuleResponses.filter(r => r.responseId === dec?.id)
+            const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+            const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
+              ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
             return [
               verdictColumns[0], verdictColumns[1], verdictColumns[2],
               dec?.timeSpent || 0,
@@ -545,7 +563,18 @@ export async function submitNasaTlx(data: {
               ...Array.from({ length: maxLaps }, (_, i) => {
                 const lap = caseLaps[i]
                 return lap ? Math.floor(lap.sessionTimeMs / 1000) : ''
-              })
+              }),
+              dec?.decisionCorrect ? 'TRUE' : 'FALSE',
+              dec?.rulesCorrect ? 'TRUE' : 'FALSE',
+              dec?.isCorrect ? 'TRUE' : 'FALSE',
+              dec?.interruptionFlag ? 'TRUE' : 'FALSE',
+              session.remainingTime,
+              dec?.createdAt?.toISOString?.() ?? '',
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.userMark ?? ''),
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.correctMark ?? ''),
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.isCorrect === undefined ? '' : (caseRuleResponses[i].isCorrect ? 'TRUE' : 'FALSE')),
+              csvCell(parsedVisibleData),
+              csvCell(attachmentList)
             ]
           }),
           submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
