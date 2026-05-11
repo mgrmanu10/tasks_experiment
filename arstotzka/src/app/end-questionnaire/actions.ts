@@ -156,6 +156,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       where: { userId: authUserId },
       orderBy: { lapNumber: 'asc' }
     })
+    const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
+      where: { response: { userId: authUserId } }
+    })
 
     const userScore = await computeUserScore(authUserId)
     const perDossierScore = new Map(
@@ -172,6 +175,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         dossierName: dossier.name,
         sessionStatus: session?.status || 'NOT_STARTED',
         elapsedTimeSecs: session?.elapsedTime || 0,
+        startedAt: session?.startedAt?.toISOString() ?? '',
+        remainingTime: session?.remainingTime ?? 0,
         dossierAccuracy: dScore?.dossierAccuracy,
         dossierPerformance: dScore?.dossierPerformance,
         cases: dossier.cases.map(c => {
@@ -182,6 +187,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
           })
           const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+          const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+          const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+          const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
+            ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
           return {
             caseNumber: c.caseNumber,
             decision: verdictColumns[0],
@@ -196,7 +205,21 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             caseAccuracy: decision?.caseAccuracy,
             casePerformance: decision?.casePerformance,
             lapsCount,
-            laps
+            laps,
+            decisionCorrect: decision?.decisionCorrect ?? false,
+            rulesCorrect: decision?.rulesCorrect ?? false,
+            isCorrect: decision?.isCorrect ?? false,
+            interruptionFlag: decision?.interruptionFlag ?? false,
+            remainingTime: session?.remainingTime ?? 0,
+            createdAt: decision?.createdAt?.toISOString() ?? '',
+            ruleResults: caseRuleResponses.map(rr => ({
+              ruleId: rr.ruleId,
+              userMark: rr.userMark,
+              correctMark: rr.correctMark,
+              isCorrect: rr.isCorrect
+            })),
+            visibleData: parsedVisibleData,
+            attachments: attachmentList
           }
         }),
         nasaTlx: {
@@ -222,6 +245,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       globalAccuracy: userScore?.globalAccuracy,
       globalPerformance: userScore?.globalPerformance,
       totalTimeSecs: userScore?.totalTimeSeconds,
+      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
       baselineQuestionnaire: {
         age: user.baselineQuestionnaire.age,
         gender: user.baselineQuestionnaire.gender,
@@ -304,7 +328,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         language,
         globalAccuracy: userScore?.globalAccuracy,
         globalPerformance: userScore?.globalPerformance,
-        totalTimeSecs: userScore?.totalTimeSeconds
+        totalTimeSecs: userScore?.totalTimeSeconds,
+        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
       })
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
       await fs.writeFile(pdfFilePath, pdfBuffer)
@@ -367,6 +392,9 @@ export async function getFullExperimentDownload() {
     where: { userId: authUserId },
     orderBy: { lapNumber: 'asc' }
   })
+  const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
+    where: { response: { userId: authUserId } }
+  })
 
   const userScore = await computeUserScore(authUserId)
   const perDossierScore = new Map(
@@ -383,6 +411,8 @@ export async function getFullExperimentDownload() {
       dossierName: dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
+      startedAt: session?.startedAt?.toISOString() ?? '',
+      remainingTime: session?.remainingTime ?? 0,
       dossierAccuracy: dScore?.dossierAccuracy,
       dossierPerformance: dScore?.dossierPerformance,
       cases: dossier.cases.map(c => {
@@ -393,6 +423,10 @@ export async function getFullExperimentDownload() {
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
         const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+        const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+        const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+        const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
+          ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
         return {
           caseNumber: c.caseNumber,
           decision: verdictColumns[0],
@@ -407,7 +441,21 @@ export async function getFullExperimentDownload() {
           caseAccuracy: decision?.caseAccuracy,
           casePerformance: decision?.casePerformance,
           lapsCount,
-          laps
+          laps,
+          decisionCorrect: decision?.decisionCorrect ?? false,
+          rulesCorrect: decision?.rulesCorrect ?? false,
+          isCorrect: decision?.isCorrect ?? false,
+          interruptionFlag: decision?.interruptionFlag ?? false,
+          remainingTime: session?.remainingTime ?? 0,
+          createdAt: decision?.createdAt?.toISOString() ?? '',
+          ruleResults: caseRuleResponses.map(rr => ({
+            ruleId: rr.ruleId,
+            userMark: rr.userMark,
+            correctMark: rr.correctMark,
+            isCorrect: rr.isCorrect
+          })),
+          visibleData: parsedVisibleData,
+          attachments: attachmentList
         }
       }),
       nasaTlx: {
@@ -433,6 +481,7 @@ export async function getFullExperimentDownload() {
     globalAccuracy: userScore?.globalAccuracy,
     globalPerformance: userScore?.globalPerformance,
     totalTimeSecs: userScore?.totalTimeSeconds,
+    experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
     baselineQuestionnaire: {
       age: user.baselineQuestionnaire.age,
       gender: user.baselineQuestionnaire.gender,

@@ -75,6 +75,8 @@ type DossierSnapshot = {
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
+  startedAt: string
+  remainingTime: number
   dossierAccuracy?: number
   dossierPerformance?: number
   cases: {
@@ -92,6 +94,15 @@ type DossierSnapshot = {
     casePerformance?: number
     lapsCount: number
     laps: { lapNumber: number; sessionTimeSecs: number }[]
+    decisionCorrect: boolean
+    rulesCorrect: boolean
+    isCorrect: boolean
+    interruptionFlag: boolean
+    remainingTime: number
+    createdAt: string
+    ruleResults: { ruleId: string; userMark: string; correctMark: string; isCorrect: boolean }[]
+    visibleData: string
+    attachments: string
   }[]
   nasaTlx: {
     mentalDemand: number
@@ -147,6 +158,7 @@ export async function buildFullExperimentPdf(input: {
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
+  experimentFinishedAt?: string
 }): Promise<Buffer> {
   const PL = PDF_LABELS[input.language]
 
@@ -219,6 +231,8 @@ export async function buildFullExperimentPdf(input: {
     drawKeyValueTable([
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: 'Total elapsed (secs)', value: String(dossier.elapsedTimeSecs) },
+      { label: 'Remaining (secs)', value: String(dossier.remainingTime) },
+      { label: 'Started at', value: dossier.startedAt || '-' },
       { label: 'Accuracy', value: formatPct(dossier.dossierAccuracy) },
       { label: 'Performance', value: formatNum(dossier.dossierPerformance) }
     ])
@@ -234,20 +248,36 @@ export async function buildFullExperimentPdf(input: {
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
       if (caseItem.lapsCount > 1) {
         const interruptionCount = caseItem.lapsCount - 1
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s  (${interruptionCount} ${PL.interruptions})`)
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}  (${interruptionCount} ${PL.interruptions})`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
           doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
         })
         doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
       } else {
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s`)
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
       }
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
       const rulesCountStr = (caseItem.correctRulesCount !== undefined && caseItem.totalRulesCount !== undefined)
         ? `${caseItem.correctRulesCount}/${caseItem.totalRulesCount}`
         : '-'
       doc.text(`  Correct rules: ${rulesCountStr} | Accuracy: ${formatPct(caseItem.caseAccuracy)} | Performance: ${formatNum(caseItem.casePerformance)}`)
+      doc.text(`  Decision correct: ${caseItem.decisionCorrect ? 'Yes' : 'No'} | Rules correct: ${caseItem.rulesCorrect ? 'Yes' : 'No'} | Overall: ${caseItem.isCorrect ? 'Yes' : 'No'}`)
+      if (caseItem.interruptionFlag) doc.text(`  Interrupted: Yes`)
+      if (caseItem.ruleResults.length > 0) {
+        doc.text('  Rule details:')
+        doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+        caseItem.ruleResults.forEach(rr => {
+          doc.text(`    ${rr.ruleId}: mark=${rr.userMark} correct=${rr.correctMark} isCorrect=${rr.isCorrect ? 'Yes' : 'No'}`)
+        })
+        doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
+      }
+      if (caseItem.attachments) {
+        doc.text(`  Attachments: ${caseItem.attachments}`)
+      }
+      if (caseItem.visibleData && caseItem.visibleData !== '{}') {
+        doc.text(`  Case data: ${caseItem.visibleData.substring(0, 200)}${caseItem.visibleData.length > 200 ? '...' : ''}`)
+      }
       doc.moveDown(0.2)
     })
 
@@ -315,7 +345,8 @@ export async function buildFullExperimentPdf(input: {
   drawKeyValueTable([
     { label: 'Global accuracy', value: formatPct(input.globalAccuracy) },
     { label: 'Global performance', value: formatNum(input.globalPerformance) },
-    { label: 'Total time (secs)', value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' }
+    { label: 'Total time (secs)', value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' },
+    { label: 'Experiment finished at', value: input.experimentFinishedAt || '-' }
   ])
 
   doc.end()

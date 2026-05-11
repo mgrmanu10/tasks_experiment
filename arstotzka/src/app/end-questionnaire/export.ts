@@ -32,13 +32,25 @@ type DossierCase = {
   casePerformance?: number
   lapsCount: number
   laps: { lapNumber: number; sessionTimeSecs: number }[]
+  decisionCorrect: boolean
+  rulesCorrect: boolean
+  isCorrect: boolean
+  interruptionFlag: boolean
+  remainingTime: number
+  createdAt: string
+  ruleResults: { ruleId: string; userMark: string; correctMark: string; isCorrect: boolean }[]
+  visibleData: string
+  attachments: string
 }
+
+type RuleResult = { ruleId: string; userMark: string; correctMark: string; isCorrect: boolean }
 
 type DossierExport = {
   orderIndex: number
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
+  startedAt: string
   dossierAccuracy?: number
   dossierPerformance?: number
   cases: DossierCase[]
@@ -118,6 +130,7 @@ export function buildFullExperimentCsvData(input: {
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
+  experimentFinishedAt?: string
 }) {
   const headers = [
     'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
@@ -151,13 +164,19 @@ export function buildFullExperimentCsvData(input: {
     0
   )
 
+  const globalMaxRules = Math.max(
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
+    0
+  )
+
   input.dossiers.forEach((dossier) => {
     headers.push(
       `Dossier_${dossier.orderIndex}_Name`,
       `Dossier_${dossier.orderIndex}_Session_Status`,
-      `Dossier_${dossier.orderIndex}_Total_Elapsed_Time_Secs`
+      `Dossier_${dossier.orderIndex}_Total_Elapsed_Time_Secs`,
+      `Dossier_${dossier.orderIndex}_Session_Started_At`
     )
-    row.push(dossier.dossierName, dossier.sessionStatus, dossier.elapsedTimeSecs)
+    row.push(dossier.dossierName, dossier.sessionStatus, dossier.elapsedTimeSecs, dossier.startedAt)
 
     dossier.cases.forEach((caseItem) => {
       const caseToken = normalizeHeaderToken(caseItem.caseNumber)
@@ -176,7 +195,24 @@ export function buildFullExperimentCsvData(input: {
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Laps_Count`,
         ...Array.from({ length: globalMaxLaps }, (_, i) =>
           `Dossier_${dossier.orderIndex}_Case_${caseToken}_Lap_${i + 1}_Secs`
-        )
+        ),
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_DecisionCorrect`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_RulesCorrect`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_IsCorrect`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Interrupted`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_RemainingTime_Secs`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_CreatedAt`,
+        ...Array.from({ length: globalMaxRules }, (_, i) =>
+          `Dossier_${dossier.orderIndex}_Case_${caseToken}_Rule_${i + 1}_UserMark`
+        ),
+        ...Array.from({ length: globalMaxRules }, (_, i) =>
+          `Dossier_${dossier.orderIndex}_Case_${caseToken}_Rule_${i + 1}_CorrectMark`
+        ),
+        ...Array.from({ length: globalMaxRules }, (_, i) =>
+          `Dossier_${dossier.orderIndex}_Case_${caseToken}_Rule_${i + 1}_IsCorrect`
+        ),
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_VisibleData`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Attachments`
       )
       row.push(
         caseItem.decision,
@@ -194,7 +230,18 @@ export function buildFullExperimentCsvData(input: {
         ...Array.from({ length: globalMaxLaps }, (_, i) => {
           const lap = caseItem.laps[i]
           return lap ? lap.sessionTimeSecs : ''
-        })
+        }),
+        caseItem.decisionCorrect ? 'TRUE' : 'FALSE',
+        caseItem.rulesCorrect ? 'TRUE' : 'FALSE',
+        caseItem.isCorrect ? 'TRUE' : 'FALSE',
+        caseItem.interruptionFlag ? 'TRUE' : 'FALSE',
+        caseItem.remainingTime,
+        caseItem.createdAt,
+        ...Array.from({ length: globalMaxRules }, (_, i) => caseItem.ruleResults[i]?.userMark ?? ''),
+        ...Array.from({ length: globalMaxRules }, (_, i) => caseItem.ruleResults[i]?.correctMark ?? ''),
+        ...Array.from({ length: globalMaxRules }, (_, i) => caseItem.ruleResults[i]?.isCorrect === undefined ? '' : (caseItem.ruleResults[i].isCorrect ? 'TRUE' : 'FALSE')),
+        csvCell(caseItem.visibleData),
+        csvCell(caseItem.attachments)
       )
     })
 
@@ -273,11 +320,12 @@ export function buildFullExperimentCsvData(input: {
     input.endQuestionnaire.email ?? ''
   )
 
-  headers.push('Global_Accuracy', 'Global_Performance', 'Total_Time_Secs')
+  headers.push('Global_Accuracy', 'Global_Performance', 'Total_Time_Secs', 'Experiment_Finished_At')
   row.push(
     formatDecimal(input.globalAccuracy),
     formatDecimal(input.globalPerformance),
-    input.totalTimeSecs ?? ''
+    input.totalTimeSecs ?? '',
+    input.experimentFinishedAt ?? ''
   )
 
   return {

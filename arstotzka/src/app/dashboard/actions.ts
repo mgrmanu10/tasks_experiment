@@ -213,10 +213,14 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   }
 
   await prisma.$transaction(async (tx) => {
+    const existingLapCount = await tx.caseTimeLap.count({
+      where: { userId, caseId: data.caseId }
+    })
+
     const upsert = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId, caseId: data.caseId } },
-      create: { userId, caseId: data.caseId, ...responsePayload },
-      update: responsePayload
+      create: { userId, caseId: data.caseId, ...responsePayload, interruptionFlag: existingLapCount > 0 },
+      update: { ...responsePayload, interruptionFlag: existingLapCount > 0 }
     })
 
     // Replace per-rule responses
