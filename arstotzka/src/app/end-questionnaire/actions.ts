@@ -135,6 +135,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
       where: { userId: authUserId, taskType: 'DOSSIER' }
     })
+    const allLaps = await prisma.caseTimeLap.findMany({
+      where: { userId: authUserId },
+      orderBy: { lapNumber: 'asc' }
+    })
 
     const userScore = await computeUserScore(authUserId)
     const perDossierScore = new Map(
@@ -160,6 +164,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
             breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
           })
+          const caseLaps = allLaps.filter(l => l.caseId === c.id)
           return {
             caseNumber: c.caseNumber,
             decision: verdictColumns[0],
@@ -172,7 +177,12 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             correctRulesCount: decision?.correctRulesCount,
             totalRulesCount: decision?.totalRulesCount,
             caseAccuracy: decision?.caseAccuracy,
-            casePerformance: decision?.casePerformance
+            casePerformance: decision?.casePerformance,
+            lapsCount: caseLaps.length,
+            laps: caseLaps.map(l => ({
+              lapNumber: l.lapNumber,
+              sessionTimeSecs: Math.round(l.sessionTimeMs / 1000)
+            }))
           }
         }),
         nasaTlx: {
@@ -339,6 +349,10 @@ export async function getFullExperimentDownload() {
   const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
     where: { userId: authUserId, taskType: 'DOSSIER' }
   })
+  const allLaps = await prisma.caseTimeLap.findMany({
+    where: { userId: authUserId },
+    orderBy: { lapNumber: 'asc' }
+  })
 
   const userScore = await computeUserScore(authUserId)
   const perDossierScore = new Map(
@@ -364,6 +378,7 @@ export async function getFullExperimentDownload() {
           verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
+        const caseLaps = allLaps.filter(l => l.caseId === c.id)
         return {
           caseNumber: c.caseNumber,
           decision: verdictColumns[0],
@@ -376,7 +391,12 @@ export async function getFullExperimentDownload() {
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
-          casePerformance: decision?.casePerformance
+          casePerformance: decision?.casePerformance,
+          lapsCount: caseLaps.length,
+          laps: caseLaps.map(l => ({
+            lapNumber: l.lapNumber,
+            sessionTimeSecs: Math.round(l.sessionTimeMs / 1000)
+          }))
         }
       }),
       nasaTlx: {

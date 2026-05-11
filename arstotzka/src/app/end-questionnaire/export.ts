@@ -30,6 +30,8 @@ type DossierCase = {
   totalRulesCount?: number
   caseAccuracy?: number
   casePerformance?: number
+  lapsCount: number
+  laps: { lapNumber: number; sessionTimeSecs: number }[]
 }
 
 type DossierExport = {
@@ -144,6 +146,11 @@ export function buildFullExperimentCsvData(input: {
     input.baselineQuestionnaire.heartMedicine
   ]
 
+  const globalMaxLaps = Math.max(
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.laps.length)),
+    0
+  )
+
   input.dossiers.forEach((dossier) => {
     headers.push(
       `Dossier_${dossier.orderIndex}_Name`,
@@ -165,7 +172,11 @@ export function buildFullExperimentCsvData(input: {
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Rules_Count`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Total_Rules_Count`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Case_Accuracy`,
-        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Case_Performance`
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Case_Performance`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Laps_Count`,
+        ...Array.from({ length: globalMaxLaps }, (_, i) =>
+          `Dossier_${dossier.orderIndex}_Case_${caseToken}_Lap_${i + 1}_Secs`
+        )
       )
       row.push(
         caseItem.decision,
@@ -178,7 +189,12 @@ export function buildFullExperimentCsvData(input: {
         caseItem.correctRulesCount ?? '',
         caseItem.totalRulesCount ?? '',
         formatDecimal(caseItem.caseAccuracy),
-        formatDecimal(caseItem.casePerformance)
+        formatDecimal(caseItem.casePerformance),
+        caseItem.lapsCount,
+        ...Array.from({ length: globalMaxLaps }, (_, i) => {
+          const lap = caseItem.laps[i]
+          return lap ? lap.sessionTimeSecs : ''
+        })
       )
     })
 
