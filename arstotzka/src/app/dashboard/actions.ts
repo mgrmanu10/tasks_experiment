@@ -480,6 +480,17 @@ export async function submitNasaTlx(data: {
           include: { breachedRules: true }
         })
 
+        const allLaps = await prisma.caseTimeLap.findMany({
+          where: { userId: authUserId, caseId: { in: caseIds } },
+          orderBy: { lapNumber: 'asc' }
+        })
+
+        const caseLapsMap = new Map<string, typeof allLaps>()
+        for (const c of dossier.cases) {
+          caseLapsMap.set(c.id, allLaps.filter(l => l.caseId === c.id))
+        }
+        const maxLaps = Math.max(...dossier.cases.map(c => (caseLapsMap.get(c.id) || []).length), 0)
+
         const headers = [
           'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
           'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
@@ -489,7 +500,9 @@ export async function submitNasaTlx(data: {
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
-            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`
+            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
+            `${c.caseNumber}_Laps_Count`,
+            ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`)
           ]),
           'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
           'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
@@ -512,6 +525,7 @@ export async function submitNasaTlx(data: {
             })
             const fmt = (v: number | undefined | null, digits = 4): number | string =>
               v === undefined || v === null || Number.isNaN(v) ? '' : Number(v.toFixed(digits))
+            const caseLaps = caseLapsMap.get(c.id) || []
             return [
               verdictColumns[0], verdictColumns[1], verdictColumns[2],
               dec?.timeSpent || 0,
@@ -521,7 +535,12 @@ export async function submitNasaTlx(data: {
               dec?.correctRulesCount ?? '',
               dec?.totalRulesCount ?? '',
               fmt(dec?.caseAccuracy),
-              fmt(dec?.casePerformance)
+              fmt(dec?.casePerformance),
+              caseLaps.length,
+              ...Array.from({ length: maxLaps }, (_, i) => {
+                const lap = caseLaps[i]
+                return lap ? Math.round(lap.sessionTimeMs / 1000) : ''
+              })
             ]
           }),
           submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
