@@ -82,6 +82,16 @@ model TaskSession {
   @@unique([userId, taskType, taskId])
 }
 
+model CaseTimeLap {
+  id            String   @id @default(cuid())
+  userId        String
+  caseId        String
+  sessionId     String
+  lapNumber     Int
+  sessionTimeMs Int
+  createdAt     DateTime @default(now())
+}
+
 model DossierCaseResponse {
   id     String      @id @default(cuid())
   userId String
