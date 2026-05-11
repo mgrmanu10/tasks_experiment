@@ -12,6 +12,8 @@ const PDF_LABELS = {
     decision: 'Decision',
     verdict: 'Verdict',
     timeSpent: 'Time spent',
+    interruptions: 'interruptions',
+    session: 'Session',
     breachedRules: 'Breached rules',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -34,6 +36,8 @@ const PDF_LABELS = {
     decision: 'Decisión',
     verdict: 'Veredicto',
     timeSpent: 'Tiempo empleado',
+    interruptions: 'interrupciones',
+    session: 'Sesión',
     breachedRules: 'Reglas incumplidas',
     correct: 'Correcto',
     nasaTlx: 'NASA-TLX',
@@ -86,6 +90,8 @@ type DossierSnapshot = {
     totalRulesCount?: number
     caseAccuracy?: number
     casePerformance?: number
+    lapsCount: number
+    laps: { lapNumber: number; sessionTimeSecs: number }[]
   }[]
   nasaTlx: {
     mentalDemand: number
@@ -226,7 +232,16 @@ export async function buildFullExperimentPdf(input: {
       doc.font('Helvetica')
       doc.text(`  ${PL.decision}: ${caseItem.decision} | ${PL.verdict}: ${caseItem.verdictMode}`)
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
-      doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
+      if (caseItem.lapsCount > 0) {
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s  (${caseItem.lapsCount} ${PL.interruptions})`)
+        doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+        caseItem.laps.forEach(lap => {
+          doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
+        })
+        doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
+      } else {
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s`)
+      }
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
       const rulesCountStr = (caseItem.correctRulesCount !== undefined && caseItem.totalRulesCount !== undefined)
         ? `${caseItem.correctRulesCount}/${caseItem.totalRulesCount}`
