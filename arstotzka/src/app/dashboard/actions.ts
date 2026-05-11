@@ -81,7 +81,20 @@ export async function getExperimentData(language: 'en' | 'es' = 'en') {
     include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
   })
 
-  return { dossiers: localizedDossiers, session, allSessions }
+  let currentCaseLapsTotalMs = 0
+
+  if (session && session.dossier && session.dossier.cases.length > 0) {
+    const currentCase = session.dossier.cases[session.currentCaseIndex]
+    if (currentCase) {
+      const laps = await prisma.caseTimeLap.findMany({
+        where: { userId: authUserId, caseId: currentCase.id },
+        orderBy: { lapNumber: 'asc' }
+      })
+      currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
+    }
+  }
+
+  return { dossiers: localizedDossiers, session, allSessions, currentCaseLapsTotalMs }
 }
 
 export async function startDossier(dossierId: string) {
@@ -129,6 +142,7 @@ type SubmitCaseDecisionInput = {
   caseId: string
   ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
   timeSpent: number
+  currentSessionTimeMs?: number
   likertScaleCase10: number
   remainingTime: number
   elapsedTime: number
@@ -238,16 +252,57 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
         status: data.isDossierComplete ? 'COMPLETED' : 'IN_PROGRESS'
       }
     })
+
+    // Create final lap for this case session
+    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0) {
+      const lapCount = await tx.caseTimeLap.count({
+        where: { userId, caseId: data.caseId }
+      })
+      await tx.caseTimeLap.create({
+        data: {
+          userId,
+          caseId: data.caseId,
+          sessionId: data.sessionId,
+          lapNumber: lapCount + 1,
+          sessionTimeMs: data.currentSessionTimeMs
+        }
+      })
+    }
   })
 
   revalidatePath('/dashboard')
 }
 
-export async function saveInterruption(sessionId: string, remainingTime: number, elapsedTime: number, currentCaseIndex: number) {
+export async function saveInterruption(
+  sessionId: string,
+  remainingTime: number,
+  elapsedTime: number,
+  currentCaseIndex: number,
+  caseId?: string,
+  caseTimeMs?: number
+) {
+  const authUserId = cookies().get('auth_user_id')?.value
+
   await prisma.taskSession.update({
     where: { id: sessionId },
     data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
   })
+
+  if (authUserId && caseId && caseTimeMs !== undefined && caseTimeMs > 0) {
+    const existingCount = await prisma.caseTimeLap.count({
+      where: { userId: authUserId, caseId }
+    })
+    await prisma.caseTimeLap.create({
+      data: {
+        userId: authUserId,
+        caseId,
+        sessionId,
+        lapNumber: existingCount + 1,
+        sessionTimeMs: caseTimeMs
+      }
+    })
+  }
+
   revalidatePath('/dashboard')
 }
 
