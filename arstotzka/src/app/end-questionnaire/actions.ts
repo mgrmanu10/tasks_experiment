@@ -301,36 +301,58 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     let pdfBuffer: Buffer | null = null
     try {
       const { buildFullExperimentPdf } = await import('./pdf')
-      pdfBuffer = await buildFullExperimentPdf({
-        participantNumber: participantNumber || user.username,
-        participantId: user.username,
-        baselineQuestionnaire: user.baselineQuestionnaire,
-        dossiers: dossierData,
-        endQuestionnaire: {
-          date: user.endQuestionnaire.date,
-          time: user.endQuestionnaire.time,
-          participantNumber: user.endQuestionnaire.participantNumber,
-          expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
-          willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
-          willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
-          learningImprovement: user.endQuestionnaire.learningImprovement,
-          stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
-          taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
-          stressfulFeature: user.endQuestionnaire.stressfulFeature,
-          comments: user.endQuestionnaire.comments || '',
-          email: user.email,
-          internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
-            const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
-            return String(user.endQuestionnaire?.[key] ?? '')
-          }),
-          internalControlScore: user.endQuestionnaire.internalControlScore
-        },
-        language,
-        globalAccuracy: userScore?.globalAccuracy,
-        globalPerformance: userScore?.globalPerformance,
-        totalTimeSecs: userScore?.totalTimeSeconds,
-        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
-      })
+      const { parseFullExperimentCsv } = await import('./export')
+
+      const csvRaw = await fs.readFile(csvFilePath, 'utf-8')
+      const parsed = parseFullExperimentCsv(csvRaw)
+
+      const { baselineQuestionnaire, endQuestionnaire } = user
+
+      if (parsed) {
+        pdfBuffer = await buildFullExperimentPdf({
+          participantNumber: parsed.participantNumber,
+          participantId: parsed.participantId,
+          baselineQuestionnaire: parsed.baselineQuestionnaire,
+          dossiers: parsed.dossiers,
+          endQuestionnaire: parsed.endQuestionnaire,
+          language,
+          globalAccuracy: parsed.globalAccuracy,
+          globalPerformance: parsed.globalPerformance,
+          totalTimeSecs: parsed.totalTimeSecs,
+          experimentFinishedAt: parsed.experimentFinishedAt
+        })
+      } else {
+        pdfBuffer = await buildFullExperimentPdf({
+          participantNumber: participantNumber || user.username,
+          participantId: user.username,
+          baselineQuestionnaire,
+          dossiers: dossierData,
+          endQuestionnaire: {
+            date: endQuestionnaire.date,
+            time: endQuestionnaire.time,
+            participantNumber: endQuestionnaire.participantNumber,
+            expertiseFrequency: endQuestionnaire.expertiseFrequency,
+            willingnessRepetitiveTasks: endQuestionnaire.willingnessRepetitiveTasks,
+            willingnessDifferentTasks: endQuestionnaire.willingnessDifferentTasks,
+            learningImprovement: endQuestionnaire.learningImprovement,
+            stressSelfFeeling: endQuestionnaire.stressSelfFeeling,
+            taskDelegatedPreference: endQuestionnaire.taskDelegatedPreference,
+            stressfulFeature: endQuestionnaire.stressfulFeature,
+            comments: endQuestionnaire.comments || '',
+            email: user.email,
+            internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
+              const key = `internalControl${item.id}` as keyof typeof endQuestionnaire
+              return String(endQuestionnaire?.[key] ?? '')
+            }),
+            internalControlScore: endQuestionnaire.internalControlScore
+          },
+          language,
+          globalAccuracy: userScore?.globalAccuracy,
+          globalPerformance: userScore?.globalPerformance,
+          totalTimeSecs: userScore?.totalTimeSeconds,
+          experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+        })
+      }
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
       await fs.writeFile(pdfFilePath, pdfBuffer)
     } catch (err) {
@@ -344,19 +366,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       pdfBuffer = null
     }
 
-    const experimentEmail = process.env.EXPERIMENT_EMAIL
-    if (experimentEmail) {
-      const { sendFullExperimentEmail } = await import('@/lib/mailer')
-      await sendFullExperimentEmail(
-        experimentEmail,
-        user.username,
-        participantNumber || user.username,
-        csvData.csvContent,
-        exportPaths.csvFileName,
-        pdfBuffer,
-        exportPaths.pdfFileName
-      )
-    }
+
   } catch (err) {
     console.error('❌ Error generating full experiment export:', err)
   }

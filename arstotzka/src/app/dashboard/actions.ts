@@ -590,10 +590,7 @@ export async function submitNasaTlx(data: {
         const filePath = path.join(resultsDir, generatedFileName)
         await fs.writeFile(filePath, generatedCsv, 'utf-8')
 
-        if (experimentEmail) {
-          const { sendResultsEmail } = await import('@/lib/mailer')
-          await sendResultsEmail(experimentEmail, user.username, dossier.name, generatedCsv)
-        }
+
       }
     } catch (err) {
       console.error('Error generating or sending CSV:', err)

@@ -185,7 +185,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (currentSession && isTimerRunning) {
       setIsTimerRunning(false)
       const currentCase = selectedDossier?.cases[currentCaseIndex]
-      const caseTimeMs = caseTimer.getElapsedMs()
+      const caseTimeMs = caseTimer.getElapsedMs() - caseTimer.getBaseMs()
       caseTimer.pause()
       await saveInterruption(
         currentSession.id,
