@@ -4,6 +4,21 @@ const PDF_LABELS = {
   en: {
     generatedOn: 'Generated on',
     participant: 'Participant',
+    metricsSection: 'HOW METRICS ARE CALCULATED',
+    metricsCaseAccuracy: 'Case Accuracy = Correct Rules / Total Rules',
+    metricsCaseAccuracyDesc: 'Fraction of rules correctly marked (PASS/DENIED). Range 0–1, shown as %.',
+    metricsCasePerformance: 'Case Performance = Case Accuracy / max(Time Spent, 1)',
+    metricsCasePerformanceDesc: 'Correct-rules-fraction per second. Time Spent = sum of all continuous sessions (laps) for the case, in seconds. Higher is better.',
+    metricsDossierAccuracy: 'Dossier Accuracy = Correct Cases / Total Cases (3)',
+    metricsDossierAccuracyDesc: 'Fraction of cases where both the decision AND all rules are correct.',
+    metricsDossierPerformance: 'Dossier Performance = Mean(Case Performance across the 3 cases)',
+    metricsGlobalAccuracy: 'Global Accuracy = Total Correct Rules / Total Rules (across all 36 cases)',
+    metricsGlobalPerformance: 'Global Performance = Mean(36 Case Performances)',
+    metricsGlobalPerformanceDesc: 'Main ranking metric. Higher is better. Ties broken by earlier finish time.',
+    metricsDecisionLogic: 'Decision Logic',
+    metricsApprove: 'APPROVE = No rule was marked as DENIED',
+    metricsReject: 'REJECT = At least one rule was marked as DENIED',
+    metricsCorrect: 'Correct = Decision is correct AND all rules were marked correctly',
     baselineSection: 'BASELINE QUESTIONNAIRE',
     dossiersSection: 'EXPERIMENT DOSSIERS',
     endSection: 'END QUESTIONNAIRE',
@@ -12,6 +27,8 @@ const PDF_LABELS = {
     decision: 'Decision',
     verdict: 'Verdict',
     timeSpent: 'Time spent',
+    interruptions: 'interruptions',
+    session: 'Session',
     breachedRules: 'Breached rules',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -26,6 +43,21 @@ const PDF_LABELS = {
   es: {
     generatedOn: 'Generado el',
     participant: 'Participante',
+    metricsSection: 'CÓMO SE CALCULAN LAS MÉTRICAS',
+    metricsCaseAccuracy: 'Case Accuracy = Aciertos en Reglas / Total de Reglas',
+    metricsCaseAccuracyDesc: 'Fracción de reglas marcadas correctamente (PASS/DENIED). Rango 0–1, se muestra como %.',
+    metricsCasePerformance: 'Case Performance = Case Accuracy / max(Tiempo Empleado, 1)',
+    metricsCasePerformanceDesc: 'Reglas correctas por segundo. Tiempo Empleado = suma de todas las sesiones continuas (laps) del caso, en segundos. Mayor = mejor.',
+    metricsDossierAccuracy: 'Dossier Accuracy = Casos Correctos / Total de Casos (3)',
+    metricsDossierAccuracyDesc: 'Fracción de casos donde tanto la decisión como todas las reglas son correctas.',
+    metricsDossierPerformance: 'Dossier Performance = Media(Case Performance de los 3 casos)',
+    metricsGlobalAccuracy: 'Global Accuracy = Total Aciertos en Reglas / Total de Reglas (36 casos)',
+    metricsGlobalPerformance: 'Global Performance = Media(36 Case Performances)',
+    metricsGlobalPerformanceDesc: 'Métrica principal del ranking. Mayor = mejor. Empates: gana quien terminó antes.',
+    metricsDecisionLogic: 'Lógica de Decisión',
+    metricsApprove: 'APPROVE = Ninguna regla fue marcada como DENIED',
+    metricsReject: 'REJECT = Al menos una regla fue marcada como DENIED',
+    metricsCorrect: 'Correct = La decisión es correcta Y todas las reglas fueron marcadas correctamente',
     baselineSection: 'CUESTIONARIO INICIAL',
     dossiersSection: 'EXPEDIENTES DEL EXPERIMENTO',
     endSection: 'CUESTIONARIO FINAL',
@@ -34,6 +66,8 @@ const PDF_LABELS = {
     decision: 'Decisión',
     verdict: 'Veredicto',
     timeSpent: 'Tiempo empleado',
+    interruptions: 'interrupciones',
+    session: 'Sesión',
     breachedRules: 'Reglas incumplidas',
     correct: 'Correcto',
     nasaTlx: 'NASA-TLX',
@@ -71,6 +105,8 @@ type DossierSnapshot = {
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
+  startedAt: string
+  remainingTime: number
   dossierAccuracy?: number
   dossierPerformance?: number
   cases: {
@@ -86,6 +122,17 @@ type DossierSnapshot = {
     totalRulesCount?: number
     caseAccuracy?: number
     casePerformance?: number
+    lapsCount: number
+    laps: { lapNumber: number; sessionTimeSecs: number }[]
+    decisionCorrect: boolean
+    rulesCorrect: boolean
+    isCorrect: boolean
+    interruptionFlag: boolean
+    remainingTime: number
+    createdAt: string
+    ruleResults: { ruleId: string; userMark: string; correctMark: string; isCorrect: boolean }[]
+    visibleData: string
+    attachments: string
   }[]
   nasaTlx: {
     mentalDemand: number
@@ -141,6 +188,7 @@ export async function buildFullExperimentPdf(input: {
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
+  experimentFinishedAt?: string
 }): Promise<Buffer> {
   const PL = PDF_LABELS[input.language]
 
@@ -173,6 +221,36 @@ export async function buildFullExperimentPdf(input: {
     })
   }
 
+  const drawMetricsExplanation = (language: 'en' | 'es') => {
+    const L = PDF_LABELS[language]
+    doc.addPage()
+    drawSectionTitle(L.metricsSection)
+
+    const blocks = [
+      { title: L.metricsCaseAccuracy, desc: L.metricsCaseAccuracyDesc },
+      { title: L.metricsCasePerformance, desc: L.metricsCasePerformanceDesc },
+      { title: L.metricsDossierAccuracy, desc: L.metricsDossierAccuracyDesc },
+      { title: L.metricsDossierPerformance, desc: '' },
+      { title: L.metricsGlobalAccuracy, desc: '' },
+      { title: L.metricsGlobalPerformance, desc: L.metricsGlobalPerformanceDesc },
+    ]
+
+    for (const block of blocks) {
+      doc.moveDown(0.3)
+      doc.font('Helvetica-Bold').fontSize(10).fillColor('#0f172a').text(block.title)
+      if (block.desc) {
+        doc.font('Helvetica').fontSize(9).fillColor('#475569').text(block.desc)
+      }
+    }
+
+    doc.moveDown(0.5)
+    doc.font('Helvetica-Bold').fontSize(10).fillColor('#0f172a').text(L.metricsDecisionLogic)
+    doc.font('Helvetica').fontSize(9).fillColor('#475569')
+    doc.text(L.metricsApprove)
+    doc.text(L.metricsReject)
+    doc.text(L.metricsCorrect)
+  }
+
   // Language-appropriate locus items and labels
   const items = input.language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS
   const locusLabels = input.language === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS
@@ -183,6 +261,9 @@ export async function buildFullExperimentPdf(input: {
   doc.font('Helvetica').fontSize(10).fillColor('#475569').text(`${PL.participant}: ${input.participantNumber} (${input.participantId})`)
   doc.text(`Email: ${input.endQuestionnaire.email ?? '-'}`)
   doc.text(`${PL.generatedOn}: ${new Date().toISOString()}`)
+
+  // --- Metrics explanation ---
+  drawMetricsExplanation(input.language)
 
   // --- Baseline ---
   drawSectionTitle(PL.baselineSection)
@@ -213,6 +294,8 @@ export async function buildFullExperimentPdf(input: {
     drawKeyValueTable([
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: 'Total elapsed (secs)', value: String(dossier.elapsedTimeSecs) },
+      { label: 'Remaining (secs)', value: String(dossier.remainingTime) },
+      { label: 'Started at', value: dossier.startedAt || '-' },
       { label: 'Accuracy', value: formatPct(dossier.dossierAccuracy) },
       { label: 'Performance', value: formatNum(dossier.dossierPerformance) }
     ])
@@ -226,12 +309,38 @@ export async function buildFullExperimentPdf(input: {
       doc.font('Helvetica')
       doc.text(`  ${PL.decision}: ${caseItem.decision} | ${PL.verdict}: ${caseItem.verdictMode}`)
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
-      doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
+      if (caseItem.lapsCount > 1) {
+        const interruptionCount = caseItem.lapsCount - 1
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}  (${interruptionCount} ${PL.interruptions})`)
+        doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+        caseItem.laps.forEach(lap => {
+          doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
+        })
+        doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
+      } else {
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
+      }
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | Failed rule: ${caseItem.failedRule || '-'}`)
       const rulesCountStr = (caseItem.correctRulesCount !== undefined && caseItem.totalRulesCount !== undefined)
         ? `${caseItem.correctRulesCount}/${caseItem.totalRulesCount}`
         : '-'
       doc.text(`  Correct rules: ${rulesCountStr} | Accuracy: ${formatPct(caseItem.caseAccuracy)} | Performance: ${formatNum(caseItem.casePerformance)}`)
+      doc.text(`  Decision correct: ${caseItem.decisionCorrect ? 'Yes' : 'No'} | Rules correct: ${caseItem.rulesCorrect ? 'Yes' : 'No'} | Overall: ${caseItem.isCorrect ? 'Yes' : 'No'}`)
+      if (caseItem.interruptionFlag) doc.text(`  Interrupted: Yes`)
+      if (caseItem.ruleResults.length > 0) {
+        doc.text('  Rule details:')
+        doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+        caseItem.ruleResults.forEach(rr => {
+          doc.text(`    ${rr.ruleId}: mark=${rr.userMark} correct=${rr.correctMark} isCorrect=${rr.isCorrect ? 'Yes' : 'No'}`)
+        })
+        doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
+      }
+      if (caseItem.attachments) {
+        doc.text(`  Attachments: ${caseItem.attachments}`)
+      }
+      if (caseItem.visibleData && caseItem.visibleData !== '{}') {
+        doc.text(`  Case data: ${caseItem.visibleData.substring(0, 200)}${caseItem.visibleData.length > 200 ? '...' : ''}`)
+      }
       doc.moveDown(0.2)
     })
 
@@ -299,7 +408,8 @@ export async function buildFullExperimentPdf(input: {
   drawKeyValueTable([
     { label: 'Global accuracy', value: formatPct(input.globalAccuracy) },
     { label: 'Global performance', value: formatNum(input.globalPerformance) },
-    { label: 'Total time (secs)', value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' }
+    { label: 'Total time (secs)', value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' },
+    { label: 'Experiment finished at', value: input.experimentFinishedAt || '-' }
   ])
 
   doc.end()

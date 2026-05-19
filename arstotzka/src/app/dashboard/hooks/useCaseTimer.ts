@@ -16,6 +16,7 @@ type State = {
 export function useCaseTimer() {
   const [, forceTick] = useState(0)
   const stateRef = useRef<State>({ accumulatedMs: 0, runStartedAt: null })
+  const baseMsRef = useRef(0)
   const tickIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // Tick the UI every 250ms while running
@@ -53,8 +54,18 @@ export function useCaseTimer() {
   /** Reset to 0ms and pause. Always stops the timer. */
   const reset = useCallback(() => {
     stateRef.current = { accumulatedMs: 0, runStartedAt: null }
+    baseMsRef.current = 0
     forceTick(t => t + 1)
   }, [])
+
+  /** Initialize accumulated time from a base value (sum of previous laps). Paused state. */
+  const initFromBase = useCallback((baseMs: number) => {
+    baseMsRef.current = baseMs
+    stateRef.current = { accumulatedMs: baseMs, runStartedAt: null }
+    forceTick(t => t + 1)
+  }, [])
+
+  const getBaseMs = useCallback(() => baseMsRef.current, [])
 
   const elapsedMs = getElapsedMs()
   return {
@@ -65,6 +76,8 @@ export function useCaseTimer() {
     start,
     pause,
     reset,
+    initFromBase,
+    getBaseMs,
     // Imperative read: precise wallclock value at the moment of the call. Use on submit.
     getElapsedMs
   }

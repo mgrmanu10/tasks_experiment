@@ -110,7 +110,7 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
       mental: ratings.mental * 10,
       physical: ratings.physical * 10,
       temporal: ratings.temporal * 10,
-      performance: ratings.performance * 10,
+      performance: (10 - ratings.performance) * 10,
       effort: ratings.effort * 10,
       frustration: ratings.frustration * 10,
     }

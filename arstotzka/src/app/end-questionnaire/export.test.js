@@ -45,6 +45,8 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
       dossierName: 'Dossier A',
       sessionStatus: 'COMPLETED',
       elapsedTimeSecs: 120,
+      startedAt: '',
+      remainingTime: 0,
       cases: [{
         caseNumber: '1.1',
         decision: 'APPROVE',
@@ -53,7 +55,18 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
         timeSpentSecs: 10,
         likertScaleCase10: 7,
         correctDecision: 'APPROVE',
-        failedRule: ''
+        failedRule: '',
+        lapsCount: 0,
+        laps: [],
+        decisionCorrect: false,
+        rulesCorrect: false,
+        isCorrect: false,
+        interruptionFlag: false,
+        remainingTime: 0,
+        createdAt: '',
+        ruleResults: [],
+        visibleData: '',
+        attachments: ''
       }],
       nasaTlx: {
         mentalDemand: 10,
@@ -101,9 +114,10 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
   assert.equal(result.headers.includes('End_ParticipantNumber'), true)
   assert.equal(result.headers.includes('End_Comments'), true)
   assert.equal(result.headers.includes('Participant_Email'), true)
-  assert.equal(result.headers.at(-3), 'Global_Accuracy')
-  assert.equal(result.headers.at(-2), 'Global_Performance')
-  assert.equal(result.headers.at(-1), 'Total_Time_Secs')
+  assert.equal(result.headers.at(-4), 'Global_Accuracy')
+  assert.equal(result.headers.at(-3), 'Global_Performance')
+  assert.equal(result.headers.at(-2), 'Total_Time_Secs')
+  assert.equal(result.headers.at(-1), 'Experiment_Finished_At')
   assert.equal(result.row[0], 'participant001')
   assert.equal(result.headers.length, result.row.length)
 })

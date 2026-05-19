@@ -56,11 +56,12 @@ type DashboardClientProps = {
   initialDossiers: Dossier[]
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
+  initialCurrentCaseLapsTotalMs?: number
   language: Language
   authUserId: string
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, language, authUserId }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, initialCurrentCaseLapsTotalMs, language, authUserId }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -88,6 +89,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
   const caseTimer = useCaseTimer()
+  const caseLapsBaseMsRef = useRef(0)
+
+  const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
@@ -113,7 +117,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setCurrentCaseIndex(initialSession.currentCaseIndex)
     setRemainingTime(initialSession.remainingTime)
     setElapsedTime(initialSession.elapsedTime || 0)
-    caseTimer.reset()
+    caseLapsBaseMsRef.current = initialCurrentCaseLapsTotalMs || 0
+    if (caseLapsBaseMsRef.current > 0) {
+      caseTimer.initFromBase(caseLapsBaseMsRef.current)
+    } else {
+      caseTimer.reset()
+    }
     caseTimer.start()
     setIsTimerRunning(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,11 +155,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (currentSession && isTimerRunning) {
+        const currentCase = selectedDossier?.cases[currentCaseIndex]
         navigator.sendBeacon('/api/interruption', JSON.stringify({
           sessionId: currentSession.id,
           remainingTime,
           elapsedTime,
-          currentCaseIndex
+          currentCaseIndex,
+          caseId: currentCase?.id,
+          caseTimeMs: caseTimer.getElapsedMs()
         }))
       }
     }
@@ -172,7 +184,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     if (currentSession && isTimerRunning) {
       setIsTimerRunning(false)
-      await saveInterruption(currentSession.id, remainingTime, elapsedTime, currentCaseIndex)
+      const currentCase = selectedDossier?.cases[currentCaseIndex]
+      const caseTimeMs = caseTimer.getElapsedMs() - caseTimer.getBaseMs()
+      caseTimer.pause()
+      await saveInterruption(
+        currentSession.id,
+        remainingTime,
+        elapsedTime,
+        currentCaseIndex,
+        currentCase?.id,
+        caseTimeMs
+      )
       setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
     }
 
@@ -196,6 +218,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(newSession.remainingTime)
     setElapsedTime(newSession.elapsedTime || 0)
     setRuleMarks({})
+    caseLapsBaseMsRef.current = 0
     caseTimer.reset()
     caseTimer.start()
     setIsTimerRunning(true)
@@ -205,8 +228,16 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
     if (stampDecision) return  // already animating, ignore double-clicks
     if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal) return
-    if (decision === 'APPROVE' && !canApprove) return
-    if (decision === 'REJECT' && !canReject) return
+    if (!isBaselineTask) {
+      if (decision === 'APPROVE' && !canApprove) return
+      if (decision === 'REJECT' && !canReject) return
+    }
+
+    // For baseline task, auto-derive ruleMarks from the decision
+    if (isBaselineTask) {
+      const mark = decision === 'APPROVE' ? 'PASS' : 'DENIED'
+      setRuleMarks({ rule_1: mark })
+    }
 
     // Pause case timer & global timer
     caseTimer.pause()
@@ -254,6 +285,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       caseId: currentCase.id,
       ruleMarks: completeRuleMarks,
       timeSpent: caseTimer.elapsedSeconds,
+      currentSessionTimeMs: caseTimer.getElapsedMs() - caseTimer.getBaseMs(),
       likertScaleCase10: likertValue,
       remainingTime,
       elapsedTime,
@@ -268,6 +300,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
       setRuleMarks({})
+      caseLapsBaseMsRef.current = 0
       caseTimer.reset()
       caseTimer.start()
       setIsTimerRunning(true)
@@ -351,7 +384,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   return (
-    <div className="flex-1 max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
+    <div className="flex-1 w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-[280px_1fr_260px] gap-4 items-start h-[calc(100vh-80px)]">
       <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentTimer.isCompleted ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentTimer.isPaused ? 'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
         <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">{t.experimentTimerLabel}</div>
         <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(experimentTimer.elapsedMs)}</div>
@@ -429,35 +462,68 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         <div className="p-6 flex-1 overflow-y-auto">
           {selectedDossier && currentCase && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8 animate-in fade-in duration-300">
-              {currentVisibleData.map((field, idx) => (
-                <div key={idx} className={`flex flex-col ${field.fullWidth ? 'md:col-span-2' : ''}`}>
-                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">{field.label}</label>
-                  <div className="text-sm font-medium text-slate-900 px-3 py-2 rounded border bg-slate-50 border-slate-200 whitespace-pre-wrap">
-                    {field.value}
-                  </div>
-                </div>
-              ))}
+              {currentVisibleData.map((field, idx) => {
+                if (field.fullWidth) {
+                  return (
+                    <div key={idx} className="md:col-span-2">
+                      <div className="flex items-center gap-2 mb-3">
+                        <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
+                      </div>
+                      <div
+                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-[15px] leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
+                        style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+                      >
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
+                        <span dangerouslySetInnerHTML={{ __html: field.value }} />
+                      </div>
+                    </div>
+                  )
+                }
+                // Non-narrative fields are absent from visibleData after the data rewrite; this is a safe guard.
+                return null
+              })}
 
               {currentCase.attachments.length > 0 && (
                 <div className="md:col-span-2">
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {currentCase.attachments.map(attachment => (
-                      <a
-                        key={attachment.id}
-                        href={attachment.filePath}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
-                      >
-                        <span>{attachment.label}</span>
-                        <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
-                      </a>
-                    ))}
-                  </div>
+                  {isBaselineTask ? (
+                    <div className="rounded border border-slate-300 bg-white p-2 shadow-sm">
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                      <div className="flex justify-center overflow-hidden rounded">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentCase.attachments[0].filePath}
+                          alt={currentCase.attachments[0].label}
+                          className="w-full h-auto max-h-[560px] object-contain rounded shadow-md border border-slate-200"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {currentCase.attachments.map(attachment => (
+                          <a
+                            key={attachment.id}
+                            href={attachment.filePath}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                          >
+                            <span>{attachment.label}</span>
+                            <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 
+              {!isBaselineTask && (
               <div className="md:col-span-2 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
@@ -506,6 +572,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                   )}
                 </div>
               </div>
+              )}
             </div>
           )}
         </div>
@@ -550,14 +617,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           <div className="flex flex-col gap-4">
     <button
               onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isTimerRunning || !canApprove || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isTimerRunning || (!isBaselineTask && !canApprove) || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isTimerRunning || !canReject || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isTimerRunning || (!isBaselineTask && !canReject) || showExperimentCompleteModal}
               className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}

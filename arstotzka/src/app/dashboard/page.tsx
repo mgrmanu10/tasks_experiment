@@ -33,16 +33,18 @@ export default async function DashboardPage() {
   const t = TRANSLATIONS[language]
 
   // Load experiment data for the client
-  const { dossiers, session, allSessions } = await getExperimentData(language)
+  const { dossiers, session, allSessions, currentCaseLapsTotalMs } = await getExperimentData(language)
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
       {/* Topbar */}
       <header className="bg-white border-b border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-10">
-        <div>
-          {/* <Image src={logoImg} alt="Arstotzka Logo" className="h-10 w-auto mr-4"/> */}
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t.dashboardTitle}</h1>
-          <p className="text-xs text-slate-500 font-medium tracking-wide uppercase">{t.dashboardSubtitle}</p>
+        <div className="flex items-center gap-4">
+          <Image src={logoImg} alt="Arstotzka Logo" className="h-12 w-auto" />
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">{t.dashboardTitle}</h1>
+            <p className="text-xs text-slate-500 font-medium tracking-wide uppercase">{t.dashboardSubtitle}</p>
+          </div>
         </div>
         
         <div className="flex items-center gap-6">
@@ -64,6 +66,7 @@ export default async function DashboardPage() {
         initialDossiers={dossiers} 
         initialSession={session} 
         initialSessions={allSessions}
+        initialCurrentCaseLapsTotalMs={currentCaseLapsTotalMs}
         language={language}
         authUserId={authUserId}
       />

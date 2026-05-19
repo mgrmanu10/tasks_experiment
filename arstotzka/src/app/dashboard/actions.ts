@@ -81,7 +81,20 @@ export async function getExperimentData(language: 'en' | 'es' = 'en') {
     include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
   })
 
-  return { dossiers: localizedDossiers, session, allSessions }
+  let currentCaseLapsTotalMs = 0
+
+  if (session && session.dossier && session.dossier.cases.length > 0) {
+    const currentCase = session.dossier.cases[session.currentCaseIndex]
+    if (currentCase) {
+      const laps = await prisma.caseTimeLap.findMany({
+        where: { userId: authUserId, caseId: currentCase.id },
+        orderBy: { lapNumber: 'asc' }
+      })
+      currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
+    }
+  }
+
+  return { dossiers: localizedDossiers, session, allSessions, currentCaseLapsTotalMs }
 }
 
 export async function startDossier(dossierId: string) {
@@ -129,6 +142,7 @@ type SubmitCaseDecisionInput = {
   caseId: string
   ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
   timeSpent: number
+  currentSessionTimeMs?: number
   likertScaleCase10: number
   remainingTime: number
   elapsedTime: number
@@ -199,10 +213,14 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   }
 
   await prisma.$transaction(async (tx) => {
+    const existingLapCount = await tx.caseTimeLap.count({
+      where: { userId, caseId: data.caseId }
+    })
+
     const upsert = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId, caseId: data.caseId } },
-      create: { userId, caseId: data.caseId, ...responsePayload },
-      update: responsePayload
+      create: { userId, caseId: data.caseId, ...responsePayload, interruptionFlag: existingLapCount > 0 },
+      update: { ...responsePayload, interruptionFlag: existingLapCount > 0 }
     })
 
     // Replace per-rule responses
@@ -238,16 +256,57 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
         status: data.isDossierComplete ? 'COMPLETED' : 'IN_PROGRESS'
       }
     })
+
+    // Create final lap for this case session
+    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0) {
+      const lapCount = await tx.caseTimeLap.count({
+        where: { userId, caseId: data.caseId }
+      })
+      await tx.caseTimeLap.create({
+        data: {
+          userId,
+          caseId: data.caseId,
+          sessionId: data.sessionId,
+          lapNumber: lapCount + 1,
+          sessionTimeMs: data.currentSessionTimeMs
+        }
+      })
+    }
   })
 
   revalidatePath('/dashboard')
 }
 
-export async function saveInterruption(sessionId: string, remainingTime: number, elapsedTime: number, currentCaseIndex: number) {
+export async function saveInterruption(
+  sessionId: string,
+  remainingTime: number,
+  elapsedTime: number,
+  currentCaseIndex: number,
+  caseId?: string,
+  caseTimeMs?: number
+) {
+  const authUserId = cookies().get('auth_user_id')?.value
+
   await prisma.taskSession.update({
     where: { id: sessionId },
     data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
   })
+
+  if (authUserId && caseId && caseTimeMs !== undefined && caseTimeMs > 0) {
+    const existingCount = await prisma.caseTimeLap.count({
+      where: { userId: authUserId, caseId }
+    })
+    await prisma.caseTimeLap.create({
+      data: {
+        userId: authUserId,
+        caseId,
+        sessionId,
+        lapNumber: existingCount + 1,
+        sessionTimeMs: caseTimeMs
+      }
+    })
+  }
+
   revalidatePath('/dashboard')
 }
 
@@ -273,6 +332,7 @@ export async function resetUserProgress() {
   await prisma.taskSession.deleteMany({ where: { userId: authUserId } })
   await prisma.dossierCaseResponse.deleteMany({ where: { userId: authUserId } })
   await prisma.nasaTlxSubmission.deleteMany({ where: { userId: authUserId } })
+  await prisma.caseTimeLap.deleteMany({ where: { userId: authUserId } })
   
   revalidatePath('/dashboard')
 }
@@ -425,16 +485,43 @@ export async function submitNasaTlx(data: {
           include: { breachedRules: true }
         })
 
+        const allLaps = await prisma.caseTimeLap.findMany({
+          where: { userId: authUserId, caseId: { in: caseIds } },
+          orderBy: { lapNumber: 'asc' }
+        })
+
+        const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
+          where: { response: { userId: authUserId, caseId: { in: caseIds } } }
+        })
+
+        const caseLapsMap = new Map<string, typeof allLaps>()
+        for (const c of dossier.cases) {
+          caseLapsMap.set(c.id, allLaps.filter(l => l.caseId === c.id))
+        }
+        const maxLaps = Math.max(...dossier.cases.map(c => (caseLapsMap.get(c.id) || []).length), 0)
+        const maxRules = Math.max(...dossier.cases.map(c => {
+          const dec = decisions.find(d => d.caseId === c.id)
+          return allRuleResponses.filter(r => r.responseId === dec?.id).length
+        }), 0)
+
         const headers = [
           'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
           'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
           'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
           'Heart_Disease', 'Heart_Medicine',
-          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs',
+          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
-            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`
+            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
+            `${c.caseNumber}_Laps_Count`,
+            ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
+            `${c.caseNumber}_DecisionCorrect`, `${c.caseNumber}_RulesCorrect`, `${c.caseNumber}_IsCorrect`, `${c.caseNumber}_Interrupted`,
+            `${c.caseNumber}_RemainingTime_Secs`, `${c.caseNumber}_CreatedAt`,
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_UserMark`),
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_CorrectMark`),
+            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_IsCorrect`),
+            `${c.caseNumber}_VisibleData`, `${c.caseNumber}_Attachments`
           ]),
           'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
           'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
@@ -447,7 +534,7 @@ export async function submitNasaTlx(data: {
           `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
           `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
           `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-          `"${dossier.name}"`, session.status, session.elapsedTime,
+          `"${dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '',
           ...dossier.cases.flatMap(c => {
             const dec = decisions.find(d => d.caseId === c.id)
             const verdictColumns = formatVerdictExportColumns({
@@ -457,6 +544,11 @@ export async function submitNasaTlx(data: {
             })
             const fmt = (v: number | undefined | null, digits = 4): number | string =>
               v === undefined || v === null || Number.isNaN(v) ? '' : Number(v.toFixed(digits))
+            const caseLaps = caseLapsMap.get(c.id) || []
+            const caseRuleResponses = allRuleResponses.filter(r => r.responseId === dec?.id)
+            const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+            const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
+              ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
             return [
               verdictColumns[0], verdictColumns[1], verdictColumns[2],
               dec?.timeSpent || 0,
@@ -466,7 +558,23 @@ export async function submitNasaTlx(data: {
               dec?.correctRulesCount ?? '',
               dec?.totalRulesCount ?? '',
               fmt(dec?.caseAccuracy),
-              fmt(dec?.casePerformance)
+              fmt(dec?.casePerformance),
+              caseLaps.length,
+              ...Array.from({ length: maxLaps }, (_, i) => {
+                const lap = caseLaps[i]
+                return lap ? Math.floor(lap.sessionTimeMs / 1000) : ''
+              }),
+              dec?.decisionCorrect ? 'TRUE' : 'FALSE',
+              dec?.rulesCorrect ? 'TRUE' : 'FALSE',
+              dec?.isCorrect ? 'TRUE' : 'FALSE',
+              dec?.interruptionFlag ? 'TRUE' : 'FALSE',
+              session.remainingTime,
+              dec?.createdAt?.toISOString?.() ?? '',
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.userMark ?? ''),
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.correctMark ?? ''),
+              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.isCorrect === undefined ? '' : (caseRuleResponses[i].isCorrect ? 'TRUE' : 'FALSE')),
+              csvCell(parsedVisibleData),
+              csvCell(attachmentList)
             ]
           }),
           submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
@@ -482,10 +590,7 @@ export async function submitNasaTlx(data: {
         const filePath = path.join(resultsDir, generatedFileName)
         await fs.writeFile(filePath, generatedCsv, 'utf-8')
 
-        if (experimentEmail) {
-          const { sendResultsEmail } = await import('@/lib/mailer')
-          await sendResultsEmail(experimentEmail, user.username, dossier.name, generatedCsv)
-        }
+
       }
     } catch (err) {
       console.error('Error generating or sending CSV:', err)
