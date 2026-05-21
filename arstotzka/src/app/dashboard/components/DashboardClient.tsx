@@ -208,6 +208,18 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (pendingNasaTlxDossierId) return
+    if (showExperimentCompleteModal) return
+    const allDossierIds = dossiers.map(d => d.id)
+    const allCompleted = allDossierIds.length > 0 &&
+      allDossierIds.every(id => initialSessions.some(s => s.dossierId === id && s.status === 'COMPLETED'))
+    if (allCompleted && !experimentTimer.isCompleted) {
+      finalizeExperiment()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleSelectDossier = async (dossierId: string) => {
     if (showExperimentCompleteModal) return
 
@@ -338,18 +350,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setLikertScaleCase10('')
   }
 
-  const handleNasaTlxComplete = async () => {
-    setShowNasaTlx(false)
-    setSessions(prev => prev.map(s => (s.id === currentSession?.id ? { ...s, status: 'COMPLETED' } : s)))
-    const allDossierIds = dossiers.map(d => d.id)
-    const completedIds = new Set(sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId))
-    const hasRemainingDossiers = allDossierIds.some(id => !completedIds.has(id))
-
-    if (hasRemainingDossiers) {
-      setShowCompletionModal(true)
-      return
-    }
-
+  const finalizeExperiment = async () => {
     window.dispatchEvent(new Event('arstotzka:experiment-timer:complete'))
     await saveExperimentSummary(experimentTimer.elapsedMs)
     setShowCompletionModal(false)
@@ -396,6 +397,22 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     } finally {
       setIsLoadingResults(false)
     }
+  }
+
+  const handleNasaTlxComplete = async () => {
+    setShowNasaTlx(false)
+    setSessions(prev => prev.map(s => (s.id === currentSession?.id ? { ...s, status: 'COMPLETED' } : s)))
+    const allDossierIds = dossiers.map(d => d.id)
+    const completedIds = new Set(sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId))
+    if (currentSession?.dossierId) completedIds.add(currentSession.dossierId)
+    const hasRemainingDossiers = allDossierIds.some(id => !completedIds.has(id))
+
+    if (hasRemainingDossiers) {
+      setShowCompletionModal(true)
+      return
+    }
+
+    await finalizeExperiment()
   }
 
   const handleCloseModal = () => {
