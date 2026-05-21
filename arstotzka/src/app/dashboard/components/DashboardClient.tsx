@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import type { UserScore } from '@/lib/scoring'
 import NasaTlxModal from './NasaTlxModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
@@ -56,12 +57,13 @@ type DashboardClientProps = {
   initialDossiers: Dossier[]
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
+  pendingNasaTlxDossierId: string | null
   initialCurrentCaseLapsTotalMs?: number
   language: Language
   authUserId: string
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, initialCurrentCaseLapsTotalMs, language, authUserId }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, language, authUserId }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -81,11 +83,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
+  const [experimentScores, setExperimentScores] = useState<UserScore | null>(null)
+  const [isLoadingResults, setIsLoadingResults] = useState(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
   const timerExpiredFiredRef = useRef(false)
   // Stamp state for Task 3 - stamp animation on Approve/Reject
   const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const videoContainerRef = useRef<HTMLDivElement>(null)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
   const caseTimer = useCaseTimer()
@@ -123,8 +128,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     } else {
       caseTimer.reset()
     }
-    caseTimer.start()
-    setIsTimerRunning(true)
+    if (initialSession.status === 'IN_PROGRESS' || initialSession.status === 'INTERRUPTED') {
+      caseTimer.start()
+      setIsTimerRunning(true)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSession, dossiers])
 
@@ -177,6 +184,28 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         clearTimeout(stampTimeoutRef.current)
       }
     }
+  }, [])
+
+  const toggleFullscreen = useCallback(() => {
+    const el = videoContainerRef.current
+    if (!el) return
+    if (document.fullscreenElement) {
+      document.exitFullscreen()
+    } else {
+      el.requestFullscreen()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!pendingNasaTlxDossierId) return
+    const pendingDossier = dossiers.find(d => d.id === pendingNasaTlxDossierId)
+    if (!pendingDossier) return
+    const pendingSession = initialSessions.find(s => s.dossierId === pendingNasaTlxDossierId)
+    if (!pendingSession) return
+    setSelectedDossier(pendingDossier)
+    setCurrentSession(pendingSession)
+    setShowNasaTlx(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleSelectDossier = async (dossierId: string) => {
@@ -294,7 +323,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     })
 
     if (isLastCase) {
-      setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'COMPLETED' } : s)))
       setShowNasaTlx(true)
     } else {
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
@@ -312,10 +340,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const handleNasaTlxComplete = async () => {
     setShowNasaTlx(false)
-    const hasRemainingDossiers = dossiers.some(d => !sessions.some(s => s.dossierId === d.id && s.status === 'COMPLETED'))
+    setSessions(prev => prev.map(s => (s.id === currentSession?.id ? { ...s, status: 'COMPLETED' } : s)))
+    const allDossierIds = dossiers.map(d => d.id)
+    const completedIds = new Set(sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId))
+    const hasRemainingDossiers = allDossierIds.some(id => !completedIds.has(id))
 
     if (hasRemainingDossiers) {
-      window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setShowCompletionModal(true)
       return
     }
@@ -324,6 +354,48 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     await saveExperimentSummary(experimentTimer.elapsedMs)
     setShowCompletionModal(false)
     setShowExperimentCompleteModal(true)
+    setIsLoadingResults(true)
+
+    try {
+      const results = await getExperimentResults()
+      setExperimentScores(results.scores)
+
+      if (results.csvContent && results.csvFileName) {
+        const csvBlob = new Blob([results.csvContent], { type: 'text/csv;charset=utf-8;' })
+        const csvUrl = URL.createObjectURL(csvBlob)
+        const a = document.createElement('a')
+        a.href = csvUrl
+        a.download = results.csvFileName
+        a.click()
+        URL.revokeObjectURL(csvUrl)
+      }
+
+      if (results.pdfBase64 && results.pdfFileName) {
+        const pdfBytes = Uint8Array.from(atob(results.pdfBase64), c => c.charCodeAt(0))
+        const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' })
+        const pdfUrl = URL.createObjectURL(pdfBlob)
+        const a = document.createElement('a')
+        a.href = pdfUrl
+        a.download = results.pdfFileName
+        a.click()
+        URL.revokeObjectURL(pdfUrl)
+      }
+
+      if (results.zipBase64 && results.zipFileName) {
+        const zipBytes = Uint8Array.from(atob(results.zipBase64), c => c.charCodeAt(0))
+        const zipBlob = new Blob([zipBytes], { type: 'application/zip' })
+        const zipUrl = URL.createObjectURL(zipBlob)
+        const a = document.createElement('a')
+        a.href = zipUrl
+        a.download = results.zipFileName
+        a.click()
+        URL.revokeObjectURL(zipUrl)
+      }
+    } catch (err) {
+      console.error('Failed to get experiment results:', err)
+    } finally {
+      setIsLoadingResults(false)
+    }
   }
 
   const handleCloseModal = () => {
@@ -361,7 +433,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment:complete'))
     setIsRedirectingToEnd(true)
-    window.location.href = '/end-questionnaire'
+    window.location.href = '/end-questionnaire/thank-you'
   }
 
   const formatTime = (seconds: number) => {
@@ -443,11 +515,25 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
       <section className="bg-white rounded-lg shadow-sm border border-slate-200 h-full flex flex-col relative overflow-hidden">
         {!selectedDossier ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-50/50 backdrop-blur-sm z-10">
-            <div className="text-center p-8 bg-white border border-slate-200 shadow-lg rounded-xl max-w-md">
-              <h3 className="text-xl font-bold text-slate-800 mb-2">{t.dashboardNeedDossier}</h3>
-              <p className="text-slate-500 text-sm">{t.dashboardNeedDossierBody}</p>
-            </div>
+          <div ref={videoContainerRef} className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 z-10">
+            <video
+              src="/baseline_fishs.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+            />
+            <button
+              onClick={toggleFullscreen}
+              className="absolute bottom-6 right-6 z-20 bg-black/40 hover:bg-black/60 text-white rounded-lg p-3 transition-all backdrop-blur-sm"
+              title={language === 'es' ? 'Pantalla completa' : 'Fullscreen'}
+              aria-label={language === 'es' ? 'Pantalla completa' : 'Fullscreen'}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </button>
           </div>
         ) : null}
 
@@ -670,20 +756,64 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
       {showExperimentCompleteModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] flex items-center justify-center">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 text-center animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.experimentCompleteTitle}</h2>
-            <p className="text-slate-500 mb-4">{t.experimentCompleteBody}</p>
-            <p className="text-lg font-semibold text-slate-800 mb-8">{t.experimentCompleteTime.replace('{time}', formatExperimentTime(experimentTimer.elapsedMs))}</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2 text-center">{t.experimentCompleteTitle}</h2>
+            <p className="text-slate-500 mb-4 text-center">{t.experimentCompleteBody}</p>
+            <p className="text-lg font-semibold text-slate-800 mb-6 text-center">{t.experimentCompleteTime.replace('{time}', formatExperimentTime(experimentTimer.elapsedMs))}</p>
 
-            <button
-              onClick={handleCloseExperimentCompleteModal}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-3 rounded-md transition-colors"
-            >
-              {t.experimentCompleteClose}
-            </button>
+            {isLoadingResults && (
+              <div className="flex items-center justify-center py-4 mb-4">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
+                <span className="ml-3 text-sm text-slate-500">{language === 'es' ? 'Generando informe...' : 'Generating report...'}</span>
+              </div>
+            )}
+
+            {experimentScores && (
+              <div className="mb-6">
+                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3 text-center">{language === 'es' ? 'Puntuación por expediente' : 'Score per dossier'}</h3>
+                <table className="w-full border-collapse text-sm">
+                  <thead className="bg-slate-100 text-left text-slate-600">
+                    <tr>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase">{t.resultsColumnDossier}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnCorrect}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnTime}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierAccuracy}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierPerformance}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {experimentScores.perDossier.map(d => {
+                      const m = Math.floor(d.timeSeconds / 60)
+                      const s = d.timeSeconds % 60
+                      const timeStr = `${m}:${s.toString().padStart(2, '0')}`
+                      const accuracyStr = `${(d.dossierAccuracy * 100).toFixed(1)}%`
+                      const perfStr = d.dossierPerformance.toFixed(4)
+                      return (
+                        <tr key={d.dossierId} className="border-t text-slate-700">
+                          <td className="px-3 py-2 text-xs">{d.dossierName}</td>
+                          <td className="px-3 py-2 text-center text-xs">{d.correctCases}/{d.totalCases}</td>
+                          <td className="px-3 py-2 text-center text-xs font-mono">{timeStr}</td>
+                          <td className="px-3 py-2 text-center text-xs font-mono">{accuracyStr}</td>
+                          <td className="px-3 py-2 text-center text-xs font-mono font-semibold">{perfStr}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {!isLoadingResults && (
+              <button
+                onClick={handleCloseExperimentCompleteModal}
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-3 rounded-md transition-colors"
+              >
+                {t.experimentCompleteClose}
+              </button>
+            )}
           </div>
         </div>
       )}

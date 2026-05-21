@@ -1,6 +1,7 @@
 type BaselineQuestionnaire = {
   age: number
   gender: string
+  motherLanguage: string
   study: string
   work: string
   computerUse: string
@@ -13,8 +14,6 @@ type BaselineQuestionnaire = {
   timeSinceAlcohol: string
   timeSinceActivity: string
   timeSinceStress: string
-  heartDisease: string
-  heartMedicine: string
 }
 
 type DossierCase = {
@@ -127,23 +126,23 @@ export function buildFullExperimentCsvData(input: {
   participantId: string
   baselineQuestionnaire: BaselineQuestionnaire
   dossiers: DossierExport[]
-  endQuestionnaire: EndQuestionnaire
+  endQuestionnaire?: EndQuestionnaire | null
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
   experimentFinishedAt?: string
 }) {
   const headers = [
-    'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
+    'Participant_ID', 'Age', 'Gender', 'Mother_Language', 'Study', 'Current_Work', 'Computer_Use',
     'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
-    'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
-    'Heart_Disease', 'Heart_Medicine'
+    'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress'
   ]
 
   const row = [
     input.participantId,
     input.baselineQuestionnaire.age,
     input.baselineQuestionnaire.gender,
+    input.baselineQuestionnaire.motherLanguage,
     input.baselineQuestionnaire.study,
     input.baselineQuestionnaire.work,
     input.baselineQuestionnaire.computerUse,
@@ -155,22 +154,22 @@ export function buildFullExperimentCsvData(input: {
     input.baselineQuestionnaire.timeSinceCaffeine,
     input.baselineQuestionnaire.timeSinceAlcohol,
     input.baselineQuestionnaire.timeSinceActivity,
-    input.baselineQuestionnaire.timeSinceStress,
-    input.baselineQuestionnaire.heartDisease,
-    input.baselineQuestionnaire.heartMedicine
+    input.baselineQuestionnaire.timeSinceStress
   ]
 
+  const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
+
   const globalMaxLaps = Math.max(
-    ...input.dossiers.flatMap(d => d.cases.map(c => c.laps.length)),
+    ...filteredDossiers.flatMap(d => d.cases.map(c => c.laps.length)),
     0
   )
 
   const globalMaxRules = Math.max(
-    ...input.dossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
+    ...filteredDossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
     0
   )
 
-  input.dossiers.forEach((dossier) => {
+  filteredDossiers.forEach((dossier) => {
     headers.push(
       `Dossier_${dossier.orderIndex}_Name`,
       `Dossier_${dossier.orderIndex}_Session_Status`,
@@ -290,39 +289,41 @@ export function buildFullExperimentCsvData(input: {
     )
   })
 
-  headers.push(
-    'End_Date',
-    'End_Time',
-    'End_ParticipantNumber',
-    'End_ExpertiseFrequency',
-    'End_WillingnessRepetitiveTasks',
-    'End_WillingnessDifferentTasks',
-    'End_LearningImprovement',
-    'End_StressSelfFeeling',
-    'End_TaskDelegatedPreference',
-    'End_StressfulFeature',
-    ...Array.from({ length: 28 }, (_, index) => `End_InternalControl_${index + 1}`),
-    'End_InternalControl_Score',
-    'End_Comments',
-    'Participant_Email'
-  )
+  if (input.endQuestionnaire) {
+    headers.push(
+      'End_Date',
+      'End_Time',
+      'End_ParticipantNumber',
+      'End_ExpertiseFrequency',
+      'End_WillingnessRepetitiveTasks',
+      'End_WillingnessDifferentTasks',
+      'End_LearningImprovement',
+      'End_StressSelfFeeling',
+      'End_TaskDelegatedPreference',
+      'End_StressfulFeature',
+      ...Array.from({ length: 28 }, (_, index) => `End_InternalControl_${index + 1}`),
+      'End_InternalControl_Score',
+      'End_Comments',
+      'Participant_Email'
+    )
 
-  row.push(
-    input.endQuestionnaire.date,
-    input.endQuestionnaire.time,
-    input.endQuestionnaire.participantNumber,
-    input.endQuestionnaire.expertiseFrequency,
-    input.endQuestionnaire.willingnessRepetitiveTasks,
-    input.endQuestionnaire.willingnessDifferentTasks,
-    input.endQuestionnaire.learningImprovement,
-    input.endQuestionnaire.stressSelfFeeling,
-    input.endQuestionnaire.taskDelegatedPreference,
-    input.endQuestionnaire.stressfulFeature,
-    ...input.endQuestionnaire.internalLocusResponses,
-    input.endQuestionnaire.internalControlScore,
-    input.endQuestionnaire.comments,
-    input.endQuestionnaire.email ?? ''
-  )
+    row.push(
+      input.endQuestionnaire.date,
+      input.endQuestionnaire.time,
+      input.endQuestionnaire.participantNumber,
+      input.endQuestionnaire.expertiseFrequency,
+      input.endQuestionnaire.willingnessRepetitiveTasks,
+      input.endQuestionnaire.willingnessDifferentTasks,
+      input.endQuestionnaire.learningImprovement,
+      input.endQuestionnaire.stressSelfFeeling,
+      input.endQuestionnaire.taskDelegatedPreference,
+      input.endQuestionnaire.stressfulFeature,
+      ...input.endQuestionnaire.internalLocusResponses,
+      input.endQuestionnaire.internalControlScore,
+      input.endQuestionnaire.comments,
+      input.endQuestionnaire.email ?? ''
+    )
+  }
 
   headers.push('Global_Accuracy', 'Global_Performance', 'Total_Time_Secs', 'Experiment_Finished_At')
   row.push(
@@ -414,6 +415,7 @@ export function parseFullExperimentCsv(csvContent: string): {
     const baselineQuestionnaire: BaselineQuestionnaire = {
       age: numVal(get('Age')),
       gender: get('Gender'),
+      motherLanguage: get('Mother_Language'),
       study: get('Study'),
       work: get('Current_Work'),
       computerUse: get('Computer_Use'),
@@ -425,9 +427,7 @@ export function parseFullExperimentCsv(csvContent: string): {
       timeSinceCaffeine: get('Time_Since_Caffeine'),
       timeSinceAlcohol: get('Time_Since_Alcohol'),
       timeSinceActivity: get('Time_Since_Activity'),
-      timeSinceStress: get('Time_Since_Stress'),
-      heartDisease: get('Heart_Disease'),
-      heartMedicine: get('Heart_Medicine')
+      timeSinceStress: get('Time_Since_Stress')
     }
 
     let dossierCount = 0

@@ -15,6 +15,7 @@ import {
   calculateInternalControlScore
 } from './schema'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './export'
+import { buildAllNormalizedCsvs } from './export-normalized'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 
@@ -137,10 +138,11 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       return
     }
 
-    const dossiers = await prisma.dossier.findMany({
+    const allDossiers = await prisma.dossier.findMany({
       orderBy: { orderIndex: 'asc' },
       include: { cases: { orderBy: { orderIndex: 'asc' } } }
     })
+    const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
     const sessions = await prisma.taskSession.findMany({
       where: { userId: authUserId, taskType: 'DOSSIER' }
@@ -222,137 +224,113 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             attachments: attachmentList
           }
         }),
-        nasaTlx: {
-          mentalDemand: tlx?.mentalDemand ?? 0,
-          physicalDemand: tlx?.physicalDemand ?? 0,
-          temporalDemand: tlx?.temporalDemand ?? 0,
-          performance: tlx?.performance ?? 0,
-          effort: tlx?.effort ?? 0,
-          frustration: tlx?.frustration ?? 0,
-          mentalWeight: tlx?.mentalWeight ?? 0,
-          physicalWeight: tlx?.physicalWeight ?? 0,
-          temporalWeight: tlx?.temporalWeight ?? 0,
-          performanceWeight: tlx?.performanceWeight ?? 0,
-          effortWeight: tlx?.effortWeight ?? 0,
-          frustrationWeight: tlx?.frustrationWeight ?? 0,
-          overallScore: tlx?.overallWorkloadScore ?? 0
-        }
+        nasaTlx: (() => {
+          if (!tlx) {
+            console.warn(`[generateAndSendFullExperimentExports] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+          }
+          return {
+            mentalDemand: tlx?.mentalDemand ?? 0,
+            physicalDemand: tlx?.physicalDemand ?? 0,
+            temporalDemand: tlx?.temporalDemand ?? 0,
+            performance: tlx?.performance ?? 0,
+            effort: tlx?.effort ?? 0,
+            frustration: tlx?.frustration ?? 0,
+            mentalWeight: tlx?.mentalWeight ?? 0,
+            physicalWeight: tlx?.physicalWeight ?? 0,
+            temporalWeight: tlx?.temporalWeight ?? 0,
+            performanceWeight: tlx?.performanceWeight ?? 0,
+            effortWeight: tlx?.effortWeight ?? 0,
+            frustrationWeight: tlx?.frustrationWeight ?? 0,
+            overallScore: tlx?.overallWorkloadScore ?? 0
+          }
+        })()
       }
     })
 
-    const csvData = buildFullExperimentCsvData({
+    const userWithLang = await prisma.user.findUnique({ where: { id: authUserId }, select: { language: true } })
+    const language = userWithLang?.language === 'es' ? 'es' : 'en'
+
+    const baselineInput = {
+      age: user.baselineQuestionnaire.age,
+      gender: user.baselineQuestionnaire.gender,
+      motherLanguage: user.baselineQuestionnaire.motherLanguage,
+      study: user.baselineQuestionnaire.study,
+      work: user.baselineQuestionnaire.work,
+      computerUse: user.baselineQuestionnaire.computerUse,
+      dominantHand: user.baselineQuestionnaire.dominantHand,
+      wearGlasses: user.baselineQuestionnaire.wearGlasses,
+      drowsiness: user.baselineQuestionnaire.drowsiness,
+      hunger: user.baselineQuestionnaire.hunger,
+      timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
+      timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
+      timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
+      timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
+      timeSinceStress: user.baselineQuestionnaire.timeSinceStress
+    }
+
+    const endInput = {
+      date: user.endQuestionnaire.date,
+      time: user.endQuestionnaire.time,
+      participantNumber: user.endQuestionnaire.participantNumber,
+      expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
+      willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
+      willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
+      learningImprovement: user.endQuestionnaire.learningImprovement,
+      stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
+      taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
+      stressfulFeature: user.endQuestionnaire.stressfulFeature,
+      internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
+        const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
+        return String(user.endQuestionnaire?.[key] ?? '')
+      }),
+      internalControlScore: user.endQuestionnaire.internalControlScore,
+      comments: user.endQuestionnaire.comments || '',
+      email: user.email
+    }
+
+    const fullInput = {
       participantId: user.username,
       globalAccuracy: userScore?.globalAccuracy,
       globalPerformance: userScore?.globalPerformance,
       totalTimeSecs: userScore?.totalTimeSeconds,
       experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
-      baselineQuestionnaire: {
-        age: user.baselineQuestionnaire.age,
-        gender: user.baselineQuestionnaire.gender,
-        study: user.baselineQuestionnaire.study,
-        work: user.baselineQuestionnaire.work,
-        computerUse: user.baselineQuestionnaire.computerUse,
-        dominantHand: user.baselineQuestionnaire.dominantHand,
-        wearGlasses: user.baselineQuestionnaire.wearGlasses,
-        drowsiness: user.baselineQuestionnaire.drowsiness,
-        hunger: user.baselineQuestionnaire.hunger,
-        timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
-        timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
-        timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
-        timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-        timeSinceStress: user.baselineQuestionnaire.timeSinceStress,
-        heartDisease: user.baselineQuestionnaire.heartDisease,
-        heartMedicine: user.baselineQuestionnaire.heartMedicine
-      },
+      baselineQuestionnaire: baselineInput,
       dossiers: dossierData,
-      endQuestionnaire: {
-        date: user.endQuestionnaire.date,
-        time: user.endQuestionnaire.time,
-        participantNumber: user.endQuestionnaire.participantNumber,
-        expertiseFrequency: user.endQuestionnaire.expertiseFrequency,
-        willingnessRepetitiveTasks: user.endQuestionnaire.willingnessRepetitiveTasks,
-        willingnessDifferentTasks: user.endQuestionnaire.willingnessDifferentTasks,
-        learningImprovement: user.endQuestionnaire.learningImprovement,
-        stressSelfFeeling: user.endQuestionnaire.stressSelfFeeling,
-        taskDelegatedPreference: user.endQuestionnaire.taskDelegatedPreference,
-        stressfulFeature: user.endQuestionnaire.stressfulFeature,
-        internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
-          const key = `internalControl${item.id}` as keyof typeof user.endQuestionnaire
-          return String(user.endQuestionnaire?.[key] ?? '')
-        }),
-        internalControlScore: user.endQuestionnaire.internalControlScore,
-        comments: user.endQuestionnaire.comments || '',
-        email: user.email
-      }
-    })
+      endQuestionnaire: endInput
+    }
+
+    const csvData = buildFullExperimentCsvData(fullInput)
 
     const exportPaths = buildFullExperimentExportPaths(participantNumber || user.username, createdAt)
-
     const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
     await fs.mkdir(exportFolder, { recursive: true })
 
     const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
     await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
 
-    // Fetch user language from DB
-    const userWithLang = await prisma.user.findUnique({ where: { id: authUserId }, select: { language: true } })
-    const language = userWithLang?.language === 'es' ? 'es' : 'en'
+    // Write normalized relational CSVs
+    const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+    for (const csv of Object.values(normalizedCsvs)) {
+      await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
+    }
 
     let pdfBuffer: Buffer | null = null
     try {
       const { buildFullExperimentPdf } = await import('./pdf')
-      const { parseFullExperimentCsv } = await import('./export')
 
-      const csvRaw = await fs.readFile(csvFilePath, 'utf-8')
-      const parsed = parseFullExperimentCsv(csvRaw)
+      pdfBuffer = await buildFullExperimentPdf({
+        participantNumber: participantNumber || user.username,
+        participantId: user.username,
+        baselineQuestionnaire: baselineInput,
+        dossiers: dossierData,
+        endQuestionnaire: endInput,
+        language,
+        globalAccuracy: userScore?.globalAccuracy,
+        globalPerformance: userScore?.globalPerformance,
+        totalTimeSecs: userScore?.totalTimeSeconds,
+        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+      })
 
-      const { baselineQuestionnaire, endQuestionnaire } = user
-
-      if (parsed) {
-        pdfBuffer = await buildFullExperimentPdf({
-          participantNumber: parsed.participantNumber,
-          participantId: parsed.participantId,
-          baselineQuestionnaire: parsed.baselineQuestionnaire,
-          dossiers: parsed.dossiers,
-          endQuestionnaire: parsed.endQuestionnaire,
-          language,
-          globalAccuracy: parsed.globalAccuracy,
-          globalPerformance: parsed.globalPerformance,
-          totalTimeSecs: parsed.totalTimeSecs,
-          experimentFinishedAt: parsed.experimentFinishedAt
-        })
-      } else {
-        pdfBuffer = await buildFullExperimentPdf({
-          participantNumber: participantNumber || user.username,
-          participantId: user.username,
-          baselineQuestionnaire,
-          dossiers: dossierData,
-          endQuestionnaire: {
-            date: endQuestionnaire.date,
-            time: endQuestionnaire.time,
-            participantNumber: endQuestionnaire.participantNumber,
-            expertiseFrequency: endQuestionnaire.expertiseFrequency,
-            willingnessRepetitiveTasks: endQuestionnaire.willingnessRepetitiveTasks,
-            willingnessDifferentTasks: endQuestionnaire.willingnessDifferentTasks,
-            learningImprovement: endQuestionnaire.learningImprovement,
-            stressSelfFeeling: endQuestionnaire.stressSelfFeeling,
-            taskDelegatedPreference: endQuestionnaire.taskDelegatedPreference,
-            stressfulFeature: endQuestionnaire.stressfulFeature,
-            comments: endQuestionnaire.comments || '',
-            email: user.email,
-            internalLocusResponses: INTERNAL_CONTROL_ITEMS.map(item => {
-              const key = `internalControl${item.id}` as keyof typeof endQuestionnaire
-              return String(endQuestionnaire?.[key] ?? '')
-            }),
-            internalControlScore: endQuestionnaire.internalControlScore
-          },
-          language,
-          globalAccuracy: userScore?.globalAccuracy,
-          globalPerformance: userScore?.globalPerformance,
-          totalTimeSecs: userScore?.totalTimeSeconds,
-          experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
-        })
-      }
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
       await fs.writeFile(pdfFilePath, pdfBuffer)
     } catch (err) {
@@ -364,6 +342,26 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         console.error('   error:', err)
       }
       pdfBuffer = null
+    }
+
+    // Create ZIP with all participant files
+    try {
+      const { createZip } = await import('@/lib/zip')
+      const files: Array<{ name: string; content: string | Buffer }> = [
+        { name: exportPaths.csvFileName, content: csvData.csvContent }
+      ]
+      if (pdfBuffer) {
+        files.push({ name: exportPaths.pdfFileName, content: pdfBuffer })
+      }
+      for (const csv of Object.values(normalizedCsvs)) {
+        files.push({ name: csv.name, content: csv.content })
+      }
+      const zipBuffer = await createZip(files)
+      const zipFileName = `${user.username}_full_experiment.zip`
+      const zipFilePath = path.join(exportFolder, zipFileName)
+      await fs.writeFile(zipFilePath, zipBuffer)
+    } catch (err) {
+      console.error('❌ Could not create ZIP for participant', user.username, err)
     }
 
 
@@ -384,10 +382,11 @@ export async function getFullExperimentDownload() {
     return { csvContent: '', csvFileName: '' }
   }
 
-  const dossiers = await prisma.dossier.findMany({
+  const allDossiersDownload = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     include: { cases: { orderBy: { orderIndex: 'asc' } } }
   })
+  const dossiers = allDossiersDownload.filter(d => d.name !== 'B_T_Identities')
   const sessions = await prisma.taskSession.findMany({
     where: { userId: authUserId, taskType: 'DOSSIER' }
   })
@@ -468,25 +467,30 @@ export async function getFullExperimentDownload() {
           attachments: attachmentList
         }
       }),
-      nasaTlx: {
-        mentalDemand: tlx?.mentalDemand ?? 0,
-        physicalDemand: tlx?.physicalDemand ?? 0,
-        temporalDemand: tlx?.temporalDemand ?? 0,
-        performance: tlx?.performance ?? 0,
-        effort: tlx?.effort ?? 0,
-        frustration: tlx?.frustration ?? 0,
-        mentalWeight: tlx?.mentalWeight ?? 0,
-        physicalWeight: tlx?.physicalWeight ?? 0,
-        temporalWeight: tlx?.temporalWeight ?? 0,
-        performanceWeight: tlx?.performanceWeight ?? 0,
-        effortWeight: tlx?.effortWeight ?? 0,
-        frustrationWeight: tlx?.frustrationWeight ?? 0,
-        overallScore: tlx?.overallWorkloadScore ?? 0
-      }
+      nasaTlx: (() => {
+        if (!tlx) {
+          console.warn(`[getFullExperimentDownload] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+        }
+        return {
+          mentalDemand: tlx?.mentalDemand ?? 0,
+          physicalDemand: tlx?.physicalDemand ?? 0,
+          temporalDemand: tlx?.temporalDemand ?? 0,
+          performance: tlx?.performance ?? 0,
+          effort: tlx?.effort ?? 0,
+          frustration: tlx?.frustration ?? 0,
+          mentalWeight: tlx?.mentalWeight ?? 0,
+          physicalWeight: tlx?.physicalWeight ?? 0,
+          temporalWeight: tlx?.temporalWeight ?? 0,
+          performanceWeight: tlx?.performanceWeight ?? 0,
+          effortWeight: tlx?.effortWeight ?? 0,
+          frustrationWeight: tlx?.frustrationWeight ?? 0,
+          overallScore: tlx?.overallWorkloadScore ?? 0
+        }
+      })()
     }
   })
 
-  const csvData = buildFullExperimentCsvData({
+  const fullInput = {
     participantId: user.username,
     globalAccuracy: userScore?.globalAccuracy,
     globalPerformance: userScore?.globalPerformance,
@@ -495,6 +499,7 @@ export async function getFullExperimentDownload() {
     baselineQuestionnaire: {
       age: user.baselineQuestionnaire.age,
       gender: user.baselineQuestionnaire.gender,
+      motherLanguage: user.baselineQuestionnaire.motherLanguage,
       study: user.baselineQuestionnaire.study,
       work: user.baselineQuestionnaire.work,
       computerUse: user.baselineQuestionnaire.computerUse,
@@ -506,9 +511,7 @@ export async function getFullExperimentDownload() {
       timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
       timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
       timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-      timeSinceStress: user.baselineQuestionnaire.timeSinceStress,
-      heartDisease: user.baselineQuestionnaire.heartDisease,
-      heartMedicine: user.baselineQuestionnaire.heartMedicine
+      timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
     dossiers: dossierData,
     endQuestionnaire: {
@@ -530,12 +533,34 @@ export async function getFullExperimentDownload() {
       comments: user.endQuestionnaire.comments || '',
       email: user.email
     }
-  })
+  }
 
+  const csvData = buildFullExperimentCsvData(fullInput)
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
+
+  const language = user.language === 'es' ? 'es' : 'en'
+  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+
+  // Build in-memory ZIP with all files
+  let zipBase64 = ''
+  try {
+    const { createZip } = await import('@/lib/zip')
+    const files = [
+      { name: exportPaths.csvFileName, content: csvData.csvContent }
+    ]
+    for (const csv of Object.values(normalizedCsvs)) {
+      files.push({ name: csv.name, content: csv.content })
+    }
+    const zipBuffer = await createZip(files)
+    zipBase64 = zipBuffer.toString('base64')
+  } catch (err) {
+    console.error('❌ Could not create ZIP for download:', err)
+  }
 
   return {
     csvContent: csvData.csvContent,
-    csvFileName: exportPaths.csvFileName
+    csvFileName: exportPaths.csvFileName,
+    zipBase64,
+    zipFileName: `full_experiment.zip`
   }
 }

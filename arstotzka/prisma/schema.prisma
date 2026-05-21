@@ -182,10 +182,11 @@ model BaselineQuestionnaire {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id])
 
-  age          Int
-  gender       String
-  study        String
-  work         String
+  age            Int
+  gender         String
+  motherLanguage String @default("")
+  study          String
+  work           String
   computerUse  String
   dominantHand String
   wearGlasses  String
@@ -197,9 +198,6 @@ model BaselineQuestionnaire {
   timeSinceAlcohol  String
   timeSinceActivity String
   timeSinceStress   String
-
-  heartDisease  String
-  heartMedicine String
 
   createdAt DateTime @default(now())
 }

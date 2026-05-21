@@ -53,7 +53,9 @@ export const sendFullExperimentEmail = async (
   csvContent: string,
   csvFileName: string,
   pdfBuffer: Buffer | null,
-  pdfFileName: string
+  pdfFileName: string,
+  zipBuffer?: Buffer | null,
+  zipFileName?: string
 ) => {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
     console.warn('⚠️ SMTP not configured. Check your .env file to enable email sending.')
@@ -68,6 +70,9 @@ export const sendFullExperimentEmail = async (
     ]
     if (pdfBuffer) {
       attachments.push({ filename: pdfFileName, content: pdfBuffer })
+    }
+    if (zipBuffer && zipFileName) {
+      attachments.push({ filename: zipFileName, content: zipBuffer })
     }
 
     await transporter.sendMail({

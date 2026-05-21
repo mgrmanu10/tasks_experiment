@@ -33,7 +33,7 @@ export default async function DashboardPage() {
   const t = TRANSLATIONS[language]
 
   // Load experiment data for the client
-  const { dossiers, session, allSessions, currentCaseLapsTotalMs } = await getExperimentData(language)
+  const { dossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs } = await getExperimentData(language)
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
@@ -66,6 +66,7 @@ export default async function DashboardPage() {
         initialDossiers={dossiers} 
         initialSession={session} 
         initialSessions={allSessions}
+        pendingNasaTlxDossierId={pendingNasaTlxDossierId}
         initialCurrentCaseLapsTotalMs={currentCaseLapsTotalMs}
         language={language}
         authUserId={authUserId}

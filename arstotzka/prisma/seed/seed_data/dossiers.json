@@ -485,33 +485,33 @@
     "rules": [
       {
         "id": "rule_1",
-        "text": "The work plan must show the differential research value that this stay provides to the candidate's thesis project.",
-        "text_es": "El plan de trabajo debe mostrar el valor diferencial de investigación que esta estancia aporta al proyecto de tesis del candidato."
+        "text": "The work plan must specify a research methodology that is currently not implemented in the candidate's home project.",
+        "text_es": "El plan de trabajo debe especificar una metodología de investigación que no esté implementada actualmente en el proyecto original del candidato."
       },
       {
         "id": "rule_2",
-        "text": "The host research group must be international.",
-        "text_es": "El grupo de investigación receptor debe tener carácter internacional."
+        "text": "The host institution must be located in a geographical region that is outside the candidate's home country.",
+        "text_es": "La institución receptora debe estar situada en una región geográfica que se encuentre fuera del país de origen del candidato."
       },
       {
         "id": "rule_3",
-        "text": "The memo topic and research plan must be related to Computer Science.",
-        "text_es": "El tema de la memoria y el plan de investigación deben estar relacionados con la Informática."
+        "text": "The proposed research topic must be classified within the scientific domain of Computer Science.",
+        "text_es": "El tema de investigación propuesto debe estar clasificado dentro del dominio científico de la Informática."
       },
       {
         "id": "rule_4",
-        "text": "The host institution must provide resources, data or infrastructure that are unique and not available at the home university.",
-        "text_es": "La institución receptora debe ofrecer recursos, datos o infraestructura únicos y no disponibles en la universidad de origen."
+        "text": "The description must identify an infrastructure item that is explicitly stated as being unique to the host university.",
+        "text_es": "La descripción debe identificar un elemento de infraestructura que se indique explícitamente como único de la universidad receptora."
       },
       {
         "id": "rule_5",
-        "text": "The description must include some article citation that relates the host research group to the subfield of the candidate's thesis.",
-        "text_es": "La descripción debe incluir alguna cita de artículo que relacione al grupo receptor con el subcampo de la tesis del candidato."
+        "text": "The text must include a bibliographic reference that demonstrates the host group's previous activity in the thesis subfield.",
+        "text_es": "El texto debe incluir una referencia bibliográfica que demuestre la actividad previa del grupo receptor en el subcampo de la tesis."
       },
       {
         "id": "rule_6",
-        "text": "The work plan must identify a specific and achievable deliverable (publication, dataset, experimental results) expected from the stay.",
-        "text_es": "El plan de trabajo debe identificar un entregable concreto y alcanzable (publicación, conjunto de datos, resultados experimentales) esperado de la estancia."
+        "text": "The work plan must name an expected outcome that constitutes a tangible and documented scientific deliverable.",
+        "text_es": "El plan de trabajo debe nombrar un resultado esperado que constituya un entregable científico tangible y documentado."
       }
     ],
     "cases": [

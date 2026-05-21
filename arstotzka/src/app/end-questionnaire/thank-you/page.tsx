@@ -16,21 +16,16 @@ export default async function EndQuestionnaireThankYouPage() {
   if (!authUserId) redirect('/')
 
   const user = await prisma.user.findUnique({
-    where: { id: authUserId },
-    include: { endQuestionnaire: true }
+    where: { id: authUserId }
   })
 
   if (!user) redirect('/')
-  if (!user.endQuestionnaire) redirect('/end-questionnaire')
 
   const score = await computeUserScore(authUserId)
-  if (!score) {
-    // user finished questionnaires but doesn't have experiment data — defensive fallback
-    redirect('/end-questionnaire')
-  }
+  if (!score) redirect('/dashboard')
 
   const leaderboard = await computeLeaderboard()
-  const position = leaderboard.findIndex(s => s.userId === authUserId) + 1 // 1-based; 0 if not in leaderboard
+  const position = leaderboard.findIndex(s => s.userId === authUserId) + 1
 
   return <ResultsView score={score} position={position} translations={t} />
 }

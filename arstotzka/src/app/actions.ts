@@ -62,6 +62,7 @@ export async function submitQuestionnaire(formData: FormData) {
       userId: authUserId,
       age: age,
       gender: formData.get('gender') as string,
+      motherLanguage: formData.get('motherLanguage') as string,
       study: formData.get('study') as string,
       work: formData.get('work') as string,
       computerUse: formData.get('computerUse') as string,
@@ -75,9 +76,6 @@ export async function submitQuestionnaire(formData: FormData) {
       timeSinceAlcohol: formData.get('timeSinceAlcohol') as string,
       timeSinceActivity: formData.get('timeSinceActivity') as string,
       timeSinceStress: formData.get('timeSinceStress') as string,
-
-      heartDisease: formData.get('heartDisease') as string,
-      heartMedicine: formData.get('heartMedicine') as string,
     }
   })
 

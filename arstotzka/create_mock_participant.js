@@ -74,7 +74,61 @@ async function main() {
   // For each dossier: create session + decisions (skip last dossier)
   for (const dossier of dossiers) {
     if (dossier.id === lastDossier.id) {
-      console.log(`  Dossier ${dossier.orderIndex}: SKIPPED session (last dossier, left IN_PROGRESS)`);
+      const cases = await prisma.dossierCase.findMany({
+        where: { dossierId: dossier.id },
+        orderBy: { orderIndex: 'asc' }
+      });
+
+      const totalCases = cases.length;
+      const timeSpentSoFar = Math.floor(Math.random() * 60) + 100;
+      const remainingTime = Math.max(15, (dossier.timeLimit || 180) - timeSpentSoFar);
+
+      let rulesCount = 0;
+      try {
+        const parsed = JSON.parse(dossier.rules || '[]');
+        rulesCount = Array.isArray(parsed) ? parsed.length : 0;
+      } catch {}
+
+      await prisma.taskSession.create({
+        data: {
+          userId: user.id,
+          taskType: 'DOSSIER',
+          taskId: dossier.id,
+          dossierId: dossier.id,
+          currentCaseIndex: totalCases - 1,
+          remainingTime: remainingTime,
+          elapsedTime: timeSpentSoFar,
+          status: 'IN_PROGRESS',
+        }
+      });
+      console.log(`  Dossier ${dossier.orderIndex}: session IN_PROGRESS, ${totalCases - 1}/${totalCases} cases completed, 1 remaining`);
+
+      const completedCases = cases.slice(0, totalCases - 1);
+      for (const dossierCase of completedCases) {
+        const decision = dossierCase.correctDecision;
+        const isCorrect = Math.random() > 0.3;
+        const actualDecision = isCorrect ? decision : (decision === 'APPROVE' ? 'REJECT' : 'APPROVE');
+        const isActuallyCorrect = actualDecision === decision;
+
+        await prisma.dossierCaseResponse.create({
+          data: {
+            userId: user.id,
+            caseId: dossierCase.id,
+            decision: actualDecision,
+            verdictMode: actualDecision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
+            timeSpent: 8 + Math.floor(Math.random() * 25),
+            likert_scale_case_10: Math.floor(Math.random() * 8) + 1,
+            decisionCorrect: isActuallyCorrect,
+            rulesCorrect: isActuallyCorrect,
+            isCorrect: isActuallyCorrect,
+            correctRulesCount: isActuallyCorrect ? rulesCount : 0,
+            totalRulesCount: rulesCount,
+            caseAccuracy: isActuallyCorrect ? 1.0 : 0.0,
+            casePerformance: isActuallyCorrect ? Number((10 / (8 + Math.floor(Math.random() * 25))).toFixed(4)) : 0.0,
+            interruptionFlag: false,
+          }
+        });
+      }
       continue;
     }
 
@@ -129,6 +183,10 @@ async function main() {
       continue;
     }
     const v = nasaTlxValues[i];
+    if (!v) {
+      console.log(`  Dossier ${d.orderIndex}: SKIPPED NASA-TLX (no value at index ${i})`);
+      continue;
+    }
     const ratings = { mental: v.mental, physical: v.physical, temporal: v.temporal, performance: v.performance, effort: v.effort, frustration: v.frustration };
     const weights = { mental: v.mw, physical: v.pw, temporal: v.tw, performance: v.perfW, effort: v.ew, frustration: v.fw };
     const weightSum = Object.values(weights).reduce((a, b) => a + b, 0);
@@ -163,8 +221,8 @@ async function main() {
   console.log('\n=== DONE ===');
   console.log(`Username: ${MOCK_USERNAME}`);
   console.log(`Total dossiers: ${dossiers.length}`);
-  console.log(`Dossiers WITH NASA-TLX: ${tlxCreated}`);
-  console.log(`Dossier WITHOUT NASA-TLX: ${lastDossier.orderIndex} (${lastDossier.name})`);
+  console.log(`Dossiers COMPLETED (with NASA-TLX): ${tlxCreated}`);
+  console.log(`Last dossier IN_PROGRESS: ${lastDossier.orderIndex} (${lastDossier.name}) — 1 case remaining`);
   console.log('\nLogin with username "participant-mock" to test.');
 }
 

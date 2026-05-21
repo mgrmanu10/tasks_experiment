@@ -1,5 +1,8 @@
 import type { TranslationKey } from '@/lib/i18n'
 
+export const MOTHER_LANGUAGE_OPTIONS = ['English', 'Spanish', 'German', 'French', 'Italian', 'Portuguese'] as const
+export type MotherLanguage = typeof MOTHER_LANGUAGE_OPTIONS[number]
+
 export const GENDER_OPTIONS = ['Male', 'Female'] as const
 export type Gender = typeof GENDER_OPTIONS[number]
 
@@ -57,6 +60,15 @@ export const ACTIVITY_INTERVAL_OPTIONS = [
   '>3 hours / never',
 ] as const
 export type ActivityInterval = typeof ACTIVITY_INTERVAL_OPTIONS[number]
+
+export const MOTHER_LANGUAGE_TRANSLATION_KEYS: Record<MotherLanguage, TranslationKey> = {
+  English: 'questionnaireMotherLanguageEnglish',
+  Spanish: 'questionnaireMotherLanguageSpanish',
+  German: 'questionnaireMotherLanguageGerman',
+  French: 'questionnaireMotherLanguageFrench',
+  Italian: 'questionnaireMotherLanguageItalian',
+  Portuguese: 'questionnaireMotherLanguagePortuguese',
+}
 
 export const GENDER_TRANSLATION_KEYS: Record<Gender, TranslationKey> = {
   Male: 'questionnaireGenderMale',
