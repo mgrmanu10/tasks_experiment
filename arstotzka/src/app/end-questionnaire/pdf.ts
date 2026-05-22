@@ -274,21 +274,35 @@ export async function buildFullExperimentPdf(input: {
 
   // Page numbers
   const pageNumbers: number[] = []
+  let isAddingFooter = false
   doc.on('pageAdded', () => {
     const count = doc.bufferedPageRange().count
     pageNumbers.push(count)
-    addPageFooter()
+    if (!isAddingFooter) {
+      isAddingFooter = true
+      try {
+        addPageFooter()
+      } finally {
+        isAddingFooter = false
+      }
+    }
   })
 
   const addPageFooter = () => {
     const total = doc.bufferedPageRange().count
     const bottom = doc.page.height - doc.page.margins.bottom
+    const footerY = bottom - 14
     doc.save()
     doc.fontSize(8).fillColor('#94a3b8').font('Helvetica')
-    doc.text(`${PL.page} ${total}`, doc.page.margins.left, bottom + 4, {
+    // Use absolute y ABOVE the bottom margin to avoid triggering auto page break
+    const originalY = doc.y
+    doc.y = footerY
+    doc.text(`${PL.page} ${total}`, doc.page.margins.left, footerY, {
       width: doc.page.width - doc.page.margins.left - doc.page.margins.right,
-      align: 'center'
+      align: 'center',
+      continued: false
     })
+    doc.y = originalY
     doc.restore()
   }
 
@@ -509,9 +523,6 @@ export async function buildFullExperimentPdf(input: {
 
       if (caseItem.attachments) {
         doc.text(`  ${PL.attachments}: ${caseItem.attachments}`)
-      }
-      if (caseItem.visibleData && caseItem.visibleData !== '{}') {
-        doc.text(`  ${PL.caseData}: ${caseItem.visibleData.substring(0, 200)}${caseItem.visibleData.length > 200 ? '...' : ''}`)
       }
       doc.moveDown(0.3)
     })

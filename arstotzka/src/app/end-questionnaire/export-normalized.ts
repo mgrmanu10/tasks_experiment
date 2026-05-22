@@ -160,8 +160,8 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs',
     'TimeSpent_Secs', 'Likert_Case_10', 'Correct_Decision', 'Failed_Rule',
     'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
-    'Laps_Count', 'DecisionCorrect', 'RulesCorrect', 'IsCorrect', 'Interrupted',
-    'RemainingTime_Secs', 'CreatedAt', 'VisibleData', 'Attachments'
+      'Laps_Count', 'DecisionCorrect', 'RulesCorrect', 'IsCorrect', 'Interrupted',
+      'RemainingTime_Secs', 'CreatedAt', 'Attachments'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -174,7 +174,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
         c.lapsCount, boolStr(c.decisionCorrect), boolStr(c.rulesCorrect),
         boolStr(c.isCorrect), boolStr(c.interruptionFlag),
-        c.remainingTime, c.createdAt, csvCell(c.visibleData), csvCell(c.attachments)
+        c.remainingTime, c.createdAt, csvCell(c.attachments)
       ])
     }
   }

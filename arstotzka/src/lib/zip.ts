@@ -4,13 +4,13 @@ import { promisify } from 'util'
 const deflate = promisify(deflateRaw)
 
 // CRC32 lookup table
-const CRC_TABLE = new Int32Array(256)
+const CRC_TABLE: number[] = new Array(256)
 for (let n = 0; n < 256; n++) {
   let c = n
   for (let k = 0; k < 8; k++) {
     c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1)
   }
-  CRC_TABLE[n] = c
+  CRC_TABLE[n] = c >>> 0
 }
 
 function crc32(data: Buffer): number {
@@ -18,7 +18,7 @@ function crc32(data: Buffer): number {
   for (let i = 0; i < data.length; i++) {
     crc = CRC_TABLE[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8)
   }
-  return (crc ^ 0xFFFFFFFF) >>> 0
+  return ((crc ^ 0xFFFFFFFF) >>> 0)
 }
 
 function dosDateTime(date = new Date()): number {
@@ -28,7 +28,7 @@ function dosDateTime(date = new Date()): number {
   const h = date.getUTCHours()
   const mi = date.getUTCMinutes()
   const s = Math.floor(date.getUTCSeconds() / 2)
-  return (dt & 0x1F) | ((mo & 0x0F) << 5) | (((yr - 1980) & 0x7F) << 9) | ((h & 0x1F) << 16) | ((mi & 0x3F) << 21) | ((s & 0x1F) << 27)
+  return ((dt & 0x1F) | ((mo & 0x0F) << 5) | (((yr - 1980) & 0x7F) << 9) | ((h & 0x1F) << 16) | ((mi & 0x3F) << 21) | ((s & 0x1F) << 27)) >>> 0
 }
 
 export async function createZip(
