@@ -156,7 +156,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
         </div>
       </div>
 
-      <div className="max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[300px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
+      <div className="max-w-[1600px] w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-[360px_1fr_280px] gap-6 items-start h-[calc(100vh-80px)]">
         {/* Left panel: dossier list + rules */}
         <aside className="h-full flex flex-col gap-6">
           <div className="bg-white border border-slate-200 rounded-lg p-4">
@@ -230,7 +230,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                   {activeCase.visibleData.map((field, idx) => (
                     <div key={idx} className={`bg-slate-50 border border-slate-200 rounded-md px-3 py-2 ${field.fullWidth ? 'md:col-span-2' : ''}`}>
                       <div className="text-xs font-semibold text-slate-500 uppercase">{field.label}</div>
-                      <div className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
+                      <div className="text-base text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
                     </div>
                   ))}
                 </div>
@@ -238,7 +238,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
               <section className="border-t border-slate-200 pt-4 space-y-3">
                 <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
                 <div className="rounded-lg border border-slate-200 overflow-hidden">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-base">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                       <tr>
                         <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>

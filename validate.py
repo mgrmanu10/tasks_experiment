@@ -3,7 +3,7 @@ import json, os
 from collections import OrderedDict
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(BASE, '_intermediate.json')
+SRC = os.path.join(BASE, 'arstotzka', 'prisma', 'seed', 'seed_data', 'dossiers.json')
 
 with open(SRC, 'r', encoding='utf-8') as f:
     data = json.load(f, object_pairs_hook=OrderedDict)

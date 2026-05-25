@@ -473,7 +473,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   return (
-    <div className="flex-1 w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-[280px_1fr_260px] gap-4 items-start h-[calc(100vh-80px)]">
+    <div className="flex-1 w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-[380px_1fr_220px] gap-4 items-start h-[calc(100vh-80px)]">
       <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentTimer.isCompleted ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentTimer.isPaused ? 'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
         <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">{t.experimentTimerLabel}</div>
         <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(experimentTimer.elapsedMs)}</div>
@@ -577,7 +577,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
                       </div>
                       <div
-                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-[15px] leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
+                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-base leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
                         style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
                       >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
@@ -631,7 +631,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
                   <div className="rounded-lg border border-slate-200 overflow-hidden">
-                    <table className="w-full text-sm">
+                    <table className="w-full text-base">
                       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                         <tr>
                           <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
