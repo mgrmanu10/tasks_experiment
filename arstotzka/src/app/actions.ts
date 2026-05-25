@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isReadyConfirmation } from '@/app/questionnaire/validation'
+import { normalizeLanguage } from '@/lib/i18n'
 
 export async function loginUser(formData: FormData) {
   const username = formData.get('username') as string
@@ -11,7 +12,7 @@ export async function loginUser(formData: FormData) {
 
   const cookieStore = cookies()
   const langCookie = cookieStore.get('arstotzka_lang')?.value
-  const language = langCookie === 'es' ? 'es' : 'en'
+  const language = normalizeLanguage(langCookie)
 
   let user = await prisma.user.findUnique({
     where: { username },

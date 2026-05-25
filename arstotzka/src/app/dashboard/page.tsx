@@ -6,7 +6,7 @@ import prisma from '@/lib/prisma'
 import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
 import { getExperimentData } from './actions'
-import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { TRANSLATIONS, normalizeLanguage, type Language } from '@/lib/i18n'
 
 export default async function DashboardPage() {
   const cookieStore = cookies()
@@ -29,7 +29,7 @@ export default async function DashboardPage() {
     redirect('/questionnaire')
   }
 
-  const language = (user.language === 'es' ? 'es' : 'en') as Language
+  const language = normalizeLanguage(user.language)
   const t = TRANSLATIONS[language]
 
   // Load experiment data for the client

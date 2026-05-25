@@ -1,4 +1,4 @@
-import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES } from './schema'
+import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES, INTERNAL_CONTROL_ITEMS_DE, INTERNAL_CONTROL_ITEMS_IT, INTERNAL_CONTROL_ITEMS_FR } from './schema'
 
 type BaselineQuestionnaire = {
   age: number
@@ -264,9 +264,9 @@ export function buildEndQuestionnaireCsv(input: FullExperimentInput): string {
   return buildCsv(headers, [row])
 }
 
-export function buildIciCsv(input: FullExperimentInput, language: 'en' | 'es' = 'en'): string {
+export function buildIciCsv(input: FullExperimentInput, language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en'): string {
   if (!input.endQuestionnaire) return ''
-  const items = language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS
+  const items = language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : language === 'de' ? INTERNAL_CONTROL_ITEMS_DE : language === 'it' ? INTERNAL_CONTROL_ITEMS_IT : language === 'fr' ? INTERNAL_CONTROL_ITEMS_FR : INTERNAL_CONTROL_ITEMS
   const headers = ['Participant_ID', 'Item_ID', 'Item_Text', 'Response']
   const rows = items.map((item, index) => [
     input.participantId, item.id, item.text,
@@ -305,7 +305,7 @@ export interface NormalizedCsvFiles {
 export function buildAllNormalizedCsvs(
   input: FullExperimentInput,
   prefix: string,
-  language: 'en' | 'es' = 'en'
+  language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en'
 ): NormalizedCsvFiles {
   return {
     baseline: { name: `${prefix}_baseline.csv`, content: buildBaselineCsv(input) },

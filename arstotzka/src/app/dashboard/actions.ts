@@ -7,7 +7,7 @@ import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
 
-export async function getExperimentData(language: 'en' | 'es' = 'en') {
+export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
@@ -826,7 +826,7 @@ export async function getExperimentResults() {
 
   const csvData = buildFullExperimentCsvData(fullInput)
 
-  const language = user.language === 'es' ? 'es' : 'en'
+  const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
   const exportPaths = buildFullExperimentExportPaths(user.username, new Date())
 
   const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')

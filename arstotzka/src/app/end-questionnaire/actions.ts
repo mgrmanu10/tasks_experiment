@@ -18,6 +18,7 @@ import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './ex
 import { buildAllNormalizedCsvs } from './export-normalized'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
+import { normalizeLanguage } from '@/lib/i18n'
 
 type CaseLapRecord = {
   caseId: string
@@ -248,7 +249,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     })
 
     const userWithLang = await prisma.user.findUnique({ where: { id: authUserId }, select: { language: true } })
-    const language = userWithLang?.language === 'es' ? 'es' : 'en'
+    const language = normalizeLanguage(userWithLang?.language ?? undefined)
 
     const baselineInput = {
       age: user.baselineQuestionnaire.age,
@@ -538,7 +539,7 @@ export async function getFullExperimentDownload() {
   const csvData = buildFullExperimentCsvData(fullInput)
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
 
-  const language = user.language === 'es' ? 'es' : 'en'
+  const language = normalizeLanguage(user.language)
   const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
 
   // Build in-memory ZIP with all files

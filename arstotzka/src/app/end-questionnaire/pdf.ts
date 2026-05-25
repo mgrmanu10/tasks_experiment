@@ -1,4 +1,4 @@
-import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES, LOCUS_OPTION_LABELS, LOCUS_OPTION_LABELS_ES } from './schema'
+import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES, INTERNAL_CONTROL_ITEMS_DE, INTERNAL_CONTROL_ITEMS_IT, INTERNAL_CONTROL_ITEMS_FR, LOCUS_OPTION_LABELS, LOCUS_OPTION_LABELS_ES, LOCUS_OPTION_LABELS_DE, LOCUS_OPTION_LABELS_IT, LOCUS_OPTION_LABELS_FR } from './schema'
 import {
   generateDossierAccuracyBarChart,
   generateDossierPerformanceBarChart,
@@ -137,6 +137,201 @@ const PDF_LABELS = {
     overallScore: 'Carga de trabajo',
     totalTime: 'Tiempo total (segs)',
     experimentFinishedAt: 'Experimento terminado',
+  },
+  de: {
+    generatedOn: 'Generiert am',
+    participant: 'Teilnehmer',
+    tocTitle: 'Inhaltsverzeichnis',
+    metricsSection: 'WIE METRIKEN BERECHNET WERDEN',
+    metricsCaseAccuracy: 'Fallgenauigkeit = Korrekte Regeln / Gesamtregeln',
+    metricsCaseAccuracyDesc: 'Anteil der korrekt markierten Regeln (PASS/DENIED). Bereich 0–1, angezeigt als %.',
+    metricsCasePerformance: 'Fallleistung = Fallgenauigkeit / max(Zeitaufwand, 1)',
+    metricsCasePerformanceDesc: 'Korrekte Regeln pro Sekunde. Zeitaufwand = Summe aller kontinuierlichen Sitzungen (Laps) für den Fall, in Sekunden. Höher ist besser.',
+    metricsDossierAccuracy: 'Vorgangsgenauigkeit = Korrekte Fälle / Gesamtfälle (3)',
+    metricsDossierAccuracyDesc: 'Anteil der Fälle, bei denen sowohl die Entscheidung als auch alle Regeln korrekt sind.',
+    metricsDossierPerformance: 'Vorgangsleistung = Mittelwert(Fallleistung der 3 Fälle)',
+    metricsGlobalAccuracy: 'Globale Genauigkeit = Gesamt korrekte Regeln / Gesamtregeln (36 Fälle)',
+    metricsGlobalPerformance: 'Globale Leistung = Mittelwert(36 Fallleistungen)',
+    metricsGlobalPerformanceDesc: 'Hauptmetrik für das Ranking. Höher ist besser. Bei Gleichstand gewinnt frühere Endzeit.',
+    metricsDecisionLogic: 'Entscheidungslogik',
+    metricsApprove: 'GENEHMIGEN = Keine Regel wurde als NICHT BESTANDEN markiert',
+    metricsReject: 'ABLEHNEN = Mindestens eine Regel wurde als NICHT BESTANDEN markiert',
+    metricsCorrect: 'Korrekt = Entscheidung ist korrekt UND alle Regeln wurden korrekt markiert',
+    baselineSection: 'BASISFRAGEBOGEN',
+    dossiersSection: 'EXPERIMENT-VORGÄNGE',
+    endSection: 'ABSCHLUSSFRAGEBOGEN',
+    locusSection: 'INTERNALE KONTROLLÜBERZEUGUNG',
+    chartsSection: 'DIAGRAMME',
+    accuracyChart: 'Genauigkeit pro Vorgang',
+    performanceChart: 'Leistung pro Vorgang',
+    nasaTlxChart: 'NASA-TLX pro Vorgang',
+    globalSummarySection: 'GLOBALE ZUSAMMENFASSUNG',
+    score: 'Punktzahl',
+    decision: 'Entscheidung',
+    verdict: 'Urteil',
+    timeSpent: 'Zeitaufwand',
+    interruptions: 'Unterbrechungen',
+    session: 'Sitzung',
+    breachedRules: 'Verletzte Regeln',
+    correct: 'Korrekt',
+    nasaTlx: 'NASA-TLX',
+    comments: 'Kommentare',
+    noComments: 'Keine Kommentare.',
+    sessionStatus: 'Sitzungsstatus',
+    totalScore: 'ICI Gesamtpunktzahl',
+    caseNumber: 'Fall',
+    dossier: 'Vorgang',
+    none: 'Keine',
+    page: 'Seite',
+    yes: 'Ja',
+    no: 'Nein',
+    overallCorrect: 'Ergebnis',
+    interrupted: 'Unterbrochen',
+    ruleDetails: 'Regeldetails',
+    correctRules: 'Korrekte Regeln',
+    accuracy: 'Genauigkeit',
+    performance: 'Leistung',
+    totalElapsed: 'Gesamtzeit (Sek.)',
+    remaining: 'Verbleibend (Sek.)',
+    startedAt: 'Gestartet am',
+    failedRule: 'Fehlgeschlagene Regel',
+    caseData: 'Falldaten',
+    attachments: 'Anhänge',
+    decisionCorrect: 'Entscheidung korrekt',
+    rulesCorrect: 'Regeln korrekt',
+    overallScore: 'Gesamtbelastung',
+    totalTime: 'Gesamtzeit (Sek.)',
+    experimentFinishedAt: 'Experiment beendet am',
+  },
+  it: {
+    generatedOn: 'Generato il',
+    participant: 'Partecipante',
+    tocTitle: 'Indice',
+    metricsSection: 'COME VENGONO CALCOLATE LE METRICHE',
+    metricsCaseAccuracy: 'Accuratezza Caso = Regole Corrette / Regole Totali',
+    metricsCaseAccuracyDesc: 'Frazione di regole contrassegnate correttamente (PASS/DENIED). Intervallo 0–1, mostrato in %.',
+    metricsCasePerformance: 'Prestazione Caso = Accuratezza Caso / max(Tempo Impiegato, 1)',
+    metricsCasePerformanceDesc: 'Frazione di regole corrette per secondo. Tempo Impiegato = somma di tutte le sessioni continue (giri) per il caso, in secondi. Più alto è meglio.',
+    metricsDossierAccuracy: 'Accuratezza Fascicolo = Casi Corretti / Casi Totali (3)',
+    metricsDossierAccuracyDesc: 'Frazione di casi in cui sia la decisione che tutte le regole sono corrette.',
+    metricsDossierPerformance: 'Prestazione Fascicolo = Media(Prestazione Caso dei 3 casi)',
+    metricsGlobalAccuracy: 'Accuratezza Globale = Totale Regole Corrette / Totale Regole (36 casi)',
+    metricsGlobalPerformance: 'Prestazione Globale = Media(36 Prestazioni Caso)',
+    metricsGlobalPerformanceDesc: 'Metrica principale della classifica. Più alto è meglio. Parità: vince chi ha finito prima.',
+    metricsDecisionLogic: 'Logica Decisionale',
+    metricsApprove: 'APPROVA = Nessuna regola è stata contrassegnata come NON SUPERATO',
+    metricsReject: 'RESPINGI = Almeno una regola è stata contrassegnata come NON SUPERATO',
+    metricsCorrect: 'Corretto = La decisione è corretta E tutte le regole sono state contrassegnate correttamente',
+    baselineSection: 'QUESTIONARIO INIZIALE',
+    dossiersSection: 'FASCICOLI DELL\'ESPERIMENTO',
+    endSection: 'QUESTIONARIO FINALE',
+    locusSection: 'LOCUS DI CONTROLLO INTERNO',
+    chartsSection: 'GRAFICI',
+    accuracyChart: 'Accuratezza per Fascicolo',
+    performanceChart: 'Prestazione per Fascicolo',
+    nasaTlxChart: 'NASA-TLX per Fascicolo',
+    globalSummarySection: 'RIEPILOGO GLOBALE',
+    score: 'Punteggio',
+    decision: 'Decisione',
+    verdict: 'Verdetto',
+    timeSpent: 'Tempo impiegato',
+    interruptions: 'interruzioni',
+    session: 'Sessione',
+    breachedRules: 'Regole violate',
+    correct: 'Corretto',
+    nasaTlx: 'NASA-TLX',
+    comments: 'Commenti',
+    noComments: 'Nessun commento.',
+    sessionStatus: 'Stato sessione',
+    totalScore: 'Punteggio Totale ICI',
+    caseNumber: 'Caso',
+    dossier: 'Fascicolo',
+    none: 'Nessuna',
+    page: 'Pagina',
+    yes: 'Sì',
+    no: 'No',
+    overallCorrect: 'Risultato',
+    interrupted: 'Interrotto',
+    ruleDetails: 'Dettaglio regole',
+    correctRules: 'Regole corrette',
+    accuracy: 'Accuratezza',
+    performance: 'Prestazione',
+    totalElapsed: 'Tempo totale (sec)',
+    remaining: 'Rimanente (sec)',
+    startedAt: 'Iniziato il',
+    failedRule: 'Regola fallita',
+    caseData: 'Dati del caso',
+    attachments: 'Allegati',
+    decisionCorrect: 'Decisione corretta',
+    rulesCorrect: 'Regole corrette',
+    overallScore: 'Carico di lavoro',
+    totalTime: 'Tempo totale (sec)',
+    experimentFinishedAt: 'Esperimento terminato il',
+  },
+  fr: {
+    generatedOn: 'Généré le',
+    participant: 'Participant',
+    tocTitle: 'Table des matières',
+    metricsSection: 'COMMENT LES MÉTRIQUES SONT CALCULÉES',
+    metricsCaseAccuracy: 'Précision du Cas = Règles Correctes / Règles Totales',
+    metricsCaseAccuracyDesc: 'Fraction de règles correctement marquées (PASS/DENIED). Intervalle 0–1, affiché en %.',
+    metricsCasePerformance: 'Performance du Cas = Précision du Cas / max(Temps Passé, 1)',
+    metricsCasePerformanceDesc: 'Fraction de règles correctes par seconde. Temps Passé = somme de toutes les sessions continues (tours) pour le cas, en secondes. Plus c\'est élevé, mieux c\'est.',
+    metricsDossierAccuracy: 'Précision du Dossier = Cas Corrects / Cas Totaux (3)',
+    metricsDossierAccuracyDesc: 'Fraction de cas où à la fois la décision et toutes les règles sont correctes.',
+    metricsDossierPerformance: 'Performance du Dossier = Moyenne(Performance du Cas des 3 cas)',
+    metricsGlobalAccuracy: 'Précision Globale = Total Règles Correctes / Total Règles (36 cas)',
+    metricsGlobalPerformance: 'Performance Globale = Moyenne(36 Performances de Cas)',
+    metricsGlobalPerformanceDesc: 'Métrique principale du classement. Plus c\'est élevé, mieux c\'est. Égalité : le plus rapide gagne.',
+    metricsDecisionLogic: 'Logique de Décision',
+    metricsApprove: 'APPROUVER = Aucune règle n\'a été marquée comme ÉCHEC',
+    metricsReject: 'REJETER = Au moins une règle a été marquée comme ÉCHEC',
+    metricsCorrect: 'Correct = La décision est correcte ET toutes les règles ont été marquées correctement',
+    baselineSection: 'QUESTIONNAIRE INITIAL',
+    dossiersSection: 'DOSSIERS DE L\'EXPÉRIENCE',
+    endSection: 'QUESTIONNAIRE FINAL',
+    locusSection: 'LOCUS DE CONTRÔLE INTERNE',
+    chartsSection: 'GRAPHIQUES',
+    accuracyChart: 'Précision par Dossier',
+    performanceChart: 'Performance par Dossier',
+    nasaTlxChart: 'NASA-TLX par Dossier',
+    globalSummarySection: 'RÉSUMÉ GLOBAL',
+    score: 'Score',
+    decision: 'Décision',
+    verdict: 'Verdict',
+    timeSpent: 'Temps passé',
+    interruptions: 'interruptions',
+    session: 'Session',
+    breachedRules: 'Règles enfreintes',
+    correct: 'Correct',
+    nasaTlx: 'NASA-TLX',
+    comments: 'Commentaires',
+    noComments: 'Aucun commentaire.',
+    sessionStatus: 'Statut de la session',
+    totalScore: 'Score Total ICI',
+    caseNumber: 'Cas',
+    dossier: 'Dossier',
+    none: 'Aucune',
+    page: 'Page',
+    yes: 'Oui',
+    no: 'Non',
+    overallCorrect: 'Résultat',
+    interrupted: 'Interrompu',
+    ruleDetails: 'Détail des règles',
+    correctRules: 'Règles correctes',
+    accuracy: 'Précision',
+    performance: 'Performance',
+    totalElapsed: 'Temps total (sec)',
+    remaining: 'Restant (sec)',
+    startedAt: 'Commencé le',
+    failedRule: 'Règle échouée',
+    caseData: 'Données du cas',
+    attachments: 'Pièces jointes',
+    decisionCorrect: 'Décision correcte',
+    rulesCorrect: 'Règles correctes',
+    overallScore: 'Charge de travail',
+    totalTime: 'Temps total (sec)',
+    experimentFinishedAt: 'Expérience terminée le',
   }
 }
 
@@ -235,8 +430,19 @@ const formatNum = (value: number | undefined | null, digits = 4): string => {
   return value.toFixed(digits)
 }
 
-const YES_NO = (b: boolean, lang: 'en' | 'es'): string =>
-  b ? (lang === 'es' ? 'Sí' : 'Yes') : (lang === 'es' ? 'No' : 'No')
+const YES_NO = (b: boolean, lang: 'en' | 'es' | 'de' | 'it' | 'fr'): string => {
+  if (b) {
+    if (lang === 'es') return 'Sí'
+    if (lang === 'de') return 'Ja'
+    if (lang === 'it') return 'Sì'
+    if (lang === 'fr') return 'Oui'
+    return 'Yes'
+  }
+  if (lang === 'de') return 'Nein'
+  if (lang === 'it' || lang === 'fr') return 'Non'
+  if (lang === 'es') return 'No'
+  return 'No'
+}
 
 const GREEN_HEX = '#16a34a'
 const RED_HEX = '#dc2626'
@@ -247,15 +453,15 @@ export async function buildFullExperimentPdf(input: {
   baselineQuestionnaire: BaselineSnapshot
   dossiers: DossierSnapshot[]
   endQuestionnaire?: EndSnapshot | null
-  language: 'en' | 'es'
+  language: 'en' | 'es' | 'de' | 'it' | 'fr'
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
   experimentFinishedAt?: string
 }): Promise<Buffer> {
   const PL = PDF_LABELS[input.language]
-  const items = input.language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS
-  const locusLabels = input.language === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS
+  const items = input.language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : input.language === 'de' ? INTERNAL_CONTROL_ITEMS_DE : input.language === 'it' ? INTERNAL_CONTROL_ITEMS_IT : input.language === 'fr' ? INTERNAL_CONTROL_ITEMS_FR : INTERNAL_CONTROL_ITEMS
+  const locusLabels = input.language === 'es' ? LOCUS_OPTION_LABELS_ES : input.language === 'de' ? LOCUS_OPTION_LABELS_DE : input.language === 'it' ? LOCUS_OPTION_LABELS_IT : input.language === 'fr' ? LOCUS_OPTION_LABELS_FR : LOCUS_OPTION_LABELS
 
   const PDFDocument = (await import('pdfkit')).default
 
@@ -337,7 +543,7 @@ export async function buildFullExperimentPdf(input: {
 
   const colorBool = (b: boolean): string => b ? GREEN_HEX : RED_HEX
 
-  const drawMetricsExplanation = (language: 'en' | 'es') => {
+  const drawMetricsExplanation = (language: 'en' | 'es' | 'de' | 'it' | 'fr') => {
     const L = PDF_LABELS[language]
     doc.addPage()
     drawSectionTitle(L.metricsSection, L.metricsSection)

@@ -2,12 +2,18 @@
 import type { Language } from './i18n'
 
 // ── Raw shapes (as stored in DB / JSON) ──────────────────────────────────────
-export type RawRule = { id: string; text: string; text_es?: string }
+export type RawRule = { id: string; text: string; text_es?: string; text_de?: string; text_it?: string; text_fr?: string }
 export type RawVisibleField = {
   label: string
   label_es?: string
+  label_de?: string
+  label_it?: string
+  label_fr?: string
   value: string
   value_es?: string
+  value_de?: string
+  value_it?: string
+  value_fr?: string
   fullWidth?: boolean
 }
 
@@ -15,11 +21,16 @@ export type RawVisibleField = {
 export type LocalizedRule = { id: string; text: string }
 export type LocalizedVisibleField = { label: string; value: string; fullWidth?: boolean }
 
-const pick = (en: string, es: string | undefined, lang: Language): string =>
-  lang === 'es' && es ? es : en
+const pick = (en: string, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
+  if (lang === 'es' && es) return es
+  if (lang === 'de' && de) return de
+  if (lang === 'it' && it) return it
+  if (lang === 'fr' && fr) return fr
+  return en
+}
 
 export function localizeRules(rules: RawRule[], lang: Language): LocalizedRule[] {
-  return rules.map(r => ({ id: r.id, text: pick(r.text, r.text_es, lang) }))
+  return rules.map(r => ({ id: r.id, text: pick(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) }))
 }
 
 export function localizeVisibleData(
@@ -27,8 +38,8 @@ export function localizeVisibleData(
   lang: Language
 ): LocalizedVisibleField[] {
   return fields.map(f => ({
-    label: pick(f.label, f.label_es, lang),
-    value: pick(f.value, f.value_es, lang),
+    label: pick(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
+    value: pick(f.value, f.value_es, f.value_de, f.value_it, f.value_fr, lang),
     fullWidth: f.fullWidth
   }))
 }
