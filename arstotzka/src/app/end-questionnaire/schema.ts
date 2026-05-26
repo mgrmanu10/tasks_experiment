@@ -101,6 +101,23 @@ export const INTERNAL_CONTROL_ITEMS_ES: { id: number; text: string }[] = [
   { id: 28, text: 'Cuando estoy involucrado/a en algo, ___ intento averiguar todo lo que puedo sobre lo que está pasando, incluso cuando otra persona está a cargo.' }
 ]
 
+export const EXPERTISE_OPTIONS_ES = ['Nunca', 'Raramente', 'Ocasionalmente', 'A veces', 'Frecuentemente', 'Casi siempre'] as const
+export const EXPERTISE_OPTIONS_DE = ['Nie', 'Selten', 'Gelegentlich', 'Manchmal', 'Häufig', 'Normalerweise'] as const
+export const EXPERTISE_OPTIONS_IT = ['Mai', 'Raramente', 'Occasionalmente', 'A volte', 'Frequentemente', 'Abitualmente'] as const
+export const EXPERTISE_OPTIONS_FR = ['Jamais', 'Rarement', 'Occasionnellement', 'Parfois', 'Fréquemment', 'Habituellement'] as const
+export const LEARNING_OPTIONS_ES = ['En absoluto', 'Probablemente no', 'No lo sé', 'Probablemente sí', 'Totalmente seguro/a'] as const
+export const LEARNING_OPTIONS_DE = ['Überhaupt nicht', 'Wahrscheinlich nicht', 'Ich weiß nicht', 'Wahrscheinlich ja', 'Völlig sicher'] as const
+export const LEARNING_OPTIONS_IT = ['Per niente', 'Probabilmente no', 'Non lo so', 'Probabilmente sì', 'Totalmente sicuro'] as const
+export const LEARNING_OPTIONS_FR = ['Pas du tout', 'Probablement pas', 'Je ne sais pas', 'Probablement oui', 'Totalement sûr'] as const
+export const TASK_DELEGATED_OPTIONS_ES = ['Soporte', 'Comunicación', 'Intelectual'] as const
+export const TASK_DELEGATED_OPTIONS_DE = ['Support', 'Kommunikation', 'Intellektuell'] as const
+export const TASK_DELEGATED_OPTIONS_IT = ['Supporto', 'Comunicazione', 'Intellettuale'] as const
+export const TASK_DELEGATED_OPTIONS_FR = ['Support', 'Communication', 'Intellectuel'] as const
+export const STRESSFUL_FEATURE_OPTIONS_ES = ['Dificultad de la tarea', 'Interrupciones', 'Presión temporal'] as const
+export const STRESSFUL_FEATURE_OPTIONS_DE = ['Aufgabenschwierigkeit an sich', 'Unterbrechungen', 'Zeitdruck'] as const
+export const STRESSFUL_FEATURE_OPTIONS_IT = ['Difficoltà del compito', 'Interruzioni', 'Pressione temporale'] as const
+export const STRESSFUL_FEATURE_OPTIONS_FR = ['Difficulté de la tâche', 'Interruptions', 'Pression temporelle'] as const
+
 export const LOCUS_OPTION_LABELS_ES: Record<typeof LOCUS_OPTIONS[number], string> = {
   A: 'A: Rara vez (menos del 10% del tiempo)',
   B: 'B: Ocasionalmente (alrededor del 30% del tiempo)',
@@ -109,18 +126,170 @@ export const LOCUS_OPTION_LABELS_ES: Record<typeof LOCUS_OPTIONS[number], string
   E: 'E: Habitualmente (más del 90% del tiempo)'
 }
 
-export const EXPERTISE_OPTIONS_ES = ['Nunca', 'Raramente', 'Ocasionalmente', 'A veces', 'Frecuentemente', 'Casi siempre'] as const
-export const LEARNING_OPTIONS_ES = ['En absoluto', 'Probablemente no', 'No lo sé', 'Probablemente sí', 'Totalmente seguro/a'] as const
-export const TASK_DELEGATED_OPTIONS_ES = ['Soporte', 'Comunicación', 'Intelectual'] as const
-export const STRESSFUL_FEATURE_OPTIONS_ES = ['Dificultad de la tarea', 'Interrupciones', 'Presión temporal'] as const
+export const LOCUS_OPTION_LABELS_DE: Record<typeof LOCUS_OPTIONS[number], string> = {
+  A: 'A: Selten (weniger als 10 % der Zeit)',
+  B: 'B: Gelegentlich (ca. 30 % der Zeit)',
+  C: 'C: Manchmal (etwa die Hälfte der Zeit)',
+  D: 'D: Häufig (ca. 70 % der Zeit)',
+  E: 'E: Normalerweise (mehr als 90 % der Zeit)'
+}
 
-export function getLocalizedSchemaOptions(lang: 'en' | 'es') {
+export const LOCUS_OPTION_LABELS_IT: Record<typeof LOCUS_OPTIONS[number], string> = {
+  A: 'A: Raramente (meno del 10% del tempo)',
+  B: 'B: Occasionalmente (circa il 30% del tempo)',
+  C: 'C: A volte (circa la metà del tempo)',
+  D: 'D: Frequentemente (circa il 70% del tempo)',
+  E: 'E: Abitualmente (più del 90% del tempo)'
+}
+
+export const LOCUS_OPTION_LABELS_FR: Record<typeof LOCUS_OPTIONS[number], string> = {
+  A: 'A : Rarement (moins de 10 % du temps)',
+  B: 'B : Occasionnellement (environ 30 % du temps)',
+  C: 'C : Parfois (environ la moitié du temps)',
+  D: 'D : Fréquemment (environ 70 % du temps)',
+  E: 'E : Habituellement (plus de 90 % du temps)'
+}
+
+export const INTERNAL_CONTROL_ITEMS_DE: { id: number; text: string }[] = [
+  { id: 1,  text: 'Wenn ich mit einem Problem konfrontiert werde, ___ versuche ich es zu vergessen.' },
+  { id: 2,  text: 'Ich ___ brauche häufige Ermutigung von anderen, um bei einer schwierigen Aufgabe weiterzumachen.' },
+  { id: 3,  text: 'Ich ___ mag Arbeiten, bei denen ich Entscheidungen treffen und für meine eigene Arbeit verantwortlich sein kann.' },
+  { id: 4,  text: 'Ich ___ ändere meine Meinung, wenn jemand, den ich bewundere, nicht mit mir übereinstimmt.' },
+  { id: 5,  text: 'Wenn ich etwas will, ___ arbeite ich hart, um es zu bekommen.' },
+  { id: 6,  text: 'Ich ___ ziehe es vor, Fakten über etwas von jemand anderem zu lernen, anstatt sie selbst herausfinden zu müssen.' },
+  { id: 7,  text: 'Ich ___ übernehme Arbeiten, bei denen ich andere beaufsichtigen muss.' },
+  { id: 8,  text: 'Es fällt mir ___ schwer, „nein" zu sagen, wenn jemand versucht, mir etwas zu verkaufen.' },
+  { id: 9,  text: 'Ich ___ möchte bei Entscheidungen jeder Gruppe, in der ich bin, mitreden können.' },
+  { id: 10, text: 'Ich ___ bedenke die verschiedenen Seiten eines Themas, bevor ich Entscheidungen treffe.' },
+  { id: 11, text: 'Was andere Leute denken, ___ hat großen Einfluss auf mein Verhalten.' },
+  { id: 12, text: 'Wenn mir etwas Gutes passiert, ___ habe ich das Gefühl, dass ich es verdient habe.' },
+  { id: 13, text: 'Ich ___ genieße es, in einer Führungsposition zu sein.' },
+  { id: 14, text: 'Ich ___ brauche das Lob von jemand anderem, bevor ich mit dem zufrieden bin, was ich getan habe.' },
+  { id: 15, text: 'Ich ___ bin mir meiner Meinungen sicher genug, um zu versuchen, andere zu beeinflussen.' },
+  { id: 16, text: 'Wenn etwas mich betreffen wird, ___ lerne ich so viel wie möglich darüber.' },
+  { id: 17, text: 'Ich ___ entscheide mich spontan, Dinge zu tun.' },
+  { id: 18, text: 'Für mich ist das Wissen, etwas gut gemacht zu haben, ___ wichtiger als von jemand anderem gelobt zu werden.' },
+  { id: 19, text: 'Ich ___ lasse mich von den Forderungen anderer davon abhalten, Dinge zu tun, die ich tun möchte.' },
+  { id: 20, text: 'Ich ___ bleibe bei meinen Meinungen, wenn jemand nicht mit mir übereinstimmt.' },
+  { id: 21, text: 'Ich ___ tue, wonach mir ist, und nicht, was andere denken, dass ich tun sollte.' },
+  { id: 22, text: 'Ich ___ werde entmutigt, wenn ich etwas tue, das lange braucht, um Ergebnisse zu erzielen.' },
+  { id: 23, text: 'Wenn ich Teil einer Gruppe bin, ___ ziehe ich es vor, andere alle Entscheidungen treffen zu lassen.' },
+  { id: 24, text: 'Wenn ich ein Problem habe, ___ befolge ich den Rat von Freunden oder Verwandten.' },
+  { id: 25, text: 'Ich ___ genieße es mehr, schwierige Aufgaben zu bewältigen, als leichte Aufgaben zu erledigen.' },
+  { id: 26, text: 'Ich ___ bevorzuge Situationen, in denen ich mich auf die Fähigkeiten anderer verlassen kann, anstatt nur auf meine eigenen.' },
+  { id: 27, text: 'Dass mir jemand Wichtiges sagt, ich hätte gute Arbeit geleistet, ist ___ wichtiger für mich als das Gefühl, gute Arbeit geleistet zu haben.' },
+  { id: 28, text: 'Wenn ich in etwas involviert bin, ___ versuche ich, alles darüber herauszufinden, was vor sich geht, auch wenn jemand anderes das Sagen hat.' }
+]
+
+export const INTERNAL_CONTROL_ITEMS_IT: { id: number; text: string }[] = [
+  { id: 1,  text: 'Quando mi trovo di fronte a un problema, ___ cerco di dimenticarlo.' },
+  { id: 2,  text: '___ ho bisogno di frequenti incoraggiamenti dagli altri per continuare a lavorare a un compito difficile.' },
+  { id: 3,  text: '___ mi piacciono i lavori in cui posso prendere decisioni ed essere responsabile del mio lavoro.' },
+  { id: 4,  text: '___ cambio opinione quando qualcuno che ammiro non è d\'accordo con me.' },
+  { id: 5,  text: 'Se voglio qualcosa, ___ lavoro duramente per ottenerla.' },
+  { id: 6,  text: '___ preferisco imparare i fatti su qualcosa da qualcun altro piuttosto che doverli scoprire da solo.' },
+  { id: 7,  text: '___ accetto lavori che mi richiedono di supervisionare altri.' },
+  { id: 8,  text: '___ faccio fatica a dire "no" quando qualcuno cerca di vendermi qualcosa.' },
+  { id: 9,  text: '___ mi piace avere voce in capitolo in qualsiasi decisione presa da un gruppo di cui faccio parte.' },
+  { id: 10, text: '___ considero i diversi aspetti di una questione prima di prendere qualsiasi decisione.' },
+  { id: 11, text: 'Ciò che pensano gli altri ___ ha una grande influenza sul mio comportamento.' },
+  { id: 12, text: 'Quando mi succede qualcosa di bello, ___ sento che è perché me lo sono guadagnato.' },
+  { id: 13, text: '___ mi piace essere in una posizione di leadership.' },
+  { id: 14, text: '___ ho bisogno che qualcun altro lodi il mio lavoro prima di essere soddisfatto di ciò che ho fatto.' },
+  { id: 15, text: '___ sono abbastanza sicuro delle mie opinioni da cercare di influenzare gli altri.' },
+  { id: 16, text: 'Quando qualcosa mi influenzerà, ___ imparo tutto ciò che posso al riguardo.' },
+  { id: 17, text: '___ decido di fare le cose d\'impulso.' },
+  { id: 18, text: 'Per me, sapere di aver fatto bene qualcosa è ___ più importante che essere lodato da qualcun altro.' },
+  { id: 19, text: '___ lascio che le richieste degli altri mi impediscano di fare le cose che voglio fare.' },
+  { id: 20, text: '___ mantengo le mie opinioni quando qualcuno non è d\'accordo con me.' },
+  { id: 21, text: '___ faccio ciò che mi sento di fare, non ciò che gli altri pensano che dovrei fare.' },
+  { id: 22, text: '___ mi scoraggio quando faccio qualcosa che richiede molto tempo per ottenere risultati.' },
+  { id: 23, text: 'Quando faccio parte di un gruppo, ___ preferisco che siano gli altri a prendere tutte le decisioni.' },
+  { id: 24, text: 'Quando ho un problema, ___ seguo il consiglio di amici o parenti.' },
+  { id: 25, text: '___ mi diverto di più a cercare di fare compiti difficili che a fare compiti facili.' },
+  { id: 26, text: '___ preferisco situazioni in cui posso dipendere dalle capacità di qualcun altro piuttosto che solo dalle mie.' },
+  { id: 27, text: 'Che qualcuno di importante mi dica che ho fatto un buon lavoro è ___ più importante per me che sentire di aver fatto un buon lavoro.' },
+  { id: 28, text: 'Quando sono coinvolto in qualcosa, ___ cerco di scoprire tutto ciò che posso su ciò che sta accadendo, anche quando qualcun altro è al comando.' }
+]
+
+export const INTERNAL_CONTROL_ITEMS_FR: { id: number; text: string }[] = [
+  { id: 1,  text: 'Lorsque je suis confronté à un problème, ___ j\'essaie de l\'oublier.' },
+  { id: 2,  text: 'J\'___ ai besoin d\'encouragements fréquents de la part des autres pour continuer à travailler sur une tâche difficile.' },
+  { id: 3,  text: 'J\'___ aime les travaux où je peux prendre des décisions et être responsable de mon propre travail.' },
+  { id: 4,  text: 'Je ___ change d\'opinion lorsque quelqu\'un que j\'admire n\'est pas d\'accord avec moi.' },
+  { id: 5,  text: 'Si je veux quelque chose, je ___ travaille dur pour l\'obtenir.' },
+  { id: 6,  text: 'Je ___ préfère apprendre les faits sur quelque chose de quelqu\'un d\'autre plutôt que de devoir les découvrir par moi-même.' },
+  { id: 7,  text: 'J\'___ accepte des travaux qui m\'obligent à superviser les autres.' },
+  { id: 8,  text: 'J\'___ ai du mal à dire "non" quand quelqu\'un essaie de me vendre quelque chose.' },
+  { id: 9,  text: 'J\'___ aime avoir mon mot à dire dans toute décision prise par un groupe dont je fais partie.' },
+  { id: 10, text: 'Je ___ considère les différents aspects d\'une question avant de prendre une décision.' },
+  { id: 11, text: 'Ce que pensent les autres ___ a une grande influence sur mon comportement.' },
+  { id: 12, text: 'Quand quelque chose de bon m\'arrive, je ___ sens que c\'est parce que je l\'ai mérité.' },
+  { id: 13, text: 'J\'___ aime être dans une position de leadership.' },
+  { id: 14, text: 'J\'___ ai besoin que quelqu\'un d\'autre loue mon travail avant d\'être satisfait de ce que j\'ai fait.' },
+  { id: 15, text: 'Je ___ suis assez sûr de mes opinions pour essayer d\'influencer les autres.' },
+  { id: 16, text: 'Quand quelque chose va m\'affecter, j\'___ apprends tout ce que je peux à ce sujet.' },
+  { id: 17, text: 'Je ___ décide de faire les choses sur un coup de tête.' },
+  { id: 18, text: 'Pour moi, savoir que j\'ai bien fait quelque chose est ___ plus important que d\'être loué par quelqu\'un d\'autre.' },
+  { id: 19, text: 'Je ___ laisse les exigences des autres m\'empêcher de faire les choses que je veux faire.' },
+  { id: 20, text: 'Je ___ maintiens mes opinions quand quelqu\'un n\'est pas d\'accord avec moi.' },
+  { id: 21, text: 'Je ___ fais ce que j\'ai envie de faire, pas ce que les autres pensent que je devrais faire.' },
+  { id: 22, text: 'Je ___ me décourage quand je fais quelque chose qui prend longtemps pour obtenir des résultats.' },
+  { id: 23, text: 'Quand je fais partie d\'un groupe, je ___ préfère laisser les autres prendre toutes les décisions.' },
+  { id: 24, text: 'Quand j\'ai un problème, je ___ suis le conseil d\'amis ou de proches.' },
+  { id: 25, text: 'J\'___ aime plus essayer de faire des tâches difficiles que des tâches faciles.' },
+  { id: 26, text: 'Je ___ préfère les situations où je peux compter sur les capacités de quelqu\'un d\'autre plutôt que sur les miennes seulement.' },
+  { id: 27, text: 'Que quelqu\'un d\'important me dise que j\'ai fait du bon travail est ___ plus important pour moi que de sentir que j\'ai fait du bon travail.' },
+  { id: 28, text: 'Quand je suis impliqué dans quelque chose, j\'___ essaie de découvrir tout ce que je peux sur ce qui se passe, même quand quelqu\'un d\'autre est aux commandes.' }
+]
+
+export function getLocalizedSchemaOptions(lang: 'en' | 'es' | 'de' | 'it' | 'fr') {
+  if (lang === 'fr') {
+    return {
+      expertiseOptions: [...EXPERTISE_OPTIONS_FR],
+      learningOptions: [...LEARNING_OPTIONS_FR],
+      taskDelegatedOptions: [...TASK_DELEGATED_OPTIONS_FR],
+      stressfulFeatureOptions: [...STRESSFUL_FEATURE_OPTIONS_FR],
+      locusOptionLabels: LOCUS_OPTION_LABELS_FR,
+      internalControlItems: INTERNAL_CONTROL_ITEMS_FR,
+    }
+  }
+  if (lang === 'it') {
+    return {
+      expertiseOptions: [...EXPERTISE_OPTIONS_IT],
+      learningOptions: [...LEARNING_OPTIONS_IT],
+      taskDelegatedOptions: [...TASK_DELEGATED_OPTIONS_IT],
+      stressfulFeatureOptions: [...STRESSFUL_FEATURE_OPTIONS_IT],
+      locusOptionLabels: LOCUS_OPTION_LABELS_IT,
+      internalControlItems: INTERNAL_CONTROL_ITEMS_IT,
+    }
+  }
+  if (lang === 'de') {
+    return {
+      expertiseOptions: [...EXPERTISE_OPTIONS_DE],
+      learningOptions: [...LEARNING_OPTIONS_DE],
+      taskDelegatedOptions: [...TASK_DELEGATED_OPTIONS_DE],
+      stressfulFeatureOptions: [...STRESSFUL_FEATURE_OPTIONS_DE],
+      locusOptionLabels: LOCUS_OPTION_LABELS_DE,
+      internalControlItems: INTERNAL_CONTROL_ITEMS_DE,
+    }
+  }
+  if (lang === 'es') {
+    return {
+      expertiseOptions: [...EXPERTISE_OPTIONS_ES],
+      learningOptions: [...LEARNING_OPTIONS_ES],
+      taskDelegatedOptions: [...TASK_DELEGATED_OPTIONS_ES],
+      stressfulFeatureOptions: [...STRESSFUL_FEATURE_OPTIONS_ES],
+      locusOptionLabels: LOCUS_OPTION_LABELS_ES,
+      internalControlItems: INTERNAL_CONTROL_ITEMS_ES,
+    }
+  }
   return {
-    expertiseOptions: lang === 'es' ? [...EXPERTISE_OPTIONS_ES] : [...EXPERTISE_OPTIONS],
-    learningOptions: lang === 'es' ? [...LEARNING_OPTIONS_ES] : [...LEARNING_OPTIONS],
-    taskDelegatedOptions: lang === 'es' ? [...TASK_DELEGATED_OPTIONS_ES] : [...TASK_DELEGATED_OPTIONS],
-    stressfulFeatureOptions: lang === 'es' ? [...STRESSFUL_FEATURE_OPTIONS_ES] : [...STRESSFUL_FEATURE_OPTIONS],
-    locusOptionLabels: lang === 'es' ? LOCUS_OPTION_LABELS_ES : LOCUS_OPTION_LABELS,
-    internalControlItems: lang === 'es' ? INTERNAL_CONTROL_ITEMS_ES : INTERNAL_CONTROL_ITEMS,
+    expertiseOptions: [...EXPERTISE_OPTIONS],
+    learningOptions: [...LEARNING_OPTIONS],
+    taskDelegatedOptions: [...TASK_DELEGATED_OPTIONS],
+    stressfulFeatureOptions: [...STRESSFUL_FEATURE_OPTIONS],
+    locusOptionLabels: LOCUS_OPTION_LABELS,
+    internalControlItems: INTERNAL_CONTROL_ITEMS,
   }
 }

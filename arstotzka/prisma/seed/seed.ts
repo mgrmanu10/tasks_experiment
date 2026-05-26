@@ -17,6 +17,7 @@ async function main() {
     const dossier = await prisma.dossier.create({
       data: {
         name: dossierData.name,
+        displayName: dossierData.displayName || null,
         description: dossierData.description,
         rules: JSON.stringify(dossierData.rules),
         orderIndex: dossierData.orderIndex,

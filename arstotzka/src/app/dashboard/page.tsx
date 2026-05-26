@@ -6,9 +6,10 @@ import prisma from '@/lib/prisma'
 import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
 import { getExperimentData } from './actions'
-import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { TRANSLATIONS, normalizeLanguage, type Language } from '@/lib/i18n'
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: { baselineVideo?: string } }) {
+  const showBaselineVideo = searchParams.baselineVideo === '1'
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
 
@@ -29,11 +30,11 @@ export default async function DashboardPage() {
     redirect('/questionnaire')
   }
 
-  const language = (user.language === 'es' ? 'es' : 'en') as Language
+  const language = normalizeLanguage(user.language)
   const t = TRANSLATIONS[language]
 
   // Load experiment data for the client
-  const { dossiers, session, allSessions, currentCaseLapsTotalMs } = await getExperimentData(language)
+  const { dossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount } = await getExperimentData(language)
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
@@ -66,9 +67,12 @@ export default async function DashboardPage() {
         initialDossiers={dossiers} 
         initialSession={session} 
         initialSessions={allSessions}
+        pendingNasaTlxDossierId={pendingNasaTlxDossierId}
         initialCurrentCaseLapsTotalMs={currentCaseLapsTotalMs}
+        initialCurrentCaseLapCount={currentCaseLapCount}
         language={language}
         authUserId={authUserId}
+        showBaselineVideo={showBaselineVideo}
       />
       
     </div>

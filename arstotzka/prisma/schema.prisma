@@ -28,6 +28,7 @@ model User {
 model Dossier {
   id          String              @id @default(cuid())
   name        String              @unique
+  displayName String?
   description String?
   rules       String
   orderIndex  Int
@@ -76,8 +77,9 @@ model TaskSession {
   elapsedTime      Int    @default(0) // total time spent on this dossier (hidden from user)
   status           String @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
 
-  startedAt     DateTime @default(now())
-  lastUpdatedAt DateTime @default(now()) @updatedAt
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  lastUpdatedAt DateTime  @default(now()) @updatedAt
 
   @@unique([userId, taskType, taskId])
 }
@@ -182,10 +184,11 @@ model BaselineQuestionnaire {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id])
 
-  age          Int
-  gender       String
-  study        String
-  work         String
+  age            Int
+  gender         String
+  motherLanguage String @default("")
+  study          String
+  work           String
   computerUse  String
   dominantHand String
   wearGlasses  String
@@ -197,9 +200,6 @@ model BaselineQuestionnaire {
   timeSinceAlcohol  String
   timeSinceActivity String
   timeSinceStress   String
-
-  heartDisease  String
-  heartMedicine String
 
   createdAt DateTime @default(now())
 }

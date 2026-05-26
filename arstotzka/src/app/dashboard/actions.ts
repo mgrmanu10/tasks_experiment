@@ -4,16 +4,19 @@ import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
+import { computeUserScore } from '@/lib/scoring'
+import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
 
-export async function getExperimentData(language: 'en' | 'es' = 'en') {
+export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  const dossiers = await prisma.dossier.findMany({
+  const allDossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     select: {
       id: true,
       name: true,
+      displayName: true,
       description: true,
       rules: true,
       orderIndex: true,
@@ -39,6 +42,8 @@ export async function getExperimentData(language: 'en' | 'es' = 'en') {
       }
     }
   })
+
+  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
   const normalizedDossiers = dossiers.map(dossier => ({
     ...dossier,
@@ -82,6 +87,7 @@ export async function getExperimentData(language: 'en' | 'es' = 'en') {
   })
 
   let currentCaseLapsTotalMs = 0
+  let currentCaseLapCount = 0
 
   if (session && session.dossier && session.dossier.cases.length > 0) {
     const currentCase = session.dossier.cases[session.currentCaseIndex]
@@ -91,10 +97,52 @@ export async function getExperimentData(language: 'en' | 'es' = 'en') {
         orderBy: { lapNumber: 'asc' }
       })
       currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
+      currentCaseLapCount = laps.length
     }
   }
 
-  return { dossiers: localizedDossiers, session, allSessions, currentCaseLapsTotalMs }
+  let pendingNasaTlxDossierId: string | null = null
+
+  const tlxSubmissions = await prisma.nasaTlxSubmission.findMany({
+    where: { userId: authUserId, taskType: 'DOSSIER' }
+  })
+  const tlxDossierIds = new Set(tlxSubmissions.filter(s => s.dossierId).map(s => s.dossierId!))
+
+  const checkPendingTlx = (s: { status: string; dossierId: string | null; currentCaseIndex?: number }, dossier: { id: string; cases: { id: string }[] } | null) => {
+    if (!s.dossierId || s.dossierId === 'B_T_Identities') return false
+    if (tlxDossierIds.has(s.dossierId)) return false
+    if (dossier && s.currentCaseIndex !== undefined && s.currentCaseIndex >= dossier.cases.length - 1) {
+      return true
+    }
+    if (s.status === 'COMPLETED') return true
+    return false
+  }
+
+  if (session && session.dossier && session.dossier.name !== 'B_T_Identities') {
+    if (checkPendingTlx(session, session.dossier)) {
+      const lastCase = session.dossier.cases[session.dossier.cases.length - 1]
+      if (lastCase) {
+        const lastCaseResponse = await prisma.dossierCaseResponse.findUnique({
+          where: { userId_caseId: { userId: authUserId, caseId: lastCase.id } }
+        })
+        if (lastCaseResponse && session.dossier.id) {
+          pendingNasaTlxDossierId = session.dossier.id
+        }
+      }
+    }
+  }
+
+  if (!pendingNasaTlxDossierId) {
+    for (const s of allSessions) {
+      if (s.status !== 'COMPLETED') continue
+      if (!s.dossierId || s.dossierId === 'B_T_Identities') continue
+      if (tlxDossierIds.has(s.dossierId)) continue
+      pendingNasaTlxDossierId = s.dossierId
+      break
+    }
+  }
+
+  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount }
 }
 
 export async function startDossier(dossierId: string) {
@@ -133,8 +181,19 @@ export async function startDossier(dossierId: string) {
     }
   })
 
-  revalidatePath('/dashboard')
-  return session
+  let currentCaseLapCount = 0
+  const cases = await prisma.dossierCase.findMany({
+    where: { dossierId },
+    orderBy: { orderIndex: 'asc' }
+  })
+  const currentCase = cases[session.currentCaseIndex]
+  if (currentCase) {
+    currentCaseLapCount = await prisma.caseTimeLap.count({
+      where: { userId: authUserId, caseId: currentCase.id }
+    })
+  }
+
+  return { session, currentCaseLapCount }
 }
 
 type SubmitCaseDecisionInput = {
@@ -253,7 +312,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
         remainingTime: data.remainingTime,
         elapsedTime: data.elapsedTime,
         currentCaseIndex: data.nextCaseIndex,
-        status: data.isDossierComplete ? 'COMPLETED' : 'IN_PROGRESS'
+        status: 'IN_PROGRESS'
       }
     })
 
@@ -274,7 +333,6 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     }
   })
 
-  revalidatePath('/dashboard')
 }
 
 export async function saveInterruption(
@@ -307,7 +365,6 @@ export async function saveInterruption(
     })
   }
 
-  revalidatePath('/dashboard')
 }
 
 export async function saveExperimentSummary(totalTimeMs: number) {
@@ -448,9 +505,22 @@ export async function submitNasaTlx(data: {
 
     console.log('NASA-TLX submission successful:', submission.id)
 
+    await prisma.taskSession.updateMany({
+      where: {
+        userId: authUserId,
+        taskType: data.taskType,
+        taskId: data.taskId,
+        status: 'IN_PROGRESS'
+      },
+      data: { status: 'COMPLETED', finishedAt: new Date() }
+    })
+
     // ---- CSV GENERATION & EMAIL SENDING ---- //
-    const experimentEmail = process.env.EXPERIMENT_EMAIL
-    
+    if (data.taskName === 'B_T_Identities') {
+      revalidatePath('/dashboard')
+      return { success: true, csvContent: '', fileName: '' }
+    }
+
     let generatedCsv = ''
     let generatedFileName = ''
 
@@ -509,7 +579,7 @@ export async function submitNasaTlx(data: {
           'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
           'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
           'Heart_Disease', 'Heart_Medicine',
-          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At',
+          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
@@ -534,7 +604,7 @@ export async function submitNasaTlx(data: {
           `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
           `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
           `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-          `"${dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '',
+          `"${dossier.displayName || dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '', session.finishedAt?.toISOString?.() ?? '',
           ...dossier.cases.flatMap(c => {
             const dec = decisions.find(d => d.caseId === c.id)
             const verdictColumns = formatVerdictExportColumns({
@@ -583,7 +653,7 @@ export async function submitNasaTlx(data: {
         ]
 
         generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
+        generatedFileName = `${user.username}_${(dossier.displayName || dossier.name).replace(/\s+/g, '_')}_results.csv`
 
         const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
         await fs.mkdir(resultsDir, { recursive: true })
@@ -596,8 +666,6 @@ export async function submitNasaTlx(data: {
       console.error('Error generating or sending CSV:', err)
     }
 
-    revalidatePath('/dashboard')
-
     return {
       success: true,
       csvContent: generatedCsv,
@@ -606,5 +674,267 @@ export async function submitNasaTlx(data: {
   } catch (error) {
     console.error('Error in submitNasaTlx:', error)
     throw error
+  }
+}
+
+type CaseLapRecord = {
+  caseId: string
+  lapNumber: number
+  sessionTimeMs: number
+}
+
+function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
+  const caseLaps = allLaps.filter(l => l.caseId === caseId)
+  return {
+    lapsCount: caseLaps.length,
+    laps: caseLaps.map(l => ({
+      lapNumber: l.lapNumber,
+      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
+    }))
+  }
+}
+
+export async function getExperimentResults() {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  const user = await prisma.user.findUnique({
+    where: { id: authUserId },
+    include: { baselineQuestionnaire: true }
+  })
+  if (!user || !user.baselineQuestionnaire) throw new Error('Missing data')
+
+  const allDossiers = await prisma.dossier.findMany({
+    orderBy: { orderIndex: 'asc' },
+    include: { cases: { orderBy: { orderIndex: 'asc' } } }
+  })
+  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
+
+  const sessions = await prisma.taskSession.findMany({
+    where: { userId: authUserId, taskType: 'DOSSIER' }
+  })
+  const decisions = await prisma.dossierCaseResponse.findMany({
+    where: { userId: authUserId },
+    include: { breachedRules: true }
+  })
+  const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
+    where: { userId: authUserId, taskType: 'DOSSIER' }
+  })
+  const allLaps = await prisma.caseTimeLap.findMany({
+    where: { userId: authUserId },
+    orderBy: { lapNumber: 'asc' }
+  })
+  const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
+    where: { response: { userId: authUserId } }
+  })
+
+  const userScore = await computeUserScore(authUserId)
+  const perDossierScore = new Map(
+    (userScore?.perDossier ?? []).map(d => [d.dossierId, d])
+  )
+
+  const dossierData = dossiers.map(dossier => {
+    const session = sessions.find(s => s.dossierId === dossier.id)
+    const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
+    const dScore = perDossierScore.get(dossier.id)
+
+    return {
+      orderIndex: dossier.orderIndex,
+      dossierName: dossier.displayName || dossier.name,
+      sessionStatus: session?.status || 'NOT_STARTED',
+      elapsedTimeSecs: session?.elapsedTime || 0,
+      startedAt: session?.startedAt?.toISOString() ?? '',
+      finishedAt: session?.finishedAt?.toISOString() ?? '',
+      remainingTime: session?.remainingTime ?? 0,
+      dossierAccuracy: dScore?.dossierAccuracy,
+      dossierPerformance: dScore?.dossierPerformance,
+      cases: dossier.cases.map(c => {
+        const decision = decisions.find(d => d.caseId === c.id)
+        const verdictColumns = formatVerdictExportColumns({
+          decision: decision?.decision === 'APPROVE' || decision?.decision === 'REJECT' ? decision.decision : null,
+          verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
+          breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
+        })
+        const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+        const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+        const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+        const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
+          ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
+        return {
+          caseNumber: c.caseNumber,
+          decision: verdictColumns[0],
+          verdictMode: verdictColumns[1],
+          breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
+          timeSpentSecs: decision?.timeSpent || 0,
+          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+          correctDecision: c.correctDecision || '',
+          failedRule: c.failedRule || '',
+          correctRulesCount: decision?.correctRulesCount,
+          totalRulesCount: decision?.totalRulesCount,
+          caseAccuracy: decision?.caseAccuracy,
+          casePerformance: decision?.casePerformance,
+          lapsCount,
+          laps,
+          decisionCorrect: decision?.decisionCorrect ?? false,
+          rulesCorrect: decision?.rulesCorrect ?? false,
+          isCorrect: decision?.isCorrect ?? false,
+          interruptionFlag: decision?.interruptionFlag ?? false,
+          remainingTime: session?.remainingTime ?? 0,
+          createdAt: decision?.createdAt?.toISOString() ?? '',
+          ruleResults: caseRuleResponses.map(rr => ({
+            ruleId: rr.ruleId,
+            userMark: rr.userMark,
+            correctMark: rr.correctMark,
+            isCorrect: rr.isCorrect
+          })),
+          visibleData: parsedVisibleData,
+          attachments: attachmentList
+        }
+      }),
+      nasaTlx: (() => {
+        if (!tlx) {
+          console.warn(`[getExperimentResults] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+        }
+        return {
+          mentalDemand: tlx?.mentalDemand ?? 0,
+          physicalDemand: tlx?.physicalDemand ?? 0,
+          temporalDemand: tlx?.temporalDemand ?? 0,
+          performance: tlx?.performance ?? 0,
+          effort: tlx?.effort ?? 0,
+          frustration: tlx?.frustration ?? 0,
+          mentalWeight: tlx?.mentalWeight ?? 0,
+          physicalWeight: tlx?.physicalWeight ?? 0,
+          temporalWeight: tlx?.temporalWeight ?? 0,
+          performanceWeight: tlx?.performanceWeight ?? 0,
+          effortWeight: tlx?.effortWeight ?? 0,
+          frustrationWeight: tlx?.frustrationWeight ?? 0,
+          overallScore: tlx?.overallWorkloadScore ?? 0
+        }
+      })()
+    }
+  })
+
+  const fullInput = {
+    participantId: user.username,
+    globalAccuracy: userScore?.globalAccuracy,
+    globalPerformance: userScore?.globalPerformance,
+    totalTimeSecs: userScore?.totalTimeSeconds,
+    experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+    baselineQuestionnaire: {
+      age: user.baselineQuestionnaire.age,
+      gender: user.baselineQuestionnaire.gender,
+      motherLanguage: user.baselineQuestionnaire.motherLanguage,
+      study: user.baselineQuestionnaire.study,
+      work: user.baselineQuestionnaire.work,
+      computerUse: user.baselineQuestionnaire.computerUse,
+      dominantHand: user.baselineQuestionnaire.dominantHand,
+      wearGlasses: user.baselineQuestionnaire.wearGlasses,
+      drowsiness: user.baselineQuestionnaire.drowsiness,
+      hunger: user.baselineQuestionnaire.hunger,
+      timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
+      timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
+      timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
+      timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
+      timeSinceStress: user.baselineQuestionnaire.timeSinceStress
+    },
+    dossiers: dossierData
+  }
+
+  const csvData = buildFullExperimentCsvData(fullInput)
+
+  const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
+  const exportPaths = buildFullExperimentExportPaths(user.username, new Date())
+
+  const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
+  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+
+  // Build in-memory ZIP
+  let zipBase64 = ''
+  try {
+    const { createZip } = await import('@/lib/zip')
+    const files = [
+      { name: exportPaths.csvFileName, content: csvData.csvContent }
+    ]
+    for (const csv of Object.values(normalizedCsvs)) {
+      files.push({ name: csv.name, content: csv.content })
+    }
+    const zipBuffer = await createZip(files)
+    zipBase64 = zipBuffer.toString('base64')
+  } catch (err) {
+    console.error('❌ Could not create ZIP for experiment results:', err)
+  }
+
+  try {
+    const { buildFullExperimentPdf } = await import('@/app/end-questionnaire/pdf')
+
+    const pdfBuffer = await buildFullExperimentPdf({
+      participantNumber: user.username,
+      participantId: user.username,
+      baselineQuestionnaire: {
+        age: user.baselineQuestionnaire.age,
+        gender: user.baselineQuestionnaire.gender,
+        study: user.baselineQuestionnaire.study,
+        work: user.baselineQuestionnaire.work,
+        computerUse: user.baselineQuestionnaire.computerUse,
+        dominantHand: user.baselineQuestionnaire.dominantHand,
+        wearGlasses: user.baselineQuestionnaire.wearGlasses,
+        drowsiness: user.baselineQuestionnaire.drowsiness,
+        hunger: user.baselineQuestionnaire.hunger,
+        timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
+        timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
+        timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
+        timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
+        timeSinceStress: user.baselineQuestionnaire.timeSinceStress
+      },
+      dossiers: dossierData,
+      language,
+      globalAccuracy: userScore?.globalAccuracy,
+      globalPerformance: userScore?.globalPerformance,
+      totalTimeSecs: userScore?.totalTimeSeconds,
+      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+    })
+
+    const fs = await import('fs/promises')
+    const path = await import('path')
+    const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
+    await fs.mkdir(exportFolder, { recursive: true })
+
+    const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
+    await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
+
+    // Write normalized CSVs to disk
+    for (const csv of Object.values(normalizedCsvs)) {
+      await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
+    }
+
+    // Write ZIP to disk
+    if (zipBase64) {
+      const zipFilePath = path.join(exportFolder, `${user.username}_full_experiment.zip`)
+      await fs.writeFile(zipFilePath, Buffer.from(zipBase64, 'base64'))
+    }
+
+    const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
+    await fs.writeFile(pdfFilePath, pdfBuffer)
+
+    return {
+      scores: userScore,
+      csvContent: csvData.csvContent,
+      csvFileName: exportPaths.csvFileName,
+      pdfBase64: pdfBuffer.toString('base64'),
+      pdfFileName: exportPaths.pdfFileName,
+      zipBase64,
+      zipFileName: `${user.username}_full_experiment.zip`
+    }
+  } catch (err) {
+    console.error('Error generating experiment exports:', err)
+    return {
+      scores: userScore,
+      csvContent: csvData.csvContent,
+      csvFileName: '',
+      pdfBase64: '',
+      pdfFileName: '',
+      zipBase64: '',
+      zipFileName: ''
+    }
   }
 }

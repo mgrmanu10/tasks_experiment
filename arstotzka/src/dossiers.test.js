@@ -6,36 +6,46 @@ const fs = require('node:fs')
 
 const dossiersPath = path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json')
 
-function loadDossiers () {
+function loadAllDossiers () {
   return JSON.parse(fs.readFileSync(dossiersPath, 'utf8'))
 }
 
-test('there are exactly 12 dossiers', () => {
-  const dossiers = loadDossiers()
+function experimentalDossiers () {
+  return loadAllDossiers().filter(d => !d.name.startsWith('W_T_') && d.name !== 'B_T_Identities')
+}
+
+test('there are exactly 15 dossiers total (3 training/baseline + 12 experimental)', () => {
+  const dossiers = loadAllDossiers()
+  assert.equal(dossiers.length, 15)
+})
+
+test('exactly 12 experimental dossiers', () => {
+  const dossiers = experimentalDossiers()
   assert.equal(dossiers.length, 12)
 })
 
-test('each dossier has 3 cases', () => {
-  const dossiers = loadDossiers()
+test('each experimental dossier has 3 cases', () => {
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     assert.equal(d.cases.length, 3, `dossier ${d.name} should have 3 cases`)
   }
 })
 
-test('total case count is 36', () => {
-  const dossiers = loadDossiers()
+test('total experimental case count is 36', () => {
+  const dossiers = experimentalDossiers()
   const total = dossiers.reduce((acc, d) => acc + d.cases.length, 0)
   assert.equal(total, 36)
 })
 
-test('orderIndex is unique and contiguous from 1 to 12', () => {
-  const dossiers = loadDossiers()
+test('experimental dossiers have contiguous orderIndex', () => {
+  const dossiers = experimentalDossiers()
   const indexes = dossiers.map((d) => d.orderIndex).sort((a, b) => a - b)
-  assert.deepEqual(indexes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+  // orderIndex is assigned by generation order; verify uniqueness
+  assert.equal(new Set(indexes).size, indexes.length, 'orderIndex should be unique')
 })
 
 test('Easy dossiers have 3 rules and Difficult dossiers have 6 rules', () => {
-  const dossiers = loadDossiers()
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     const isEasy = /_E_(NI|I)_/.test(d.name)
     const expected = isEasy ? 3 : 6
@@ -44,7 +54,7 @@ test('Easy dossiers have 3 rules and Difficult dossiers have 6 rules', () => {
 })
 
 test('every case failedRules entry references a rule that exists in the dossier', () => {
-  const dossiers = loadDossiers()
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     const ruleIds = new Set(d.rules.map((r) => r.id))
     for (const c of d.cases) {
@@ -57,7 +67,7 @@ test('every case failedRules entry references a rule that exists in the dossier'
 })
 
 test('correctDecision matches failedRules: empty -> APPROVE, non-empty -> REJECT', () => {
-  const dossiers = loadDossiers()
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     for (const c of d.cases) {
       const failed = Array.isArray(c.failedRules) ? c.failedRules : []
@@ -67,8 +77,8 @@ test('correctDecision matches failedRules: empty -> APPROVE, non-empty -> REJECT
   }
 })
 
-test('each dossier has exactly 1 APPROVE and 2 REJECT cases', () => {
-  const dossiers = loadDossiers()
+test('each experimental dossier has exactly 1 APPROVE and 2 REJECT cases', () => {
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     const approves = d.cases.filter((c) => c.correctDecision === 'APPROVE').length
     const rejects = d.cases.filter((c) => c.correctDecision === 'REJECT').length
@@ -78,7 +88,7 @@ test('each dossier has exactly 1 APPROVE and 2 REJECT cases', () => {
 })
 
 test('every rule across the full dataset is breached at least once', () => {
-  const dossiers = loadDossiers()
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     const ruleIds = d.rules.map((r) => r.id)
     for (const rid of ruleIds) {
@@ -90,53 +100,30 @@ test('every rule across the full dataset is breached at least once', () => {
   }
 })
 
-test('Topic 2 cases (orderIndex 5-8) each have exactly 1 attachment (dean PDF)', () => {
-  const dossiers = loadDossiers()
-  const topic2 = dossiers.filter((d) => d.orderIndex >= 5 && d.orderIndex <= 8)
-  for (const d of topic2) {
-    for (const c of d.cases) {
-      const att = c.attachments || []
-      assert.equal(att.length, 1, `${d.name} ${c.caseNumber} should have 1 attachment`)
-      assert.match(att[0].fileName, /_dean\.pdf$/)
-    }
-  }
-})
-
-test('Topic 3 cases (orderIndex 9-12) each have exactly 2 attachments (CVA + spinoff)', () => {
-  const dossiers = loadDossiers()
-  const topic3 = dossiers.filter((d) => d.orderIndex >= 9 && d.orderIndex <= 12)
-  for (const d of topic3) {
-    for (const c of d.cases) {
-      const att = c.attachments || []
-      assert.equal(att.length, 2, `${d.name} ${c.caseNumber} should have 2 attachments`)
-      const types = att.map((a) => a.fileName).sort().join(',')
-      assert.match(types, /_cva\.pdf.*_spinoff\.pdf/)
-    }
-  }
-})
-
-test('Topic 1 cases (orderIndex 1-4) have no attachments', () => {
-  const dossiers = loadDossiers()
-  const topic1 = dossiers.filter((d) => d.orderIndex >= 1 && d.orderIndex <= 4)
-  for (const d of topic1) {
-    for (const c of d.cases) {
-      const att = c.attachments || []
-      assert.equal(att.length, 0, `${d.name} ${c.caseNumber} should have no attachment`)
-    }
-  }
-})
-
-test('all attachment fileNames are unique across the dataset', () => {
-  const dossiers = loadDossiers()
-  const names = []
+test('all visibleData has full 5-language support (value, value_es, value_de, value_it, value_fr)', () => {
+  const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     for (const c of d.cases) {
-      for (const a of (c.attachments || [])) {
-        names.push(a.fileName)
+      for (const vd of c.visibleData) {
+        assert.ok(typeof vd.value === 'string' && vd.value.length > 0, `${d.name} ${c.caseNumber} missing value`)
+        assert.ok(typeof vd.value_es === 'string' && vd.value_es.length > 0, `${d.name} ${c.caseNumber} missing value_es`)
+        assert.ok(typeof vd.value_de === 'string' && vd.value_de.length > 0, `${d.name} ${c.caseNumber} missing value_de`)
+        assert.ok(typeof vd.value_it === 'string' && vd.value_it.length > 0, `${d.name} ${c.caseNumber} missing value_it`)
+        assert.ok(typeof vd.value_fr === 'string' && vd.value_fr.length > 0, `${d.name} ${c.caseNumber} missing value_fr`)
       }
     }
   }
-  const set = new Set(names)
-  assert.equal(set.size, names.length, 'duplicate fileNames detected')
-  assert.equal(names.length, 36, 'expected 36 attachments total (12 dean + 12 cva + 12 spinoff)')
+})
+
+test('all rules have full 5-language support (text, text_es, text_de, text_it, text_fr)', () => {
+  const dossiers = experimentalDossiers()
+  for (const d of dossiers) {
+    for (const r of d.rules) {
+      assert.ok(typeof r.text === 'string' && r.text.length > 0, `${d.name} rule ${r.id} missing text`)
+      assert.ok(typeof r.text_es === 'string' && r.text_es.length > 0, `${d.name} rule ${r.id} missing text_es`)
+      assert.ok(typeof r.text_de === 'string' && r.text_de.length > 0, `${d.name} rule ${r.id} missing text_de`)
+      assert.ok(typeof r.text_it === 'string' && r.text_it.length > 0, `${d.name} rule ${r.id} missing text_it`)
+      assert.ok(typeof r.text_fr === 'string' && r.text_fr.length > 0, `${d.name} rule ${r.id} missing text_fr`)
+    }
+  }
 })

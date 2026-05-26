@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { loginUser } from '@/app/actions'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS, type Language } from '@/lib/i18n'
 import Image from 'next/image'
 import logoImg from '@/assets/logo.png'
 
@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(226,232,240,0.95),_rgba(248,250,252,1)_55%)] flex flex-col items-center justify-start gap-6 px-4 py-8 sm:py-10 font-sans text-slate-800">
       <div className="w-full max-w-4xl rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
-        {language === 'es' ? TRANSLATIONS.es.closeWarningBanner : TRANSLATIONS.en.closeWarningBanner}
+        {t.closeWarningBanner}
       </div>
       <LanguageSwitcher currentLanguage={language} />
 

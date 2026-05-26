@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { submitQuestionnaire } from '@/app/actions'
-import { TRANSLATIONS, type TranslationKey } from '@/lib/i18n'
+import { TRANSLATIONS, normalizeLanguage, type TranslationKey, type Language } from '@/lib/i18n'
 import QuestionnaireForm from './QuestionnaireForm'
 
 export default async function QuestionnairePage() {
@@ -22,7 +22,7 @@ export default async function QuestionnairePage() {
     redirect('/')
   }
 
-  const language = (user.language === 'es' ? 'es' : 'en') as 'en' | 'es'
+  const language = normalizeLanguage(user.language)
   const t = TRANSLATIONS[language] as Record<TranslationKey, string>
 
   if (user.baselineQuestionnaire) {

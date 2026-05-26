@@ -1,18 +1,31 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, type Language } from '@/lib/i18n'
+import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, SUPPORTED_LANGUAGES, type Language, type TranslationKey } from '@/lib/i18n'
 import Image from 'next/image'
 import gbFlag from '@/app/gb.png'
 import esFlag from '@/app/es.png'
+import deFlag from '@/app/de.png'
+import itFlag from '@/app/it.png'
+import frFlag from '@/app/fr.png'
 
 type Props = { currentLanguage: Language }
 
-const FLAGS: Record<Language, { src: string, width: number, height: number }> = {
+const FLAGS: Record<Language, { src: string; width: number; height: number }> = {
   en: gbFlag,
   es: esFlag,
+  de: deFlag,
+  it: itFlag,
+  fr: frFlag,
 }
-const LANGUAGES: Language[] = ['en', 'es']
+
+const SWITCH_LABELS: Record<Language, TranslationKey> = {
+  en: 'languageSwitchToEnglish',
+  es: 'languageSwitchToSpanish',
+  de: 'languageSwitchToGerman',
+  it: 'languageSwitchToItalian',
+  fr: 'languageSwitchToFrench',
+}
 
 export default function LanguageSwitcher({ currentLanguage }: Props) {
   const router = useRouter()
@@ -22,17 +35,17 @@ export default function LanguageSwitcher({ currentLanguage }: Props) {
     router.refresh()
   }
 
-  const t = TRANSLATIONS[currentLanguage]
+  const t = TRANSLATIONS[currentLanguage] as Record<TranslationKey, string>
 
   return (
     <div className="inline-flex rounded-full border border-slate-300 bg-white p-1 shadow-sm">
-      {LANGUAGES.map(lang => (
+      {SUPPORTED_LANGUAGES.map(lang => (
         <button
           key={lang}
           type="button"
           onClick={() => handleChange(lang)}
-          aria-label={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
-          title={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+          aria-label={t[SWITCH_LABELS[lang]]}
+          title={t[SWITCH_LABELS[lang]]}
           className={`px-3 py-1.5 rounded-full transition-colors ${
             lang === currentLanguage
               ? 'bg-slate-900 ring-2 ring-slate-900 ring-offset-1'
@@ -41,7 +54,7 @@ export default function LanguageSwitcher({ currentLanguage }: Props) {
         >
           <Image
             src={FLAGS[lang].src}
-            alt={lang === 'en' ? t.languageSwitchToEnglish : t.languageSwitchToSpanish}
+            alt={t[SWITCH_LABELS[lang]]}
             width={20}
             height={20}
             className="rounded-full"
