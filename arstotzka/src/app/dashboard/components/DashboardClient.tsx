@@ -37,6 +37,7 @@ type DossierCase = {
 type Dossier = {
   id: string
   name: string
+  displayName?: string | null
   description?: string | null
   rules: Rule[]
   cases: DossierCase[]
@@ -59,12 +60,13 @@ type DashboardClientProps = {
   initialSessions: TaskSession[]
   pendingNasaTlxDossierId: string | null
   initialCurrentCaseLapsTotalMs?: number
+  initialCurrentCaseLapCount?: number
   language: Language
   authUserId: string
   showBaselineVideo: boolean
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, language, authUserId, showBaselineVideo }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, language, authUserId, showBaselineVideo }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -88,6 +90,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [isLoadingResults, setIsLoadingResults] = useState(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
   const timerExpiredFiredRef = useRef(false)
+  const [currentLap, setCurrentLap] = useState(1)
   // Stamp state for Task 3 - stamp animation on Approve/Reject
   const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -134,6 +137,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     } else {
       caseTimer.reset()
     }
+    setCurrentLap((initialCurrentCaseLapCount || 0) + 1)
     if (initialSession.status === 'IN_PROGRESS' || initialSession.status === 'INTERRUPTED') {
       caseTimer.start()
       setIsTimerRunning(true)
@@ -287,7 +291,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (!dossier) return
 
     setSelectedDossier(dossier)
-    const newSession = await startDossier(dossier.id)
+    const { session: newSession, currentCaseLapCount } = await startDossier(dossier.id)
 
     setSessions(prev => (prev.some(s => s.id === newSession.id) ? prev.map(s => (s.id === newSession.id ? newSession : s)) : [...prev, newSession]))
     setCurrentSession(newSession)
@@ -298,6 +302,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     caseLapsBaseMsRef.current = 0
     caseTimer.reset()
     caseTimer.start()
+    setCurrentLap((currentCaseLapCount || 0) + 1)
     setIsTimerRunning(true)
     setPendingDossierId(null)
   }
@@ -379,6 +384,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       caseLapsBaseMsRef.current = 0
       caseTimer.reset()
       caseTimer.start()
+      setCurrentLap(1)
       setIsTimerRunning(true)
     }
 
@@ -498,7 +504,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const currentCase = selectedDossier?.cases[currentCaseIndex] || null
   const currentRules = selectedDossier?.rules || []
   const currentVisibleData = currentCase?.visibleData || []
-  const currentTaskLabel = selectedDossier?.name
+  const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
 
   if (isRedirectingToEnd) {
     return (
@@ -576,7 +582,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                       color: '#0f172a'
                     }}
                   >
-                    {d.name}{labelExtra}
+                    {d.displayName || d.name}{labelExtra}
                   </option>
                 )
               })}
@@ -585,7 +591,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
           {selectedDossier && (
             <div className="border-t border-slate-100 pt-4 flex-1">
-              <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.name} {t.dashboardRules}</h3>
+              <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.displayName || selectedDossier.name} {t.dashboardRules}</h3>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
                   <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
@@ -782,6 +788,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <strong className="text-3xl font-mono font-bold tracking-tighter text-slate-800">
                 {formatCaseTime(caseTimer.elapsedSeconds)}
               </strong>
+              {currentLap > 1 && (
+                <span className="text-xs text-slate-400 font-medium mt-1">
+                  {t.dashboardLap} {currentLap}
+                </span>
+              )}
             </div>
           </div>
 
@@ -814,7 +825,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         <NasaTlxModal
           taskId={selectedDossier.id}
           taskType="DOSSIER"
-          taskName={selectedDossier.name}
+          taskName={selectedDossier.displayName || selectedDossier.name}
           language={language}
           onComplete={handleNasaTlxComplete}
         />
@@ -911,7 +922,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.dashboardConfirmTitle}</h2>
             <p className="text-slate-600 mb-2">
-              {t.dashboardConfirmSelected.replace('{name}', dossiers.find(d => d.id === pendingDossierId)?.name || '')}
+              {(() => { const foundDossier = dossiers.find(d => d.id === pendingDossierId); return t.dashboardConfirmSelected.replace('{name}', foundDossier?.displayName || foundDossier?.name || ''); })()}
             </p>
             <p className="text-slate-500 text-sm mb-8">{t.dashboardConfirmRemaining}</p>
 
