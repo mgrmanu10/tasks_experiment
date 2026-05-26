@@ -175,10 +175,11 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
       return {
         orderIndex: dossier.orderIndex,
-        dossierName: dossier.name,
+        dossierName: dossier.displayName || dossier.name,
         sessionStatus: session?.status || 'NOT_STARTED',
         elapsedTimeSecs: session?.elapsedTime || 0,
         startedAt: session?.startedAt?.toISOString() ?? '',
+        finishedAt: session?.finishedAt?.toISOString() ?? '',
         remainingTime: session?.remainingTime ?? 0,
         dossierAccuracy: dScore?.dossierAccuracy,
         dossierPerformance: dScore?.dossierPerformance,
@@ -418,10 +419,11 @@ export async function getFullExperimentDownload() {
 
     return {
       orderIndex: dossier.orderIndex,
-      dossierName: dossier.name,
+      dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
       startedAt: session?.startedAt?.toISOString() ?? '',
+      finishedAt: session?.finishedAt?.toISOString() ?? '',
       remainingTime: session?.remainingTime ?? 0,
       dossierAccuracy: dScore?.dossierAccuracy,
       dossierPerformance: dScore?.dossierPerformance,

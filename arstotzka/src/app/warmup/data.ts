@@ -12,6 +12,7 @@ export type WarmupCase = {
 export type WarmupDossier = {
   orderIndex: number
   name: string
+  displayName?: string
   description: string
   rules: WarmupRule[]
   cases: WarmupCase[]
@@ -32,6 +33,7 @@ type RawDossier = {
   name_de?: string
   name_it?: string
   name_fr?: string
+  displayName?: string
   description: string
   description_es?: string
   description_de?: string
@@ -53,6 +55,7 @@ export function localizeWarmupDossier(raw: RawDossier, lang: Language): WarmupDo
   return {
     orderIndex: raw.orderIndex,
     name: pick(raw.name, raw.name_es, raw.name_de, raw.name_it, raw.name_fr, lang),
+    displayName: raw.displayName,
     description: pick(raw.description, raw.description_es, raw.description_de, raw.description_it, raw.description_fr, lang),
     rules: raw.rules.map(r => ({ id: r.id, text: pick(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) })),
     cases: raw.cases.map(c => ({
