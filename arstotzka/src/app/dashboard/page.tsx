@@ -8,7 +8,8 @@ import DashboardClient from './components/DashboardClient'
 import { getExperimentData } from './actions'
 import { TRANSLATIONS, normalizeLanguage, type Language } from '@/lib/i18n'
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: { baselineVideo?: string } }) {
+  const showBaselineVideo = searchParams.baselineVideo === '1'
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
 
@@ -70,6 +71,7 @@ export default async function DashboardPage() {
         initialCurrentCaseLapsTotalMs={currentCaseLapsTotalMs}
         language={language}
         authUserId={authUserId}
+        showBaselineVideo={showBaselineVideo}
       />
       
     </div>

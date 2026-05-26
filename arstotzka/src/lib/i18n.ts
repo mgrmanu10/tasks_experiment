@@ -330,6 +330,8 @@ export const TRANSLATIONS = {
     languageSwitchToFrench: 'Switch to French',
     dossierTimerExpiredTitle: 'Time is up!',
     dossierTimerExpiredBody: 'The dossier time has expired. You must still continue working on it, but a 60-second penalty has been added to your final score.',
+    baselineVideoButton: 'Minimize',
+    baselineVideoHint: 'Click to continue to the dashboard',
   },
   es: {
     languageLabel: 'Idioma',
@@ -629,6 +631,8 @@ export const TRANSLATIONS = {
     languageSwitchToFrench: 'Cambiar a francés',
     dossierTimerExpiredTitle: '¡Se acabó el tiempo!',
     dossierTimerExpiredBody: 'El tiempo del expediente ha expirado. ¡Sigue trabajando en él! Se han añadido 60 segundos de penalización a tu puntuación final.',
+    baselineVideoButton: 'Minimizar',
+    baselineVideoHint: 'Haz clic para continuar al dashboard',
   },
   de: {
     languageLabel: 'Sprache',
@@ -954,6 +958,8 @@ export const TRANSLATIONS = {
     languageSwitchToFrench: 'Zu Französisch wechseln',
     dossierTimerExpiredTitle: 'Zeit abgelaufen!',
     dossierTimerExpiredBody: 'Die Vorgangszeit ist abgelaufen. Sie müssen trotzdem weiter daran arbeiten, aber eine 60-Sekunden-Strafe wurde zu Ihrer Endpunktzahl hinzugefügt.',
+    baselineVideoButton: 'Minimieren',
+    baselineVideoHint: 'Klicken, um zum Dashboard zurückzukehren',
   },
   it: {
     languageLabel: 'Lingua',
@@ -1279,6 +1285,8 @@ export const TRANSLATIONS = {
     languageSwitchToFrench: 'Passa al francese',
     dossierTimerExpiredTitle: 'Tempo scaduto!',
     dossierTimerExpiredBody: 'Il tempo del fascicolo è scaduto. Devi comunque continuare a lavorarci, ma una penalità di 60 secondi è stata aggiunta al tuo punteggio finale.',
+    baselineVideoButton: 'Riduci a icona',
+    baselineVideoHint: 'Clicca per continuare alla dashboard',
   },
   fr: {
     languageLabel: 'Langue',
@@ -1604,6 +1612,8 @@ export const TRANSLATIONS = {
     languageSwitchToFrench: 'Passer au français',
     dossierTimerExpiredTitle: 'Temps écoulé !',
     dossierTimerExpiredBody: 'Le temps du dossier est écoulé. Vous devez continuer à travailler dessus, mais une pénalité de 60 secondes a été ajoutée à votre score final.',
+    baselineVideoButton: 'Réduire',
+    baselineVideoHint: 'Cliquez pour continuer vers le tableau de bord',
   },
 } as const
 

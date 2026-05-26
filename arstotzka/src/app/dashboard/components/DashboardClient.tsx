@@ -61,9 +61,10 @@ type DashboardClientProps = {
   initialCurrentCaseLapsTotalMs?: number
   language: Language
   authUserId: string
+  showBaselineVideo: boolean
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, language, authUserId }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, language, authUserId, showBaselineVideo }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -91,6 +92,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const videoContainerRef = useRef<HTMLDivElement>(null)
+  const [baselinePhase, setBaselinePhase] = useState<'counting' | 'ready' | 'done'>(
+    showBaselineVideo ? 'counting' : 'done'
+  )
+  const baselineIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
   const caseTimer = useCaseTimer()
@@ -196,6 +202,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }, [])
 
+  const handleMinimizeClick = useCallback(() => {
+    setBaselinePhase('done')
+  }, [])
+
   useEffect(() => {
     if (!pendingNasaTlxDossierId) return
     const pendingDossier = dossiers.find(d => d.id === pendingNasaTlxDossierId)
@@ -219,6 +229,32 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (baselinePhase !== 'counting') return
+
+    document.body.style.overflow = 'hidden'
+
+    let secondsLeft = 120
+    baselineIntervalRef.current = setInterval(() => {
+      secondsLeft--
+      if (secondsLeft <= 0) {
+        clearInterval(baselineIntervalRef.current!)
+        setBaselinePhase('ready')
+      }
+    }, 1000)
+
+    return () => {
+      clearInterval(baselineIntervalRef.current!)
+      document.body.style.overflow = ''
+    }
+  }, [baselinePhase])
+
+  useEffect(() => {
+    if (baselinePhase === 'ready') {
+      window.history.replaceState({}, '', '/dashboard')
+    }
+  }, [baselinePhase])
 
   const handleSelectDossier = async (dossierId: string) => {
     if (showExperimentCompleteModal) return
@@ -468,6 +504,38 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white">
         <div className="h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-slate-700" />
+      </div>
+    )
+  }
+
+  if (baselinePhase === 'counting' || baselinePhase === 'ready') {
+    return (
+      <div ref={baselineVideoOverlayRef} className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-slate-900">
+        <video
+          src="/baseline_fishs.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover"
+        />
+        {baselinePhase === 'ready' && (
+          <div className="absolute bottom-6 right-6 z-20 flex items-center gap-4">
+            <span className="text-amber-100 text-base font-bold bg-amber-600/90 px-5 py-3 rounded-xl backdrop-blur-sm shadow-lg shadow-amber-500/40">
+              {t.baselineVideoHint}
+            </span>
+            <button
+              onClick={handleMinimizeClick}
+              className="bg-amber-500 hover:bg-amber-400 text-amber-900 rounded-xl p-4 transition-all backdrop-blur-sm animate-pulse ring-4 ring-amber-400/60 shadow-lg shadow-amber-500/50"
+              title={t.baselineVideoButton}
+              aria-label={t.baselineVideoButton}
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     )
   }

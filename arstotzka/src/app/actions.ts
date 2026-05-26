@@ -87,7 +87,7 @@ export async function submitQuestionnaire(formData: FormData) {
     sameSite: 'lax'
   })
 
-  redirect('/dashboard')
+  redirect('/dashboard?baselineVideo=1')
 }
 
 export async function logoutUser() {
