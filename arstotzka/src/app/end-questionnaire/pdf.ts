@@ -64,6 +64,7 @@ const PDF_LABELS = {
     totalElapsed: 'Total elapsed (secs)',
     remaining: 'Remaining (secs)',
     startedAt: 'Started at',
+    finishedAt: 'Finished at',
     failedRule: 'Failed rule',
     caseData: 'Case data',
     attachments: 'Attachments',
@@ -129,6 +130,7 @@ const PDF_LABELS = {
     totalElapsed: 'Tiempo total (segs)',
     remaining: 'Restante (segs)',
     startedAt: 'Iniciado el',
+    finishedAt: 'Finalizado el',
     failedRule: 'Regla fallada',
     caseData: 'Datos del caso',
     attachments: 'Adjuntos',
@@ -194,6 +196,7 @@ const PDF_LABELS = {
     totalElapsed: 'Gesamtzeit (Sek.)',
     remaining: 'Verbleibend (Sek.)',
     startedAt: 'Gestartet am',
+    finishedAt: 'Abgeschlossen am',
     failedRule: 'Fehlgeschlagene Regel',
     caseData: 'Falldaten',
     attachments: 'Anhänge',
@@ -259,6 +262,7 @@ const PDF_LABELS = {
     totalElapsed: 'Tempo totale (sec)',
     remaining: 'Rimanente (sec)',
     startedAt: 'Iniziato il',
+    finishedAt: 'Completato il',
     failedRule: 'Regola fallita',
     caseData: 'Dati del caso',
     attachments: 'Allegati',
@@ -324,6 +328,7 @@ const PDF_LABELS = {
     totalElapsed: 'Temps total (sec)',
     remaining: 'Restant (sec)',
     startedAt: 'Commencé le',
+    finishedAt: 'Terminé le',
     failedRule: 'Règle échouée',
     caseData: 'Données du cas',
     attachments: 'Pièces jointes',
@@ -358,6 +363,7 @@ type DossierSnapshot = {
   sessionStatus: string
   elapsedTimeSecs: number
   startedAt: string
+  finishedAt: string
   remainingTime: number
   dossierAccuracy?: number
   dossierPerformance?: number
@@ -661,6 +667,7 @@ export async function buildFullExperimentPdf(input: {
       { label: PL.totalElapsed, value: String(dossier.elapsedTimeSecs) },
       { label: PL.remaining, value: String(dossier.remainingTime) },
       { label: PL.startedAt, value: dossier.startedAt || '-' },
+      { label: PL.finishedAt, value: dossier.finishedAt || '-' },
       { label: PL.accuracy, value: formatPct(dossier.dossierAccuracy) },
       { label: PL.performance, value: formatNum(dossier.dossierPerformance) }
     ])

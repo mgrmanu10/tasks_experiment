@@ -50,6 +50,7 @@ type DossierExport = {
   sessionStatus: string
   elapsedTimeSecs: number
   startedAt: string
+  finishedAt: string
   remainingTime: number
   dossierAccuracy?: number
   dossierPerformance?: number
@@ -175,9 +176,10 @@ export function buildFullExperimentCsvData(input: {
       `Dossier_${dossier.orderIndex}_Session_Status`,
       `Dossier_${dossier.orderIndex}_Total_Elapsed_Time_Secs`,
       `Dossier_${dossier.orderIndex}_Session_Started_At`,
+      `Dossier_${dossier.orderIndex}_Session_Finished_At`,
       `Dossier_${dossier.orderIndex}_Remaining_Time_Secs`
     )
-    row.push(dossier.dossierName, dossier.sessionStatus, dossier.elapsedTimeSecs, dossier.startedAt, dossier.remainingTime)
+    row.push(dossier.dossierName, dossier.sessionStatus, dossier.elapsedTimeSecs, dossier.startedAt, dossier.finishedAt, dossier.remainingTime)
 
     dossier.cases.forEach((caseItem) => {
       const caseToken = normalizeHeaderToken(caseItem.caseNumber)
@@ -506,6 +508,7 @@ export function parseFullExperimentCsv(csvContent: string): {
         sessionStatus: get(`${dPrefix}_Session_Status`),
         elapsedTimeSecs: numVal(get(`${dPrefix}_Total_Elapsed_Time_Secs`)),
         startedAt: get(`${dPrefix}_Session_Started_At`),
+        finishedAt: get(`${dPrefix}_Session_Finished_At`),
         remainingTime: numVal(get(`${dPrefix}_Remaining_Time_Secs`)),
         dossierAccuracy: optNum(get(`${dPrefix}_Dossier_Accuracy`)),
         dossierPerformance: optNum(get(`${dPrefix}_Dossier_Performance`)),

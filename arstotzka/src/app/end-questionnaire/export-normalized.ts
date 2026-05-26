@@ -52,6 +52,7 @@ type DossierExport = {
   sessionStatus: string
   elapsedTimeSecs: number
   startedAt: string
+  finishedAt: string
   remainingTime: number
   dossierAccuracy?: number
   dossierPerformance?: number
@@ -142,12 +143,12 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
   const filtered = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Name', 'Session_Status',
-    'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Remaining_Time_Secs',
+    'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At', 'Remaining_Time_Secs',
     'Dossier_Accuracy', 'Dossier_Performance'
   ]
   const rows = filtered.map(d => [
     input.participantId, d.orderIndex, d.dossierName, d.sessionStatus,
-    d.elapsedTimeSecs, d.startedAt, d.remainingTime,
+    d.elapsedTimeSecs, d.startedAt, d.finishedAt, d.remainingTime,
     formatDecimal(d.dossierAccuracy), formatDecimal(d.dossierPerformance)
   ])
   return buildCsv(headers, rows)
