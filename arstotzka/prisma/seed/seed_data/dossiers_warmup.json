@@ -2,6 +2,7 @@
   {
     "orderIndex": 1,
     "name": "Library Card Renewal",
+    "displayName": "Exp 10-001 LibCard",
     "name_es": "Renovación de carnet de biblioteca",
     "name_de": "Verlängerung des Bibliotheksausweises",
     "name_it": "Rinnovo Tessera Biblioteca",
@@ -46,6 +47,7 @@
   {
     "orderIndex": 2,
     "name": "Cafeteria Discount Application",
+    "displayName": "Exp 10-002 CafDisc",
     "name_es": "Solicitud de descuento en cafetería",
     "name_de": "Antrag auf Mensa-Ermäßigung",
     "name_it": "Domanda di Sconto Mensa",
