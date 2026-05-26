@@ -78,7 +78,7 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
   if (!user || !user.experimentFinishedAt) return null
 
   const dossiers = await prisma.dossier.findMany({
-    select: { id: true, name: true, orderIndex: true, cases: { select: { id: true } } },
+    select: { id: true, name: true, displayName: true, orderIndex: true, cases: { select: { id: true } } },
     orderBy: { orderIndex: 'asc' }
   })
 
@@ -128,7 +128,7 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
 
     perDossier.push({
       dossierId: d.id,
-      dossierName: d.name,
+      dossierName: d.displayName || d.name,
       orderIndex: d.orderIndex,
       correctCases,
       totalCases: d.cases.length,
