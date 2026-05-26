@@ -16,6 +16,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
     select: {
       id: true,
       name: true,
+      displayName: true,
       description: true,
       rules: true,
       orderIndex: true,
