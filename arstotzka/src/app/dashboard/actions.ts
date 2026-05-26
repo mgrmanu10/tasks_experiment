@@ -86,6 +86,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
   })
 
   let currentCaseLapsTotalMs = 0
+  let currentCaseLapCount = 0
 
   if (session && session.dossier && session.dossier.cases.length > 0) {
     const currentCase = session.dossier.cases[session.currentCaseIndex]
@@ -95,6 +96,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
         orderBy: { lapNumber: 'asc' }
       })
       currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
+      currentCaseLapCount = laps.length
     }
   }
 
@@ -139,7 +141,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
     }
   }
 
-  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs }
+  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount }
 }
 
 export async function startDossier(dossierId: string) {
@@ -178,7 +180,19 @@ export async function startDossier(dossierId: string) {
     }
   })
 
-  return session
+  let currentCaseLapCount = 0
+  const cases = await prisma.dossierCase.findMany({
+    where: { dossierId },
+    orderBy: { orderIndex: 'asc' }
+  })
+  const currentCase = cases[session.currentCaseIndex]
+  if (currentCase) {
+    currentCaseLapCount = await prisma.caseTimeLap.count({
+      where: { userId: authUserId, caseId: currentCase.id }
+    })
+  }
+
+  return { session, currentCaseLapCount }
 }
 
 type SubmitCaseDecisionInput = {
@@ -497,7 +511,7 @@ export async function submitNasaTlx(data: {
         taskId: data.taskId,
         status: 'IN_PROGRESS'
       },
-      data: { status: 'COMPLETED' }
+      data: { status: 'COMPLETED', finishedAt: new Date() }
     })
 
     // ---- CSV GENERATION & EMAIL SENDING ---- //
@@ -564,7 +578,7 @@ export async function submitNasaTlx(data: {
           'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
           'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
           'Heart_Disease', 'Heart_Medicine',
-          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At',
+          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
@@ -589,7 +603,7 @@ export async function submitNasaTlx(data: {
           `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
           `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
           `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-          `"${dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '',
+          `"${dossier.displayName || dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '', session.finishedAt?.toISOString?.() ?? '',
           ...dossier.cases.flatMap(c => {
             const dec = decisions.find(d => d.caseId === c.id)
             const verdictColumns = formatVerdictExportColumns({
@@ -638,7 +652,7 @@ export async function submitNasaTlx(data: {
         ]
 
         generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
+        generatedFileName = `${user.username}_${(dossier.displayName || dossier.name).replace(/\s+/g, '_')}_results.csv`
 
         const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
         await fs.mkdir(resultsDir, { recursive: true })
@@ -725,10 +739,11 @@ export async function getExperimentResults() {
 
     return {
       orderIndex: dossier.orderIndex,
-      dossierName: dossier.name,
+      dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
       startedAt: session?.startedAt?.toISOString() ?? '',
+      finishedAt: session?.finishedAt?.toISOString() ?? '',
       remainingTime: session?.remainingTime ?? 0,
       dossierAccuracy: dScore?.dossierAccuracy,
       dossierPerformance: dScore?.dossierPerformance,
