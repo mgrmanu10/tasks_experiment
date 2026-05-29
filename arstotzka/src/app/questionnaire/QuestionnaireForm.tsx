@@ -193,7 +193,7 @@ export default function QuestionnaireForm({ action, t, currentDate, currentTime,
                   <td className="px-4 py-4 font-medium text-slate-900">{item.label}</td>
                   {ACTIVITY_INTERVAL_OPTIONS.map((opt) => (
                     <td key={opt} className="px-2 py-4 text-center">
-                      <input type="radio" name={item.id} value={opt} required className="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                      <input type="radio" name={item.id} value={opt} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                     </td>
                   ))}
                 </tr>

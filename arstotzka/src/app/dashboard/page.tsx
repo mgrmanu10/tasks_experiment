@@ -5,8 +5,9 @@ import logoImg from '@/assets/logo.png'
 import prisma from '@/lib/prisma'
 import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
+import TutorialButton from './components/TutorialButton'
 import { getExperimentData } from './actions'
-import { TRANSLATIONS, normalizeLanguage, type Language } from '@/lib/i18n'
+import { TRANSLATIONS, normalizeLanguage } from '@/lib/i18n'
 
 export default async function DashboardPage({ searchParams }: { searchParams: { baselineVideo?: string } }) {
   const showBaselineVideo = searchParams.baselineVideo === '1'
@@ -49,6 +50,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         </div>
         
         <div className="flex items-center gap-6">
+          <TutorialButton />
           {/* <ResetProgressButton language={language} /> */}
           
           <div className="flex items-center gap-4 border-l border-slate-200 pl-6">

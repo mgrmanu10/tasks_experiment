@@ -171,7 +171,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
               <div className="flex flex-wrap gap-3">
                 {WILLINGNESS_OPTIONS.map(option => (
                   <label key={option} className="flex items-center gap-2 px-3 py-2 border border-slate-300 rounded-md bg-white">
-                    <input type="radio" name="willingnessRepetitiveTasks" value={option} required className="text-blue-600 focus:ring-blue-500" />
+                    <input type="radio" name="willingnessRepetitiveTasks" value={option} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                     <span className="text-sm font-medium">{option}</span>
                   </label>
                 ))}
@@ -182,7 +182,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
               <div className="flex flex-wrap gap-3">
                 {WILLINGNESS_OPTIONS.map(option => (
                   <label key={option} className="flex items-center gap-2 px-3 py-2 border border-slate-300 rounded-md bg-white">
-                    <input type="radio" name="willingnessDifferentTasks" value={option} required className="text-blue-600 focus:ring-blue-500" />
+                    <input type="radio" name="willingnessDifferentTasks" value={option} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                     <span className="text-sm font-medium">{option}</span>
                   </label>
                 ))}
@@ -209,7 +209,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
             <div className="flex flex-wrap gap-3">
               {STRESS_OPTIONS.map(option => (
                 <label key={option} className="flex items-center gap-2 px-3 py-2 border border-slate-300 rounded-md bg-white">
-                  <input type="radio" name="stressSelfFeeling" value={option} required className="text-blue-600 focus:ring-blue-500" />
+                  <input type="radio" name="stressSelfFeeling" value={option} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                   <span className="text-sm font-medium">{option}</span>
                 </label>
               ))}
@@ -223,7 +223,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
             <div className="space-y-3">
               {TASK_DELEGATED_OPTIONS.map(option => (
                 <label key={option} className="flex gap-3 p-3 border border-slate-300 rounded-md bg-white">
-                  <input type="radio" name="taskDelegatedPreference" value={option} required className="mt-1 text-blue-600 focus:ring-blue-500" />
+                  <input type="radio" name="taskDelegatedPreference" value={option} required className="mt-1 w-6 h-6 text-blue-600 focus:ring-blue-500" />
                   <div>
                     <div className="text-sm font-semibold text-slate-900">{option}</div>
                     <div className="text-xs text-slate-600 mt-1">{taskDelegatedDescription(option)}</div>
@@ -240,7 +240,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {STRESSFUL_FEATURE_OPTIONS.map(option => (
                 <label key={option} className="flex items-center gap-2 px-3 py-2 border border-slate-300 rounded-md bg-white">
-                  <input type="radio" name="stressfulFeature" value={option} required className="text-blue-600 focus:ring-blue-500" />
+                  <input type="radio" name="stressfulFeature" value={option} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                   <span className="text-sm font-medium">{stressfulFeatureLabel(option)}</span>
                 </label>
               ))}
@@ -287,7 +287,7 @@ export default function EndQuestionnaireClient({ language, participantId, labels
                       <td className="px-3 py-2 text-slate-700 align-top">{item.text}</td>
                       {LOCUS_OPTIONS.map(option => (
                         <td key={option} className="px-2 py-2 text-center">
-                          <input type="radio" name={`internalControl_${item.id}`} value={option} required className="text-blue-600 focus:ring-blue-500" />
+                          <input type="radio" name={`internalControl_${item.id}`} value={option} required className="w-6 h-6 text-blue-600 focus:ring-blue-500" />
                         </td>
                       ))}
                     </tr>
