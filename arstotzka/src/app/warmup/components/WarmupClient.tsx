@@ -192,7 +192,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
               <h3 className="font-medium text-slate-900 mb-3">{activeDossier.name} {t.dashboardRules}</h3>
               <div className="space-y-3">
                 {activeDossier.rules.map((rule, idx) => (
-                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
+                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
                     <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}
@@ -214,7 +214,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
             <div className="space-y-6">
               <header>
                 <h1 className="text-xl font-bold text-slate-900">{activeDossier.name}</h1>
-                <p className="text-sm text-slate-600 mt-1">{activeDossier.description}</p>
+                <p className="text-base text-slate-600 mt-1">{activeDossier.description}</p>
                 <p className="text-xs text-slate-500 mt-2">
                   {t.dashboardProgress}: {activeState.currentCaseIndex + 1} / {activeDossier.cases.length}
                 </p>
@@ -225,20 +225,20 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
 
 
               <section className="border-t border-slate-200 pt-4">
-                <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-2">Case {activeCase.caseNumber}</h2>
+                <h2 className="text-base font-semibold text-slate-700 uppercase tracking-wide mb-2">Case {activeCase.caseNumber}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {activeCase.visibleData.map((field, idx) => (
                     <div key={idx} className={`bg-slate-50 border border-slate-200 rounded-md px-3 py-2 ${field.fullWidth ? 'md:col-span-2' : ''}`}>
-                      <div className="text-xs font-semibold text-slate-500 uppercase">{field.label}</div>
-                      <div className="text-base text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
+                      <div className="text-sm font-semibold text-slate-500 uppercase">{field.label}</div>
+                      <div className="text-lg text-slate-800 mt-1 whitespace-pre-wrap">{field.value}</div>
                     </div>
                   ))}
                 </div>
               </section>
               <section className="border-t border-slate-200 pt-4 space-y-3">
                 <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{t.dashboardVerdict}</h2>
-                <div className="rounded-lg border border-slate-200 overflow-hidden">
-                  <table className="w-full text-base">
+                <div className="rounded-lg border border-slate-200 overflow-hidden mx-auto max-w-2xl">
+                  <table className="w-full text-lg">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                       <tr>
                         <th scope="col" className="text-left px-3 py-2">{t.dashboardRules}</th>
@@ -259,7 +259,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                               checked={ruleMarks[rule.id] === 'PASS'}
                               onChange={() => handleRuleMark(rule.id, 'PASS')}
                               aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                              className="h-4 w-4 text-green-600 focus:ring-green-500"
+                              className="h-6 w-6 text-green-600 focus:ring-green-500"
                             />
                           </td>
                           <td className="text-center">
@@ -269,7 +269,7 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                               checked={ruleMarks[rule.id] === 'DENIED'}
                               onChange={() => handleRuleMark(rule.id, 'DENIED')}
                               aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                              className="h-4 w-4 text-red-600 focus:ring-red-500"
+                              className="h-6 w-6 text-red-600 focus:ring-red-500"
                             />
                           </td>
                         </tr>

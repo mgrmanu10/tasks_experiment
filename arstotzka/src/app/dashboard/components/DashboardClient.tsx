@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import type { UserScore } from '@/lib/scoring'
 import NasaTlxModal from './NasaTlxModal'
+import TutorialModal from './TutorialModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
@@ -100,6 +101,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   )
   const baselineIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
+  const [showTutorial, setShowTutorial] = useState(false)
   const t = TRANSLATIONS[language]
   const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
   const caseTimer = useCaseTimer()
@@ -208,6 +210,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const handleMinimizeClick = useCallback(() => {
     setBaselinePhase('done')
+    setShowTutorial(true)
   }, [])
 
   useEffect(() => {
@@ -259,6 +262,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.history.replaceState({}, '', '/dashboard')
     }
   }, [baselinePhase])
+
+  useEffect(() => {
+    const handler = () => setShowTutorial(true)
+    window.addEventListener('arstotzka:tutorial:open', handler)
+    return () => window.removeEventListener('arstotzka:tutorial:open', handler)
+  }, [])
 
   const handleSelectDossier = async (dossierId: string) => {
     if (showExperimentCompleteModal) return
@@ -594,7 +603,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.displayName || selectedDossier.name} {t.dashboardRules}</h3>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
-                  <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-sm text-slate-700 shadow-sm">
+                  <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
                     <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}
@@ -629,7 +638,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         ) : null}
 
         <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center gap-3">
-          {currentCase && <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">{currentCase.caseNumber}</span>}
+          
           {currentTaskLabel && <span className="bg-green-100 text-green-800 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">{currentTaskLabel} {t.dashboardCaseActive}</span>}
           <span className="bg-slate-200 text-slate-600 text-xs font-bold px-2.5 py-1 rounded ml-auto">
             {t.dashboardProgress}: {currentCaseIndex + 1} / {selectedDossier?.cases.length || 0}
@@ -648,10 +657,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
+                        <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest">{field.label}</span>
                       </div>
                       <div
-                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-base leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
+                        className="w-full min-h-[260px] rounded-sm bg-[#FAFAF8] border-t border-r border-b border-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] px-10 py-8 text-lg leading-relaxed text-slate-800 text-justify border-l-4 border-l-slate-400 relative"
                         style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
                       >
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 rounded-t-sm opacity-60" />
@@ -704,7 +713,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <div className="md:col-span-2 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
-                  <div className="rounded-lg border border-slate-200 overflow-hidden">
+                  <div className="rounded-lg border border-slate-200 overflow-hidden mx-auto max-w-2xl">
                     <table className="w-full text-base">
                       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                         <tr>
@@ -726,7 +735,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 checked={ruleMarks[rule.id] === 'PASS'}
                                 onChange={() => handleRuleMark(rule.id, 'PASS')}
                                 aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                                className="h-4 w-4 text-green-600 focus:ring-green-500"
+                                className="h-6 w-6 text-green-600 focus:ring-green-500"
                               />
                             </td>
                             <td className="text-center">
@@ -736,7 +745,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 checked={ruleMarks[rule.id] === 'DENIED'}
                                 onChange={() => handleRuleMark(rule.id, 'DENIED')}
                                 aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                                className="h-4 w-4 text-red-600 focus:ring-red-500"
+                                className="h-6 w-6 text-red-600 focus:ring-red-500"
                               />
                             </td>
                           </tr>
@@ -1021,6 +1030,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           </div>
         </div>
       )}
+
+      <TutorialModal
+        show={showTutorial}
+        language={language}
+        onClose={() => setShowTutorial(false)}
+      />
     </div>
   )
 }
