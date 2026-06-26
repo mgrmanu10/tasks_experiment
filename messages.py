@@ -102,8 +102,8 @@ LOG_ORDER_TEMPLATES = {
 MESSAGES = {
     "es": {
         "warmup": [
-            "Por favor, tramita el Exp 10-001 LibCard. Gracias.",
-            "Bien. Ahora haz el Exp 10-002 CafDisc.",
+            "Por favor, tramita el Exp 10-001 LibExt. Gracias.",
+            "Bien. Ahora haz el Exp 10-002 ConfFund.",
         ],
         "E_NI": [
             "Cuando puedas, échale un vistazo al Exp 24-001 IntPhD. Gracias.",
@@ -132,8 +132,8 @@ MESSAGES = {
     },
     "gb": {
         "warmup": [
-            "Please process Exp 10-001 LibCard. Thanks.",
-            "Good. Now do Exp 10-002 CafDisc.",
+            "Please process Exp 10-001 LibExt. Thanks.",
+            "Good. Now do Exp 10-002 ConfFund.",
         ],
         "E_NI": [
             "When you can, take a look at Exp 24-001 IntPhD. Thanks.",
@@ -162,8 +162,8 @@ MESSAGES = {
     },
     "de": {
         "warmup": [
-            "Bitte bearbeite Exp 10-001 LibCard. Danke.",
-            "Gut. Jetzt mach Exp 10-002 CafDisc.",
+            "Bitte bearbeite Exp 10-001 LibExt. Danke.",
+            "Gut. Jetzt mach Exp 10-002 ConfFund.",
         ],
         "E_NI": [
             "Wenn du kannst, schau dir Exp 24-001 IntPhD an. Danke.",
@@ -192,8 +192,8 @@ MESSAGES = {
     },
     "it": {
         "warmup": [
-            "Per favore, elabora Exp 10-001 LibCard. Grazie.",
-            "Bene. Ora fai Exp 10-002 CafDisc.",
+            "Per favore, elabora Exp 10-001 LibExt. Grazie.",
+            "Bene. Ora fai Exp 10-002 ConfFund.",
         ],
         "E_NI": [
             "Quando puoi, dai un'occhiata a Exp 24-001 IntPhD. Grazie.",
@@ -222,8 +222,8 @@ MESSAGES = {
     },
     "fr": {
         "warmup": [
-            "Merci de traiter Exp 10-001 LibCard.",
-            "Bien. Maintenant fais Exp 10-002 CafDisc.",
+            "Merci de traiter Exp 10-001 LibExt.",
+            "Bien. Maintenant fais Exp 10-002 ConfFund.",
         ],
         "E_NI": [
             "Quand tu peux, jette un oeil a Exp 24-001 IntPhD. Merci.",
