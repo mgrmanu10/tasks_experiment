@@ -1,4 +1,4 @@
-import warmupSeedData from '../../../prisma/seed/seed_data/dossiers_warmup.json'
+import allDossierData from '../../../prisma/seed/seed_data/dossiers.json'
 import type { Language } from '@/lib/i18n'
 
 export type WarmupRule = { id: string; text: string }
@@ -72,9 +72,9 @@ export function localizeWarmupDossier(raw: RawDossier, lang: Language): WarmupDo
 }
 
 export function getWarmupDossiers(lang: Language): WarmupDossier[] {
-  const raw = warmupSeedData as RawDossier[]
+  const raw = allDossierData as RawDossier[]
   return raw
-    .slice()
+    .filter(d => d.name === 'W_T_1' || d.name === 'W_T_2')
     .sort((a, b) => a.orderIndex - b.orderIndex)
     .map(d => localizeWarmupDossier(d, lang))
 }

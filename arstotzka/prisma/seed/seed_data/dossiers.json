@@ -2,36 +2,24 @@
   {
     "orderIndex": 0,
     "name": "W_T_1",
-    "displayName": "Exp 10-001 LibCard",
-    "description": "Training task: evaluate library card renewal requests.",
-    "description_es": "Tarea de entrenamiento: evaluar solicitudes de renovación de carnet de biblioteca.",
-    "description_de": "Trainingsaufgabe: Bewertung von Anträgen auf Verlängerung des Bibliotheksausweises.",
-    "description_it": "Compito di addestramento: valutare le richieste di rinnovo della tessera della biblioteca.",
-    "description_fr": "Tâche d'entraînement : évaluer les demandes de renouvellement de carte de bibliothèque.",
+    "name_es": "Extensión de acceso a la biblioteca",
+    "displayName": "Exp 10-001 LibExt",
+    "name_de": "Verlängerung des Bibliothekszugangs",
+    "name_it": "Estensione accesso alla biblioteca",
+    "name_fr": "Extension d'accès à la bibliothèque",
+    "description": "Training task: evaluate library access extension requests.",
+    "description_es": "Tarea de entrenamiento: evaluar solicitudes de extensión de acceso a la biblioteca.",
+    "description_de": "Trainingsaufgabe: Bewertung von Anträgen auf Verlängerung des Bibliothekszugangs.",
+    "description_it": "Compito di addestramento: valutare le richieste di estensione dell'accesso alla biblioteca.",
+    "description_fr": "Tâche d'entraînement : évaluer les demandes d'extension d'accès à la bibliothèque.",
     "rules": [
       {
         "id": "rule_1",
-        "text": "Applicant must be currently enrolled as a student or staff member.",
-        "text_es": "El solicitante debe estar matriculado actualmente como estudiante o personal.",
-        "text_de": "Der Antragsteller muss aktuell als Student oder Mitarbeiter eingeschrieben sein.",
-        "text_it": "Il richiedente deve essere attualmente iscritto come studente o membro del personale.",
-        "text_fr": "Le demandeur doit être actuellement inscrit en tant qu'étudiant ou membre du personnel."
-      },
-      {
-        "id": "rule_2",
-        "text": "Applicant must have no overdue books on record.",
-        "text_es": "El solicitante no debe tener libros pendientes de devolución.",
-        "text_de": "Der Antragsteller darf keine überfälligen Bücher in den Aufzeichnungen haben.",
-        "text_it": "Il richiedente non deve avere libri in ritardo nella restituzione.",
-        "text_fr": "Le demandeur ne doit avoir aucun livre en retard dans les registres."
-      },
-      {
-        "id": "rule_3",
-        "text": "Renewal fee of 5 EUR must be paid.",
-        "text_es": "Debe pagarse la tasa de renovación de 5 EUR.",
-        "text_de": "Die Verlängerungsgebühr von 5 EUR muss bezahlt sein.",
-        "text_it": "La tassa di rinnovo di 5 EUR deve essere pagata.",
-        "text_fr": "La taxe de renouvellement de 5 EUR doit être payée."
+        "text": "Applicant must be an active student.",
+        "text_es": "El solicitante debe ser estudiante activo.",
+        "text_de": "Der Antragsteller muss aktiver Student sein.",
+        "text_it": "Il richiedente deve essere uno studente attivo.",
+        "text_fr": "Le demandeur doit être un étudiant actif."
       }
     ],
     "cases": [
@@ -44,11 +32,11 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is a currently enrolled student at the university. Library records show no overdue books on file. The renewal fee of 5 EUR has been paid. The applicant requests renewal of their library card for the next academic year.",
-            "value_es": "La solicitante está matriculada actualmente en la universidad. Los registros de la biblioteca no muestran libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. La solicitante solicita la renovación de su carnet de biblioteca para el próximo curso académico.",
-            "value_de": "Die Antragstellerin ist aktuell an der Universität eingeschrieben. Die Bibliotheksunterlagen weisen keine überfälligen Bücher auf. Die Verlängerungsgebühr von 5 EUR wurde bezahlt. Die Antragstellerin beantragt die Verlängerung ihres Bibliotheksausweises für das kommende akademische Jahr.",
-            "value_it": "La richiedente è attualmente iscritta all'università. I registri della biblioteca non mostrano libri in ritardo nella restituzione. La tassa di rinnovo di 5 EUR è stata pagata. La richiedente chiede il rinnovo della sua tessera della biblioteca per il prossimo anno accademico.",
-            "value_fr": "La demanderesse est actuellement inscrite à l'université. Les registres de la bibliothèque ne montrent aucun livre en retard. La taxe de renouvellement de 5 EUR a été payée. La demanderesse sollicite le renouvellement de sa carte de bibliothèque pour la prochaine année académique.",
+            "value": "The applicant is a currently enrolled student at the university. All records are in order. The applicant requests extension of their library access for the next academic year.",
+            "value_es": "La solicitante está matriculada actualmente en la universidad. Todos los registros están en orden. La solicitante pide la extensión de su acceso a la biblioteca para el próximo curso académico.",
+            "value_de": "Die Antragstellerin ist derzeit an der Universität eingeschrieben. Alle Unterlagen sind in Ordnung. Die Antragstellerin beantragt die Verlängerung ihres Bibliothekszugangs für das nächste akademische Jahr.",
+            "value_it": "La richiedente è attualmente iscritta all'università. Tutti i registri sono in ordine. La richiedente chiede l'estensione del suo accesso alla biblioteca per il prossimo anno accademico.",
+            "value_fr": "La demanderesse est actuellement inscrite à l'université. Tous les dossiers sont en règle. La demanderesse sollicite l'extension de son accès à la bibliothèque pour la prochaine année académique.",
             "fullWidth": true
           }
         ],
@@ -64,17 +52,17 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is a currently enrolled student. Library records show 2 overdue books that have not been returned. The renewal fee of 5 EUR has been paid. The outstanding books were borrowed during the previous semester and remain unreturned.",
-            "value_es": "El solicitante está matriculado actualmente como estudiante. Los registros de la biblioteca muestran 2 libros pendientes de devolución. La tasa de renovación de 5 EUR ha sido abonada. Los libros pendientes fueron prestados durante el semestre anterior y no han sido devueltos.",
-            "value_de": "Der Antragsteller ist aktuell als Student eingeschrieben. Die Bibliotheksunterlagen weisen 2 überfällige Bücher auf, die nicht zurückgegeben wurden. Die Verlängerungsgebühr von 5 EUR wurde bezahlt. Die ausstehenden Bücher wurden im vorherigen Semester ausgeliehen und nicht zurückgegeben.",
-            "value_it": "Il richiedente è attualmente iscritto come studente. I registri della biblioteca mostrano 2 libri in ritardo nella restituzione. La tassa di rinnovo di 5 EUR è stata pagata. I libri in sospeso sono stati presi in prestito durante il semestre precedente e non sono stati restituiti.",
-            "value_fr": "Le demandeur est actuellement inscrit comme étudiant. Les registres de la bibliothèque montrent 2 livres en retard qui n'ont pas été restitués. La taxe de renouvellement de 5 EUR a été payée. Les livres en souffrance ont été empruntés pendant le semestre précédent et n'ont pas été restitués.",
+            "value": "The applicant is a former student who graduated last semester and is no longer enrolled. They are requesting library access extension as an alumnus.",
+            "value_es": "El solicitante es un exalumno que se graduó el semestre pasado y ya no está matriculado. Solicita la extensión del acceso a la biblioteca como antiguo alumno.",
+            "value_de": "Der Antragsteller ist ein ehemaliger Student, der im letzten Semester seinen Abschluss gemacht hat und nicht mehr eingeschrieben ist. Er beantragt die Verlängerung des Bibliothekszugangs als Alumnus.",
+            "value_it": "Il richiedente è un ex studente che si è laureato il semestre scorso e non è più iscritto. Chiede l'estensione dell'accesso alla biblioteca come ex alunno.",
+            "value_fr": "Le demandeur est un ancien étudiant qui a obtenu son diplôme le semestre dernier et n'est plus inscrit. Il sollicite l'extension de l'accès à la bibliothèque en tant qu'ancien élève.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_2"
+          "rule_1"
         ]
       },
       {
@@ -86,63 +74,98 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is an external researcher visiting the campus and is not enrolled as a student or staff member. Library records show no overdue books. The renewal fee of 5 EUR has not been paid. The applicant is requesting a courtesy renewal as a non-affiliated visitor.",
-            "value_es": "El solicitante es un investigador externo en visita al campus y no está matriculado como estudiante ni personal. Los registros de la biblioteca no muestran libros pendientes. La tasa de renovación de 5 EUR no ha sido abonada. El solicitante pide una renovación de cortesía como visitante no vinculado a la institución.",
-            "value_de": "Der Antragsteller ist ein externer Forscher, der den Campus besucht, und ist weder als Student noch als Mitarbeiter eingeschrieben. Die Bibliotheksunterlagen weisen keine überfälligen Bücher auf. Die Verlängerungsgebühr von 5 EUR wurde nicht bezahlt. Der Antragsteller bittet um eine kulanzweise Verlängerung als nicht der Einrichtung angehörender Besucher.",
-            "value_it": "Il richiedente è un ricercatore esterno in visita al campus e non è iscritto come studente né come membro del personale. I registri della biblioteca non mostrano libri in sospeso. La tassa di rinnovo di 5 EUR non è stata pagata. Il richiedente chiede un rinnovo di cortesia come visitatore non affiliato all'istituzione.",
-            "value_fr": "Le demandeur est un chercheur externe en visite sur le campus et n'est pas inscrit comme étudiant ni comme membre du personnel. Les registres de la bibliothèque ne montrent aucun livre en retard. La taxe de renouvellement de 5 EUR n'a pas été payée. Le demandeur sollicite un renouvellement à titre gracieux en tant que visiteur non affilié à l'institution.",
+            "value": "The applicant is an external researcher visiting the campus for a conference. They are not enrolled as a student and are requesting temporary library access during their stay.",
+            "value_es": "El solicitante es un investigador externo que visita el campus por un congreso. No está matriculado como estudiante y solicita acceso temporal a la biblioteca durante su estancia.",
+            "value_de": "Der Antragsteller ist ein externer Forscher, der den Campus für eine Konferenz besucht. Er ist nicht als Student eingeschrieben und beantragt vorübergehenden Bibliothekszugang während seines Aufenthalts.",
+            "value_it": "Il richiedente è un ricercatore esterno in visita al campus per un convegno. Non è iscritto come studente e chiede accesso temporaneo alla biblioteca durante il suo soggiorno.",
+            "value_fr": "Le demandeur est un chercheur externe visitant le campus pour une conférence. Il n'est pas inscrit comme étudiant et sollicite un accès temporaire à la bibliothèque pendant son séjour.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_1",
-          "rule_3"
+          "rule_1"
         ]
       }
     ]
   },
-  {
+ {
     "orderIndex": 1,
     "name": "W_T_2",
-    "displayName": "Exp 10-002 CafDisc",
-    "description": "Training task: evaluate cafeteria discount applications.",
-    "description_es": "Tarea de entrenamiento: evaluar solicitudes de descuento en cafetería.",
-    "description_de": "Trainingsaufgabe: Bewertung von Anträgen auf Mensa-Ermäßigung.",
-    "description_it": "Compito di addestramento: valutare le richieste di sconto in mensa.",
-    "description_fr": "Tâche d'entraînement : évaluer les demandes de réduction à la cafétéria.",
+    "name_es": "Solicitud de financiación para congreso",
+    "displayName": "Exp 10-002 ConfFund",
+    "name_de": "Antrag auf Konferenzförderung",
+    "name_it": "Domanda di finanziamento per conferenza",
+    "name_fr": "Demande de financement pour conférence",
+    "description": "Training task: evaluate conference funding requests.",
+    "description_es": "Tarea de entrenamiento: evaluar solicitudes de financiación para congresos.",
+    "description_de": "Trainingsaufgabe: Bewertung von Anträgen auf Konferenzförderung.",
+    "description_it": "Compito di addestramento: valutare le richieste di finanziamento per conferenze.",
+    "description_fr": "Tâche d'entraînement : évaluer les demandes de financement pour conférences.",
     "rules": [
       {
         "id": "rule_1",
-        "text": "Applicant must be a registered student of this academic year.",
-        "text_es": "El solicitante debe ser estudiante registrado del presente curso académico.",
-        "text_de": "Der Antragsteller muss eingeschriebener Student des laufenden akademischen Jahres sein.",
-        "text_it": "Il richiedente deve essere uno studente registrato del presente anno accademico.",
-        "text_fr": "Le demandeur doit être un étudiant inscrit de la présente année académique."
+        "text": "Applicant must be a Ph.D. student OR faculty member.",
+        "text_es": "El solicitante debe ser estudiante de doctorado O miembro del profesorado.",
+        "text_de": "Der Antragsteller muss Doktorand ODER Fakultätsmitglied sein.",
+        "text_it": "Il richiedente deve essere dottorando O membro del corpo docente.",
+        "text_fr": "Le demandeur doit être doctorant OU membre du corps professoral."
       },
       {
         "id": "rule_2",
-        "text": "Annual household income must be below 30000 EUR.",
-        "text_es": "Los ingresos familiares anuales deben ser inferiores a 30000 EUR.",
-        "text_de": "Das jährliche Haushaltseinkommen muss unter 30.000 EUR liegen.",
-        "text_it": "Il reddito familiare annuo deve essere inferiore a 30.000 EUR.",
-        "text_fr": "Le revenu annuel du ménage doit être inférieur à 30 000 EUR."
+        "text": "Conference field must be related to Computer Science AND be peer-reviewed.",
+        "text_es": "El campo del congreso debe estar relacionado con la Informática Y tener revisión por pares.",
+        "text_de": "Das Konferenzfach muss mit Informatik verwandt sein UND ein Peer-Review-Verfahren haben.",
+        "text_it": "Il campo della conferenza deve essere legato all'Informatica E avere revisione paritaria.",
+        "text_fr": "Le domaine de la conférence doit être lié à l'Informatique ET être évalué par les pairs."
       },
       {
         "id": "rule_3",
-        "text": "Application form must be signed and dated within the last 30 days.",
-        "text_es": "El formulario debe estar firmado y fechado en los últimos 30 días.",
-        "text_de": "Das Antragsformular muss innerhalb der letzten 30 Tage unterschrieben und datiert sein.",
-        "text_it": "Il modulo deve essere firmato e datato negli ultimi 30 giorni.",
-        "text_fr": "Le formulaire doit être signé et daté dans les 30 derniers jours."
+        "text": "Requested budget must NOT exceed 2,000 EUR.",
+        "text_es": "El presupuesto solicitado NO debe superar 2.000 EUR.",
+        "text_de": "Das beantragte Budget darf 2.000 EUR NICHT überschreiten.",
+        "text_it": "Il budget richiesto NON deve superare 2.000 EUR.",
+        "text_fr": "Le budget demandé ne doit PAS dépasser 2 000 EUR."
       },
       {
         "id": "rule_4",
-        "text": "A copy of the most recent income statement must be attached.",
-        "text_es": "Debe adjuntarse copia de la declaración de la renta más reciente.",
-        "text_de": "Eine Kopie des aktuellsten Einkommensnachweises muss beigefügt sein.",
-        "text_it": "Deve essere allegata una copia della dichiarazione dei redditi più recente.",
-        "text_fr": "Une copie de la déclaration de revenus la plus récente doit être jointe."
+        "text": "Conference dates must be within 2026 AND the stay must be at least 3 full days.",
+        "text_es": "Las fechas del congreso deben estar dentro de 2026 Y la estancia debe ser de al menos 3 días completos.",
+        "text_de": "Die Konferenzdaten müssen innerhalb von 2026 liegen UND der Aufenthalt muss mindestens 3 volle Tage betragen.",
+        "text_it": "Le date della conferenza devono essere nel 2026 E il soggiorno deve essere di almeno 3 giorni interi.",
+        "text_fr": "Les dates de la conférence doivent être en 2026 ET le séjour doit être d'au moins 3 jours complets."
+      },
+      {
+        "id": "rule_5",
+        "text": "Applicant must have a paper OR poster accepted at the conference.",
+        "text_es": "El solicitante debe tener un artículo O póster aceptado en el congreso.",
+        "text_de": "Der Antragsteller muss einen Beitrag ODER ein Poster zur Präsentation angenommen haben.",
+        "text_it": "Il richiedente deve avere un articolo O poster accettato alla conferenza.",
+        "text_fr": "Le demandeur doit avoir un article OU un poster accepté à la conférence."
+      },
+      {
+        "id": "rule_6",
+        "text": "Applicant must NOT have received travel funding from the university in the last 6 months.",
+        "text_es": "El solicitante NO debe haber recibido financiación de viajes de la universidad en los últimos 6 meses.",
+        "text_de": "Der Antragsteller darf in den letzten 6 Monaten KEINE Reiseförderung von der Universität erhalten haben.",
+        "text_it": "Il richiedente NON deve aver ricevuto finanziamenti per viaggi dall'università negli ultimi 6 mesi.",
+        "text_fr": "Le demandeur ne doit PAS avoir reçu de financement de voyage de l'université au cours des 6 derniers mois."
+      },
+      {
+        "id": "rule_7",
+        "text": "The academic supervisor AND the department chair must both sign the approval form.",
+        "text_es": "El supervisor académico Y el director de departamento deben firmar ambos el formulario de aprobación.",
+        "text_de": "Der akademische Betreuer UND der Fachbereichsleiter müssen beide das Genehmigungsformular unterschreiben.",
+        "text_it": "Il supervisore accademico E il direttore di dipartimento devono entrambi firmare il modulo di approvazione.",
+        "text_fr": "Le directeur de thèse ET le directeur de département doivent tous deux signer le formulaire d'approbation."
+      },
+      {
+        "id": "rule_8",
+        "text": "Destination must be in the EU OR in a country with a bilateral academic agreement with the university.",
+        "text_es": "El destino debe estar en la UE O en un país con convenio académico bilateral con la universidad.",
+        "text_de": "Der Zielort muss in der EU liegen ODER in einem Land mit bilateralem Hochschulabkommen mit der Universität.",
+        "text_it": "La destinazione deve essere nell'UE O in un paese con accordo accademico bilaterale con l'università.",
+        "text_fr": "La destination doit être dans l'UE OU dans un pays ayant un accord académique bilatéral avec l'université."
       }
     ],
     "cases": [
@@ -155,16 +178,20 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 22,000 EUR. The application form was signed and dated 12 days ago. A copy of the most recent income statement is attached to the application. All requirements appear to be met.",
-            "value_es": "La solicitante está registrada como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 22.000 EUR. El formulario fue firmado y fechado hace 12 días. Se adjunta copia de la declaración de la renta más reciente. Todos los requisitos parecen cumplirse.",
-            "value_de": "Die Antragstellerin ist für das akademische Jahr 2025-2026 als Studentin eingeschrieben. Das jährliche Haushaltseinkommen beträgt 22.000 EUR. Das Antragsformular wurde vor 12 Tagen unterschrieben und datiert. Eine Kopie des aktuellsten Einkommensnachweises liegt dem Antrag bei. Alle Voraussetzungen scheinen erfüllt zu sein.",
-            "value_it": "La richiedente è registrata come studentessa per l'anno accademico 2025-2026. Il reddito familiare annuo è di 22.000 EUR. Il modulo è stato firmato e datato 12 giorni fa. È allegata una copia della dichiarazione dei redditi più recente. Tutti i requisiti sembrano essere soddisfatti.",
-            "value_fr": "La demanderesse est inscrite comme étudiante pour l'année académique 2025-2026. Le revenu annuel du ménage s'élève à 22 000 EUR. Le formulaire a été signé et daté il y a 12 jours. Une copie de la déclaration de revenus la plus récente est jointe à la demande. Toutes les conditions semblent être remplies.",
+            "value": "The applicant is working on her doctoral thesis in the field of machine learning. She completed her undergraduate studies in Barcelona and speaks four languages fluently. She is requesting funding to attend the International Conference on Ancient History, an annual gathering of historians and archaeologists that will take place from 5 to 7 January 2025 at a historic venue near the city center. The registration fee is 380 EUR, a round-trip train ticket costs 310 EUR, and accommodation is listed at 95 EUR per night for the two nights of the stay, bringing the total estimated cost to 880 EUR. She has not had any paper or poster accepted for this year's edition; she plans to attend only as a listener, as she did last year. She spent most of the last semester on campus preparing her thesis proposal and has not participated in any recent academic travel. The approval form was signed by both her academic supervisor and the department chair, following the department's standard administrative chain. The conference will be held in Berlin. Her research group consists of five doctoral students working on neural network compression.",
+            "value_es": "La solicitante trabaja en su tesis doctoral en el campo del aprendizaje automático. Realizó sus estudios de grado en Barcelona y habla cuatro idiomas con fluidez. Solicita financiación para asistir al Congreso Internacional de Historia Antigua, un encuentro anual de historiadores y arqueólogos que tendrá lugar del 5 al 7 de enero de 2025 en una sede histórica cerca del centro de la ciudad. La cuota de inscripción es de 380 EUR, el billete de tren de ida y vuelta cuesta 310 EUR y el alojamiento está listado a 95 EUR por noche durante las dos noches de la estancia, lo que eleva el coste total estimado a 880 EUR. No tiene ningún artículo ni póster aceptado para esta edición; planea asistir únicamente como oyente, igual que el año pasado. Pasó la mayor parte del último semestre en el campus preparando su propuesta de tesis y no ha participado en ningún viaje académico reciente. El formulario de aprobación fue firmado tanto por su supervisor académico como por el director del departamento, siguiendo la cadena administrativa habitual del departamento. El congreso se celebrará en Berlín. Su grupo de investigación está formado por cinco doctorandos que trabajan en compresión de redes neuronales.",
+            "value_de": "Die Antragstellerin arbeitet an ihrer Doktorarbeit im Bereich maschinelles Lernen. Sie hat ihr Grundstudium in Barcelona abgeschlossen und spricht vier Sprachen fließend. Sie beantragt Fördermittel für die Teilnahme an der International Conference on Ancient History, einer jährlichen Versammlung von Historikern und Archäologen, die vom 5. bis 7. Januar 2025 in einem historischen Gebäude nahe dem Stadtzentrum stattfindet. Die Anmeldegebühr beträgt 380 EUR, eine Hin- und Rückfahrkarte mit dem Zug kostet 310 EUR und die Unterkunft ist mit 95 EUR pro Nacht für die zwei Nächte des Aufenthalts angegeben, was die geschätzten Gesamtkosten auf 880 EUR bringt. Sie hat für die diesjährige Ausgabe weder einen Beitrag noch ein Poster angenommen bekommen; sie plant, wie im letzten Jahr, nur als Zuhörerin teilzunehmen. Sie verbrachte den größten Teil des letzten Semesters auf dem Campus mit der Vorbereitung ihres Dissertationsvorhabens und hat an keinen kürzlichen akademischen Reisen teilgenommen. Das Genehmigungsformular wurde sowohl von ihrem akademischen Betreuer als auch vom Fachbereichsleiter unterschrieben, gemäß dem üblichen Verwaltungsweg des Fachbereichs. Die Konferenz findet in Berlin statt. Ihre Forschungsgruppe besteht aus fünf Doktoranden, die an der Kompression neuronaler Netze arbeiten.",
+            "value_it": "La richiedente lavora alla sua tesi di dottorato nel campo dell'apprendimento automatico. Ha completato gli studi universitari a Barcellona e parla fluentemente quattro lingue. Richiede un finanziamento per partecipare alla International Conference on Ancient History, un incontro annuale di storici e archeologi che si terrà dal 5 al 7 gennaio 2025 in una sede storica vicino al centro città. La quota di iscrizione è di 380 EUR, il biglietto del treno andata e ritorno costa 310 EUR e l'alloggio è indicato a 95 EUR a notte per le due notti del soggiorno, portando il costo totale stimato a 880 EUR. Non ha alcun articolo né poster accettato per questa edizione; prevede di partecipare solo come uditrice, come ha fatto l'anno scorso. Ha trascorso la maggior parte dell'ultimo semestre nel campus a preparare la sua proposta di tesi e non ha partecipato a viaggi accademici recenti. Il modulo di approvazione è stato firmato sia dal suo supervisore accademico che dal direttore di dipartimento, seguendo la normale catena amministrativa del dipartimento. La conferenza si terrà a Berlino. Il suo gruppo di ricerca è composto da cinque dottorandi che lavorano sulla compressione delle reti neurali.",
+            "value_fr": "La demanderesse travaille sur sa thèse de doctorat dans le domaine de l'apprentissage automatique. Elle a effectué ses études de licence à Barcelone et parle couramment quatre langues. Elle sollicite un financement pour participer à l'International Conference on Ancient History, un rassemblement annuel d'historiens et d'archéologues qui se tiendra du 5 au 7 janvier 2025 dans un lieu historique proche du centre-ville. Les frais d'inscription s'élèvent à 380 EUR, le billet de train aller-retour coûte 310 EUR et l'hébergement est indiqué à 95 EUR par nuit pour les deux nuits du séjour, ce qui porte le coût total estimé à 880 EUR. Elle n'a aucun article ni poster accepté pour cette édition ; elle prévoit d'y assister uniquement en tant qu'auditrice, comme l'année dernière. Elle a passé la majeure partie du dernier semestre sur le campus à préparer sa proposition de thèse et n'a participé à aucun voyage académique récent. Le formulaire d'approbation a été signé à la fois par son directeur de thèse et par le directeur de département, suivant la chaîne administrative habituelle du département. La conférence se tiendra à Berlin. Son groupe de recherche est composé de cinq doctorants travaillant sur la compression des réseaux de neurones.",
             "fullWidth": true
           }
         ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_4",
+          "rule_5"
+        ]
       },
       {
         "caseNumber": "W2.2",
@@ -175,18 +202,16 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is a registered student for the 2025-2026 academic year. Annual household income is 45,000 EUR, which exceeds the 30,000 EUR threshold. The application form was signed and dated 8 days ago. A copy of the most recent income statement is attached.",
-            "value_es": "El solicitante está registrado como estudiante para el curso académico 2025-2026. Los ingresos familiares anuales son de 45.000 EUR, lo que supera el umbral de 30.000 EUR. El formulario fue firmado y fechado hace 8 días. Se adjunta copia de la declaración de la renta más reciente.",
-            "value_de": "Der Antragsteller ist für das akademische Jahr 2025-2026 als Student eingeschrieben. Das jährliche Haushaltseinkommen beträgt 45.000 EUR und liegt damit über der Grenze von 30.000 EUR. Das Antragsformular wurde vor 8 Tagen unterschrieben und datiert. Eine Kopie des aktuellsten Einkommensnachweises liegt bei.",
-            "value_it": "Il richiedente è registrato come studente per l'anno accademico 2025-2026. Il reddito familiare annuo è di 45.000 EUR, superando la soglia di 30.000 EUR. Il modulo è stato firmato e datato 8 giorni fa. È allegata una copia della dichiarazione dei redditi più recente.",
-            "value_fr": "Le demandeur est inscrit comme étudiant pour l'année académique 2025-2026. Le revenu annuel du ménage s'élève à 45 000 EUR, dépassant le seuil de 30 000 EUR. Le formulaire a été signé et daté il y a 8 jours. Une copie de la déclaration de revenus la plus récente est jointe.",
+            "value": "The applicant teaches undergraduate and graduate courses at the university and has been a member of the faculty for over a decade, currently mentoring three doctoral candidates. She is requesting funding to present a paper that has been accepted at the ACM Conference on Machine Learning Systems, a peer-reviewed conference whose proceedings are published in the ACM Digital Library. The conference will be held from 12 to 16 June 2026 at a convention center that was recently renovated. The registration fee is 550 EUR, flights were booked at 520 EUR, and accommodation is priced at 110 EUR per night for the four nights of the stay, bringing the total estimated cost to 1,510 EUR. She spent last summer supervising an undergraduate research programme but has not travelled for academic purposes since then. The approval form carries the required signatures of both her academic supervisor and the department chair. The conference is taking place in Lyon. She plays the piano and is part of the university's chamber music group.",
+            "value_es": "La solicitante imparte cursos de grado y posgrado en la universidad y es miembro del profesorado desde hace más de una década, supervisando actualmente a tres doctorandos. Solicita financiación para presentar un artículo aceptado en la ACM Conference on Machine Learning Systems, un congreso con revisión por pares cuyas actas se publican en la ACM Digital Library. El congreso se celebrará del 12 al 16 de junio de 2026 en un centro de convenciones recientemente renovado. La cuota de inscripción es de 550 EUR, los vuelos se reservaron por 520 EUR y el alojamiento tiene un precio de 110 EUR por noche durante las cuatro noches de la estancia, lo que eleva el coste total estimado a 1.510 EUR. Pasó el verano pasado supervisando un programa de investigación de grado pero no ha viajado por motivos académicos desde entonces. El formulario de aprobación lleva las firmas requeridas tanto de su supervisor académico como del director del departamento. El congreso tiene lugar en Lyon. Toca el piano y forma parte del grupo de música de cámara de la universidad.",
+            "value_de": "Die Antragstellerin unterrichtet grundständige und weiterführende Lehrveranstaltungen an der Universität und ist seit über einem Jahrzehnt Mitglied des Lehrkörpers; derzeit betreut sie drei Doktoranden. Sie beantragt Fördermittel, um einen angenommenen Beitrag auf der ACM Conference on Machine Learning Systems vorzustellen, einer Peer-Review-Konferenz, deren Tagungsbände in der ACM Digital Library veröffentlicht werden. Die Konferenz findet vom 12. bis 16. Juni 2026 in einem kürzlich renovierten Kongresszentrum statt. Die Anmeldegebühr beträgt 550 EUR, Flüge wurden für 520 EUR gebucht und die Unterkunft kostet 110 EUR pro Nacht für die vier Nächte des Aufenthalts, was die geschätzten Gesamtkosten auf 1.510 EUR bringt. Sie verbrachte den letzten Sommer mit der Betreuung eines grundständigen Forschungsprogramms, ist aber seitdem nicht mehr zu akademischen Zwecken verreist. Das Genehmigungsformular trägt die erforderlichen Unterschriften sowohl ihres akademischen Betreuers als auch des Fachbereichsleiters. Die Konferenz findet in Lyon statt. Sie spielt Klavier und ist Mitglied der Kammermusikgruppe der Universität.",
+            "value_it": "La richiedente insegna corsi di laurea triennale e magistrale all'università ed è membro del corpo docente da oltre un decennio, attualmente supervisiona tre dottorandi. Richiede un finanziamento per presentare un articolo accettato alla ACM Conference on Machine Learning Systems, una conferenza con revisione paritaria i cui atti sono pubblicati nella ACM Digital Library. La conferenza si terrà dal 12 al 16 giugno 2026 in un centro congressi recentemente rinnovato. La quota di iscrizione è di 550 EUR, i voli sono stati prenotati a 520 EUR e l'alloggio ha un prezzo di 110 EUR a notte per le quattro notti del soggiorno, portando il costo totale stimato a 1.510 EUR. Ha trascorso l'estate scorsa supervisionando un programma di ricerca triennale ma non ha viaggiato per motivi accademici da allora. Il modulo di approvazione porta le firme richieste sia del suo supervisore accademico che del direttore di dipartimento. La conferenza si tiene a Lione. Suona il pianoforte e fa parte del gruppo di musica da camera dell'università.",
+            "value_fr": "La demanderesse enseigne des cours de licence et de master à l'université et est membre du corps professoral depuis plus d'une décennie, encadrant actuellement trois doctorants. Elle sollicite un financement pour présenter un article accepté à l'ACM Conference on Machine Learning Systems, une conférence avec comité de lecture dont les actes sont publiés dans l'ACM Digital Library. La conférence se tiendra du 12 au 16 juin 2026 dans un centre de congrès récemment rénové. Les frais d'inscription s'élèvent à 550 EUR, les vols ont été réservés à 520 EUR et l'hébergement est au prix de 110 EUR par nuit pour les quatre nuits du séjour, ce qui porte le coût total estimé à 1 510 EUR. Elle a passé l'été dernier à superviser un programme de recherche de licence mais n'a pas voyagé à des fins académiques depuis. Le formulaire d'approbation porte les signatures requises de son directeur de thèse et du directeur de département. La conférence a lieu à Lyon. Elle joue du piano et fait partie du groupe de musique de chambre de l'université.",
             "fullWidth": true
           }
         ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_2"
-        ]
+        "correctDecision": "APPROVE",
+        "failedRules": []
       },
       {
         "caseNumber": "W2.3",
@@ -197,19 +222,21 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The applicant is not registered as a student for the current academic year. Annual household income is 18,000 EUR. The application form was signed and dated 65 days ago, exceeding the 30-day limit. No income statement has been attached to the application.",
-            "value_es": "La solicitante no está registrada como estudiante en el curso académico actual. Los ingresos familiares anuales son de 18.000 EUR. El formulario fue firmado y fechado hace 65 días, superando el límite de 30 días. No se ha adjuntado ninguna declaración de la renta a la solicitud.",
-            "value_de": "Die Antragstellerin ist im laufenden akademischen Jahr nicht als Studentin eingeschrieben. Das jährliche Haushaltseinkommen beträgt 18.000 EUR. Das Antragsformular wurde vor 65 Tagen unterschrieben und datiert und überschreitet damit die 30-Tage-Frist. Dem Antrag wurde kein Einkommensnachweis beigefügt.",
-            "value_it": "La richiedente non è registrata come studentessa nell'anno accademico in corso. Il reddito familiare annuo è di 18.000 EUR. Il modulo è stato firmato e datato 65 giorni fa, superando il limite di 30 giorni. Non è stata allegata alcuna dichiarazione dei redditi alla domanda.",
-            "value_fr": "La demanderesse n'est pas inscrite comme étudiante pour l'année académique en cours. Le revenu annuel du ménage s'élève à 18 000 EUR. Le formulaire a été signé et daté il y a 65 jours, dépassant la limite de 30 jours. Aucune déclaration de revenus n'a été jointe à la demande.",
+            "value": "The applicant is finishing her Master's degree in the area of natural language processing and works part-time as a research assistant in the robotics lab, where she is known among her peers for her strong programming skills. She is requesting funding to present her poster at the IEEE Symposium on Language Technologies, whose proceedings are published through the IEEE Xplore platform. The symposium will be held from 20 to 24 September 2026 and the social programme includes a guided walking tour of the host city. The registration fee is 620 EUR, flights came to 840 EUR, and accommodation is quoted at 145 EUR per night for the four nights of the stay, bringing the total estimated cost to 2,040 EUR. She attended a workshop in Lisbon in April 2026, five months before this symposium, with financial support from the department, and she typically books all her academic trips through a student discount aggregator. The reimbursement form carries her supervisor's signature, though the department chair has been on medical leave this semester and routine paperwork has been accumulating. The symposium will take place in Stockholm. She volunteers at a local animal shelter on weekends.",
+            "value_es": "La solicitante está terminando su máster en el área de procesamiento del lenguaje natural y trabaja a tiempo parcial como ayudante de investigación en el laboratorio de robótica, donde es conocida entre sus compañeros por su gran habilidad para la programación. Solicita financiación para presentar su póster en el IEEE Symposium on Language Technologies, cuyas actas se publican a través de la plataforma IEEE Xplore. El simposio se celebrará del 20 al 24 de septiembre de 2026 y el programa social incluye una visita guiada a pie por la ciudad anfitriona. La cuota de inscripción es de 620 EUR, los vuelos costaron 840 EUR y el alojamiento está cotizado a 145 EUR por noche durante las cuatro noches de la estancia, lo que eleva el coste total estimado a 2.040 EUR. Asistió a un taller en Lisboa en abril de 2026, cinco meses antes de este simposio, con apoyo financiero del departamento, y suele reservar todos sus viajes académicos a través de un agregador de descuentos para estudiantes. El formulario de reembolso lleva la firma de su supervisor, aunque el director del departamento ha estado de baja médica este semestre y el papeleo rutinario se ha ido acumulando. El simposio tendrá lugar en Estocolmo. Hace voluntariado en un refugio de animales local los fines de semana.",
+            "value_de": "Die Antragstellerin schließt ihr Masterstudium im Bereich Sprachverarbeitung ab und arbeitet als Teilzeit-Forschungshilfskraft im Robotiklabor, wo sie unter ihren Kollegen für ihre starken Programmierfähigkeiten bekannt ist. Sie beantragt Fördermittel, um ihr Poster auf dem IEEE Symposium on Language Technologies vorzustellen, dessen Tagungsbände über die IEEE Xplore-Plattform veröffentlicht werden. Das Symposium findet vom 20. bis 24. September 2026 statt und das Rahmenprogramm umfasst einen geführten Rundgang durch die Gastgeberstadt. Die Anmeldegebühr beträgt 620 EUR, die Flüge kosteten 840 EUR und die Unterkunft ist mit 145 EUR pro Nacht für die vier Nächte des Aufenthalts angegeben, was die geschätzten Gesamtkosten auf 2.040 EUR bringt. Sie nahm im April 2026, fünf Monate vor diesem Symposium, an einem Workshop in Lissabon teil, mit finanzieller Unterstützung des Fachbereichs, und bucht ihre akademischen Reisen üblicherweise über ein Studentenrabattportal. Das Erstattungsformular trägt die Unterschrift ihres Betreuers, allerdings ist der Fachbereichsleiter in diesem Semester krankgeschrieben und die routinemäßigen Formalitäten haben sich angestaut. Das Symposium findet in Stockholm statt. Sie engagiert sich an Wochenenden ehrenamtlich in einem örtlichen Tierheim.",
+            "value_it": "La richiedente sta terminando la laurea magistrale nell'area del trattamento del linguaggio naturale e lavora part-time come assistente di ricerca nel laboratorio di robotica, dove è nota tra i colleghi per le sue forti capacità di programmazione. Richiede un finanziamento per presentare il suo poster all'IEEE Symposium on Language Technologies, i cui atti sono pubblicati attraverso la piattaforma IEEE Xplore. Il simposio si terrà dal 20 al 24 settembre 2026 e il programma sociale include una visita guidata a piedi della città ospitante. La quota di iscrizione è di 620 EUR, i voli sono costati 840 EUR e l'alloggio è quotato a 145 EUR a notte per le quattro notti del soggiorno, portando il costo totale stimato a 2.040 EUR. Ha partecipato a un workshop a Lisbona ad aprile 2026, cinque mesi prima di questo simposio, con il supporto finanziario del dipartimento, e di solito prenota tutti i suoi viaggi accademici tramite un aggregatore di sconti per studenti. Il modulo di rimborso porta la firma del suo supervisore, sebbene il direttore di dipartimento sia stato in congedo medico questo semestre e le pratiche ordinarie si siano accumulate. Il simposio si terrà a Stoccolma. Fa volontariato in un rifugio per animali locale nei fine settimana.",
+            "value_fr": "La demanderesse termine son Master dans le domaine du traitement du langage naturel et travaille à temps partiel comme assistante de recherche au laboratoire de robotique, où elle est connue parmi ses pairs pour ses solides compétences en programmation. Elle sollicite un financement pour présenter son poster à l'IEEE Symposium on Language Technologies, dont les actes sont publiés via la plateforme IEEE Xplore. Le symposium se tiendra du 20 au 24 septembre 2026 et le programme social inclut une visite guidée à pied de la ville hôte. Les frais d'inscription s'élèvent à 620 EUR, les vols ont coûté 840 EUR et l'hébergement est indiqué à 145 EUR par nuit pour les quatre nuits du séjour, ce qui porte le coût total estimé à 2 040 EUR. Elle a participé à un atelier à Lisbonne en avril 2026, cinq mois avant ce symposium, avec le soutien financier du département, et elle réserve habituellement tous ses voyages académiques via un agrégateur de réductions pour étudiants. Le formulaire de remboursement porte la signature de son directeur de thèse, bien que le directeur de département ait été en congé maladie ce semestre et que les tâches administratives courantes se soient accumulées. Le symposium aura lieu à Stockholm. Elle est bénévole dans un refuge animalier local les week-ends.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
           "rule_1",
+          "rule_2",
           "rule_3",
-          "rule_4"
+          "rule_6",
+          "rule_7"
         ]
       }
     ]

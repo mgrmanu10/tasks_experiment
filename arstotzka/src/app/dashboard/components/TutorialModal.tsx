@@ -63,7 +63,7 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-2xl md:max-w-5xl w-full mx-4 max-h-[95vh] flex flex-col animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <h2 className="text-lg font-bold text-slate-900">{t.tutorialTitle as string}</h2>
           <div className="flex items-center gap-3">
