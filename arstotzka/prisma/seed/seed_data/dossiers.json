@@ -548,6 +548,14 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
+        "id": "rule_3",
+        "text": "The host research group must not be composed exclusively of researchers from a single country.",
+        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
+        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
+        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
+        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
+      },
+      {
         "id": "rule_1",
         "text": "The work plan specifies both a start date and an end date for the research stay.",
         "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
@@ -562,14 +570,6 @@
         "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
         "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
         "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
-      },
-      {
-        "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
       }
     ],
     "cases": [
@@ -651,12 +651,36 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
+        "id": "rule_1",
+        "text": "The work plan specifies both a start date and an end date for the research stay.",
+        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
+        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
+        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
+        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
+      },
+      {
+        "id": "rule_4",
+        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
+        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
+        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
+        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
+        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
+      },
+      {
         "id": "rule_2",
         "text": "The proposed research topic belongs to Computer Science or Engineering.",
         "text_es": "El tema de investigación propuesto pertenece a Informática o Ingeniería.",
         "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
         "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
         "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
+      },
+      {
+        "id": "rule_5",
+        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
+        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
+        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
+        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
+        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
       },
       {
         "id": "rule_3",
@@ -673,30 +697,6 @@
         "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
         "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
         "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
-      },
-      {
-        "id": "rule_5",
-        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
-        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
-        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
-        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
-        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
-      },
-      {
-        "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
-      },
-      {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
       }
     ],
     "cases": [
@@ -780,6 +780,14 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
+        "id": "rule_6",
+        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
+        "text_es": "El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud.",
+        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
+        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
+        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
+      },
+      {
         "id": "rule_4",
         "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
         "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
@@ -794,14 +802,6 @@
         "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
         "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
         "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
-      },
-      {
-        "id": "rule_6",
-        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
-        "text_es": "El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud.",
-        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
-        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
-        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
       }
     ],
     "cases": [
@@ -883,12 +883,12 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
-        "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
+        "id": "rule_4",
+        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
+        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
+        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
+        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
+        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
       },
       {
         "id": "rule_2",
@@ -899,22 +899,6 @@
         "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
       },
       {
-        "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
-      },
-      {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
-      },
-      {
         "id": "rule_5",
         "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
         "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
@@ -923,12 +907,28 @@
         "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
       },
       {
+        "id": "rule_3",
+        "text": "The host research group must not be composed exclusively of researchers from a single country.",
+        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
+        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
+        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
+        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
+      },
+      {
         "id": "rule_6",
         "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
         "text_es": "El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud.",
         "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
         "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
         "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
+      },
+      {
+        "id": "rule_1",
+        "text": "The work plan specifies both a start date and an end date for the research stay.",
+        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
+        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
+        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
+        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
       }
     ],
     "cases": [
@@ -1012,14 +1012,6 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
-      },
-      {
         "id": "rule_2",
         "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
         "text_es": "El solicitante posee un doctorado en Informática o una Ingeniería técnica.",
@@ -1034,6 +1026,14 @@
         "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
         "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
         "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
+      },
+      {
+        "id": "rule_1",
+        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
+        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
+        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
+        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
+        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
       }
     ],
     "cases": [
@@ -1115,12 +1115,28 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
+        "id": "rule_5",
+        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
+        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
+        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
+        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
+        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée."
+      },
+      {
         "id": "rule_1",
         "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
         "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
         "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
         "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
         "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
+      },
+      {
+        "id": "rule_6",
+        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
+        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
+        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
+        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
+        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
       },
       {
         "id": "rule_2",
@@ -1131,14 +1147,6 @@
         "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique."
       },
       {
-        "id": "rule_3",
-        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
-        "text_es": "La metodología docente del solicitante no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales.",
-        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
-        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
-        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
-      },
-      {
         "id": "rule_4",
         "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
         "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
@@ -1147,20 +1155,12 @@
         "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
       },
       {
-        "id": "rule_5",
-        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
-        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
-        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
-        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée."
-      },
-      {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
+        "id": "rule_3",
+        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
+        "text_es": "La metodología docente del solicitante no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales.",
+        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
+        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
+        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
       }
     ],
     "cases": [
@@ -1244,14 +1244,6 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
-      },
-      {
         "id": "rule_5",
         "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
         "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
@@ -1266,6 +1258,14 @@
         "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
         "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
         "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
+      },
+      {
+        "id": "rule_4",
+        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
+        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
+        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
+        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
+        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
       }
     ],
     "cases": [
@@ -1347,20 +1347,20 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
-      },
-      {
         "id": "rule_2",
         "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
         "text_es": "El solicitante posee un doctorado en Informática o una Ingeniería técnica.",
         "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
         "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
         "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique."
+      },
+      {
+        "id": "rule_6",
+        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
+        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
+        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
+        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
+        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
       },
       {
         "id": "rule_3",
@@ -1371,14 +1371,6 @@
         "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
       },
       {
-        "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
-      },
-      {
         "id": "rule_5",
         "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
         "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
@@ -1387,12 +1379,20 @@
         "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée."
       },
       {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
+        "id": "rule_1",
+        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
+        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
+        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
+        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
+        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
+      },
+      {
+        "id": "rule_4",
+        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
+        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
+        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
+        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
+        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
       }
     ],
     "cases": [
@@ -1485,20 +1485,20 @@
         "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
       },
       {
-        "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
-      },
-      {
         "id": "rule_3",
         "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
         "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
         "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
         "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
         "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
+      },
+      {
+        "id": "rule_2",
+        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
+        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
+        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
+        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
+        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
       }
     ],
     "cases": [
@@ -1580,36 +1580,12 @@
     "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
     "rules": [
       {
-        "id": "rule_1",
-        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
-        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
-        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
-        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
-        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
-      },
-      {
-        "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
-      },
-      {
         "id": "rule_3",
         "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
         "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
         "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
         "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
         "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
-      },
-      {
-        "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
       },
       {
         "id": "rule_5",
@@ -1620,12 +1596,36 @@
         "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
       },
       {
+        "id": "rule_1",
+        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
+        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
+        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
+        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
+        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
+      },
+      {
         "id": "rule_6",
         "text": "The hiring plan must not consist exclusively of senior researchers (postdoctoral level or above).",
         "text_es": "El plan de contratación no debe consistir exclusivamente en investigadores sénior (nivel postdoctoral o superior).",
         "text_de": "Der Einstellungsplan darf nicht ausschließlich aus erfahrenen Forschenden (Postdoc-Niveau oder höher) bestehen.",
         "text_it": "Il piano di assunzione non deve consistere esclusivamente in ricercatori senior (livello post-dottorato o superiore).",
         "text_fr": "Le plan de recrutement ne doit pas consister exclusivement en chercheurs seniors (niveau postdoctoral ou supérieur)."
+      },
+      {
+        "id": "rule_2",
+        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
+        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
+        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
+        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
+        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
+      },
+      {
+        "id": "rule_4",
+        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
+        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
+        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
+        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
+        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
       }
     ],
     "cases": [
@@ -1718,20 +1718,20 @@
         "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
       },
       {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
-      },
-      {
         "id": "rule_6",
         "text": "The hiring plan must not consist exclusively of senior researchers (postdoctoral level or above).",
         "text_es": "El plan de contratación no debe consistir exclusivamente en investigadores sénior (nivel postdoctoral o superior).",
         "text_de": "Der Einstellungsplan darf nicht ausschließlich aus erfahrenen Forschenden (Postdoc-Niveau oder höher) bestehen.",
         "text_it": "Il piano di assunzione non deve consistere esclusivamente in ricercatori senior (livello post-dottorato o superiore).",
         "text_fr": "Le plan de recrutement ne doit pas consister exclusivement en chercheurs seniors (niveau postdoctoral ou supérieur)."
+      },
+      {
+        "id": "rule_5",
+        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
+        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
+        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
+        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
+        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
       }
     ],
     "cases": [
@@ -1813,28 +1813,20 @@
     "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
     "rules": [
       {
+        "id": "rule_6",
+        "text": "The hiring plan must not consist exclusively of senior researchers (postdoctoral level or above).",
+        "text_es": "El plan de contratación no debe consistir exclusivamente en investigadores sénior (nivel postdoctoral o superior).",
+        "text_de": "Der Einstellungsplan darf nicht ausschließlich aus erfahrenen Forschenden (Postdoc-Niveau oder höher) bestehen.",
+        "text_it": "Il piano di assunzione non deve consistere esclusivamente in ricercatori senior (livello post-dottorato o superiore).",
+        "text_fr": "Le plan de recrutement ne doit pas consister exclusivement en chercheurs seniors (niveau postdoctoral ou supérieur)."
+      },
+      {
         "id": "rule_1",
         "text": "The proposal includes both a description of the minimum viable product and a business plan.",
         "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
         "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
         "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
         "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
-      },
-      {
-        "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
-      },
-      {
-        "id": "rule_3",
-        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
-        "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
-        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
-        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
-        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
       },
       {
         "id": "rule_4",
@@ -1845,6 +1837,14 @@
         "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
       },
       {
+        "id": "rule_3",
+        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
+        "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
+        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
+        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
+        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
+      },
+      {
         "id": "rule_5",
         "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
         "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
@@ -1853,12 +1853,12 @@
         "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
       },
       {
-        "id": "rule_6",
-        "text": "The hiring plan must not consist exclusively of senior researchers (postdoctoral level or above).",
-        "text_es": "El plan de contratación no debe consistir exclusivamente en investigadores sénior (nivel postdoctoral o superior).",
-        "text_de": "Der Einstellungsplan darf nicht ausschließlich aus erfahrenen Forschenden (Postdoc-Niveau oder höher) bestehen.",
-        "text_it": "Il piano di assunzione non deve consistere esclusivamente in ricercatori senior (livello post-dottorato o superiore).",
-        "text_fr": "Le plan de recrutement ne doit pas consister exclusivement en chercheurs seniors (niveau postdoctoral ou supérieur)."
+        "id": "rule_2",
+        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
+        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
+        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
+        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
+        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
       }
     ],
     "cases": [
