@@ -311,7 +311,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
 
     // Write normalized relational CSVs
-    const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+    const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
     for (const csv of Object.values(normalizedCsvs)) {
       await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
     }
@@ -542,7 +542,7 @@ export async function getFullExperimentDownload() {
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
 
   const language = normalizeLanguage(user.language)
-  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
 
   // Build in-memory ZIP with all files
   let zipBase64 = ''

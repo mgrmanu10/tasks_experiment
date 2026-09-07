@@ -1,0 +1,436 @@
+# Datos de salida del experimento
+
+Qué se exporta, qué significa cada columna y cómo se calcula cada métrica.
+
+> Todas las rutas son relativas a `arstotzka/`. Los nombres de columna van en inglés
+> porque así aparecen en los ficheros.
+
+---
+
+## 1. Qué se genera y dónde
+
+Al terminar el experimento, cada participante produce una carpeta:
+
+```
+media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
+├── <prefijo>_baseline.csv          1 fila   demografía y estado previo
+├── <prefijo>_dossiers.csv         12 filas  una por convocatoria
+├── <prefijo>_cases.csv            36 filas  una por caso   ← unidad principal
+├── <prefijo>_case_rules.csv      ~162 filas una por juicio de regla
+├── <prefijo>_case_laps.csv         var.     una por tramo continuo de trabajo
+├── <prefijo>_rule_events.csv     ~162 filas una por clic de marca, con su instante
+├── <prefijo>_nasa_tlx.csv         12 filas  carga de trabajo por convocatoria
+├── <prefijo>_conditions.csv        4 filas  una por celda del 2×2
+├── <prefijo>_global.csv            1 fila   resumen y versiones
+├── <prefijo>_codebook.csv                   diccionario de datos
+├── <prefijo>_full_experiment.csv            formato ancho heredado (~2000 columnas)
+├── <prefijo>_full_experiment.pdf            informe legible
+├── <prefijo>_full_experiment.zip            todo lo anterior comprimido
+└── README.txt                               guía corta dentro de la propia carpeta
+```
+
+El recuento de filas asume un participante que completa los 12 dossiers experimentales.
+Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`).
+
+**Formato**: UTF-8 **con BOM** (para que Excel no rompa los acentos), separador coma,
+todos los campos entrecomillados. Las listas de identificadores de regla van separadas
+por `;`.
+
+**La carpeta se ancla en `experimentFinishedAt`**, no en la hora actual: volver a la
+pantalla de resultados sobrescribe la misma carpeta en vez de crear una nueva.
+
+### Juntar varios participantes
+
+```bash
+npm run aggregate      # -> media/Aggregated/all_*.csv
+```
+
+Apila todos los participantes en un fichero por tabla. Si un participante tiene varias
+carpetas se queda con la más reciente, y **avisa** si las columnas no coinciden entre
+exportaciones (señal de que provienen de versiones distintas de la app; apilarlas en
+silencio desalinearía los datos).
+
+### Métricas derivadas
+
+```bash
+npm run analysis       # -> media/Analysis/derived_measures.csv
+```
+
+Calcula d′, criterio C, IES, RCS, calibración y resumption lag por participante ×
+condición. Ver §5.
+
+---
+
+## 2. Columnas comunes a casi todos los ficheros
+
+Estas columnas se repiten para que cualquier fichero sea analizable por sí solo, sin
+tener que cruzarlo con otro.
+
+| Columna | Valores | Qué es |
+|---|---|---|
+| `Participant_ID` | texto | Clave de unión entre ficheros |
+| `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
+| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen los factores |
+| `Dossier_Name` | texto | Etiqueta que vio el participante, `Exp 24-001 IntPhD` |
+| `Phase` | `WARMUP` \| `BASELINE` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
+| `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
+| `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
+| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
+| `Interruption` | `NI` \| `I` | **Factor 2**: sin interrupciones / con interrupciones |
+| `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 |
+| `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
+| `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
+| `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
+| `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
+
+**`Presentation_Order` y `Trial_Number` son las covariables de aprendizaje y fatiga.**
+El supervisor reparte las tareas en orden barajado, así que `Dossier_OrderIndex` no
+dice nada sobre la secuencia que experimentó el participante. Ejemplo real: un
+participante hizo los dossiers de índice 3, 5, 9, 4, 7, 6, 8, 10, 11, 12, 14, 13.
+
+---
+
+## 3. Fichero a fichero
+
+### `baseline.csv` — 16 columnas, 1 fila
+
+Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`,
+`Study`, `Current_Work`, `Computer_Use`, `Dominant_Hand`, `Wear_Glasses`,
+`Drowsiness`, `Hunger` y `Time_Since_{Smoke,Caffeine,Alcohol,Activity,Stress}`.
+
+`Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
+
+### `dossiers.csv` — 23 columnas, 1 fila por convocatoria
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `Session_Status` | texto | `IN_PROGRESS` / `INTERRUPTED` / `COMPLETED` / `NOT_STARTED` |
+| `Total_Elapsed_Time_Secs` | segundos | Tiempo acumulado. El límite son 180 s |
+| `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | |
+| `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
+| `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
+| `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
+| `Dossier_Performance` | acc/s | Media de las 3 `Case_Performance` |
+| `Cases_Interrupted` | 0–3 | Casos abandonados y retomados |
+| `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
+| `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
+
+> **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
+> si los excluyes o los modelas.
+
+### `cases.csv` — 41 columnas, 1 fila por caso · **unidad de análisis principal**
+
+**Decisión y verdad de referencia**
+
+| Columna | Qué es |
+|---|---|
+| `Decision` | Veredicto enviado. Derivado: todas PASS → APPROVE |
+| `Correct_Decision` | Veredicto correcto |
+| `Breached_Rule_IDs` | Reglas que el participante marcó DENIED (`;`) |
+| `Failed_Rule_IDs` | Reglas que el caso incumple de verdad (`;`) |
+| `DecisionCorrect` / `RulesCorrect` / `IsCorrect` | Decisión correcta / todas las reglas correctas / ambas |
+
+**Tiempo**
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `TimeSpent_Ms` | ms | Suma de los laps. **Usa esta** |
+| `TimeSpent_Secs` | s | Versión heredada, redondeada a segundos enteros |
+| `First_Action_Ms` | ms | Desde que empieza el caso hasta la primera marca |
+| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera marca (media de los laps reanudados). Vacío si nunca se interrumpió |
+| `Laps_Count` / `Interrupted` | | Tramos continuos / hubo al menos una interrupción |
+| `RemainingTime_Secs` | s | Reloj del dossier en ese momento |
+
+**Aciertos y errores**
+
+| Columna | Qué es |
+|---|---|
+| `Correct_Rules_Count` / `Total_Rules_Count` | Reglas acertadas / total del dossier |
+| `Case_Accuracy` | `Correct_Rules_Count / Total_Rules_Count` |
+| `Case_Performance` | `Case_Accuracy / max(TimeSpent_Secs, 1)` — ver aviso en §4 |
+| `Hits` | Reglas incumplidas correctamente marcadas DENIED |
+| `Misses` | Reglas incumplidas que dejó en PASS (**error por omisión**) |
+| `False_Alarms` | Reglas correctas marcadas DENIED (**falsa alarma**) |
+| `Correct_Rejections` | Reglas correctas dejadas en PASS |
+| `Mark_Revisions` | Marcas cambiadas de valor antes de enviar (indicador de incertidumbre) |
+
+**Otros**: `Likert_Case_10` (dificultad percibida 0–10, preguntada justo después del
+veredicto), `Verdict_Mode`, `CreatedAt`, `Attachments`.
+
+### `case_rules.csv` — 19 columnas, 1 fila por juicio de regla
+
+| Columna | Qué es |
+|---|---|
+| `Rule_ID` | `rule_1` … `rule_6` |
+| `Panel_Position` | Hueco 1..n que ocupó la regla **en pantalla** |
+| `UserMark` / `CorrectMark` | `PASS` \| `DENIED` |
+| `IsCorrect` | Coinciden |
+| `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+
+`Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
+caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
+posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
+(b) demostrar en el artículo que la aleatorización funcionó.
+
+### `case_laps.csv` — 17 columnas, 1 fila por tramo continuo
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `Lap_Number` | entero | Secuencia del tramo, empezando en 1 |
+| `Session_Time_Ms` / `Session_Time_Secs` | ms / s | Duración del tramo |
+| `Is_Resumption` | TRUE/FALSE | Tramos posteriores al primero, es decir, trabajo retomado |
+
+Un caso con `Lap_Number` máximo = 1 nunca se interrumpió. La suma de los laps de un
+caso es su `TimeSpent_Ms`.
+
+### `rule_events.csv` — 22 columnas, 1 fila por clic de marca
+
+**Es el fichero que hace calculable el resumption lag.**
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `Sequence` | entero | Orden de la marca dentro del caso |
+| `Rule_ID` / `Mark` | | Regla y valor fijado. Una regla puede repetirse si se revisó |
+| `Lap_Number` | entero | En qué tramo continuo ocurrió |
+| `Elapsed_Ms` | ms | Tiempo total en el caso en ese instante, sumando todos los laps |
+| `Since_Resume_Ms` | ms | Tiempo desde que empezó el tramo actual |
+| `Is_First_Of_Lap` | TRUE/FALSE | Primera marca del tramo |
+| `Is_Revision` | TRUE/FALSE | La regla ya tenía otra marca |
+
+Para obtener todos los resumption lags en bruto:
+
+```sql
+SELECT * FROM rule_events
+WHERE Is_First_Of_Lap = 'TRUE' AND Lap_Number > 1
+-- Since_Resume_Ms es el resumption lag
+```
+
+### `nasa_tlx.csv` — 33 columnas, 1 fila por convocatoria
+
+| Grupo | Columnas | Rango |
+|---|---|---|
+| Crudas | `MentalDemand`, `PhysicalDemand`, `TemporalDemand`, `Performance`, `Effort`, `Frustration` | 0–100 |
+| Pesos | `MentalWeight` … `FrustrationWeight` | 0–5, suman 15 |
+| Ponderadas | `MentalWeighted` … `FrustrationWeighted` | 0–100 |
+| Totales | `Weights_Sum` (control, debe ser 15), `OverallScore`, `RTLX` | |
+
+### `conditions.csv` — 18 columnas, 1 fila por celda del 2×2
+
+Agregado sobre las tres convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
+`Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
+`Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
+`Mean_NASA_TLX`, `Cases_Interrupted`.
+
+Es la tabla que describe el diseño; útil para una inspección rápida, pero para
+contrastes estadísticos conviene partir de `cases.csv`.
+
+### `global.csv` — 8 columnas, 1 fila
+
+| Columna | Qué es |
+|---|---|
+| `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
+| `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
+| `Global_Performance` | Métrica del *leaderboard* |
+| `Total_Time_Secs`, `Experiment_Finished_At` | |
+| `App_Version` | Build de la aplicación |
+| `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
+
+`Dossiers_Version` cambia en cuanto se toca el enunciado de una regla o el texto de un
+caso. Sirve para separar datos recogidos con materiales distintos.
+
+### `full_experiment.csv` — formato ancho heredado
+
+Una sola fila con ~2000 columnas, una por cada dato de cada caso de cada dossier. Se
+mantiene por continuidad, pero **es redundante** con los ficheros normalizados y muy
+incómodo de analizar.
+
+---
+
+## 4. Las métricas, una a una
+
+### Nivel de caso
+
+**`Case_Accuracy`** — `Correct_Rules_Count / Total_Rules_Count`, rango 0–1.
+Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
+
+**`Case_Performance`** — `Case_Accuracy / max(TimeSpent_Secs, 1)`.
+
+> ⚠️ **Está dominada por el tiempo.** Responder en 2 s con un 50 % de aciertos da
+> 0,25; responder en 40 s con un 100 % da 0,025 — diez veces peor por acertarlo todo.
+> Además usa segundos enteros con un suelo de 1 s, y los casos duran 2–40 s, así que
+> la cuantización se come buena parte de la señal.
+>
+> Existe porque alimenta el *leaderboard* y así lo ven los participantes. **Para
+> analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
+> estándar del §5.
+
+**`Resumption_Lag_Ms`** — media, sobre los laps reanudados, del `Since_Resume_Ms` de la
+primera marca de cada uno. Es la medida habitual en la literatura de interrupciones:
+cuánto tarda alguien en volver a actuar tras retomar la tarea.
+
+**`First_Action_Ms`** — lo mismo para el tramo inicial. Es la línea base con la que
+comparar: sin ella, un resumption lag alto no se distingue de "esta persona es lenta".
+
+**Aciertos y errores** — clasificación de cada juicio de regla:
+
+|  | Regla incumplida | Regla correcta |
+|---|---|---|
+| **Marcó DENIED** | `HIT` | `FALSE_ALARM` |
+| **Marcó PASS** | `MISS` | `CORRECT_REJECTION` |
+
+Distinguir `MISS` de `FALSE_ALARM` importa: son mecanismos distintos. Un `MISS` es no
+ver un incumplimiento; una `FALSE_ALARM` es desconfiar de algo correcto.
+
+### Nivel de convocatoria
+
+**`Dossier_Rule_Accuracy`** — media de las 3 `Case_Accuracy`. Graduada.
+
+**`Dossier_Case_Accuracy`** — casos totalmente correctos ÷ 3.
+
+> ⚠️ **Es todo-o-nada por caso.** En un dossier Difficult, acertar 5 de 6 reglas
+> puntúa **0**. Eso hunde la condición Difficult por construcción y mete efecto suelo
+> justo donde quieres medir el efecto. Para un participante real: media de
+> `Dossier_Case_Accuracy` 0,19 frente a 0,56 de `Case_Accuracy`. **Prefiere
+> `Dossier_Rule_Accuracy`.**
+
+**NASA-TLX** — 6 subescalas 0–100 y 6 pesos 0–5 obtenidos por comparación de pares,
+que suman 15.
+
+```
+OverallScore  = Σ(puntuación_i × peso_i) / 15          rango 0–100
+<Dim>Weighted = puntuación_i × peso_i / 15             aportación de cada dimensión
+RTLX          = media simple de las 6 puntuaciones     sin pesos
+```
+
+`RTLX` se exporta porque buena parte de la literatura de carga mental reporta solo la
+versión sin pesos; tenerla permite comparar con otros estudios sin recalcular.
+
+### Nivel global
+
+**`Global_Rule_Accuracy`** — reglas acertadas ÷ reglas totales de todo el experimento.
+
+> ⚠️ **Pondera mal.** Cada dossier Difficult aporta 18 juicios de regla y cada Easy
+> solo 9, así que la métrica pesa el doble el rendimiento en Difficult.
+
+**`Global_Rule_Accuracy_Balanced`** — media de las medias por dossier, de modo que cada
+celda del diseño cuenta lo mismo. Es la que conviene reportar.
+
+**`Global_Performance`** — media de las 36 `Case_Performance`. Métrica del
+*leaderboard* (mayor es mejor; empate → gana quien terminó antes). Mismo aviso que
+`Case_Performance`.
+
+---
+
+## 5. Métricas derivadas (`npm run analysis`)
+
+`media/Analysis/derived_measures.csv`, una fila por participante × condición.
+El script solo usa la librería estándar de Python.
+
+### d′ y criterio C
+
+Teoría de detección de señal aplicada a los juicios de regla, agregando los 9 casos de
+cada celda (27–54 juicios por participante y condición).
+
+```
+tasa_aciertos  = (Hits + 0.5) / (Hits + Misses + 1)
+tasa_falsas    = (False_Alarms + 0.5) / (False_Alarms + Correct_Rejections + 1)
+
+d′ = z(tasa_aciertos) − z(tasa_falsas)
+C  = −0.5 × (z(tasa_aciertos) + z(tasa_falsas))
+```
+
+El `+0.5 / +1` es la corrección log-linear: sin ella, quien detecta todos los
+incumplimientos tendría tasa 1, cuyo *z* es infinito.
+
+- **d′ alto** = distingue bien una regla incumplida de una que se cumple.
+- **C > 0** = conservador, le cuesta marcar DENIED. **C < 0** = liberal, marca con
+  facilidad.
+
+Es la pregunta que la accuracy sola no puede responder: al interrumpir a alguien,
+**¿deja de detectar los incumplimientos (baja d′) o simplemente cambia su umbral
+(se desplaza C)?**
+
+### Compuestos velocidad–precisión
+
+```
+IES = tiempo_medio_ms / accuracy_media          menor es mejor
+RCS = reglas_acertadas_totales / tiempo_total_s  mayor es mejor
+```
+
+Definiciones estándar y citables, calculadas sobre milisegundos. `IES` no está
+definida si la accuracy es 0.
+
+### Calibración metacognitiva
+
+`Calibration_r`: correlación de Pearson intra-sujeto entre `Likert_Case_10` (dificultad
+percibida) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como el
+Likert mide dificultad, **se espera negativa**: más dificultad percibida, menos acierto.
+Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
+menos 3 casos con varianza en ambas variables.
+
+### Resumption lag agregado
+
+`Mean_Resumption_Lag_Ms` frente a `Mean_First_Action_Ms_Uninterrupted`. La diferencia
+entre ambos es el coste de reanudación propiamente dicho.
+
+---
+
+## 6. El PDF
+
+`<prefijo>_full_experiment.pdf`, un informe legible por participante. Siempre en
+inglés, para que todos los informes se lean igual independientemente del idioma en que
+corrió el participante.
+
+1. **Portada** — participante, fecha y **tabla resumen del 2×2**: por cada celda,
+   reglas, casos, accuracy, tiempo medio, misses, falsas alarmas y NASA-TLX.
+2. **How metrics are calculated** — glosario con las fórmulas y sus advertencias.
+3. **Baseline questionnaire**.
+4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
+   real**, encabezadas `3. Exp 24-002 IntPhD — Difficult / Not interleaved`. Por cada
+   una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
+   casos interrumpidos, y luego caso por caso con el detalle regla a regla en verde o
+   rojo.
+5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
+6. **Global summary**.
+
+El índice del PDF no lleva números de página, pero el documento tiene marcadores
+(*bookmarks*) para navegar.
+
+---
+
+## 7. Avisos antes de analizar
+
+1. **Filtra `Phase == "EXPERIMENTAL"`.** Los ficheros incluyen los dossiers de
+   calentamiento.
+2. **Usa `Presentation_Order`, no `Dossier_OrderIndex`**, para cualquier efecto de
+   orden.
+3. **Usa `TimeSpent_Ms`, no `TimeSpent_Secs`.**
+4. **Prefiere `Dossier_Rule_Accuracy` y `Global_Rule_Accuracy_Balanced`** a sus
+   equivalentes todo-o-nada o mal ponderados.
+5. **`Case_Performance` y `Global_Performance` son métricas de juego, no de análisis.**
+6. **Decide qué hacer con `Timed_Out == TRUE`** antes de mirar los resultados.
+7. **`Resumption_Lag_Ms` solo existe para sesiones posteriores a la introducción del
+   registro de eventos.** Los participantes anteriores lo tendrán vacío. Comprueba
+   `Dossiers_Version` y `App_Version` antes de mezclar tandas.
+8. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
+   los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
+   el del conjunto de reglas, que no son de complejidad equivalente. La comparación
+   `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.
+
+---
+
+## 8. Dónde vive cada cosa en el código
+
+| Qué | Fichero |
+|---|---|
+| Generación de los CSV normalizados | `src/app/end-questionnaire/export-normalized.ts` |
+| Diccionario de datos y README | `src/app/end-questionnaire/export-codebook.ts` |
+| Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
+| Informe PDF | `src/app/end-questionnaire/pdf.ts` |
+| CSV ancho heredado | `src/app/end-questionnaire/export.ts` |
+| Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
+| Barajado determinista del panel | `src/lib/shuffle.ts` |
+| Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
+| Agregador entre participantes | `scripts/aggregate-exports.js` |
+| Métricas derivadas | `scripts/analysis-metrics.py` |
+| Modelo de datos | `prisma/schema.prisma` |

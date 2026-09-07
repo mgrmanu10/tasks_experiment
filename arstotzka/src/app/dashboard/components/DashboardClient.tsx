@@ -1,13 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getExperimentResults, markSessionTimedOut, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import type { UserScore } from '@/lib/scoring'
 import NasaTlxModal from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { hashSeed, seededShuffle } from '@/lib/shuffle'
 
 type Attachment = {
   id: string
@@ -92,6 +93,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
   const timerExpiredFiredRef = useRef(false)
   const [currentLap, setCurrentLap] = useState(1)
+  const ruleMarkEventsRef = useRef<{
+    ruleId: string
+    mark: 'PASS' | 'DENIED'
+    sequence: number
+    elapsedMs: number
+    sinceResumeMs: number
+    lapNumber: number
+    isRevision: boolean
+  }[]>([])
   // Stamp state for Task 3 - stamp animation on Approve/Reject
   const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -112,6 +122,19 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
+    const previous = ruleMarks[ruleId]
+    const elapsedMs = caseTimer.getElapsedMs()
+    ruleMarkEventsRef.current.push({
+      ruleId,
+      mark,
+      sequence: ruleMarkEventsRef.current.length + 1,
+      elapsedMs,
+      // Time since the current continuous stretch began. On the first mark of a lap
+      // after an interruption this is the resumption lag.
+      sinceResumeMs: Math.max(0, elapsedMs - caseTimer.getBaseMs()),
+      lapNumber: currentLap,
+      isRevision: previous !== undefined && previous !== mark
+    })
     setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
 
@@ -161,10 +184,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (remainingTime === 0 && isTimerRunning && !timerExpiredFiredRef.current) {
       timerExpiredFiredRef.current = true
       setShowTimerExpiredToast(true)
+      // Persist the overrun so the dataset can flag or exclude these dossiers.
+      if (currentSession) {
+        void markSessionTimedOut(currentSession.id).catch(err =>
+          console.error('Could not record dossier timeout:', err))
+      }
       const id = setTimeout(() => setShowTimerExpiredToast(false), 6000)
       return () => clearTimeout(id)
     }
-  }, [remainingTime, isTimerRunning])
+  }, [remainingTime, isTimerRunning, currentSession])
 
   // Reset the fired flag when a new dossier session starts
   useEffect(() => {
@@ -308,6 +336,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setRemainingTime(newSession.remainingTime)
     setElapsedTime(newSession.elapsedTime || 0)
     setRuleMarks({})
+    ruleMarkEventsRef.current = []
     caseLapsBaseMsRef.current = 0
     caseTimer.reset()
     caseTimer.start()
@@ -375,6 +404,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       sessionId: currentSession.id,
       caseId: currentCase.id,
       ruleMarks: completeRuleMarks,
+      ruleMarkEvents: ruleMarkEventsRef.current,
       timeSpent: caseTimer.elapsedSeconds,
       currentSessionTimeMs: caseTimer.getElapsedMs() - caseTimer.getBaseMs(),
       likertScaleCase10: likertValue,
@@ -390,6 +420,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
       setCurrentCaseIndex(prev => prev + 1)
       setRuleMarks({})
+      ruleMarkEventsRef.current = []
       caseLapsBaseMsRef.current = 0
       caseTimer.reset()
       caseTimer.start()
@@ -480,6 +511,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setElapsedTime(0)
     setIsTimerRunning(false)
     setRuleMarks({})
+    ruleMarkEventsRef.current = []
     caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
   }
@@ -498,6 +530,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setElapsedTime(0)
     setIsTimerRunning(false)
     setRuleMarks({})
+    ruleMarkEventsRef.current = []
     caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment:complete'))
     setIsRedirectingToEnd(true)
@@ -511,7 +544,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const currentCase = selectedDossier?.cases[currentCaseIndex] || null
-  const currentRules = selectedDossier?.rules || []
+  // The rules panel is reordered per (participant, case) so that no stable
+  // panel<->text mapping can be learned across the 3 cases of a dossier.
+  // The seed is derived from stable ids, never Math.random: the order must survive
+  // a page refresh and coming back to a case after an interruption.
+  const currentRules = useMemo(() => {
+    const rules = selectedDossier?.rules || []
+    if (!currentCase) return rules
+    return seededShuffle(rules, hashSeed(`${authUserId}:${currentCase.id}`))
+  }, [selectedDossier?.rules, currentCase, authUserId])
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
 
@@ -601,9 +642,12 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           {selectedDossier && (
             <div className="border-t border-slate-100 pt-4 flex-1">
               <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.displayName || selectedDossier.name} {t.dashboardRules}</h3>
+              <p className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900">
+                {t.dashboardRuleEvidenceHint}
+              </p>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
-                  <div key={idx} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
+                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
                     <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}

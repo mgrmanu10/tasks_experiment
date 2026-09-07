@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
+import { hashSeed, seededShuffle } from '@/lib/shuffle'
 
 export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
@@ -200,6 +201,16 @@ type SubmitCaseDecisionInput = {
   sessionId: string
   caseId: string
   ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
+  /** Every mark the participant made, with when it happened. Drives the resumption lag. */
+  ruleMarkEvents?: {
+    ruleId: string
+    mark: 'PASS' | 'DENIED'
+    sequence: number
+    elapsedMs: number
+    sinceResumeMs: number
+    lapNumber: number
+    isRevision: boolean
+  }[]
   timeSpent: number
   currentSessionTimeMs?: number
   likertScaleCase10: number
@@ -296,6 +307,25 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
       })
     }
 
+    // Timing of every individual mark. Replaced wholesale so a resubmitted case does
+    // not accumulate duplicate events.
+    await tx.caseRuleMarkEvent.deleteMany({ where: { userId, caseId: data.caseId } })
+    if (data.ruleMarkEvents && data.ruleMarkEvents.length > 0) {
+      await tx.caseRuleMarkEvent.createMany({
+        data: data.ruleMarkEvents.map(e => ({
+          userId,
+          caseId: data.caseId,
+          ruleId: e.ruleId,
+          mark: e.mark,
+          sequence: e.sequence,
+          elapsedMs: Math.round(e.elapsedMs),
+          sinceResumeMs: Math.round(e.sinceResumeMs),
+          lapNumber: e.lapNumber,
+          isRevision: e.isRevision
+        }))
+      })
+    }
+
     // Keep legacy breachedRules for backwards compat (only DENIED rules)
     await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
     const deniedRules = evaluation.ruleEvaluations.filter(r => r.userMark === 'DENIED')
@@ -365,6 +395,23 @@ export async function saveInterruption(
     })
   }
 
+}
+
+/**
+ * Records that a dossier ran out of its 180s budget.
+ *
+ * Nothing used to be persisted when the clock hit zero, so a participant who ran out
+ * of time was indistinguishable from one who did not and their accuracy could neither
+ * be flagged nor excluded.
+ */
+export async function markSessionTimedOut(sessionId: string) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  await prisma.taskSession.updateMany({
+    where: { id: sessionId, userId: authUserId, timedOut: false },
+    data: { timedOut: true, timedOutAt: new Date() }
+  })
 }
 
 export async function saveExperimentSummary(totalTimeMs: number) {
@@ -683,12 +730,37 @@ type CaseLapRecord = {
   sessionTimeMs: number
 }
 
+/**
+ * Short, stable fingerprint of the dossier material a participant was served.
+ * Rule wording and case texts get revised between pilot rounds; recording this
+ * lets a dataset be matched to the exact content it was collected with.
+ */
+function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
+  const payload = dossiers
+    .map(d => `${d.name}|${d.rules}`)
+    .sort()
+    .join('\n')
+  let h1 = 0x811c9dc5
+  let h2 = 0x01000193
+  for (let i = 0; i < payload.length; i++) {
+    const c = payload.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0
+    h2 = Math.imul(h2 + c, 2246822519) >>> 0
+  }
+  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
+}
+
 function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
   const caseLaps = allLaps.filter(l => l.caseId === caseId)
   return {
     lapsCount: caseLaps.length,
+    // Milliseconds are what the laps actually store. Cases run 2-40s, so rounding to
+    // whole seconds throws away a fifth of the signal in the fast ones; both are
+    // exported and analyses should prefer the ms figure.
+    timeSpentMs: caseLaps.reduce((sum, l) => sum + l.sessionTimeMs, 0),
     laps: caseLaps.map(l => ({
       lapNumber: l.lapNumber,
+      sessionTimeMs: l.sessionTimeMs,
       sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
     }))
   }
@@ -727,6 +799,10 @@ export async function getExperimentResults() {
   const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
     where: { response: { userId: authUserId } }
   })
+  const allMarkEvents = await prisma.caseRuleMarkEvent.findMany({
+    where: { userId: authUserId },
+    orderBy: [{ caseId: 'asc' }, { sequence: 'asc' }]
+  })
 
   const userScore = await computeUserScore(authUserId)
   const perDossierScore = new Map(
@@ -738,14 +814,31 @@ export async function getExperimentResults() {
     const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
     const dScore = perDossierScore.get(dossier.id)
 
+    // Panel order is reshuffled per (participant, case), so the slot a rule occupied
+    // is not stored anywhere: recompute it from the same deterministic seed the UI
+    // uses, otherwise position effects are unanalysable after the fact.
+    const dossierRuleIds: string[] = (() => {
+      try {
+        return (JSON.parse(dossier.rules) as { id: string }[]).map(r => r.id)
+      } catch {
+        return []
+      }
+    })()
+    const panelPositionFor = (caseId: string) => {
+      const shuffled = seededShuffle(dossierRuleIds, hashSeed(`${authUserId}:${caseId}`))
+      return new Map(shuffled.map((ruleId, index) => [ruleId, index + 1]))
+    }
+
     return {
       orderIndex: dossier.orderIndex,
+      dossierKey: dossier.name,
       dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
       startedAt: session?.startedAt?.toISOString() ?? '',
       finishedAt: session?.finishedAt?.toISOString() ?? '',
       remainingTime: session?.remainingTime ?? 0,
+      timedOut: session?.timedOut ?? false,
       dossierAccuracy: dScore?.dossierAccuracy,
       dossierPerformance: dScore?.dossierPerformance,
       cases: dossier.cases.map(c => {
@@ -755,8 +848,10 @@ export async function getExperimentResults() {
           verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
-        const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+        const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+        const panelPositions = panelPositionFor(c.id)
+        const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
         const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -766,6 +861,16 @@ export async function getExperimentResults() {
           verdictMode: verdictColumns[1],
           breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
           timeSpentSecs: decision?.timeSpent || 0,
+          timeSpentMs,
+          markEvents: markEvents.map(e => ({
+            ruleId: e.ruleId,
+            mark: e.mark,
+            sequence: e.sequence,
+            elapsedMs: e.elapsedMs,
+            sinceResumeMs: e.sinceResumeMs,
+            lapNumber: e.lapNumber,
+            isRevision: e.isRevision
+          })),
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
@@ -785,7 +890,8 @@ export async function getExperimentResults() {
             ruleId: rr.ruleId,
             userMark: rr.userMark,
             correctMark: rr.correctMark,
-            isCorrect: rr.isCorrect
+            isCorrect: rr.isCorrect,
+            panelPosition: panelPositions.get(rr.ruleId)
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList
@@ -837,16 +943,32 @@ export async function getExperimentResults() {
       timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
-    dossiers: dossierData
+    dossiers: dossierData,
+    appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
+    // Fingerprint of the material actually served. Rule wording and case texts change
+    // between pilot rounds; without this a dataset cannot be traced to its version.
+    dossiersVersion: fingerprintDossiers(dossiers)
   }
 
   const csvData = buildFullExperimentCsvData(fullInput)
 
   const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
-  const exportPaths = buildFullExperimentExportPaths(user.username, new Date())
+  // Anchored on when the experiment finished, not on "now": this function runs again
+  // on every visit to the results view, and a fresh timestamp each time produced a
+  // new near-identical folder per visit (participant-006 accumulated six).
+  const exportPaths = buildFullExperimentExportPaths(
+    user.username,
+    user.experimentFinishedAt ?? new Date()
+  )
 
   const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
-  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
+
+  const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
+  const companionFiles = [
+    { name: `${exportPaths.folderName}_codebook.csv`, content: buildCodebookCsv() },
+    { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString()) }
+  ]
 
   // Build in-memory ZIP
   let zipBase64 = ''
@@ -857,6 +979,9 @@ export async function getExperimentResults() {
     ]
     for (const csv of Object.values(normalizedCsvs)) {
       files.push({ name: csv.name, content: csv.content })
+    }
+    for (const companion of companionFiles) {
+      files.push({ name: companion.name, content: companion.content })
     }
     const zipBuffer = await createZip(files)
     zipBase64 = zipBuffer.toString('base64')
@@ -902,14 +1027,18 @@ export async function getExperimentResults() {
     const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
     await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
 
-    // Write normalized CSVs to disk
+    // Write normalized CSVs, the codebook and the README to disk
     for (const csv of Object.values(normalizedCsvs)) {
       await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
     }
+    for (const companion of companionFiles) {
+      await fs.writeFile(path.join(exportFolder, companion.name), companion.content, 'utf-8')
+    }
 
-    // Write ZIP to disk
+    // Write ZIP to disk. The name carries the same timestamp as the rest of the
+    // folder, otherwise re-exports produce indistinguishable archives.
     if (zipBase64) {
-      const zipFilePath = path.join(exportFolder, `${user.username}_full_experiment.zip`)
+      const zipFilePath = path.join(exportFolder, `${exportPaths.folderName}_full_experiment.zip`)
       await fs.writeFile(zipFilePath, Buffer.from(zipBase64, 'base64'))
     }
 
@@ -923,7 +1052,7 @@ export async function getExperimentResults() {
       pdfBase64: pdfBuffer.toString('base64'),
       pdfFileName: exportPaths.pdfFileName,
       zipBase64,
-      zipFileName: `${user.username}_full_experiment.zip`
+      zipFileName: `${exportPaths.folderName}_full_experiment.zip`
     }
   } catch (err) {
     console.error('Error generating experiment exports:', err)
