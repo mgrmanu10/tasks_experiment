@@ -7,6 +7,62 @@ import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
+import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
+
+/**
+ * What a participant had already done on a case before leaving it: the time of its
+ * previous laps and the marks they made. Both are needed to resume the case where it
+ * was left, rather than restarting its clock and its rule panel from zero.
+ */
+async function loadCaseProgress(userId: string, caseId: string) {
+  const laps = await prisma.caseTimeLap.findMany({
+    where: { userId, caseId },
+    select: { sessionTimeMs: true }
+  })
+  return {
+    lapsTotalMs: laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0),
+    lapCount: laps.length,
+    markEvents: await loadCaseMarkEvents(prisma, userId, caseId)
+  }
+}
+
+const NO_CASE_PROGRESS = { lapsTotalMs: 0, lapCount: 0, markEvents: [] as RuleMarkEventInput[] }
+
+/** The dossier the participant is in the middle of, if any, and how far its current case got. */
+async function loadActiveDossierProgress(userId: string) {
+  const session = await prisma.taskSession.findFirst({
+    where: {
+      userId,
+      status: { in: ['IN_PROGRESS', 'INTERRUPTED'] }
+    },
+    orderBy: { lastUpdatedAt: 'desc' },
+    include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
+  })
+  const currentCase = session?.dossier?.cases[session.currentCaseIndex]
+  const progress = currentCase ? await loadCaseProgress(userId, currentCase.id) : NO_CASE_PROGRESS
+  return { session, progress }
+}
+
+/**
+ * Current state of the dossier in progress. Read by the dashboard after a reload, once
+ * it has re-sent the interruption it stored before unloading: the server-rendered page
+ * may predate the unload beacon and show the dossier as it was before the reload.
+ */
+export async function getActiveCaseProgress() {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  const { session, progress } = await loadActiveDossierProgress(authUserId)
+  if (!session) return null
+  return {
+    sessionId: session.id,
+    remainingTime: session.remainingTime,
+    elapsedTime: session.elapsedTime,
+    currentCaseIndex: session.currentCaseIndex,
+    ...progress
+  }
+}
 
 export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
@@ -78,29 +134,10 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
     where: { userId: authUserId }
   })
 
-  const session = await prisma.taskSession.findFirst({
-    where: { 
-      userId: authUserId,
-      status: { in: ['IN_PROGRESS', 'INTERRUPTED'] }
-    },
-    orderBy: { lastUpdatedAt: 'desc' },
-    include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
-  })
-
-  let currentCaseLapsTotalMs = 0
-  let currentCaseLapCount = 0
-
-  if (session && session.dossier && session.dossier.cases.length > 0) {
-    const currentCase = session.dossier.cases[session.currentCaseIndex]
-    if (currentCase) {
-      const laps = await prisma.caseTimeLap.findMany({
-        where: { userId: authUserId, caseId: currentCase.id },
-        orderBy: { lapNumber: 'asc' }
-      })
-      currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
-      currentCaseLapCount = laps.length
-    }
-  }
+  const { session, progress } = await loadActiveDossierProgress(authUserId)
+  const currentCaseLapsTotalMs = progress.lapsTotalMs
+  const currentCaseLapCount = progress.lapCount
+  const currentCaseMarkEvents = progress.markEvents
 
   let pendingNasaTlxDossierId: string | null = null
 
@@ -143,7 +180,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
     }
   }
 
-  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount }
+  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount, currentCaseMarkEvents }
 }
 
 export async function startDossier(dossierId: string) {
@@ -182,37 +219,34 @@ export async function startDossier(dossierId: string) {
     }
   })
 
-  let currentCaseLapCount = 0
   const cases = await prisma.dossierCase.findMany({
     where: { dossierId },
     orderBy: { orderIndex: 'asc' }
   })
   const currentCase = cases[session.currentCaseIndex]
-  if (currentCase) {
-    currentCaseLapCount = await prisma.caseTimeLap.count({
-      where: { userId: authUserId, caseId: currentCase.id }
-    })
-  }
+  // Returning to an interrupted dossier resumes the case in progress: its clock and
+  // its rule marks pick up where they were left.
+  const progress = currentCase ? await loadCaseProgress(authUserId, currentCase.id) : NO_CASE_PROGRESS
 
-  return { session, currentCaseLapCount }
+  return {
+    session,
+    currentCaseLapCount: progress.lapCount,
+    currentCaseLapsTotalMs: progress.lapsTotalMs,
+    currentCaseMarkEvents: progress.markEvents
+  }
 }
 
 type SubmitCaseDecisionInput = {
   sessionId: string
   caseId: string
   ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
-  /** Every mark the participant made, with when it happened. Drives the resumption lag. */
-  ruleMarkEvents?: {
-    ruleId: string
-    mark: 'PASS' | 'DENIED'
-    sequence: number
-    elapsedMs: number
-    sinceResumeMs: number
-    lapNumber: number
-    isRevision: boolean
-  }[]
+  /** Every mark the participant made on the case, across all its laps. Drives the resumption lag. */
+  ruleMarkEvents?: RuleMarkEventInput[]
   timeSpent: number
   currentSessionTimeMs?: number
+  /** Wall-clock bounds (epoch ms) of the final lap; it ends with the verdict click. */
+  lapStartedAt?: number | null
+  lapEndedAt?: number | null
   likertScaleCase10: number
   remainingTime: number
   elapsedTime: number
@@ -308,23 +342,9 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     }
 
     // Timing of every individual mark. Replaced wholesale so a resubmitted case does
-    // not accumulate duplicate events.
-    await tx.caseRuleMarkEvent.deleteMany({ where: { userId, caseId: data.caseId } })
-    if (data.ruleMarkEvents && data.ruleMarkEvents.length > 0) {
-      await tx.caseRuleMarkEvent.createMany({
-        data: data.ruleMarkEvents.map(e => ({
-          userId,
-          caseId: data.caseId,
-          ruleId: e.ruleId,
-          mark: e.mark,
-          sequence: e.sequence,
-          elapsedMs: Math.round(e.elapsedMs),
-          sinceResumeMs: Math.round(e.sinceResumeMs),
-          lapNumber: e.lapNumber,
-          isRevision: e.isRevision
-        }))
-      })
-    }
+    // not accumulate duplicate events. The buffer already holds the events saved at
+    // any earlier interruption, because they are restored when the case is resumed.
+    await replaceCaseMarkEvents(tx, userId, data.caseId, data.ruleMarkEvents ?? [])
 
     // Keep legacy breachedRules for backwards compat (only DENIED rules)
     await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
@@ -357,7 +377,9 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
           caseId: data.caseId,
           sessionId: data.sessionId,
           lapNumber: lapCount + 1,
-          sessionTimeMs: data.currentSessionTimeMs
+          sessionTimeMs: data.currentSessionTimeMs,
+          startedAt: toTimestamp(data.lapStartedAt),
+          endedAt: toTimestamp(data.lapEndedAt)
         }
       })
     }
@@ -365,36 +387,11 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
 
 }
 
-export async function saveInterruption(
-  sessionId: string,
-  remainingTime: number,
-  elapsedTime: number,
-  currentCaseIndex: number,
-  caseId?: string,
-  caseTimeMs?: number
-) {
+export async function saveInterruption(input: InterruptionInput) {
   const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
 
-  await prisma.taskSession.update({
-    where: { id: sessionId },
-    data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
-  })
-
-  if (authUserId && caseId && caseTimeMs !== undefined && caseTimeMs > 0) {
-    const existingCount = await prisma.caseTimeLap.count({
-      where: { userId: authUserId, caseId }
-    })
-    await prisma.caseTimeLap.create({
-      data: {
-        userId: authUserId,
-        caseId,
-        sessionId,
-        lapNumber: existingCount + 1,
-        sessionTimeMs: caseTimeMs
-      }
-    })
-  }
-
+  await recordInterruption(authUserId, input)
 }
 
 /**
@@ -437,7 +434,9 @@ export async function resetUserProgress() {
   await prisma.dossierCaseResponse.deleteMany({ where: { userId: authUserId } })
   await prisma.nasaTlxSubmission.deleteMany({ where: { userId: authUserId } })
   await prisma.caseTimeLap.deleteMany({ where: { userId: authUserId } })
-  
+  // Marks are restored on resumption, so stale ones would reappear in a fresh run.
+  await prisma.caseRuleMarkEvent.deleteMany({ where: { userId: authUserId } })
+
   revalidatePath('/dashboard')
 }
 
@@ -728,6 +727,8 @@ type CaseLapRecord = {
   caseId: string
   lapNumber: number
   sessionTimeMs: number
+  startedAt: Date | null
+  endedAt: Date | null
 }
 
 /**
@@ -761,7 +762,9 @@ function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
     laps: caseLaps.map(l => ({
       lapNumber: l.lapNumber,
       sessionTimeMs: l.sessionTimeMs,
-      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
+      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000),
+      startedAt: l.startedAt?.toISOString() ?? '',
+      endedAt: l.endedAt?.toISOString() ?? ''
     }))
   }
 }
@@ -869,7 +872,8 @@ export async function getExperimentResults() {
             elapsedMs: e.elapsedMs,
             sinceResumeMs: e.sinceResumeMs,
             lapNumber: e.lapNumber,
-            isRevision: e.isRevision
+            isRevision: e.isRevision,
+            occurredAt: e.occurredAt?.toISOString() ?? ''
           })),
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',

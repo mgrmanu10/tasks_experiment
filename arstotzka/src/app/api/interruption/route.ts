@@ -1,36 +1,18 @@
-import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
 
+/** Beacon sent when the page is closed or reloaded with a dossier in progress. */
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { sessionId, remainingTime, elapsedTime, currentCaseIndex, caseId, caseTimeMs } = body
+    const body = await request.json() as InterruptionInput
 
     const authUserId = cookies().get('auth_user_id')?.value
-    if (!authUserId || !sessionId) {
+    if (!authUserId || !body.sessionId) {
       return new Response('Unauthorized', { status: 401 })
     }
 
-    await prisma.taskSession.update({
-      where: { id: sessionId },
-      data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
-    })
-
-    if (caseId && typeof caseTimeMs === 'number' && caseTimeMs > 0) {
-      const existingCount = await prisma.caseTimeLap.count({
-        where: { userId: authUserId, caseId }
-      })
-      await prisma.caseTimeLap.create({
-        data: {
-          userId: authUserId,
-          caseId,
-          sessionId,
-          lapNumber: existingCount + 1,
-          sessionTimeMs: caseTimeMs
-        }
-      })
-    }
+    await recordInterruption(authUserId, body)
 
     revalidatePath('/dashboard')
     return new Response('OK', { status: 200 })

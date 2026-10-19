@@ -43,6 +43,8 @@ type RuleMarkEvent = {
   sinceResumeMs: number
   lapNumber: number
   isRevision: boolean
+  /** Wall-clock time of the click (ISO 8601 UTC); empty for data recorded before it existed. */
+  occurredAt?: string
 }
 
 type DossierCase = {
@@ -61,7 +63,8 @@ type DossierCase = {
   caseAccuracy?: number
   casePerformance?: number
   lapsCount: number
-  laps: { lapNumber: number; sessionTimeSecs: number; sessionTimeMs?: number }[]
+  /** startedAt / endedAt: wall-clock bounds of the lap (ISO 8601 UTC), when recorded. */
+  laps: { lapNumber: number; sessionTimeSecs: number; sessionTimeMs?: number; startedAt?: string; endedAt?: string }[]
   decisionCorrect: boolean
   rulesCorrect: boolean
   isCorrect: boolean
@@ -219,8 +222,15 @@ function caseTimeMs(c: DossierCase): number | '' {
 }
 
 /**
- * Time to the first mark after resuming, and the equivalent figure for the opening
+ * Time to the first action after resuming, and the equivalent figure for the opening
  * stretch. The pair is the comparison the interruption literature is built on.
+ *
+ * The opening latency is the time to the first mark of lap 1. For a resumed lap the
+ * first action is normally a mark too, but marks survive interruptions: a participant
+ * who had marked every rule before being interrupted can come back and just give the
+ * verdict. The verdict closes the case's last lap, so that lap's duration is then its
+ * time to first action. Leaving such laps out would bias the lag towards the cases in
+ * which there was still marking left to do.
  */
 function resumptionTiming(c: DossierCase) {
   const events = c.markEvents ?? []
@@ -234,10 +244,23 @@ function resumptionTiming(c: DossierCase) {
     return list.reduce((min, e) => (e.sequence < min.sequence ? e : min), list[0])
   }
 
-  const opening = firstOfLap(Math.min(...byLap.keys()))
-  const resumedLaps = [...byLap.keys()].filter(l => l > 1).sort((a, b) => a - b)
-  const lags = resumedLaps
-    .map(l => firstOfLap(l)?.sinceResumeMs)
+  const lapNumbers = new Set([...c.laps.map(l => l.lapNumber), ...byLap.keys()])
+  const lastLap = Math.max(...lapNumbers)
+  const hasVerdict = c.decision === 'APPROVE' || c.decision === 'REJECT'
+
+  const resumedFirstActionMs = (lap: number): number | undefined => {
+    const first = firstOfLap(lap)
+    if (first) return first.sinceResumeMs
+    if (lap !== lastLap || !hasVerdict) return undefined
+    const duration = c.laps.find(l => l.lapNumber === lap)?.sessionTimeMs
+    return typeof duration === 'number' && duration > 0 ? duration : undefined
+  }
+
+  const opening = firstOfLap(1)
+  const lags = [...lapNumbers]
+    .filter(l => l > 1)
+    .sort((a, b) => a - b)
+    .map(resumedFirstActionMs)
     .filter((v): v is number => typeof v === 'number')
 
   return {
@@ -380,7 +403,8 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
-    'Lap_Number', 'Session_Time_Ms', 'Session_Time_Secs', 'Is_Resumption'
+    'Lap_Number', 'Session_Time_Ms', 'Session_Time_Secs', 'Is_Resumption',
+    'Lap_Started_At', 'Lap_Ended_At'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -392,7 +416,8 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
           lap.lapNumber, lap.sessionTimeMs ?? '', lap.sessionTimeSecs,
           // Every lap after the first one is work resumed after an interruption:
           // this is the resumption-lag measure.
-          boolStr(lap.lapNumber > 1)
+          boolStr(lap.lapNumber > 1),
+          lap.startedAt ?? '', lap.endedAt ?? ''
         ])
       }
     }
@@ -415,7 +440,7 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index', 'Trial_Number',
     'Sequence', 'Rule_ID', 'Mark', 'Lap_Number',
-    'Elapsed_Ms', 'Since_Resume_Ms', 'Is_First_Of_Lap', 'Is_Revision'
+    'Elapsed_Ms', 'Since_Resume_Ms', 'Is_First_Of_Lap', 'Is_Revision', 'Occurred_At'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -433,7 +458,8 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
           e.sequence, e.ruleId, e.mark, e.lapNumber,
           e.elapsedMs, e.sinceResumeMs,
           boolStr(firstSequenceOfLap.get(e.lapNumber) === e.sequence),
-          boolStr(e.isRevision)
+          boolStr(e.isRevision),
+          e.occurredAt ?? ''
         ])
       }
     }

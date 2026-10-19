@@ -300,6 +300,65 @@ test('rule_events.csv flags the first mark of every resumed lap', () => {
   assert.equal(resumption.Is_Revision, 'TRUE')
 })
 
+test('a resumed lap with every rule already marked takes the verdict as its first action', () => {
+  const input = makeInput()
+  // All three rules marked before the interruption; on return the marks are restored
+  // and the participant only gives the verdict, 2.1s later.
+  input.dossiers[1].cases[0] = makeCase('1_E_I_1.1', {
+    interrupted: true,
+    laps: [
+      { lapNumber: 1, sessionTimeMs: 6000, sessionTimeSecs: 6 },
+      { lapNumber: 2, sessionTimeMs: 2100, sessionTimeSecs: 2 }
+    ],
+    markEvents: [
+      { ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 1500, sinceResumeMs: 1500, lapNumber: 1, isRevision: false },
+      { ruleId: 'rule_2', mark: 'DENIED', sequence: 2, elapsedMs: 3000, sinceResumeMs: 3000, lapNumber: 1, isRevision: false },
+      { ruleId: 'rule_3', mark: 'PASS', sequence: 3, elapsedMs: 5000, sinceResumeMs: 5000, lapNumber: 1, isRevision: false }
+    ]
+  })
+  const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.First_Action_Ms, '1500')
+  assert.equal(row.Resumption_Lag_Ms, '2100')
+})
+
+test('First_Action_Ms only measures the opening lap', () => {
+  const input = makeInput()
+  // Interrupted before touching anything: there is no opening latency, and the first
+  // mark after coming back is a resumption lag, not a first action.
+  input.dossiers[1].cases[0] = makeCase('1_E_I_1.1', {
+    interrupted: true,
+    laps: [
+      { lapNumber: 1, sessionTimeMs: 4000, sessionTimeSecs: 4 },
+      { lapNumber: 2, sessionTimeMs: 9000, sessionTimeSecs: 9 }
+    ],
+    markEvents: [
+      { ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 6500, sinceResumeMs: 2500, lapNumber: 2, isRevision: false }
+    ]
+  })
+  const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.First_Action_Ms, '')
+  assert.equal(row.Resumption_Lag_Ms, '2500')
+})
+
+test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisation', () => {
+  const input = makeInput()
+  const c = input.dossiers[1].cases[0]
+  c.markEvents[0].occurredAt = '2026-01-01T10:00:01.800Z'
+  c.laps[0].startedAt = '2026-01-01T10:00:00.000Z'
+  c.laps[0].endedAt = '2026-01-01T10:00:05.200Z'
+  const files = buildAllNormalizedCsvs(input, 'p1')
+
+  const events = parseCsv(files.ruleEvents.content).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(events.find(r => r.Sequence === '1').Occurred_At, '2026-01-01T10:00:01.800Z')
+  // Data recorded before the column existed stays empty instead of inventing a time.
+  assert.equal(events.find(r => r.Sequence === '2').Occurred_At, '')
+
+  const laps = parseCsv(files.caseLaps.content).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(laps[0].Lap_Started_At, '2026-01-01T10:00:00.000Z')
+  assert.equal(laps[0].Lap_Ended_At, '2026-01-01T10:00:05.200Z')
+  assert.equal(laps[1].Lap_Started_At, '')
+})
+
 test('dossiers.csv records whether the dossier clock ran out', () => {
   const input = makeInput()
   input.dossiers[2].timedOut = true

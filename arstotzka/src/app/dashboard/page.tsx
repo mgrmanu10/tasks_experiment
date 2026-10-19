@@ -35,7 +35,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const t = TRANSLATIONS[language]
 
   // Load experiment data for the client
-  const { dossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount } = await getExperimentData(language)
+  const { dossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount, currentCaseMarkEvents } = await getExperimentData(language)
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800 flex flex-col">
@@ -72,6 +72,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         pendingNasaTlxDossierId={pendingNasaTlxDossierId}
         initialCurrentCaseLapsTotalMs={currentCaseLapsTotalMs}
         initialCurrentCaseLapCount={currentCaseLapCount}
+        initialCurrentCaseMarkEvents={currentCaseMarkEvents}
         language={language}
         authUserId={authUserId}
         showBaselineVideo={showBaselineVideo}

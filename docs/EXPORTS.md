@@ -136,8 +136,8 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 |---|---|---|
 | `TimeSpent_Ms` | ms | Suma de los laps. **Usa esta** |
 | `TimeSpent_Secs` | s | Versión heredada, redondeada a segundos enteros |
-| `First_Action_Ms` | ms | Desde que empieza el caso hasta la primera marca |
-| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera marca (media de los laps reanudados). Vacío si nunca se interrumpió |
+| `First_Action_Ms` | ms | Desde que empieza el caso hasta su primera marca (primer tramo). Vacío si se interrumpió antes de marcar nada |
+| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los laps reanudados); ver §4. Vacío si nunca se interrumpió |
 | `Laps_Count` / `Interrupted` | | Tramos continuos / hubo al menos una interrupción |
 | `RemainingTime_Secs` | s | Reloj del dossier en ese momento |
 
@@ -152,7 +152,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Misses` | Reglas incumplidas que dejó en PASS (**error por omisión**) |
 | `False_Alarms` | Reglas correctas marcadas DENIED (**falsa alarma**) |
 | `Correct_Rejections` | Reglas correctas dejadas en PASS |
-| `Mark_Revisions` | Marcas cambiadas de valor antes de enviar (indicador de incertidumbre) |
+| `Mark_Revisions` | Marcas cambiadas de valor antes de enviar, también a través de una interrupción (indicador de incertidumbre) |
 
 **Otros**: `Likert_Case_10` (dificultad percibida 0–10, preguntada justo después del
 veredicto), `Verdict_Mode`, `CreatedAt`, `Attachments`.
@@ -172,18 +172,22 @@ caso)** con una semilla determinista, para que no se pueda aprender ningún ataj
 posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
 (b) demostrar en el artículo que la aleatorización funcionó.
 
-### `case_laps.csv` — 17 columnas, 1 fila por tramo continuo
+### `case_laps.csv` — 19 columnas, 1 fila por tramo continuo
 
 | Columna | Unidad | Qué es |
 |---|---|---|
 | `Lap_Number` | entero | Secuencia del tramo, empezando en 1 |
 | `Session_Time_Ms` / `Session_Time_Secs` | ms / s | Duración del tramo |
 | `Is_Resumption` | TRUE/FALSE | Tramos posteriores al primero, es decir, trabajo retomado |
+| `Lap_Started_At` / `Lap_Ended_At` | ISO 8601 UTC | Hora de reloj de inicio y fin del tramo, tomada en el navegador. El fin es el clic del veredicto o el momento en que se dejó el caso. Vacías en datos anteriores a estas columnas |
 
 Un caso con `Lap_Number` máximo = 1 nunca se interrumpió. La suma de los laps de un
 caso es su `TimeSpent_Ms`.
 
-### `rule_events.csv` — 22 columnas, 1 fila por clic de marca
+**Para sincronizar con las señales fisiológicas** usa `Lap_Started_At` y `Lap_Ended_At`.
+Cada tramo es un periodo de trabajo continuo sobre un caso.
+
+### `rule_events.csv` — 23 columnas, 1 fila por clic de marca
 
 **Es el fichero que hace calculable el resumption lag.**
 
@@ -195,15 +199,24 @@ caso es su `TimeSpent_Ms`.
 | `Elapsed_Ms` | ms | Tiempo total en el caso en ese instante, sumando todos los laps |
 | `Since_Resume_Ms` | ms | Tiempo desde que empezó el tramo actual |
 | `Is_First_Of_Lap` | TRUE/FALSE | Primera marca del tramo |
-| `Is_Revision` | TRUE/FALSE | La regla ya tenía otra marca |
+| `Is_Revision` | TRUE/FALSE | La regla ya tenía otra marca, aunque fuera de antes de una interrupción |
+| `Occurred_At` | ISO 8601 UTC | Hora de reloj del clic, tomada en el navegador. Es la que se alinea con ECG y mirada. Vacía en datos anteriores a esta columna |
 
-Para obtener todos los resumption lags en bruto:
+Las marcas **sobreviven a las interrupciones**: al volver a un caso se restauran, junto con
+su reloj, en vez de empezarlo de cero. Por eso un caso interrumpido tiene aquí todos sus
+eventos, los de antes y los de después de cada interrupción.
+
+Para obtener los resumption lags en bruto:
 
 ```sql
 SELECT * FROM rule_events
 WHERE Is_First_Of_Lap = 'TRUE' AND Lap_Number > 1
 -- Since_Resume_Ms es el resumption lag
 ```
+
+Esta consulta no ve los tramos reanudados sin ninguna marca nueva: los de un participante
+que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag_Ms`, en
+`cases.csv`, sí los incluye (ver §4).
 
 ### `nasa_tlx.csv` — 33 columnas, 1 fila por convocatoria
 
@@ -235,8 +248,9 @@ contrastes estadísticos conviene partir de `cases.csv`.
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
 
-`Dossiers_Version` cambia en cuanto se toca el enunciado de una regla o el texto de un
-caso. Sirve para separar datos recogidos con materiales distintos.
+`Dossiers_Version` cambia en cuanto se toca el nombre de un dossier o el enunciado de una
+regla. **No cubre el texto de los casos**: un cambio solo en una nota no la altera. Sirve
+para separar datos recogidos con materiales distintos.
 
 ### `full_experiment.csv` — formato ancho heredado
 
@@ -264,12 +278,17 @@ Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
 > analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
 > estándar del §5.
 
-**`Resumption_Lag_Ms`** — media, sobre los laps reanudados, del `Since_Resume_Ms` de la
-primera marca de cada uno. Es la medida habitual en la literatura de interrupciones:
-cuánto tarda alguien en volver a actuar tras retomar la tarea.
+**`Resumption_Lag_Ms`** — media, sobre los laps reanudados, del tiempo hasta la primera
+acción. Es la medida habitual en la literatura de interrupciones: cuánto tarda alguien en
+volver a actuar tras retomar la tarea. La primera acción suele ser una marca
+(`Since_Resume_Ms` de la primera marca del tramo). Pero las marcas se restauran al
+volver: si el participante ya lo había marcado todo antes de la interrupción, su primera
+acción es el veredicto que cierra el tramo, y entonces cuenta la duración de ese tramo.
+Sin ese caso, el lag solo mediría los casos en los que aún quedaba algo por marcar.
 
-**`First_Action_Ms`** — lo mismo para el tramo inicial. Es la línea base con la que
-comparar: sin ella, un resumption lag alto no se distingue de "esta persona es lenta".
+**`First_Action_Ms`** — tiempo hasta la primera marca del tramo inicial. Es la línea base
+con la que comparar: sin ella, un resumption lag alto no se distingue de "esta persona es
+lenta".
 
 **Aciertos y errores** — clasificación de cada juicio de regla:
 
@@ -410,8 +429,11 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 5. **`Case_Performance` y `Global_Performance` son métricas de juego, no de análisis.**
 6. **Decide qué hacer con `Timed_Out == TRUE`** antes de mirar los resultados.
 7. **`Resumption_Lag_Ms` solo existe para sesiones posteriores a la introducción del
-   registro de eventos.** Los participantes anteriores lo tendrán vacío. Comprueba
-   `Dossiers_Version` y `App_Version` antes de mezclar tandas.
+   registro de eventos.** Los participantes anteriores lo tendrán vacío. Lo mismo pasa
+   con `Occurred_At`, `Lap_Started_At` y `Lap_Ended_At`. Además, antes de esta versión
+   un caso interrumpido se retomaba con el panel vacío y el reloj del caso a cero:
+   **no mezcles datos de ambas versiones**. Comprueba `Dossiers_Version` y
+   `App_Version` antes de mezclar tandas.
 8. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
    los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
    el del conjunto de reglas, que no son de complejidad equivalente. La comparación

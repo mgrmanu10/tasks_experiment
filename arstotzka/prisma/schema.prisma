@@ -98,7 +98,12 @@ model CaseTimeLap {
   sessionId     String
   lapNumber     Int
   sessionTimeMs Int
-  createdAt     DateTime @default(now())
+  // Wall-clock bounds of the lap, taken in the browser. createdAt is only when the row
+  // was written, which is not when the work happened; these are what physiological
+  // recordings are aligned with. Null for laps recorded before they existed.
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime  @default(now())
 
   @@unique([userId, caseId, lapNumber])
 }
@@ -288,6 +293,11 @@ model CaseRuleMarkEvent {
   lapNumber     Int
 
   isRevision Boolean @default(false) // the rule already carried a different mark
+
+  // Wall-clock time of the click, taken in the browser. Events are written in batches
+  // (when the case is left or submitted), so createdAt says nothing about when the
+  // mark was made. Null for events recorded before this field existed.
+  occurredAt DateTime?
 
   createdAt DateTime @default(now())
 
