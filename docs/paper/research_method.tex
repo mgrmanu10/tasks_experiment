@@ -1,0 +1,513 @@
+% =====================================================================
+% Research Method
+%
+% Written from the experiment codebase (arstotzka/, messages.py) and the
+% workflow diagram. Every figure quoted here was checked against
+% arstotzka/prisma/seed/seed_data/dossiers.json and the application code.
+%
+% Packages needed in the preamble: graphicx, booktabs, tabularx, amsmath.
+% References: research_method.bib (merge it into the paper's .bib).
+%
+% \tbd{...} marks information that is not in the repository and has to be
+% filled in by the authors. Search for "TBD" before submission.
+% =====================================================================
+\providecommand{\tbd}[1]{\textbf{[TBD:~#1]}}
+
+% \section{Research Method}
+% \label{sec:research_method}
+
+We conducted a controlled laboratory experiment in which participants acted as
+clerks of a university administration office and verified applications against
+the eligibility rules of three calls. Task difficulty and task interruption were
+manipulated within subjects, while task performance, subjective workload and
+physiological signals were recorded. Figure~\ref{fig:workflow} summarises the
+session.
+
+% NOTE: the current version of the diagram shows e-mail (Outlook)
+% notifications and a fixed block order. The experiment uses Microsoft Teams
+% messages and a block order randomised per participant (Section~\ref{subsec:desing});
+% update the figure accordingly.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/workflow}
+  \caption{Experimental session. After device setup and calibration, a resting
+    baseline and a warm-up, each participant completes four blocks, one per
+    condition of the Difficulty (Easy/Difficult) $\times$ Interruption (No
+    interleaving/Interleaving) design, and ends with a post-experiment
+    interview.}
+  \label{fig:workflow}
+\end{figure*}
+
+
+\subsection{Case Selection}
+\label{subsec:case_selection}
+
+\paragraph{Task domain.}
+The experimental case is rule-based administrative decision making, a form of
+knowledge-intensive back-office work that is pervasive in public
+administrations and universities. A clerk receives an application, reads its
+supporting text, checks it against the requirements of a call and either
+approves or rejects it. We selected this case for four reasons. First, it is
+realistic office work in which requests from supervisors routinely interrupt
+ongoing tasks. Second, its difficulty can be manipulated precisely by changing
+the number of requirements to verify while keeping the type of task constant.
+Third, the correct outcome of every individual judgement is known, which allows
+performance to be scored at the level of single rules. Fourth, every rule can be
+decided from the application text alone, so no domain expertise is required.
+
+\paragraph{Calls and rules.}
+The case is instantiated in three calls: a mobility grant for doctoral research
+stays abroad (\emph{IntPhD}), a contract for an assistant professor
+(\emph{Prof}) and a technology-transfer programme for creating a university
+spin-off (\emph{SpinOff}). Each call defines a pool of six rules
+(Table~\ref{tab:rules}). The rules were written to be self-contained and
+verifiable, and they vary in logical form: in every call rules R1 and R4 are
+conjunctions, R2 and R5 are disjunctions and R3 and R6 are negations, with the
+single exception of R6 in \emph{SpinOff}, which is an atomic requirement.
+Consequently, each of the two three-rule subsets used in the Easy conditions
+(R1--R3 and R4--R6) contains one rule of each logical form, except the second
+\emph{SpinOff} subset.
+
+\begin{table*}[t]
+  \centering
+  \caption{Rules of the three calls. Form: $\wedge$ conjunction, $\vee$
+    disjunction, $\neg$ negation, $a$ atomic requirement.}
+  \label{tab:rules}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l c X X X@{}}
+    \toprule
+    ID & Form & IntPhD (doctoral mobility) & Prof (assistant professor) & SpinOff (technology transfer) \\
+    \midrule
+    R1 & $\wedge$ &
+      The work plan specifies both a start date and an end date for the research stay. &
+      The applicant has university-level teaching experience and it totals at least 120 hours. &
+      The proposal includes both a description of the minimum viable product and a business plan. \\
+    R2 & $\vee$ &
+      The proposed research topic belongs to Computer Science or Engineering. &
+      The applicant holds a PhD in Computer Science or a technical Engineering. &
+      The proposal must include at least one form of industrial property protection: a patent or a software registration. \\
+    R3 & $\neg$ &
+      The host research group must not be composed exclusively of researchers from a single country. &
+      The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods. &
+      The applicant must not submit the proposal with fewer than two strategic partners external to the university. \\
+    R4 & $\wedge$ &
+      The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university. &
+      The applicant has participated in a research project and that project received external funding within the last 5 years. &
+      The proposal identifies at least one competitor and describes a differentiating advantage. \\
+    R5 & $\vee$ &
+      A concrete deliverable expected from the stay is specified: a publication or a dataset. &
+      The applicant has published at least two outputs in an indexed journal or at an indexed conference. &
+      The proposal quantifies the target market either in terms of annual revenue or number of potential clients. \\
+    R6 & $\neg$ / $a$ &
+      The applicant must not have already co-published with a member of the host group prior to this application. &
+      The applicant's professional experience must not be limited exclusively to the academic environment. &
+      ($a$) The hiring plan must include at least one junior profile (predoctoral level or below). \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Dossiers and cases.}
+Applications are grouped into \emph{dossiers} of three cases. Crossing the three
+calls with the four experimental conditions yields 12 dossiers and 36 cases.
+Each case is a single free-text note of 56 to 140 words (mean 99) with no
+structured fields and no attachments; notes in Difficult dossiers are longer
+(mean 118 words) than in Easy dossiers (mean 80 words) because they must carry
+evidence for six rules instead of three. Every dossier contains one case that
+must be approved and two that must be rejected, and the position of the approved
+case varies across dossiers. Rejected cases breach one or two rules in Easy
+dossiers and two or three rules in Difficult dossiers. The four dossiers of a
+call contain different applications, so that no case is seen twice. Rules are evaluated under a closed-world convention, which participants are
+taught in the tutorial: a rule fails both when the text contradicts it and when
+the text does not provide the information the rule requires.
+
+\paragraph{Languages.}
+All materials (interface, rules, cases and supervisor messages) are available in
+English, Spanish, German, Italian and French, and each participant works in the
+language of their choice.
+
+\paragraph{Participants.}
+\tbd{number of participants; population and recruitment channel; inclusion and
+exclusion criteria (e.g., normal or corrected-to-normal vision, no
+cardiovascular medication); ethics committee approval; informed consent;
+compensation}. Since every participant completes all four conditions, the
+design requires no assignment to groups.
+
+
+\subsection{Design}
+\label{subsec:desing}
+
+\paragraph{Factors.}
+The experiment follows a $2\times2$ within-subject factorial design
+(Table~\ref{tab:design}). The first factor, \emph{Difficulty}, is the number of
+rules to verify in each case: three in the Easy (E) conditions and six in the
+Difficult (D) conditions. The second factor, \emph{Interruption}, determines
+whether the three dossiers of a block are processed one after another (No
+interleaving, NI) or interleaved through urgent requests that suspend the
+dossier in progress (Interleaving, I). The two Easy conditions use disjoint
+rule subsets (R1--R3 in E-NI, R4--R6 in E-I), so that participants do not
+apply an identical rule set in both Easy conditions; the two subsets are
+matched in logical form (Section~\ref{subsec:case_selection}), but not
+otherwise in difficulty. Both Difficult conditions use all six rules.
+
+\begin{table}[t]
+  \centering
+  \caption{Experimental conditions. Each block contains one dossier of each
+    call, with three cases per dossier.}
+  \label{tab:design}
+  \footnotesize
+  \begin{tabular}{@{}llllc@{}}
+    \toprule
+    Condition & Rules & Dossiers & Execution & Interr. \\
+    \midrule
+    E-NI & 3 (R1--R3) & \texttt{xx-001} & Sequential & 0 \\
+    E-I  & 3 (R4--R6) & \texttt{xx-003} & Nested     & 2 \\
+    D-NI & 6 (R1--R6) & \texttt{xx-002} & Sequential & 0 \\
+    D-I  & 6 (R1--R6) & \texttt{xx-004} & Nested     & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Blocks and order.}
+Each condition is administered as one block of three dossiers, one per call, so
+every participant completes 12 dossiers and 36 cases. The order of the four
+blocks is randomised independently for each participant, using a permutation
+drawn from a per-session seed that is logged so that the sequence can be
+reproduced. Within NI blocks the order of the three dossiers is also randomised.
+
+\paragraph{Supervisor messages and interruptions.}
+Participants do not decide which dossier to work on. The experimenter plays the
+role of a supervisor and assigns every dossier through a Microsoft Teams
+message, following a scripted sequence generated for each session in the
+participant's language. In NI blocks the supervisor sends three non-urgent
+requests (e.g., \emph{``Hi, check Exp 44-001 SpinOff when you can, no rush.''})
+and the participant processes the dossiers sequentially. In I blocks the
+supervisor sends five messages in a fixed nested order:
+\begin{enumerate}
+  \item Start the \emph{IntPhD} dossier.
+  \item \emph{``Hey, I need you to drop what you're doing. It's urgent: switch
+    to Exp 34-003 Prof now.''}
+  \item \emph{``Sorry, another urgent one. Drop Exp 34-003 Prof and do Exp
+    44-003 SpinOff now. It's a priority.''}
+  \item Once \emph{SpinOff} is finished, return to \emph{Prof} and finish it.
+  \item Return to \emph{IntPhD} and finish it.
+\end{enumerate}
+Each I block therefore contains two interruptions, resolved in last-in,
+first-out order. The two urgent messages are sent while the participant is
+working on a case, so the interrupted case is left unfinished. Switching to
+another dossier suspends the current one: its status, its remaining time, the
+case in progress, the time already spent on that case and the rule marks
+entered so far are stored. When the participant returns, the dossier reopens at
+the interrupted case exactly as it was left: the case clock continues from the
+time already spent and the rule panel shows the marks already entered, so the
+participant resumes the case rather than starting it over.
+
+\paragraph{Case procedure.}
+After selecting and confirming the dossier named by the supervisor, the
+participant sees the rules on the left and the case note in the centre. For
+each rule they mark \emph{Pass} or \emph{Fail}. The verdict is constrained by
+these marks: \emph{Approve} is enabled only when every rule passes and
+\emph{Reject} only when at least one rule fails. Before the case is saved, the
+participant rates the cognitive load it required on an 11-point scale from 0
+(none) to 10 (extreme). After the third case, the participant completes the
+NASA Task Load Index (NASA-TLX)~\cite{hart1988nasa} for the whole dossier.
+
+\paragraph{Rule order.}
+To prevent a positional mapping between the rule panel and the order of the
+evidence in the text, the order of the rules is shuffled independently for each
+participant and case. The shuffle is deterministic: its seed is derived from the
+participant and case identifiers, so the panel reappears in the same order when
+an interrupted case is resumed.
+
+\paragraph{Time pressure.}
+Each dossier has a budget of 180~s shared by its three cases, displayed as a
+countdown that starts when the dossier is confirmed and pauses while the dossier
+is suspended. The deadline is soft: when it expires, an audible warning sounds
+and a notice informs the participant that they must still finish the dossier
+and that a 60-s penalty is added to their final score, and the dossier is
+flagged as timed out in the data.
+
+\paragraph{Rest and motivation.}
+Whenever no dossier is active, the application shows a calm aquarium video, so
+that participants rest between dossiers while waiting for the next message. At
+the end of the session participants see their results and a leaderboard of
+pseudonymous participant codes, which serves as an incentive to be both fast and
+accurate.
+
+\paragraph{Variables.}
+The independent variables are Difficulty and Interruption. The dependent
+variables are the performance, subjective and physiological measures defined in
+Section~\ref{subsubsec:evaluation_metrics}. The block order, the position of
+each dossier in the session and the position of each case are recorded as
+covariates for learning and fatigue effects. A baseline questionnaire records
+demographics (age, gender, mother tongue, field of study, current occupation,
+daily computer use, dominant hand, use of glasses) and factors known to affect
+physiological signals: current drowsiness and hunger, and time since the last
+cigarette, caffeine intake, alcohol intake, physical activity and stressful
+event.
+
+
+\subsubsection{Devices Calibration}
+\label{subsubsec:devices_calibration}
+
+Two physiological channels are recorded. Cardiac activity is measured with a
+Polar H10 chest strap (ECG) and a smartwatch \tbd{model}, and gaze with an
+eye tracker \tbd{model} complemented by a webcam \tbd{model}. The
+webcam is recorded with a purpose-built recorder that stores the video together
+with the UTC start and end times of the recording and its resolution.
+\tbd{sampling rate of each device}.
+
+Before the task, the experimenter fits the chest strap and the smartwatch and
+checks that both deliver a stable signal \tbd{acceptance criterion}. The
+participant is seated at \tbd{distance} from the screen, and the eye tracker is
+calibrated with a \tbd{number}-point procedure followed by a validation; the
+calibration is repeated when \tbd{accuracy threshold, e.g., mean error above
+1$^{\circ}$}. The webcam is positioned to capture the participant's face. All
+recording systems and the experiment application time-stamp their data in UTC
+\tbd{how the clocks are synchronised, e.g., all systems on the same computer or
+NTP}.
+
+After the baseline questionnaire, a resting baseline is recorded: the
+participant watches a full-screen aquarium video for 120~s without interacting
+with the application. This recording provides the per-participant reference for
+the physiological measures.
+
+
+\subsubsection{Warm-up Test Case Zero}
+\label{subsubsec:warmup}
+
+Before the experimental blocks, participants go through a ten-step interactive
+tutorial, which remains available during the session, and then complete two
+practice dossiers with exactly the same interface, time budget, per-case
+cognitive-load rating and NASA-TLX as the experimental ones. The practice
+dossiers deliberately sit at the two ends of the difficulty range: the first
+(library access extension) has a single rule, and the second (conference
+travel funding) has eight rules combining conjunctions, disjunctions and
+negations, more than any experimental dossier. Both have three cases and are
+assigned through supervisor messages in a fixed order. The warm-up familiarises
+participants with the procedure and the messaging channel and exposes them to
+the extremes of the workload scales. Warm-up data are excluded from the
+analysis.
+
+
+\subsubsection{Raw Data Processing}
+\label{subsubsec:raw_data_processing}
+
+\paragraph{Behavioural data.}
+The experiment application is a web application (Next.js with a SQLite database
+accessed through Prisma) that runs locally on the experiment computer. It stores
+every rule mark, verdict, rating and questionnaire answer, the state of each
+dossier, and the work intervals (\emph{laps}) spent on each case. A lap is a
+continuous stretch of work on a case; a case that is never interrupted has a
+single lap, and every resumption opens a new one. The time spent on a case is
+computed from differences between wall-clock readings rather than from a
+counter, so its accuracy is not affected by browser timer throttling. The state
+of a suspended dossier, including the marks of its unfinished case, is saved
+when the participant switches away from it and also when the browser page is
+closed or reloaded; in the latter case the page keeps a local copy and re-sends
+it after reloading, and duplicate deliveries are discarded. Each rule mark is
+logged as an event with the rule, the value, whether it changes an earlier mark,
+the lap in which it occurs, its wall-clock time and two millisecond offsets:
+from the start of the case (summed over laps) and from the start of the current
+lap.
+
+\paragraph{Export.}
+When the last dossier is completed, the application exports the participant's
+data automatically as a set of long-format CSV files: one row per dossier, per
+case, per rule judgement, per lap, per rule-marking event and per NASA-TLX
+administration, together with per-condition and global summaries, the baseline
+questionnaire, a codebook describing every column and a human-readable PDF
+report. Each file carries the experimental factors (call, difficulty,
+interruption, condition), the phase (warm-up or experimental), the order in
+which the participant actually worked through the dossiers and cases; the
+global summary also records the application and content versions
+(Section~\ref{subsubsec:reproducibility_settings}). A script stacks the exports
+of all participants into one file per table and warns when their columns
+differ, which would indicate data collected with different application
+versions.
+
+\paragraph{Cleaning.}
+Warm-up dossiers are removed before analysis. Dossiers whose time budget
+expired are flagged and \tbd{excluded / retained and modelled}. \tbd{other
+exclusion criteria, e.g., participants with missing blocks}.
+
+\paragraph{Synchronisation.}
+All timestamps are stored in UTC. The application records the start and
+completion of each dossier and the moment its budget expired. In addition, the
+browser records the wall-clock start and end of every lap, where the end is the
+verdict click or the moment the case was left, and the wall-clock time of every
+rule mark. These timestamps define the epochs (warm-up, baseline, block,
+dossier, case and lap) and the individual events used to segment and align the
+physiological recordings.
+
+\paragraph{Physiological data.}
+\tbd{ECG: extraction of RR intervals from the Polar H10 recording, artefact and
+ectopic-beat correction, and computation of heart-rate variability over each
+epoch~\cite{taskforce1996hrv}. Gaze: removal of invalid samples, blink detection,
+pupil-diameter preprocessing (interpolation over blinks, smoothing) and
+correction against the resting baseline~\cite{beatty1982pupil}. Webcam: intended
+use of the video. Software and parameters for each step.}
+
+
+\subsubsection{Evaluation Metrics}
+\label{subsubsec:evaluation_metrics}
+
+Unless stated otherwise, metrics are computed per case and aggregated per
+participant and condition.
+
+\paragraph{Accuracy.}
+Let $n_c$ be the number of rules of case $c$ and $k_c$ the number of rules the
+participant judged correctly. Rule-level accuracy is
+\begin{equation}
+  \mathit{Acc}_c = \frac{k_c}{n_c}.
+\end{equation}
+We also record whether the verdict is correct and whether the case is fully
+correct ($k_c = n_c$). We report the graded measure $\mathit{Acc}_c$ as the main
+accuracy outcome because the all-or-nothing measure penalises a single error
+among six rules as heavily as a completely wrong case, which would create floor
+effects in the Difficult conditions. Overall accuracy is the mean of the
+dossier-level accuracies, so that Easy and Difficult dossiers weigh the same
+although they contain different numbers of rule judgements.
+
+\paragraph{Error types.}
+Following signal detection theory~\cite{stanislaw1999sdt}, a breached rule is a
+signal. A breached rule marked \emph{Fail} is a hit ($h$), a breached rule
+marked \emph{Pass} a miss ($m$), a satisfied rule marked \emph{Fail} a false
+alarm ($f$) and a satisfied rule marked \emph{Pass} a correct rejection ($r$).
+Pooling the judgements of each participant and condition, and applying the
+log-linear correction for extreme proportions~\cite{hautus1995corrections},
+\begin{equation}
+  H = \frac{h + 0.5}{h + m + 1}, \qquad
+  F = \frac{f + 0.5}{f + r + 1},
+\end{equation}
+\begin{equation}
+  d' = z(H) - z(F), \qquad
+  C = -\tfrac{1}{2}\bigl(z(H) + z(F)\bigr),
+\end{equation}
+where $z$ is the inverse of the standard normal cumulative distribution.
+Sensitivity $d'$ captures how well participants discriminate breached from
+satisfied rules, and the criterion $C$ their bias towards marking \emph{Pass}
+($C>0$) or \emph{Fail} ($C<0$). This distinction allows us to test whether
+interruptions reduce the ability to detect breaches or only shift the decision
+threshold.
+
+\paragraph{Time.}
+The time spent on a case, $t_c$, is the sum of the durations of its laps in
+milliseconds; time during which the dossier was suspended is not included. To
+combine speed and accuracy we compute the inverse efficiency score,
+$\mathit{IES} = \bar{t} / \overline{\mathit{Acc}}$~\cite{townsend1983stochastic}
+(lower is better), and the rate-correct score, the number of correctly judged
+rules per second of work,
+$\mathit{RCS} = \sum_c k_c / \sum_c t_c$~\cite{woltz2006availability}
+(higher is better).
+
+\paragraph{Interruption cost.}
+The \emph{resumption lag} is the time from the moment the participant returns
+to an interrupted case until their first action~\cite{altmann2002memory},
+averaged over the resumed laps of a case. The first action is normally a rule
+mark; since marks are restored on resumption, a participant who had already
+marked every rule before the interruption can resume by giving the verdict
+directly, in which case the verdict is the first action. As a reference, the
+\emph{first-action latency} is the time from the start of an uninterrupted case
+to its first mark; the difference between both isolates the cost of resuming
+from the participant's general speed. We also count mark revisions, i.e., marks
+that change the value previously assigned to a rule, as an indicator of
+uncertainty.
+
+\paragraph{Subjective workload.}
+Perceived cognitive load is measured per case with the 0--10 single-item rating,
+in the spirit of single-item mental-effort scales~\cite{paas1992training}.
+Workload per dossier is measured with the NASA-TLX~\cite{hart1988nasa}: six
+subscales (mental, physical and temporal demand, performance, effort and
+frustration) are rated on 11-point scales and rescaled to 0--100, with the
+performance subscale, rated as perceived success, reverse-coded so that higher
+values always denote higher workload. The weight $w_k\in\{0,\dots,5\}$ of each
+subscale is the number of times it is chosen in the 15 pairwise comparisons,
+so that $\sum_k w_k = 15$, and
+\begin{equation}
+  \mathit{TLX} = \frac{1}{15}\sum_{k=1}^{6} w_k\, s_k, \qquad
+  \mathit{RTLX} = \frac{1}{6}\sum_{k=1}^{6} s_k,
+\end{equation}
+where $s_k$ is the rescaled rating. The unweighted Raw TLX~\cite{hart2006nasa} is
+reported for comparability with studies that omit the weighting.
+
+\paragraph{Metacognitive calibration.}
+For each participant and condition we compute the Pearson correlation between
+the per-case cognitive-load rating and $\mathit{Acc}_c$. Negative values
+indicate that participants perceive higher load in the cases they solve worse;
+values close to zero indicate that perceived load does not track performance.
+
+\paragraph{Physiological measures.}
+\tbd{heart-rate and HRV indices per epoch (e.g., mean HR, RMSSD, SDNN), pupil
+diameter change relative to the resting baseline, blink rate, gaze metrics;
+epochs used for each measure}.
+
+\paragraph{Game score.}
+The score shown to participants on the leaderboard is the mean over cases of
+$\mathit{Acc}_c / \max(t_c^{\mathrm{s}}, 1)$, with $t_c^{\mathrm{s}}$ in seconds.
+It exists only as feedback and incentive; because it is dominated by speed, it
+is not used as a dependent variable.
+
+
+\subsubsection{Reproducibility settings}
+\label{subsubsec:reproducibility_settings}
+
+\begin{itemize}
+  \item \textbf{Software.} The experiment application, the supervisor-message
+    generator, the export and aggregation scripts and the analysis script are
+    released at \tbd{repository URL and archived DOI, licence}. The application
+    is built with Next.js~14 on Node.js~20, with Prisma~5 and SQLite; the
+    analysis script uses only the Python standard library.
+  \item \textbf{Materials.} All rules, cases and practice dossiers, in the five
+    languages, are defined in a single JSON file from which the database is
+    seeded.
+  \item \textbf{Randomisation.} The block order and the order of the NI
+    dossiers are drawn from a seed that is printed and logged for every session;
+    running the generator with the same seed and language reproduces the exact
+    message sequence. The rule-panel order is a Fisher--Yates shuffle driven by
+    a Lehmer generator whose seed is an FNV-1a hash of the participant and case
+    identifiers, so it can be recomputed from the data alone.
+  \item \textbf{Versioning.} Every export records the application version and a
+    fingerprint of the served dossier names and rule sets, so that each dataset
+    can be matched to the exact materials with which it was collected.
+  \item \textbf{Data dictionary.} A codebook describing the unit and meaning of
+    every exported column is generated together with the data.
+  \item \textbf{Pipeline.} Aggregating all participants and computing the
+    derived metrics of Section~\ref{subsubsec:evaluation_metrics} requires two
+    commands (\texttt{npm run aggregate} and \texttt{npm run analysis}). The
+    scoring and export logic is covered by automated tests.
+\end{itemize}
+
+
+\subsection{Execution}
+\label{subsec:execution}
+
+Sessions are run individually in \tbd{location} by \tbd{number} experimenter(s),
+and each lasts approximately \tbd{duration; estimate from the pilot}. A pilot
+session \tbd{was/will be} conducted to \tbd{purpose}. Each session follows the
+protocol below.
+
+\begin{enumerate}
+  \item \textbf{Information and consent.} The participant receives information
+    about the study and signs the informed consent form.
+  \item \textbf{Device setup.} The experimenter fits and checks the
+    physiological sensors and calibrates the eye tracker
+    (Section~\ref{subsubsec:devices_calibration}), and starts all recordings.
+  \item \textbf{Baseline questionnaire.} The participant logs in with a
+    pseudonymous participant code and completes the baseline questionnaire.
+  \item \textbf{Resting baseline.} The participant watches the aquarium video
+    for 120~s.
+  \item \textbf{Tutorial and warm-up.} The participant follows the tutorial and
+    completes the two practice dossiers (Section~\ref{subsubsec:warmup}).
+  \item \textbf{Experimental blocks.} The experimenter generates the message
+    sequence for the session and sends each message through Microsoft Teams.
+    In NI blocks the next message is sent once the previous dossier is
+    finished; in I blocks the two urgent messages are sent while a case is in
+    progress \tbd{criterion for the exact moment, e.g., after the first rule
+    mark or a fixed time into the case}. Overall, the participant completes 12
+    dossiers and 36 cases, and provides 36 cognitive-load ratings and 12
+    NASA-TLX questionnaires.
+  \item \textbf{Results.} The application exports the data and shows the
+    participant their results and the leaderboard.
+  \item \textbf{Interview.} The session ends with a post-experiment interview
+    \tbd{format and topics}.
+\end{enumerate}
