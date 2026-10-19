@@ -40,12 +40,18 @@ const PAIRWISE_COMPARISONS: [DimensionKey, DimensionKey][] = [
   ['effort', 'frustration']
 ]
 
+/** What is still owed once a questionnaire is stored, as the server sees it. */
+export type NasaTlxProgress = {
+  awaitingNasaTlxDossierIds: string[]
+  allDossiersCompleted: boolean
+}
+
 type NasaTlxModalProps = {
   taskId: string
   taskType: 'DOSSIER'
   taskName: string
   language: Language
-  onComplete: () => void
+  onComplete: (progress: NasaTlxProgress) => void
 }
 
 export default function NasaTlxModal({ taskId, taskType, taskName, language, onComplete }: NasaTlxModalProps) {
@@ -150,7 +156,10 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
       }
 
       setIsSubmitting(false)
-      onComplete()
+      onComplete({
+        awaitingNasaTlxDossierIds: response?.awaitingNasaTlxDossierIds ?? [],
+        allDossiersCompleted: response?.allDossiersCompleted ?? false
+      })
     } catch (error) {
       console.error('Error submitting NASA-TLX:', error)
       alert(t.tlxSubmitError + ' ' + (error as Error).message)

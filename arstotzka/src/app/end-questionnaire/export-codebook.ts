@@ -89,6 +89,7 @@ const PER_FILE: Entry[] = [
   ['nasa_tlx.csv', 'Weights_Sum', 'integer', 'Sanity check, must be 15.'],
   ['nasa_tlx.csv', 'OverallScore', '0..100', 'Weighted workload score: sum of rating x weight / 15.'],
   ['nasa_tlx.csv', 'RTLX', '0..100', 'Raw TLX: plain mean of the six subscales, no weights. Widely reported in the workload literature and comparable across studies.'],
+  ['nasa_tlx.csv', 'NASA_Submitted', 'TRUE | FALSE', 'FALSE when no questionnaire was stored for the dossier. Every value of the row is then empty: treat it as missing, never as 0. A real NASA-TLX always has weights summing to 15.'],
 
   ['rule_events.csv', '(row per mark)', '-', 'Every rule mark the participant made, in order, with its timing. This is what makes the resumption lag computable.'],
   ['rule_events.csv', 'Sequence', 'integer', '1-based order of the mark within the case.'],
@@ -104,7 +105,7 @@ const PER_FILE: Entry[] = [
   ['conditions.csv', 'Rule_Accuracy', '0..1', 'Mean Case_Accuracy across every case of the cell.'],
   ['conditions.csv', 'Case_Level_Accuracy', '0..1', 'Fraction of cases fully correct in the cell.'],
   ['conditions.csv', 'Mean_TimeSpent_Ms', 'milliseconds', 'Mean case time in the cell.'],
-  ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell.'],
+  ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell that have a NASA-TLX; missing questionnaires are left out.'],
 
   ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules. NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
   ['global.csv', 'Global_Rule_Accuracy_Balanced', '0..1', 'Mean of the per-dossier rule accuracies, so every cell of the design counts the same. Prefer this one.'],

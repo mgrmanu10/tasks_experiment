@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getActiveCaseProgress, getExperimentResults, markSessionTimedOut, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
 import type { UserScore } from '@/lib/scoring'
-import NasaTlxModal from './NasaTlxModal'
+import NasaTlxModal, { type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
 import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
@@ -89,11 +89,42 @@ type TaskSession = {
   status: string
 }
 
+/**
+ * The dossier a NASA-TLX is filled in for. Fixed when the questionnaire opens and
+ * never derived from whatever dossier is on screen at submission: that is how
+ * questionnaires used to be filed under the wrong dossier.
+ */
+type NasaTlxTarget = { dossierId: string; label: string }
+
+/**
+ * A case verdict, frozen at the Approve/Reject click: which case it is for, the marks
+ * and the timing. The cognitive-load rating is attached to it and saved with it, so
+ * nothing that changes on screen in between can redirect it to another case.
+ */
+type PendingVerdict = {
+  sessionId: string
+  dossierId: string
+  caseId: string
+  caseNumber: string
+  caseIndex: number
+  isLastCase: boolean
+  decision: 'APPROVE' | 'REJECT'
+  ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
+  ruleMarkEvents: RuleMarkEventInput[]
+  timeSpentSecs: number
+  currentSessionTimeMs: number
+  lapStartedAt: number | null
+  lapEndedAt: number
+  remainingTime: number
+  elapsedTime: number
+}
+
 type DashboardClientProps = {
   initialDossiers: Dossier[]
   initialSession: TaskSession | null
   initialSessions: TaskSession[]
-  pendingNasaTlxDossierId: string | null
+  /** Finished dossiers that still owe their NASA-TLX, most recent first. */
+  awaitingNasaTlxDossierIds: string[]
   initialCurrentCaseLapsTotalMs?: number
   initialCurrentCaseLapCount?: number
   initialCurrentCaseMarkEvents?: RuleMarkEventInput[]
@@ -102,7 +133,7 @@ type DashboardClientProps = {
   showBaselineVideo: boolean
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, pendingNasaTlxDossierId, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -112,11 +143,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [elapsedTime, setElapsedTime] = useState(0)
   const [isTimerRunning, setIsTimerRunning] = useState(false)
   const [showCompletionModal, setShowCompletionModal] = useState(false)
-  const [showNasaTlx, setShowNasaTlx] = useState(false)
+  const [nasaTlxTarget, setNasaTlxTarget] = useState<NasaTlxTarget | null>(null)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
   const [showLikertModal, setShowLikertModal] = useState(false)
-  const [pendingDecision, setPendingDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
+  const [pendingVerdict, setPendingVerdict] = useState<PendingVerdict | null>(null)
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
   const [likertError, setLikertError] = useState('')
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
@@ -152,6 +183,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+
+  const nasaTlxTargetFor = (dossierId: string): NasaTlxTarget | null => {
+    const dossier = dossiers.find(d => d.id === dossierId)
+    return dossier ? { dossierId: dossier.id, label: dossier.displayName || dossier.name } : null
+  }
 
   /**
    * Prepares a lap on the current case. A case left unfinished resumes where it was:
@@ -206,6 +242,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const canReject = !!(allRulesMarked && anyDenied)
 
   useEffect(() => {
+    // A finished dossier still owes its NASA-TLX (a reload landed on the
+    // questionnaire): that is asked first, and no dossier is resumed underneath it.
+    // Resuming used to restart the clocks of the finished dossier behind the
+    // questionnaire, and a second reload then filed the questionnaire time as a lap.
+    if (awaitingNasaTlxDossierIds.length > 0) {
+      const pending = readPendingInterruption(authUserId)
+      if (pending) {
+        saveInterruption(pending)
+          .then(() => clearPendingInterruption(authUserId))
+          .catch(err => console.error('Could not restore the interruption saved before the reload:', err))
+      }
+      return
+    }
+
     if (!initialSession) return
     const activeDossier = dossiers.find(d => d.id === initialSession.dossierId)
     if (!activeDossier) return
@@ -337,19 +387,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }, [])
 
   useEffect(() => {
-    if (!pendingNasaTlxDossierId) return
-    const pendingDossier = dossiers.find(d => d.id === pendingNasaTlxDossierId)
-    if (!pendingDossier) return
-    const pendingSession = initialSessions.find(s => s.dossierId === pendingNasaTlxDossierId)
-    if (!pendingSession) return
-    setSelectedDossier(pendingDossier)
-    setCurrentSession(pendingSession)
-    setShowNasaTlx(true)
+    const target = awaitingNasaTlxDossierIds.map(nasaTlxTargetFor).find(t => t !== null)
+    if (target) setNasaTlxTarget(target)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    if (pendingNasaTlxDossierId) return
+    if (awaitingNasaTlxDossierIds.length > 0) return
     if (showExperimentCompleteModal) return
     const allDossierIds = dossiers.map(d => d.id)
     const allCompleted = allDossierIds.length > 0 &&
@@ -457,22 +501,48 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       if (decision === 'REJECT' && !canReject) return
     }
 
+    const verdictCase = selectedDossier.cases[currentCaseIndex]
+    if (!currentSession || !verdictCase) return
+
     // For baseline task, auto-derive ruleMarks from the decision
-    if (isBaselineTask) {
-      const mark = decision === 'APPROVE' ? 'PASS' : 'DENIED'
-      setRuleMarks({ rule_1: mark })
-    }
+    const marks: Record<string, 'PASS' | 'DENIED'> = isBaselineTask
+      ? { rule_1: decision === 'APPROVE' ? 'PASS' : 'DENIED' }
+      : ruleMarks
+    const verdictMarks = selectedDossier.rules.map(r => ({ ruleId: r.id, mark: marks[r.id] }))
+    if (verdictMarks.some(m => !m.mark)) return // the buttons are only enabled with every rule marked
 
     // Pause case timer & global timer
     caseTimer.pause()
-    lapEndedAtRef.current = Date.now()
+    const clickedAt = Date.now()
+    lapEndedAtRef.current = clickedAt
+    const elapsedMs = caseTimer.getElapsedMs()
+
+    // The verdict is fixed here, at the click: the rating asked next is saved for this
+    // case and with these marks, whatever the screen shows by the time it is confirmed.
+    setPendingVerdict({
+      sessionId: currentSession.id,
+      dossierId: selectedDossier.id,
+      caseId: verdictCase.id,
+      caseNumber: verdictCase.caseNumber,
+      caseIndex: currentCaseIndex,
+      isLastCase: currentCaseIndex === selectedDossier.cases.length - 1,
+      decision,
+      ruleMarks: verdictMarks as PendingVerdict['ruleMarks'],
+      ruleMarkEvents: [...ruleMarkEventsRef.current],
+      timeSpentSecs: Math.floor(elapsedMs / 1000),
+      currentSessionTimeMs: elapsedMs - caseTimer.getBaseMs(),
+      lapStartedAt: lapStartedAtRef.current,
+      lapEndedAt: clickedAt,
+      remainingTime,
+      elapsedTime
+    })
+    if (isBaselineTask) setRuleMarks(marks)
     setStampDecision(decision)
     window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
     setIsTimerRunning(false)
 
     stampTimeoutRef.current = setTimeout(() => {
       setStampDecision(null)
-      setPendingDecision(decision)
       setLikertScaleCase10('')
       setLikertError('')
       setShowLikertModal(true)
@@ -480,58 +550,58 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const handleLikertConfirm = async () => {
-    if (!selectedDossier || !currentSession || !pendingDecision) return
+    const verdict = pendingVerdict
+    if (!verdict) return
 
     const likertValue = Number(likertScaleCase10)
     if (likertScaleCase10 === '') {
-      setLikertError('Debes escribir un valor entre 0 y 10.')
+      setLikertError(t.dashboardCognitiveLoadErrorRequired)
       return
     }
     if (!Number.isInteger(likertValue) || likertValue < 0 || likertValue > 10) {
-      setLikertError('El valor debe estar entre 0 y 10.')
+      setLikertError(t.dashboardCognitiveLoadErrorRange)
       return
     }
-
-    const currentCase = selectedDossier.cases[currentCaseIndex]
-    const isLastCase = currentCaseIndex === selectedDossier.cases.length - 1
 
     setShowLikertModal(false)
     setLikertError('')
 
-    // Invariant: caller (Approve/Reject buttons) is only enabled when allRulesMarked is true.
-    const completeRuleMarks = selectedDossier.rules.map(r => {
-      const mark = ruleMarks[r.id]
-      if (!mark) throw new Error(`Missing mark for rule ${r.id}`)
-      return { ruleId: r.id, mark }
-    })
+    try {
+      await submitCaseDecision({
+        sessionId: verdict.sessionId,
+        caseId: verdict.caseId,
+        ruleMarks: verdict.ruleMarks,
+        ruleMarkEvents: verdict.ruleMarkEvents,
+        timeSpent: verdict.timeSpentSecs,
+        currentSessionTimeMs: verdict.currentSessionTimeMs,
+        lapStartedAt: verdict.lapStartedAt,
+        lapEndedAt: verdict.lapEndedAt,
+        likertScaleCase10: likertValue,
+        remainingTime: verdict.remainingTime,
+        elapsedTime: verdict.elapsedTime,
+        nextCaseIndex: verdict.isLastCase ? verdict.caseIndex : verdict.caseIndex + 1,
+        isDossierComplete: verdict.isLastCase
+      })
+    } catch (err) {
+      // Nothing was saved: offer the same verdict again instead of leaving the
+      // participant on a case whose buttons no longer respond.
+      console.error('Could not save the case verdict:', err)
+      setLikertError((err as Error).message)
+      setShowLikertModal(true)
+      return
+    }
 
-    await submitCaseDecision({
-      sessionId: currentSession.id,
-      caseId: currentCase.id,
-      ruleMarks: completeRuleMarks,
-      ruleMarkEvents: ruleMarkEventsRef.current,
-      timeSpent: caseTimer.elapsedSeconds,
-      currentSessionTimeMs: caseTimer.getElapsedMs() - caseTimer.getBaseMs(),
-      lapStartedAt: lapStartedAtRef.current,
-      lapEndedAt: lapEndedAtRef.current ?? Date.now(),
-      likertScaleCase10: likertValue,
-      remainingTime,
-      elapsedTime,
-      nextCaseIndex: isLastCase ? currentCaseIndex : currentCaseIndex + 1,
-      isDossierComplete: isLastCase
-    })
-
-    if (isLastCase) {
-      setShowNasaTlx(true)
+    if (verdict.isLastCase) {
+      setNasaTlxTarget(nasaTlxTargetFor(verdict.dossierId))
     } else {
       window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
-      setCurrentCaseIndex(prev => prev + 1)
+      setCurrentCaseIndex(verdict.caseIndex + 1)
       prepareCaseLap(0, 0, [])
       startCaseLapClock()
       setIsTimerRunning(true)
     }
 
-    setPendingDecision(null)
+    setPendingVerdict(null)
     setLikertScaleCase10('')
   }
 
@@ -584,15 +654,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }
 
-  const handleNasaTlxComplete = async () => {
-    setShowNasaTlx(false)
-    setSessions(prev => prev.map(s => (s.id === currentSession?.id ? { ...s, status: 'COMPLETED' } : s)))
-    const allDossierIds = dossiers.map(d => d.id)
-    const completedIds = new Set(sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId))
-    if (currentSession?.dossierId) completedIds.add(currentSession.dossierId)
-    const hasRemainingDossiers = allDossierIds.some(id => !completedIds.has(id))
+  const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress) => {
+    setNasaTlxTarget(null)
+    setSessions(prev => prev.map(s => (s.dossierId === target.dossierId ? { ...s, status: 'COMPLETED' } : s)))
 
-    if (hasRemainingDossiers) {
+    // The server, not this page's view of the sessions, says what is still owed. A
+    // finished dossier without its questionnaire is asked for before anything else,
+    // so the experiment can never end with a NASA-TLX missing.
+    const next = progress.awaitingNasaTlxDossierIds.map(nasaTlxTargetFor).find(t => t !== null)
+    if (next) {
+      setNasaTlxTarget(next)
+      return
+    }
+
+    if (!progress.allDossiersCompleted) {
       setShowCompletionModal(true)
       return
     }
@@ -977,13 +1052,16 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
       </aside>
 
-      {showNasaTlx && selectedDossier && (
+      {nasaTlxTarget && (
+        // Keyed by dossier: each questionnaire starts empty, so answers given for one
+        // dossier can never carry over to another one's.
         <NasaTlxModal
-          taskId={selectedDossier.id}
+          key={nasaTlxTarget.dossierId}
+          taskId={nasaTlxTarget.dossierId}
           taskType="DOSSIER"
-          taskName={selectedDossier.displayName || selectedDossier.name}
+          taskName={nasaTlxTarget.label}
           language={language}
-          onComplete={handleNasaTlxComplete}
+          onComplete={progress => handleNasaTlxComplete(nasaTlxTarget, progress)}
         />
       )}
 
@@ -1121,14 +1199,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
       )}
 
-      {showLikertModal && pendingDecision && selectedDossier && currentCase && (
+      {showLikertModal && pendingVerdict && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
           <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 animate-in zoom-in-95 duration-200">
             <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
             </div>
             <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
-            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', currentCase.caseNumber)}</p>
+            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', pendingVerdict.caseNumber)}</p>
 
             <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
             <input
@@ -1164,7 +1242,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <button
               onClick={() => {
                 setShowLikertModal(false)
-                setPendingDecision(null)
+                setPendingVerdict(null) // marks can still change: a new verdict is frozen at the next click
                 setLikertScaleCase10('')
                 window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
                 // Same lap continues: it now ends at the next verdict click.

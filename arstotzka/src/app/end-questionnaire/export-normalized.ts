@@ -93,6 +93,7 @@ type DossierExport = {
   dossierAccuracy?: number
   dossierPerformance?: number
   cases: DossierCase[]
+  /** Null when no NASA-TLX was stored for the dossier: exported as empty, never as zeros. */
   nasaTlx: {
     mentalDemand: number
     physicalDemand: number
@@ -107,7 +108,7 @@ type DossierExport = {
     effortWeight: number
     frustrationWeight: number
     overallScore: number
-  }
+  } | null
 }
 
 type FullExperimentInput = {
@@ -478,16 +479,23 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
     'PerformanceWeight', 'EffortWeight', 'FrustrationWeight',
     'MentalWeighted', 'PhysicalWeighted', 'TemporalWeighted',
     'PerformanceWeighted', 'EffortWeighted', 'FrustrationWeighted',
-    'Weights_Sum', 'OverallScore', 'RTLX'
+    'Weights_Sum', 'OverallScore', 'RTLX', 'NASA_Submitted'
   ]
   const rows = filtered.map(d => {
     const t = d.nasaTlx
+    const identity = [
+      input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
+      ...factorCells(d, order)
+    ]
+    // No questionnaire stored: the row stays, with every value empty, so the gap is
+    // visible and cannot be averaged in as a real 0.
+    if (!t) return [...identity, ...Array(headers.length - identity.length - 1).fill(''), boolStr(false)]
+
     // Weighted contribution of each subscale to the overall score: rating x weight / 15.
     // Most workload papers report the per-dimension profile, not only the total.
     const weighted = (rating: number, weight: number) => formatDecimal((rating * weight) / 15, 2)
     return [
-      input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
-      ...factorCells(d, order),
+      ...identity,
       t.mentalDemand, t.physicalDemand, t.temporalDemand, t.performance, t.effort, t.frustration,
       t.mentalWeight, t.physicalWeight, t.temporalWeight,
       t.performanceWeight, t.effortWeight, t.frustrationWeight,
@@ -504,7 +512,8 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       // of the workload literature, so having it makes the study directly comparable.
       formatDecimal(
         (t.mentalDemand + t.physicalDemand + t.temporalDemand
-          + t.performance + t.effort + t.frustration) / 6, 2)
+          + t.performance + t.effort + t.frustration) / 6, 2),
+      boolStr(true)
     ]
   })
   return buildCsv(headers, rows)
@@ -562,7 +571,8 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         formatDecimal(mean(allCases.map(c => c.casePerformance ?? 0))),
         totals.hits, totals.misses, totals.falseAlarms, totals.correctRejections,
         formatDecimal(mean(likerts), 2),
-        formatDecimal(mean(group.map(d => d.nasaTlx.overallScore)), 2),
+        // Mean over the dossiers that have a questionnaire; missing ones are left out.
+        formatDecimal(mean(group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))), 2),
         allCases.filter(c => c.interruptionFlag).length
       ]
     })

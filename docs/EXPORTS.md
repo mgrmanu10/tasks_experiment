@@ -218,7 +218,7 @@ Esta consulta no ve los tramos reanudados sin ninguna marca nueva: los de un par
 que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag_Ms`, en
 `cases.csv`, sí los incluye (ver §4).
 
-### `nasa_tlx.csv` — 33 columnas, 1 fila por convocatoria
+### `nasa_tlx.csv` — 34 columnas, 1 fila por convocatoria
 
 | Grupo | Columnas | Rango |
 |---|---|---|
@@ -226,13 +226,25 @@ que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag
 | Pesos | `MentalWeight` … `FrustrationWeight` | 0–5, suman 15 |
 | Ponderadas | `MentalWeighted` … `FrustrationWeighted` | 0–100 |
 | Totales | `Weights_Sum` (control, debe ser 15), `OverallScore`, `RTLX` | |
+| Control | `NASA_Submitted` | `TRUE` / `FALSE` |
+
+**Un cuestionario que falta se exporta vacío, nunca con ceros.** La fila se mantiene, con
+todos los valores en blanco y `NASA_Submitted = FALSE`. En el PDF aparece como "Not
+submitted" y no entra en las medias. Hoy la app no deja terminar el experimento sin
+todos los NASA-TLX, así que esto solo debería verse en datos antiguos.
+
+**Datos anteriores a este cambio:** las exportaciones rellenaban con ceros los
+cuestionarios que faltaban. Se detectan fácilmente: un NASA-TLX real siempre tiene
+`Weights_Sum = 15`, así que **cualquier fila con `Weights_Sum = 0` es un cuestionario
+perdido**, no una respuesta. Trátala como dato ausente.
 
 ### `conditions.csv` — 18 columnas, 1 fila por celda del 2×2
 
 Agregado sobre las tres convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
 `Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
 `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
-`Mean_NASA_TLX`, `Cases_Interrupted`.
+`Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
+cuentan como 0), `Cases_Interrupted`.
 
 Es la tabla que describe el diseño; útil para una inspección rápida, pero para
 contrastes estadísticos conviene partir de `cases.csv`.
@@ -434,7 +446,12 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    un caso interrumpido se retomaba con el panel vacío y el reloj del caso a cero:
    **no mezcles datos de ambas versiones**. Comprueba `Dossiers_Version` y
    `App_Version` antes de mezclar tandas.
-8. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
+8. **NASA-TLX de participantes pasados antes del 21 de mayo de 2026 a las 15:59**
+   (commit `855173f`). En los bloques con interrupciones, el cuestionario de un dossier
+   recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
+   El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
+   respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
+9. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
    los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
    el del conjunto de reglas, que no son de complejidad equivalente. La comparación
    `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.

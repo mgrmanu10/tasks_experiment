@@ -395,6 +395,7 @@ type DossierSnapshot = {
     visibleData: string
     attachments: string
   }[]
+  /** Null when no NASA-TLX was stored: reported as not submitted, never as zeros. */
   nasaTlx: {
     mentalDemand: number
     physicalDemand: number
@@ -409,7 +410,7 @@ type DossierSnapshot = {
     effortWeight: number
     frustrationWeight: number
     overallScore: number
-  }
+  } | null
 }
 
 type EndSnapshot = {
@@ -668,9 +669,11 @@ export async function buildFullExperimentPdf(input: {
           if (rr.correctMark === 'PASS' && rr.userMark === 'DENIED') falseAlarms++
         }
       }
-      const meanTlx = group.length
-        ? group.reduce((sum, d) => sum + d.nasaTlx.overallScore, 0) / group.length
-        : 0
+      // Mean over the dossiers that have a questionnaire; a missing one is not a 0.
+      const tlxScores = group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))
+      const meanTlx = tlxScores.length
+        ? (tlxScores.reduce((sum, v) => sum + v, 0) / tlxScores.length).toFixed(1)
+        : '-'
       drawRow([
         `${f.difficultyLabel} / ${f.interruption}`,
         String(f.rulesCount),
@@ -679,12 +682,12 @@ export async function buildFullExperimentPdf(input: {
         `${meanTime.toFixed(1)}s`,
         String(misses),
         String(falseAlarms),
-        meanTlx.toFixed(1)
+        tlxScores.length < group.length ? `${meanTlx}*` : meanTlx
       ], false)
     }
     doc.moveDown(0.6)
     doc.font('Helvetica').fontSize(8).fillColor('#64748b')
-      .text('Rule acc. = mean fraction of rules judged correctly. Misses = breached rules left as PASS; False al. = rules that hold but were flagged.',
+      .text('Rule acc. = mean fraction of rules judged correctly. Misses = breached rules left as PASS; False al. = rules that hold but were flagged. * = NASA-TLX missing for some dossier of the cell; the mean leaves it out.',
         doc.page.margins.left, doc.y, { width: doc.page.width - doc.page.margins.left - doc.page.margins.right })
     doc.fillColor('#0f172a').fontSize(10)
   }
@@ -694,15 +697,17 @@ export async function buildFullExperimentPdf(input: {
     name: d.dossierName,
     accuracy: d.dossierAccuracy,
     performance: d.dossierPerformance,
-    nasaTlx: {
-      mentalDemand: d.nasaTlx.mentalDemand,
-      physicalDemand: d.nasaTlx.physicalDemand,
-      temporalDemand: d.nasaTlx.temporalDemand,
-      performance: d.nasaTlx.performance,
-      effort: d.nasaTlx.effort,
-      frustration: d.nasaTlx.frustration,
-      overallScore: d.nasaTlx.overallScore
-    }
+    nasaTlx: d.nasaTlx
+      ? {
+          mentalDemand: d.nasaTlx.mentalDemand,
+          physicalDemand: d.nasaTlx.physicalDemand,
+          temporalDemand: d.nasaTlx.temporalDemand,
+          performance: d.nasaTlx.performance,
+          effort: d.nasaTlx.effort,
+          frustration: d.nasaTlx.frustration,
+          overallScore: d.nasaTlx.overallScore
+        }
+      : null
   }))
 
   let accuracyChartPng: Buffer | null = null
@@ -871,20 +876,27 @@ export async function buildFullExperimentPdf(input: {
     doc.moveDown(0.4)
     doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx)
     doc.moveDown(0.2)
+    const tlx = dossier.nasaTlx
+    if (!tlx) {
+      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c')
+        .text('Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.')
+      doc.fillColor('#0f172a')
+      return
+    }
     drawKeyValueTable([
-      { label: 'Mental demand', value: String(dossier.nasaTlx.mentalDemand) },
-      { label: 'Physical demand', value: String(dossier.nasaTlx.physicalDemand) },
-      { label: 'Temporal demand', value: String(dossier.nasaTlx.temporalDemand) },
-      { label: 'Performance', value: String(dossier.nasaTlx.performance) },
-      { label: 'Effort', value: String(dossier.nasaTlx.effort) },
-      { label: 'Frustration', value: String(dossier.nasaTlx.frustration) },
-      { label: 'Mental weight', value: String(dossier.nasaTlx.mentalWeight) },
-      { label: 'Physical weight', value: String(dossier.nasaTlx.physicalWeight) },
-      { label: 'Temporal weight', value: String(dossier.nasaTlx.temporalWeight) },
-      { label: 'Performance weight', value: String(dossier.nasaTlx.performanceWeight) },
-      { label: 'Effort weight', value: String(dossier.nasaTlx.effortWeight) },
-      { label: 'Frustration weight', value: String(dossier.nasaTlx.frustrationWeight) },
-      { label: PL.overallScore, value: dossier.nasaTlx.overallScore.toFixed(2) }
+      { label: 'Mental demand', value: String(tlx.mentalDemand) },
+      { label: 'Physical demand', value: String(tlx.physicalDemand) },
+      { label: 'Temporal demand', value: String(tlx.temporalDemand) },
+      { label: 'Performance', value: String(tlx.performance) },
+      { label: 'Effort', value: String(tlx.effort) },
+      { label: 'Frustration', value: String(tlx.frustration) },
+      { label: 'Mental weight', value: String(tlx.mentalWeight) },
+      { label: 'Physical weight', value: String(tlx.physicalWeight) },
+      { label: 'Temporal weight', value: String(tlx.temporalWeight) },
+      { label: 'Performance weight', value: String(tlx.performanceWeight) },
+      { label: 'Effort weight', value: String(tlx.effortWeight) },
+      { label: 'Frustration weight', value: String(tlx.frustrationWeight) },
+      { label: PL.overallScore, value: tlx.overallScore.toFixed(2) }
     ])
   })
 

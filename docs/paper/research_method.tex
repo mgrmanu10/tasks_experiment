@@ -210,6 +210,10 @@ these marks: \emph{Approve} is enabled only when every rule passes and
 participant rates the cognitive load it required on an 11-point scale from 0
 (none) to 10 (extreme). After the third case, the participant completes the
 NASA Task Load Index (NASA-TLX)~\cite{hart1988nasa} for the whole dossier.
+Both the rating and the questionnaire are bound to the case or dossier they refer
+to at the moment they are requested, and the session cannot end while a finished
+dossier lacks its NASA-TLX; if the page is reloaded before submission, the
+questionnaire is presented again before any other task.
 
 \paragraph{Rule order.}
 To prevent a positional mapping between the rule panel and the order of the
@@ -326,7 +330,8 @@ differ, which would indicate data collected with different application
 versions.
 
 \paragraph{Cleaning.}
-Warm-up dossiers are removed before analysis. Dossiers whose time budget
+Warm-up dossiers are removed before analysis. A missing NASA-TLX is exported
+as missing values and flagged, never as zeros. Dossiers whose time budget
 expired are flagged and \tbd{excluded / retained and modelled}. \tbd{other
 exclusion criteria, e.g., participants with missing blocks}.
 

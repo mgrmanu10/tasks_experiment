@@ -59,6 +59,15 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
 
     if (!input.caseId) return true
 
+    // The case already has its verdict: the dossier is finished and only owes its
+    // NASA-TLX. Time spent on the questionnaire is not work on the case, so neither a
+    // lap nor marks are recorded for it.
+    const alreadyAnswered = await tx.dossierCaseResponse.findUnique({
+      where: { userId_caseId: { userId, caseId: input.caseId } },
+      select: { id: true }
+    })
+    if (alreadyAnswered) return true
+
     if (Array.isArray(input.ruleMarkEvents)) {
       await replaceCaseMarkEvents(tx, userId, input.caseId, input.ruleMarkEvents)
     }

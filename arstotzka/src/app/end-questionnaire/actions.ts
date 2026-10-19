@@ -229,6 +229,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         nasaTlx: (() => {
           if (!tlx) {
             console.warn(`[generateAndSendFullExperimentExports] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+            return null // missing, not zeros
           }
           return {
             mentalDemand: tlx?.mentalDemand ?? 0,
@@ -473,6 +474,7 @@ export async function getFullExperimentDownload() {
       nasaTlx: (() => {
         if (!tlx) {
           console.warn(`[getFullExperimentDownload] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+          return null // missing, not zeros
         }
         return {
           mentalDemand: tlx?.mentalDemand ?? 0,

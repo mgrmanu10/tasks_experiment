@@ -45,6 +45,49 @@ async function loadActiveDossierProgress(userId: string) {
 }
 
 /**
+ * Dossiers whose cases the participant has all answered but whose NASA-TLX is not
+ * stored, most recently finished first. Normally empty, or just the dossier finished a
+ * moment ago. A finished dossier is never left without its questionnaire: the
+ * dashboard asks for every one of these before the experiment can end, so a missing
+ * NASA-TLX cannot reach the export disguised as a row of zeros.
+ */
+async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
+  const [dossiers, responses, submissions] = await Promise.all([
+    prisma.dossier.findMany({
+      where: { name: { not: 'B_T_Identities' } },
+      select: { id: true, cases: { select: { id: true } } }
+    }),
+    prisma.dossierCaseResponse.findMany({
+      where: { userId },
+      select: { caseId: true, createdAt: true }
+    }),
+    prisma.nasaTlxSubmission.findMany({
+      where: { userId, taskType: 'DOSSIER' },
+      select: { dossierId: true, taskId: true }
+    })
+  ])
+  const answeredAt = new Map(responses.map(r => [r.caseId, r.createdAt.getTime()]))
+  const submitted = new Set(submissions.map(s => s.dossierId ?? s.taskId))
+
+  return dossiers
+    .filter(d => d.cases.length > 0 && !submitted.has(d.id) && d.cases.every(c => answeredAt.has(c.id)))
+    .map(d => ({ id: d.id, finishedAt: Math.max(...d.cases.map(c => answeredAt.get(c.id) ?? 0)) }))
+    .sort((a, b) => b.finishedAt - a.finishedAt)
+    .map(d => d.id)
+}
+
+/** Every dossier of the experiment is closed: all cases answered and NASA-TLX stored. */
+async function areAllDossiersCompleted(userId: string): Promise<boolean> {
+  const [dossierCount, completedCount] = await Promise.all([
+    prisma.dossier.count({ where: { name: { not: 'B_T_Identities' } } }),
+    prisma.taskSession.count({
+      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED', dossier: { name: { not: 'B_T_Identities' } } }
+    })
+  ])
+  return dossierCount > 0 && completedCount >= dossierCount
+}
+
+/**
  * Current state of the dossier in progress. Read by the dashboard after a reload, once
  * it has re-sent the interruption it stored before unloading: the server-rendered page
  * may predate the unload beacon and show the dossier as it was before the reload.
@@ -139,48 +182,11 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
   const currentCaseLapCount = progress.lapCount
   const currentCaseMarkEvents = progress.markEvents
 
-  let pendingNasaTlxDossierId: string | null = null
+  // A reload can land while a finished dossier still owes its NASA-TLX; the dashboard
+  // asks for it (and for any other one missing) before anything else.
+  const awaitingNasaTlxDossierIds = await findDossiersAwaitingNasaTlx(authUserId)
 
-  const tlxSubmissions = await prisma.nasaTlxSubmission.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const tlxDossierIds = new Set(tlxSubmissions.filter(s => s.dossierId).map(s => s.dossierId!))
-
-  const checkPendingTlx = (s: { status: string; dossierId: string | null; currentCaseIndex?: number }, dossier: { id: string; cases: { id: string }[] } | null) => {
-    if (!s.dossierId || s.dossierId === 'B_T_Identities') return false
-    if (tlxDossierIds.has(s.dossierId)) return false
-    if (dossier && s.currentCaseIndex !== undefined && s.currentCaseIndex >= dossier.cases.length - 1) {
-      return true
-    }
-    if (s.status === 'COMPLETED') return true
-    return false
-  }
-
-  if (session && session.dossier && session.dossier.name !== 'B_T_Identities') {
-    if (checkPendingTlx(session, session.dossier)) {
-      const lastCase = session.dossier.cases[session.dossier.cases.length - 1]
-      if (lastCase) {
-        const lastCaseResponse = await prisma.dossierCaseResponse.findUnique({
-          where: { userId_caseId: { userId: authUserId, caseId: lastCase.id } }
-        })
-        if (lastCaseResponse && session.dossier.id) {
-          pendingNasaTlxDossierId = session.dossier.id
-        }
-      }
-    }
-  }
-
-  if (!pendingNasaTlxDossierId) {
-    for (const s of allSessions) {
-      if (s.status !== 'COMPLETED') continue
-      if (!s.dossierId || s.dossierId === 'B_T_Identities') continue
-      if (tlxDossierIds.has(s.dossierId)) continue
-      pendingNasaTlxDossierId = s.dossierId
-      break
-    }
-  }
-
-  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount, currentCaseMarkEvents }
+  return { dossiers: localizedDossiers, session, allSessions, awaitingNasaTlxDossierIds, currentCaseLapsTotalMs, currentCaseLapCount, currentCaseMarkEvents }
 }
 
 export async function startDossier(dossierId: string) {
@@ -499,6 +505,22 @@ export async function submitNasaTlx(data: {
     throw new Error(`Invalid NASA-TLX overallScore: ${data.overallScore}`)
   }
 
+  // A NASA-TLX belongs to a dossier the participant has just finished. Refusing one
+  // for a dossier with unanswered cases stops a questionnaire from being filed under
+  // the wrong dossier, which is how finished dossiers used to end up with none.
+  const targetDossier = await prisma.dossier.findUnique({
+    where: { id: data.taskId },
+    select: { name: true, cases: { select: { id: true } } }
+  })
+  if (!targetDossier) throw new Error(`Dossier not found for NASA-TLX: ${data.taskId}`)
+  const answeredCases = await prisma.dossierCaseResponse.count({
+    where: { userId: authUserId, caseId: { in: targetDossier.cases.map(c => c.id) } }
+  })
+  if (answeredCases < targetDossier.cases.length) {
+    console.error('[submitNasaTlx] dossier not finished', { taskId: data.taskId, answeredCases, totalCases: targetDossier.cases.length })
+    throw new Error(`NASA-TLX refused: dossier ${targetDossier.name} has ${answeredCases}/${targetDossier.cases.length} cases answered`)
+  }
+
   try {
     const submission = await prisma.nasaTlxSubmission.upsert({
       where: {
@@ -551,20 +573,29 @@ export async function submitNasaTlx(data: {
 
     console.log('NASA-TLX submission successful:', submission.id)
 
+    // Closes the dossier whatever state it was left in: a reload with the
+    // questionnaire open can leave it INTERRUPTED, and it must not reopen afterwards.
     await prisma.taskSession.updateMany({
       where: {
         userId: authUserId,
         taskType: data.taskType,
         taskId: data.taskId,
-        status: 'IN_PROGRESS'
+        status: { not: 'COMPLETED' }
       },
       data: { status: 'COMPLETED', finishedAt: new Date() }
     })
 
+    // What the dashboard does next is decided here, from the stored data, rather than
+    // from its own view of which dossiers are done.
+    const progress = {
+      awaitingNasaTlxDossierIds: await findDossiersAwaitingNasaTlx(authUserId),
+      allDossiersCompleted: await areAllDossiersCompleted(authUserId)
+    }
+
     // ---- CSV GENERATION & EMAIL SENDING ---- //
-    if (data.taskName === 'B_T_Identities') {
+    if (targetDossier.name === 'B_T_Identities') {
       revalidatePath('/dashboard')
-      return { success: true, csvContent: '', fileName: '' }
+      return { success: true, csvContent: '', fileName: '', ...progress }
     }
 
     let generatedCsv = ''
@@ -699,7 +730,9 @@ export async function submitNasaTlx(data: {
         ]
 
         generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-        generatedFileName = `${user.username}_${(dossier.displayName || dossier.name).replace(/\s+/g, '_')}_results.csv`
+        // Named after the internal key, not the label shown to the participant: the
+        // labels are meant to become opaque codes, and this file is for the researchers.
+        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
 
         const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
         await fs.mkdir(resultsDir, { recursive: true })
@@ -715,7 +748,8 @@ export async function submitNasaTlx(data: {
     return {
       success: true,
       csvContent: generatedCsv,
-      fileName: generatedFileName
+      fileName: generatedFileName,
+      ...progress
     }
   } catch (error) {
     console.error('Error in submitNasaTlx:', error)
@@ -901,24 +935,27 @@ export async function getExperimentResults() {
           attachments: attachmentList
         }
       }),
+      // A missing questionnaire stays missing. Filling it with zeros made it look like a
+      // real answer (0 = lowest workload) and hid lost NASA-TLX for months.
       nasaTlx: (() => {
         if (!tlx) {
           console.warn(`[getExperimentResults] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+          return null
         }
         return {
-          mentalDemand: tlx?.mentalDemand ?? 0,
-          physicalDemand: tlx?.physicalDemand ?? 0,
-          temporalDemand: tlx?.temporalDemand ?? 0,
-          performance: tlx?.performance ?? 0,
-          effort: tlx?.effort ?? 0,
-          frustration: tlx?.frustration ?? 0,
-          mentalWeight: tlx?.mentalWeight ?? 0,
-          physicalWeight: tlx?.physicalWeight ?? 0,
-          temporalWeight: tlx?.temporalWeight ?? 0,
-          performanceWeight: tlx?.performanceWeight ?? 0,
-          effortWeight: tlx?.effortWeight ?? 0,
-          frustrationWeight: tlx?.frustrationWeight ?? 0,
-          overallScore: tlx?.overallWorkloadScore ?? 0
+          mentalDemand: tlx.mentalDemand,
+          physicalDemand: tlx.physicalDemand,
+          temporalDemand: tlx.temporalDemand,
+          performance: tlx.performance,
+          effort: tlx.effort,
+          frustration: tlx.frustration,
+          mentalWeight: tlx.mentalWeight,
+          physicalWeight: tlx.physicalWeight,
+          temporalWeight: tlx.temporalWeight,
+          performanceWeight: tlx.performanceWeight,
+          effortWeight: tlx.effortWeight,
+          frustrationWeight: tlx.frustrationWeight,
+          overallScore: tlx.overallWorkloadScore
         }
       })()
     }

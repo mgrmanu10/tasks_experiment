@@ -359,6 +359,29 @@ test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisati
   assert.equal(laps[1].Lap_Started_At, '')
 })
 
+test('nasa_tlx.csv keeps a missing questionnaire as an empty row flagged NASA_Submitted = FALSE', () => {
+  const input = makeInput()
+  input.dossiers[2].nasaTlx = null
+  const rows = parseCsv(buildAllNormalizedCsvs(input, 'p1').nasaTlx.content)
+  const missing = rows.find(r => r.Dossier_Key === '1_D_NI_International Mobility (Ph.D.)')
+  assert.equal(missing.NASA_Submitted, 'FALSE')
+  for (const column of ['MentalDemand', 'MentalWeight', 'Weights_Sum', 'OverallScore', 'RTLX']) {
+    assert.equal(missing[column], '', `${column} must be empty, not 0`)
+  }
+  const stored = rows.find(r => r.Dossier_Key === '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(stored.NASA_Submitted, 'TRUE')
+  assert.equal(stored.Weights_Sum, '15')
+})
+
+test('conditions.csv leaves missing questionnaires out of the NASA-TLX mean', () => {
+  const input = makeInput()
+  input.dossiers[2].nasaTlx = null
+  const rows = parseCsv(buildConditionsCsv(input))
+  // The only D_NI dossier has no questionnaire: no mean, rather than a mean of 0.
+  assert.equal(rows.find(r => r.Condition === 'D_NI').Mean_NASA_TLX, '')
+  assert.equal(rows.find(r => r.Condition === 'E_I').Mean_NASA_TLX, '52.67')
+})
+
 test('dossiers.csv records whether the dossier clock ran out', () => {
   const input = makeInput()
   input.dossiers[2].timedOut = true
