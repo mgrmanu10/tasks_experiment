@@ -1,0 +1,411 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
+require('ts-node/register/transpile-only')
+const test = require('node:test')
+const assert = require('node:assert/strict')
+
+const {
+  buildAllNormalizedCsvs,
+  buildRuleEventsCsv,
+  buildCasesCsv,
+  buildCaseRulesCsv,
+  buildDossiersCsv,
+  buildConditionsCsv,
+  buildGlobalCsv
+} = require('./export-normalized')
+
+const BOM = '﻿'
+
+const nasa = {
+  mentalDemand: 70, physicalDemand: 20, temporalDemand: 60, performance: 40, effort: 65, frustration: 30,
+  mentalWeight: 5, physicalWeight: 0, temporalWeight: 4, performanceWeight: 3, effortWeight: 2, frustrationWeight: 1,
+  overallScore: 52.66666666666666
+}
+
+function makeCase (caseNumber, opts = {}) {
+  return {
+    caseNumber,
+    decision: opts.decision ?? 'REJECT',
+    verdictMode: 'ONE_OR_MORE_RULES_WERE_BREACHED',
+    breachedRuleIds: opts.breached ?? ['rule_2'],
+    timeSpentSecs: opts.secs ?? 12,
+    timeSpentMs: opts.ms ?? 12480,
+    likertScaleCase10: opts.likert ?? 6,
+    correctDecision: opts.correctDecision ?? 'REJECT',
+    failedRule: opts.failedRule ?? 'rule_2, rule_3',
+    correctRulesCount: 2,
+    totalRulesCount: 3,
+    caseAccuracy: opts.accuracy ?? 0.6667,
+    casePerformance: 0.0534,
+    lapsCount: opts.laps?.length ?? 1,
+    laps: opts.laps ?? [{ lapNumber: 1, sessionTimeMs: 12480, sessionTimeSecs: 12 }],
+    decisionCorrect: true,
+    rulesCorrect: false,
+    isCorrect: false,
+    interruptionFlag: opts.interrupted ?? false,
+    markEvents: opts.markEvents,
+    remainingTime: 100,
+    createdAt: '2026-01-01T10:00:00.000Z',
+    ruleResults: opts.ruleResults ?? [
+      { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, panelPosition: 3 },
+      { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true, panelPosition: 1 },
+      { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'DENIED', isCorrect: false, panelPosition: 2 }
+    ],
+    visibleData: 'The host group is "international".',
+    attachments: ''
+  }
+}
+
+function makeInput () {
+  return {
+    participantId: 'p1',
+    baselineQuestionnaire: {
+      age: 30, gender: 'F', motherLanguage: 'es', study: 'CS', work: 'w', computerUse: 'u',
+      dominantHand: 'R', wearGlasses: 'N', drowsiness: '0', hunger: '0', timeSinceSmoke: '',
+      timeSinceCaffeine: '', timeSinceAlcohol: '', timeSinceActivity: '', timeSinceStress: ''
+    },
+    globalAccuracy: 0.5683,
+    globalPerformance: 0.1492,
+    totalTimeSecs: 900,
+    experimentFinishedAt: '2026-01-01T12:00:00.000Z',
+    appVersion: 'abc1234',
+    dossiersVersion: 'def5678',
+    dossiers: [
+      {
+        orderIndex: 0,
+        dossierKey: 'W_T_1',
+        dossierName: 'Exp 10-001 LibExt',
+        sessionStatus: 'COMPLETED',
+        elapsedTimeSecs: 30,
+        startedAt: '2026-01-01T09:00:00.000Z',
+        finishedAt: '2026-01-01T09:00:30.000Z',
+        remainingTime: 150,
+        cases: [makeCase('W1.1')],
+        nasaTlx: nasa
+      },
+      {
+        // Seed index 5 but started FIRST of the experimental ones.
+        orderIndex: 5,
+        dossierKey: '1_E_I_International Mobility (Ph.D.)',
+        dossierName: 'Exp 24-003 IntPhD',
+        sessionStatus: 'COMPLETED',
+        elapsedTimeSecs: 120,
+        startedAt: '2026-01-01T10:00:00.000Z',
+        finishedAt: '2026-01-01T10:02:00.000Z',
+        remainingTime: 60,
+        dossierAccuracy: 0.3333,
+        dossierPerformance: 0.05,
+        cases: [
+          makeCase('1_E_I_1.1', {
+            interrupted: true,
+            laps: [
+              { lapNumber: 1, sessionTimeMs: 5200, sessionTimeSecs: 5 },
+              { lapNumber: 2, sessionTimeMs: 7280, sessionTimeSecs: 7 }
+            ],
+            markEvents: [
+              { ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 1800, sinceResumeMs: 1800, lapNumber: 1, isRevision: false },
+              { ruleId: 'rule_2', mark: 'PASS', sequence: 2, elapsedMs: 4100, sinceResumeMs: 4100, lapNumber: 1, isRevision: false },
+              // back after the interruption: 3.4s before touching anything
+              { ruleId: 'rule_2', mark: 'DENIED', sequence: 3, elapsedMs: 8600, sinceResumeMs: 3400, lapNumber: 2, isRevision: true },
+              { ruleId: 'rule_3', mark: 'PASS', sequence: 4, elapsedMs: 11200, sinceResumeMs: 6000, lapNumber: 2, isRevision: false }
+            ]
+          }),
+          makeCase('1_E_I_1.2')
+        ],
+        nasaTlx: nasa
+      },
+      {
+        orderIndex: 4,
+        dossierKey: '1_D_NI_International Mobility (Ph.D.)',
+        dossierName: 'Exp 24-002 IntPhD',
+        sessionStatus: 'COMPLETED',
+        elapsedTimeSecs: 180,
+        startedAt: '2026-01-01T11:00:00.000Z',
+        finishedAt: '2026-01-01T11:03:00.000Z',
+        remainingTime: 0,
+        dossierAccuracy: 0,
+        dossierPerformance: 0.02,
+        cases: [makeCase('1_D_NI_1.1', { accuracy: 0.5 })],
+        nasaTlx: nasa
+      }
+    ]
+  }
+}
+
+function parseCsv (text) {
+  const clean = text.startsWith(BOM) ? text.slice(1) : text
+  const rows = []
+  let row = []
+  let cell = ''
+  let inQuotes = false
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i]
+    if (inQuotes) {
+      if (ch === '"') {
+        if (clean[i + 1] === '"') { cell += '"'; i++ } else { inQuotes = false }
+      } else cell += ch
+    } else if (ch === '"') inQuotes = true
+    else if (ch === ',') { row.push(cell); cell = '' }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = '' }
+    else cell += ch
+  }
+  row.push(cell)
+  rows.push(row)
+  const [headers, ...body] = rows
+  return body.filter(r => r.length === headers.length).map(r =>
+    Object.fromEntries(headers.map((h, i) => [h, r[i]]))
+  )
+}
+
+test('every CSV starts with a UTF-8 BOM so Excel reads accents correctly', () => {
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1_20260101')
+  for (const [key, file] of Object.entries(files)) {
+    assert.ok(file.content.startsWith(BOM), `${key} (${file.name}) has no BOM`)
+  }
+})
+
+test('the discarded end-questionnaire and ICI files are no longer emitted', () => {
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1_20260101')
+  const names = Object.values(files).map(f => f.name).join(' ')
+  assert.ok(!names.includes('end_questionnaire'), names)
+  assert.ok(!names.includes('_ici.csv'), names)
+})
+
+test('cases.csv carries the 2x2 factors as real columns', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const easy = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(easy.Phase, 'EXPERIMENTAL')
+  assert.equal(easy.Call, '1')
+  assert.equal(easy.Call_Label, 'IntPhD')
+  assert.equal(easy.Difficulty, 'E')
+  assert.equal(easy.Interruption, 'I')
+  assert.equal(easy.Condition, 'E_I')
+  assert.equal(easy.Rules_Count, '3')
+  assert.equal(easy.Case_Index, '1')
+
+  const hard = rows.find(r => r.Case_Number === '1_D_NI_1.1')
+  assert.equal(hard.Difficulty, 'D')
+  assert.equal(hard.Interruption, 'NI')
+  assert.equal(hard.Rules_Count, '6')
+
+  const warmup = rows.find(r => r.Case_Number === 'W1.1')
+  assert.equal(warmup.Phase, 'WARMUP')
+  assert.equal(warmup.Condition, '')
+})
+
+test('Presentation_Order reflects when the participant actually started, not orderIndex', () => {
+  const rows = parseCsv(buildDossiersCsv(makeInput()))
+  const byKey = Object.fromEntries(rows.map(r => [r.Dossier_Key, r]))
+  assert.equal(byKey['W_T_1'].Dossier_OrderIndex, '0')
+  assert.equal(byKey['W_T_1'].Presentation_Order, '1')
+  // seed index 5 but worked on before seed index 4
+  assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Dossier_OrderIndex, '5')
+  assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Presentation_Order, '2')
+  assert.equal(byKey['1_D_NI_International Mobility (Ph.D.)'].Dossier_OrderIndex, '4')
+  assert.equal(byKey['1_D_NI_International Mobility (Ph.D.)'].Presentation_Order, '3')
+})
+
+test('rule id lists use ";" everywhere, never a bare comma', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.Failed_Rule_IDs, 'rule_2;rule_3')
+  assert.equal(row.Breached_Rule_IDs, 'rule_2')
+  assert.ok(!row.Failed_Rule_IDs.includes(','))
+})
+
+test('Attachments is empty, not a double-escaped pair of quotes', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  for (const row of rows) {
+    assert.equal(row.Attachments, '', `got ${JSON.stringify(row.Attachments)}`)
+  }
+})
+
+test('cases.csv reports milliseconds alongside the rounded seconds', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const interrupted = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  // 5200 + 7280 ms of actual work, which the seconds column rounds away
+  assert.equal(interrupted.TimeSpent_Ms, '12480')
+  assert.equal(interrupted.Laps_Count, '2')
+})
+
+test('cases.csv splits errors into misses and false alarms', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  // rule_1 correct rejection, rule_2 hit, rule_3 breached but not flagged -> miss
+  assert.equal(row.Hits, '1')
+  assert.equal(row.Misses, '1')
+  assert.equal(row.False_Alarms, '0')
+  assert.equal(row.Correct_Rejections, '1')
+})
+
+test('case_rules.csv records the panel slot and the signal-detection outcome', () => {
+  const rows = parseCsv(buildCaseRulesCsv(makeInput()))
+  const row = rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_3')
+  assert.equal(row.Panel_Position, '2')
+  assert.equal(row.Outcome, 'MISS')
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_2').Outcome, 'HIT')
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_1').Outcome, 'CORRECT_REJECTION')
+})
+
+test('conditions.csv gives one ready-made row per cell of the design', () => {
+  const rows = parseCsv(buildConditionsCsv(makeInput()))
+  const conditions = rows.map(r => r.Condition).sort()
+  assert.deepEqual(conditions, ['D_NI', 'E_I'])
+  const ei = rows.find(r => r.Condition === 'E_I')
+  assert.equal(ei.N_Cases, '2')
+  assert.equal(ei.Rules_Count, '3')
+  // warmup must not leak into the design cells
+  assert.ok(!rows.some(r => r.Condition === ''))
+})
+
+test('global.csv separates pooled from balanced rule accuracy', () => {
+  const rows = parseCsv(buildGlobalCsv(makeInput()))
+  const row = rows[0]
+  assert.equal(row.Global_Rule_Accuracy, '0.5683')
+  // E_I mean 0.6667, D_NI mean 0.5 -> balanced 0.5834, unlike the pooled figure
+  assert.equal(row.Global_Rule_Accuracy_Balanced, '0.5834')
+  assert.equal(row.App_Version, 'abc1234')
+  assert.equal(row.Dossiers_Version, 'def5678')
+})
+
+test('NASA-TLX exports weighted subscales and a rounded overall score', () => {
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1')
+  const rows = parseCsv(files.nasaTlx.content)
+  const row = rows.find(r => r.Dossier_Key === '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(row.OverallScore, '52.67')
+  assert.equal(row.Weights_Sum, '15')
+  assert.equal(row.MentalWeighted, '23.33') // 70 * 5 / 15
+  assert.equal(row.Condition, 'E_I')
+})
+
+test('cases.csv exposes the resumption lag and the opening latency', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const interrupted = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(interrupted.First_Action_Ms, '1800')
+  assert.equal(interrupted.Resumption_Lag_Ms, '3400')
+  assert.equal(interrupted.Mark_Revisions, '1')
+
+  // A case that was never interrupted has no lag to report.
+  const clean = rows.find(r => r.Case_Number === '1_E_I_1.2')
+  assert.equal(clean.Resumption_Lag_Ms, '')
+})
+
+test('rule_events.csv flags the first mark of every resumed lap', () => {
+  const rows = parseCsv(buildRuleEventsCsv(makeInput()))
+  const events = rows.filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(events.length, 4)
+  const resumption = events.find(r => r.Lap_Number === '2' && r.Is_First_Of_Lap === 'TRUE')
+  assert.equal(resumption.Since_Resume_Ms, '3400')
+  assert.equal(resumption.Sequence, '3')
+  assert.equal(resumption.Is_Revision, 'TRUE')
+})
+
+test('a resumed lap with every rule already marked takes the verdict as its first action', () => {
+  const input = makeInput()
+  // All three rules marked before the interruption; on return the marks are restored
+  // and the participant only gives the verdict, 2.1s later.
+  input.dossiers[1].cases[0] = makeCase('1_E_I_1.1', {
+    interrupted: true,
+    laps: [
+      { lapNumber: 1, sessionTimeMs: 6000, sessionTimeSecs: 6 },
+      { lapNumber: 2, sessionTimeMs: 2100, sessionTimeSecs: 2 }
+    ],
+    markEvents: [
+      { ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 1500, sinceResumeMs: 1500, lapNumber: 1, isRevision: false },
+      { ruleId: 'rule_2', mark: 'DENIED', sequence: 2, elapsedMs: 3000, sinceResumeMs: 3000, lapNumber: 1, isRevision: false },
+      { ruleId: 'rule_3', mark: 'PASS', sequence: 3, elapsedMs: 5000, sinceResumeMs: 5000, lapNumber: 1, isRevision: false }
+    ]
+  })
+  const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.First_Action_Ms, '1500')
+  assert.equal(row.Resumption_Lag_Ms, '2100')
+})
+
+test('First_Action_Ms only measures the opening lap', () => {
+  const input = makeInput()
+  // Interrupted before touching anything: there is no opening latency, and the first
+  // mark after coming back is a resumption lag, not a first action.
+  input.dossiers[1].cases[0] = makeCase('1_E_I_1.1', {
+    interrupted: true,
+    laps: [
+      { lapNumber: 1, sessionTimeMs: 4000, sessionTimeSecs: 4 },
+      { lapNumber: 2, sessionTimeMs: 9000, sessionTimeSecs: 9 }
+    ],
+    markEvents: [
+      { ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 6500, sinceResumeMs: 2500, lapNumber: 2, isRevision: false }
+    ]
+  })
+  const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.First_Action_Ms, '')
+  assert.equal(row.Resumption_Lag_Ms, '2500')
+})
+
+test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisation', () => {
+  const input = makeInput()
+  const c = input.dossiers[1].cases[0]
+  c.markEvents[0].occurredAt = '2026-01-01T10:00:01.800Z'
+  c.laps[0].startedAt = '2026-01-01T10:00:00.000Z'
+  c.laps[0].endedAt = '2026-01-01T10:00:05.200Z'
+  const files = buildAllNormalizedCsvs(input, 'p1')
+
+  const events = parseCsv(files.ruleEvents.content).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(events.find(r => r.Sequence === '1').Occurred_At, '2026-01-01T10:00:01.800Z')
+  // Data recorded before the column existed stays empty instead of inventing a time.
+  assert.equal(events.find(r => r.Sequence === '2').Occurred_At, '')
+
+  const laps = parseCsv(files.caseLaps.content).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(laps[0].Lap_Started_At, '2026-01-01T10:00:00.000Z')
+  assert.equal(laps[0].Lap_Ended_At, '2026-01-01T10:00:05.200Z')
+  assert.equal(laps[1].Lap_Started_At, '')
+})
+
+test('nasa_tlx.csv keeps a missing questionnaire as an empty row flagged NASA_Submitted = FALSE', () => {
+  const input = makeInput()
+  input.dossiers[2].nasaTlx = null
+  const rows = parseCsv(buildAllNormalizedCsvs(input, 'p1').nasaTlx.content)
+  const missing = rows.find(r => r.Dossier_Key === '1_D_NI_International Mobility (Ph.D.)')
+  assert.equal(missing.NASA_Submitted, 'FALSE')
+  for (const column of ['MentalDemand', 'MentalWeight', 'Weights_Sum', 'OverallScore', 'RTLX']) {
+    assert.equal(missing[column], '', `${column} must be empty, not 0`)
+  }
+  const stored = rows.find(r => r.Dossier_Key === '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(stored.NASA_Submitted, 'TRUE')
+  assert.equal(stored.Weights_Sum, '15')
+})
+
+test('conditions.csv leaves missing questionnaires out of the NASA-TLX mean', () => {
+  const input = makeInput()
+  input.dossiers[2].nasaTlx = null
+  const rows = parseCsv(buildConditionsCsv(input))
+  // The only D_NI dossier has no questionnaire: no mean, rather than a mean of 0.
+  assert.equal(rows.find(r => r.Condition === 'D_NI').Mean_NASA_TLX, '')
+  assert.equal(rows.find(r => r.Condition === 'E_I').Mean_NASA_TLX, '52.67')
+})
+
+test('dossiers.csv records whether the dossier clock ran out', () => {
+  const input = makeInput()
+  input.dossiers[2].timedOut = true
+  const rows = parseCsv(buildDossiersCsv(input))
+  const byKey = Object.fromEntries(rows.map(r => [r.Dossier_Key, r]))
+  assert.equal(byKey['1_D_NI_International Mobility (Ph.D.)'].Timed_Out, 'TRUE')
+  assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Timed_Out, 'FALSE')
+})
+
+test('nasa_tlx.csv reports RTLX alongside the weighted score', () => {
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1')
+  const row = parseCsv(files.nasaTlx.content)[0]
+  // (70 + 20 + 60 + 40 + 65 + 30) / 6
+  assert.equal(row.RTLX, '47.5')
+  assert.equal(row.OverallScore, '52.67')
+})
+
+test('Trial_Number runs 1..n in the order the participant met the cases', () => {
+  const rows = parseCsv(buildCasesCsv(makeInput()))
+  const trials = rows.map(r => [r.Case_Number, Number(r.Trial_Number)])
+  // W_T_1 started first, then 1_E_I (seed 5), then 1_D_NI (seed 4)
+  assert.deepEqual(trials, [
+    ['W1.1', 1],
+    ['1_E_I_1.1', 2], ['1_E_I_1.2', 3],
+    ['1_D_NI_1.1', 4]
+  ])
+})

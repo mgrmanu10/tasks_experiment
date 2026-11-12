@@ -6,6 +6,7 @@ import {
   generateGlobalSummaryCard,
   type DossierChartData
 } from './charts'
+import { parseExperimentFactors } from '../../lib/experiment-factors'
 
 const PDF_LABELS = {
   en: {
@@ -16,11 +17,11 @@ const PDF_LABELS = {
     metricsCaseAccuracy: 'Case Accuracy = Correct Rules / Total Rules',
     metricsCaseAccuracyDesc: 'Fraction of rules correctly marked (PASS/DENIED). Range 0–1, shown as %.',
     metricsCasePerformance: 'Case Performance = Case Accuracy / max(Time Spent, 1)',
-    metricsCasePerformanceDesc: 'Correct-rules-fraction per second. Time Spent = sum of all continuous sessions (laps) for the case, in seconds. Higher is better.',
-    metricsDossierAccuracy: 'Dossier Accuracy = Correct Cases / Total Cases (3)',
-    metricsDossierAccuracyDesc: 'Fraction of cases where both the decision AND all rules are correct.',
+    metricsCasePerformanceDesc: 'Correct-rules-fraction per second. WARNING: dominated by time - 2s at 50% scores ten times higher than 40s at 100%. It exists for the leaderboard; analyse accuracy and time separately.',
+    metricsDossierAccuracy: 'Case accuracy (all-or-nothing) = Fully correct cases / 3',
+    metricsDossierAccuracyDesc: 'Fraction of cases where the decision AND every rule are correct. All-or-nothing, so it floors hard in the Difficult condition; the graded figure is the rule accuracy above it.',
     metricsDossierPerformance: 'Dossier Performance = Mean(Case Performance across the 3 cases)',
-    metricsGlobalAccuracy: 'Global Accuracy = Total Correct Rules / Total Rules (across all 36 cases)',
+    metricsGlobalAccuracy: 'Global Accuracy = Total Correct Rules / Total Rules (across all 36 cases). Pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules); global.csv also reports a balanced figure.',
     metricsGlobalPerformance: 'Global Performance = Mean(36 Case Performances)',
     metricsGlobalPerformanceDesc: 'Main ranking metric. Higher is better. Ties broken by earlier finish time.',
     metricsDecisionLogic: 'Decision Logic',
@@ -359,6 +360,8 @@ type BaselineSnapshot = {
 
 type DossierSnapshot = {
   orderIndex: number
+  /** Internal name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the factors. */
+  dossierKey?: string
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
@@ -392,6 +395,7 @@ type DossierSnapshot = {
     visibleData: string
     attachments: string
   }[]
+  /** Null when no NASA-TLX was stored: reported as not submitted, never as zeros. */
   nasaTlx: {
     mentalDemand: number
     physicalDemand: number
@@ -406,7 +410,7 @@ type DossierSnapshot = {
     effortWeight: number
     frustrationWeight: number
     overallScore: number
-  }
+  } | null
 }
 
 type EndSnapshot = {
@@ -465,7 +469,10 @@ export async function buildFullExperimentPdf(input: {
   totalTimeSecs?: number
   experimentFinishedAt?: string
 }): Promise<Buffer> {
-  const PL = PDF_LABELS[input.language]
+  // The report is a researcher-facing artefact: keep it in one language for every
+  // participant instead of following the participant's UI language, which used to
+  // mix localized section titles with hardcoded English field labels.
+  const PL = PDF_LABELS.en
   const items = input.language === 'es' ? INTERNAL_CONTROL_ITEMS_ES : input.language === 'de' ? INTERNAL_CONTROL_ITEMS_DE : input.language === 'it' ? INTERNAL_CONTROL_ITEMS_IT : input.language === 'fr' ? INTERNAL_CONTROL_ITEMS_FR : INTERNAL_CONTROL_ITEMS
   const locusLabels = input.language === 'es' ? LOCUS_OPTION_LABELS_ES : input.language === 'de' ? LOCUS_OPTION_LABELS_DE : input.language === 'it' ? LOCUS_OPTION_LABELS_IT : input.language === 'fr' ? LOCUS_OPTION_LABELS_FR : LOCUS_OPTION_LABELS
 
@@ -520,6 +527,7 @@ export async function buildFullExperimentPdf(input: {
 
   const drawSectionTitle = (title: string, outlineLabel?: string) => {
     doc.moveDown(0.8)
+    doc.x = doc.page.margins.left
     doc.fontSize(15).fillColor('#0f172a').font('Helvetica-Bold').text(title)
     doc.moveTo(doc.x, doc.y)
       .lineTo(doc.page.width - doc.page.margins.right, doc.y)
@@ -545,12 +553,13 @@ export async function buildFullExperimentPdf(input: {
         .text(value || '-', doc.page.margins.left + colLabelWidth + 8, startY, { width: 320 })
       doc.moveDown(0.2)
     })
+    doc.x = doc.page.margins.left
   }
 
   const colorBool = (b: boolean): string => b ? GREEN_HEX : RED_HEX
 
-  const drawMetricsExplanation = (language: 'en' | 'es' | 'de' | 'it' | 'fr') => {
-    const L = PDF_LABELS[language]
+  const drawMetricsExplanation = () => {
+    const L = PDF_LABELS.en
     doc.addPage()
     drawSectionTitle(L.metricsSection, L.metricsSection)
 
@@ -582,19 +591,123 @@ export async function buildFullExperimentPdf(input: {
   // --- Generate charts (before PDF construction so images are ready) ---
   const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
 
+  const factorsOf = (d: DossierSnapshot) => parseExperimentFactors(d.dossierKey || d.dossierName)
+
+  // The supervisor hands the tasks out in a shuffled sequence, so orderIndex says
+  // nothing about what the participant experienced. Rank by actual start time.
+  const startOrder = new Map<number, number>()
+  filteredDossiers
+    .filter(d => d.startedAt)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+    .forEach((d, i) => startOrder.set(d.orderIndex, i + 1))
+
+  const dossiersInOrder = [...filteredDossiers].sort((a, b) => {
+    const ra = startOrder.get(a.orderIndex) ?? Number.MAX_SAFE_INTEGER
+    const rb = startOrder.get(b.orderIndex) ?? Number.MAX_SAFE_INTEGER
+    return ra - rb
+  })
+
+  const drawConditionSummary = () => {
+    const cells = new Map<string, DossierSnapshot[]>()
+    for (const d of filteredDossiers) {
+      const key = factorsOf(d).condition
+      if (!key) continue
+      cells.set(key, [...(cells.get(key) ?? []), d])
+    }
+    if (cells.size === 0) return
+
+    doc.moveDown(0.8)
+    drawSectionTitle('DESIGN SUMMARY (2x2)', 'DESIGN SUMMARY (2x2)')
+
+    const cols = [
+      { label: 'Condition', width: 96 },
+      { label: 'Rules', width: 44 },
+      { label: 'Cases', width: 44 },
+      { label: 'Rule acc.', width: 62 },
+      { label: 'Mean time', width: 68 },
+      { label: 'Misses', width: 50 },
+      { label: 'False al.', width: 56 },
+      { label: 'NASA-TLX', width: 62 }
+    ]
+    const rowY = () => doc.y
+    const drawRow = (values: string[], bold: boolean) => {
+      const y = rowY()
+      let x = doc.page.margins.left
+      doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(9)
+        .fillColor(bold ? '#0f172a' : '#1e293b')
+      cols.forEach((col, i) => {
+        doc.text(values[i] ?? '', x, y, { width: col.width })
+        x += col.width
+      })
+      doc.y = y + 14
+    }
+
+    drawRow(cols.map(c => c.label), true)
+    doc.moveTo(doc.page.margins.left, doc.y - 3)
+      .lineTo(doc.page.width - doc.page.margins.right, doc.y - 3)
+      .strokeColor('#cbd5f5').stroke()
+
+    for (const condition of ['E_NI', 'E_I', 'D_NI', 'D_I']) {
+      const group = cells.get(condition)
+      if (!group) continue
+      const f = factorsOf(group[0])
+      const allCases = group.flatMap(d => d.cases)
+      const accuracies = allCases
+        .map(c => c.caseAccuracy)
+        .filter((v): v is number => typeof v === 'number')
+      const meanAccuracy = accuracies.length
+        ? accuracies.reduce((sum, v) => sum + v, 0) / accuracies.length
+        : undefined
+      const meanTime = allCases.length
+        ? allCases.reduce((sum, c) => sum + c.timeSpentSecs, 0) / allCases.length
+        : 0
+      let misses = 0
+      let falseAlarms = 0
+      for (const c of allCases) {
+        for (const rr of c.ruleResults) {
+          if (rr.correctMark === 'DENIED' && rr.userMark === 'PASS') misses++
+          if (rr.correctMark === 'PASS' && rr.userMark === 'DENIED') falseAlarms++
+        }
+      }
+      // Mean over the dossiers that have a questionnaire; a missing one is not a 0.
+      const tlxScores = group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))
+      const meanTlx = tlxScores.length
+        ? (tlxScores.reduce((sum, v) => sum + v, 0) / tlxScores.length).toFixed(1)
+        : '-'
+      drawRow([
+        `${f.difficultyLabel} / ${f.interruption}`,
+        String(f.rulesCount),
+        String(allCases.length),
+        formatPct(meanAccuracy),
+        `${meanTime.toFixed(1)}s`,
+        String(misses),
+        String(falseAlarms),
+        tlxScores.length < group.length ? `${meanTlx}*` : meanTlx
+      ], false)
+    }
+    doc.moveDown(0.6)
+    doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+      .text('Rule acc. = mean fraction of rules judged correctly. Misses = breached rules left as PASS; False al. = rules that hold but were flagged. * = NASA-TLX missing for some dossier of the cell; the mean leaves it out.',
+        doc.page.margins.left, doc.y, { width: doc.page.width - doc.page.margins.left - doc.page.margins.right })
+    doc.fillColor('#0f172a').fontSize(10)
+  }
+
+
   const chartData: DossierChartData[] = filteredDossiers.map(d => ({
     name: d.dossierName,
     accuracy: d.dossierAccuracy,
     performance: d.dossierPerformance,
-    nasaTlx: {
-      mentalDemand: d.nasaTlx.mentalDemand,
-      physicalDemand: d.nasaTlx.physicalDemand,
-      temporalDemand: d.nasaTlx.temporalDemand,
-      performance: d.nasaTlx.performance,
-      effort: d.nasaTlx.effort,
-      frustration: d.nasaTlx.frustration,
-      overallScore: d.nasaTlx.overallScore
-    }
+    nasaTlx: d.nasaTlx
+      ? {
+          mentalDemand: d.nasaTlx.mentalDemand,
+          physicalDemand: d.nasaTlx.physicalDemand,
+          temporalDemand: d.nasaTlx.temporalDemand,
+          performance: d.nasaTlx.performance,
+          effort: d.nasaTlx.effort,
+          frustration: d.nasaTlx.frustration,
+          overallScore: d.nasaTlx.overallScore
+        }
+      : null
   }))
 
   let accuracyChartPng: Buffer | null = null
@@ -619,7 +732,6 @@ export async function buildFullExperimentPdf(input: {
   doc.moveDown(0.3)
   doc.font('Helvetica').fontSize(10).fillColor('#475569')
     .text(`${PL.participant}: ${input.participantNumber} (${input.participantId})`)
-  doc.text(`Email: ${input.endQuestionnaire?.email ?? '-'}`)
   doc.text(`${PL.generatedOn}: ${new Date().toISOString()}`)
 
   doc.moveDown(1)
@@ -629,12 +741,16 @@ export async function buildFullExperimentPdf(input: {
   doc.text(PL.baselineSection, { indent: 16 })
   doc.text(PL.dossiersSection, { indent: 16 })
   doc.text(PL.chartsSection, { indent: 16 })
-  doc.text(PL.endSection, { indent: 16 })
-  doc.text(PL.locusSection, { indent: 16 })
+  if (input.endQuestionnaire) {
+    doc.text(PL.endSection, { indent: 16 })
+    doc.text(PL.locusSection, { indent: 16 })
+  }
   doc.text(PL.globalSummarySection, { indent: 16 })
 
+  drawConditionSummary()
+
   // --- Metrics ---
-  drawMetricsExplanation(input.language)
+  drawMetricsExplanation()
 
   // --- Baseline ---
   drawSectionTitle(PL.baselineSection, PL.baselineSection)
@@ -657,19 +773,35 @@ export async function buildFullExperimentPdf(input: {
 
   // --- Dossiers ---
   drawSectionTitle(PL.dossiersSection, PL.dossiersSection)
-  filteredDossiers.forEach((dossier, di) => {
+  dossiersInOrder.forEach((dossier, di) => {
     doc.addPage()
-    const dossierOutline = `${PL.dossier} ${dossier.orderIndex}: ${dossier.dossierName}`
+    const seq = startOrder.get(dossier.orderIndex)
+    const tag = parseExperimentFactors(dossier.dossierKey || dossier.dossierName)
+    const dossierOutline = `${seq ? `${seq}. ` : ''}${dossier.dossierName}`
+      + (tag.condition ? ` - ${tag.difficultyLabel} / ${tag.interruptionLabel}` : ` - ${tag.phase}`)
     drawSectionTitle(dossierOutline, dossierOutline)
 
+    const f = factorsOf(dossier)
+    const interruptedCases = dossier.cases.filter(c => c.interruptionFlag).length
+    const ruleAccuracies = dossier.cases
+      .map(c => c.caseAccuracy)
+      .filter((v): v is number => typeof v === 'number')
+    const meanRuleAccuracy = ruleAccuracies.length
+      ? ruleAccuracies.reduce((sum, v) => sum + v, 0) / ruleAccuracies.length
+      : undefined
+
     drawKeyValueTable([
+      { label: 'Worked on', value: startOrder.get(dossier.orderIndex) ? `#${startOrder.get(dossier.orderIndex)} of ${startOrder.size}` : '-' },
+      { label: 'Condition', value: f.condition ? `${f.difficultyLabel} / ${f.interruptionLabel} (${f.rulesCount} rules)` : f.phase },
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: PL.totalElapsed, value: String(dossier.elapsedTimeSecs) },
       { label: PL.remaining, value: String(dossier.remainingTime) },
       { label: PL.startedAt, value: dossier.startedAt || '-' },
       { label: PL.finishedAt, value: dossier.finishedAt || '-' },
-      { label: PL.accuracy, value: formatPct(dossier.dossierAccuracy) },
-      { label: PL.performance, value: formatNum(dossier.dossierPerformance) }
+      { label: 'Rule accuracy (mean of cases)', value: formatPct(meanRuleAccuracy) },
+      { label: 'Case accuracy (all-or-nothing)', value: formatPct(dossier.dossierAccuracy) },
+      { label: PL.performance, value: formatNum(dossier.dossierPerformance) },
+      { label: 'Cases interrupted', value: `${interruptedCases} of ${dossier.cases.length}` }
     ])
 
     doc.moveDown(0.4)
@@ -682,7 +814,7 @@ export async function buildFullExperimentPdf(input: {
       // Case header with color indicator for correctness
       doc.font('Helvetica-Bold').fontSize(10)
       doc.fillColor(colorBool(caseItem.isCorrect))
-        .text(`${PL.caseNumber} ${caseItem.caseNumber}  [${caseItem.isCorrect ? '✓' : '✗'}]`)
+        .text(`${PL.caseNumber} ${caseItem.caseNumber}  [${caseItem.isCorrect ? 'OK' : 'X'}]`)
       doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
 
       const decisionLine = `  ${PL.decision}: ${caseItem.decision} | ${PL.verdict}: ${caseItem.verdictMode}`
@@ -713,11 +845,11 @@ export async function buildFullExperimentPdf(input: {
       const rulesColor = colorBool(caseItem.rulesCorrect)
       const overallColor = colorBool(caseItem.isCorrect)
       doc.text('  ', { continued: true })
-      doc.fillColor(decColor).text(`${PL.decisionCorrect}: ${YES_NO(caseItem.decisionCorrect, input.language)}`, { continued: true })
+      doc.fillColor(decColor).text(`${PL.decisionCorrect}: ${YES_NO(caseItem.decisionCorrect, 'en')}`, { continued: true })
       doc.fillColor('#0f172a').text(' | ', { continued: true })
-      doc.fillColor(rulesColor).text(`${PL.rulesCorrect}: ${YES_NO(caseItem.rulesCorrect, input.language)}`, { continued: true })
+      doc.fillColor(rulesColor).text(`${PL.rulesCorrect}: ${YES_NO(caseItem.rulesCorrect, 'en')}`, { continued: true })
       doc.fillColor('#0f172a').text(' | ', { continued: true })
-      doc.fillColor(overallColor).text(`${PL.overallCorrect}: ${YES_NO(caseItem.isCorrect, input.language)}`)
+      doc.fillColor(overallColor).text(`${PL.overallCorrect}: ${YES_NO(caseItem.isCorrect, 'en')}`)
 
       if (caseItem.interruptionFlag) {
         doc.fillColor(RED_HEX).text(`  ${PL.interrupted}: ${PL.yes}`)
@@ -729,7 +861,7 @@ export async function buildFullExperimentPdf(input: {
         doc.font('Helvetica').fontSize(8)
         caseItem.ruleResults.forEach(rr => {
           doc.fillColor(rr.isCorrect ? GREEN_HEX : RED_HEX)
-          doc.text(`    ${rr.ruleId}: mark=${rr.userMark} correct=${rr.correctMark} ${rr.isCorrect ? '✓' : '✗'}`)
+          doc.text(`    ${rr.ruleId}: mark=${rr.userMark} correct=${rr.correctMark} ${rr.isCorrect ? 'OK' : 'X'}`)
         })
         doc.fillColor('#0f172a').font('Helvetica').fontSize(9)
       }
@@ -744,20 +876,27 @@ export async function buildFullExperimentPdf(input: {
     doc.moveDown(0.4)
     doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx)
     doc.moveDown(0.2)
+    const tlx = dossier.nasaTlx
+    if (!tlx) {
+      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c')
+        .text('Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.')
+      doc.fillColor('#0f172a')
+      return
+    }
     drawKeyValueTable([
-      { label: 'Mental demand', value: String(dossier.nasaTlx.mentalDemand) },
-      { label: 'Physical demand', value: String(dossier.nasaTlx.physicalDemand) },
-      { label: 'Temporal demand', value: String(dossier.nasaTlx.temporalDemand) },
-      { label: 'Performance', value: String(dossier.nasaTlx.performance) },
-      { label: 'Effort', value: String(dossier.nasaTlx.effort) },
-      { label: 'Frustration', value: String(dossier.nasaTlx.frustration) },
-      { label: 'Mental weight', value: String(dossier.nasaTlx.mentalWeight) },
-      { label: 'Physical weight', value: String(dossier.nasaTlx.physicalWeight) },
-      { label: 'Temporal weight', value: String(dossier.nasaTlx.temporalWeight) },
-      { label: 'Performance weight', value: String(dossier.nasaTlx.performanceWeight) },
-      { label: 'Effort weight', value: String(dossier.nasaTlx.effortWeight) },
-      { label: 'Frustration weight', value: String(dossier.nasaTlx.frustrationWeight) },
-      { label: PL.overallScore, value: String(dossier.nasaTlx.overallScore) }
+      { label: 'Mental demand', value: String(tlx.mentalDemand) },
+      { label: 'Physical demand', value: String(tlx.physicalDemand) },
+      { label: 'Temporal demand', value: String(tlx.temporalDemand) },
+      { label: 'Performance', value: String(tlx.performance) },
+      { label: 'Effort', value: String(tlx.effort) },
+      { label: 'Frustration', value: String(tlx.frustration) },
+      { label: 'Mental weight', value: String(tlx.mentalWeight) },
+      { label: 'Physical weight', value: String(tlx.physicalWeight) },
+      { label: 'Temporal weight', value: String(tlx.temporalWeight) },
+      { label: 'Performance weight', value: String(tlx.performanceWeight) },
+      { label: 'Effort weight', value: String(tlx.effortWeight) },
+      { label: 'Frustration weight', value: String(tlx.frustrationWeight) },
+      { label: PL.overallScore, value: tlx.overallScore.toFixed(2) }
     ])
   })
 

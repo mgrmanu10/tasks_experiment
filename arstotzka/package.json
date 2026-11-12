@@ -14,7 +14,9 @@
     "generate:pdfs": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=en",
     "generate:pdfs:en": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=en",
     "generate:pdfs:es": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=es",
-    "db:reset": "npm run generate:pdfs && npx prisma db push --force-reset --accept-data-loss && npx prisma db seed"
+    "db:reset": "npm run generate:pdfs && npx prisma db push --force-reset --accept-data-loss && npx prisma db seed",
+    "aggregate": "node scripts/aggregate-exports.js",
+    "analysis": "python scripts/analysis-metrics.py"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed/seed.ts"

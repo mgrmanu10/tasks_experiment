@@ -2,6 +2,7 @@ type DossierChartData = {
   name: string
   accuracy?: number
   performance?: number
+  /** Null when the dossier has no NASA-TLX: it gets no bar, rather than a bar at 0. */
   nasaTlx: {
     mentalDemand: number
     physicalDemand: number
@@ -10,8 +11,10 @@ type DossierChartData = {
     effort: number
     frustration: number
     overallScore: number
-  }
+  } | null
 }
+
+type NasaTlxValues = NonNullable<DossierChartData['nasaTlx']>
 
 const BAR_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#16a34a']
 
@@ -170,7 +173,7 @@ export async function generateNasaTlxBarChart(
 
   const dimensions = ['Mental', 'Physical', 'Temporal', 'Perf.', 'Effort', 'Frustr.']
   const dimColors = ['#3b82f6', '#22c55e', '#eab308', '#ef4444', '#a855f7', '#f97316']
-  const keys: (keyof DossierChartData['nasaTlx'])[] = [
+  const keys: (keyof NasaTlxValues)[] = [
     'mentalDemand', 'physicalDemand', 'temporalDemand', 'performance', 'effort', 'frustration'
   ]
 
@@ -189,6 +192,7 @@ export async function generateNasaTlxBarChart(
   dimensions.forEach((dim, di) => {
     const groupX = margin.left + di * groupW + groupW * 0.1
     dossiers.forEach((d, i) => {
+      if (!d.nasaTlx) return
       const value = d.nasaTlx[keys[di]] ?? 0
       const barH2 = (value / 100) * chartH
       const x = groupX + i * (barW + 2)
@@ -213,7 +217,7 @@ export async function generateNasaTlxBarChart(
     ctx.fillRect(lx, legendY, 12, 12)
     ctx.fillStyle = '#334155'
     ctx.font = '9px sans-serif'
-    ctx.fillText(d.name, lx + 16, legendY + 10)
+    ctx.fillText(d.nasaTlx ? d.name : `${d.name} (no NASA-TLX)`, lx + 16, legendY + 10)
   })
 
   // Y axis labels

@@ -127,3 +127,132 @@ test('all rules have full 5-language support (text, text_es, text_de, text_it, t
     }
   }
 })
+
+// ---------------------------------------------------------------------------
+// Anti-mnemonic invariants.
+//
+// The evidence used to be laid out in ascending rule order (rule_1 -> rule_6) and
+// that layout was identical across the 3 cases of a dossier, so after the first
+// case a participant had learned a fixed panel<->text mapping and could answer the
+// remaining two by position instead of by reading. These tests keep that from
+// creeping back in.
+// ---------------------------------------------------------------------------
+
+const RULE_ANCHORS = {
+  '1': {
+    rule_1: /stay will begin on|stay will end on/i,
+    rule_2: /doctoral thesis/i,
+    rule_3: /host research group/i,
+    rule_4: /host institution (has|houses|holds)|not available at my home|not accessible from my home|does not exist at my home/i,
+    rule_5: /deliverable|As a result of the stay|will be published|publication will be produced|dataset will be produced/i,
+    rule_6: /previously collaborated|co-authored|together with Dr/i
+  },
+  '2': {
+    rule_1: /teaching at university|teaching experience totals|class hours|teaching hours|been a professor|degree programme for|experience teaching at university|teaching undergraduate|My experience totals/i,
+    rule_2: /hold a PhD|My doctorate/i,
+    rule_3: /methodology|In my classes|In my courses|In the classroom|For my classes|combine face-to-face/i,
+    rule_4: /\bproject\b/i,
+    rule_5: /publish|publication/i,
+    rule_6: /professional career|Before joining the university|Before my academic career|Before my doctorate|I worked as|I worked for/i
+  },
+  '3': {
+    rule_1: /minimum viable product|business plan/i,
+    rule_2: /patent|Intellectual Property Registry/i,
+    rule_3: /external partner/i,
+    rule_4: /competitor|differentiating advantage|differentiates itself/i,
+    rule_5: /target market|market is quantified|quantifies the market|No quantitative estimate|market at/i,
+    rule_6: /hiring plan|planned team|team includes/i
+  }
+}
+
+const ABBR = /\b(?:Dr|Dra|Drs|Prof|Sr|Sra|Srta|Mr|Mrs|Ms|Ing|Univ|St|Nr|Abb|ecc|etc|vs|ca|approx|pp|ss|Bsp|bzw|Dept|Fig|No|no|Jr|Ph|D)\.(?=\s)/g
+const DE_ORDINAL = /(?<!\d)(\d{1,2})\.(?=\s+(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhundert|Stock|Auflage))/g
+
+function splitSentences (text) {
+  const SENT = '@@DOT@@'
+  let t = text.replace(ABBR, m => m.replace('.', SENT))
+  t = t.replace(/(?<=\d)\.(?=\d)/g, SENT)
+  t = t.replace(DE_ORDINAL, `$1${SENT}`)
+  const parts = t.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean)
+  const merged = []
+  for (const p of parts) {
+    if (merged.length && /^[a-zà-ÿ]/.test(p)) merged[merged.length - 1] += ' ' + p
+    else merged.push(p)
+  }
+  return merged.map(p => p.split(SENT).join('.'))
+}
+
+function evidenceOrder (caseText, ruleIds, anchors) {
+  const seen = new Set()
+  const seq = []
+  for (const s of splitSentences(caseText)) {
+    for (const rid of ruleIds) {
+      if (!seen.has(rid) && anchors[rid].test(s)) {
+        seen.add(rid)
+        seq.push(rid)
+      }
+    }
+  }
+  return seq.join(',')
+}
+
+test('the evidence order in the text never matches the rules panel order', () => {
+  for (const d of experimentalDossiers()) {
+    const anchors = RULE_ANCHORS[d.name[0]]
+    const ruleIds = d.rules.map(r => r.id)
+    const panel = ruleIds.join(',')
+    for (const c of d.cases) {
+      const order = evidenceOrder(c.visibleData[0].value, ruleIds, anchors)
+      assert.notEqual(order, panel, `${c.caseNumber} reads top-to-bottom against the panel`)
+    }
+  }
+})
+
+test('the evidence order is never plain ascending rule order', () => {
+  for (const d of experimentalDossiers()) {
+    const anchors = RULE_ANCHORS[d.name[0]]
+    const ruleIds = d.rules.map(r => r.id)
+    const ascending = [...ruleIds].sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).join(',')
+    for (const c of d.cases) {
+      const order = evidenceOrder(c.visibleData[0].value, ruleIds, anchors)
+      assert.notEqual(order, ascending, `${c.caseNumber} still lays evidence out in rule order`)
+    }
+  }
+})
+
+test('the 3 cases of a dossier do not share an evidence order', () => {
+  for (const d of experimentalDossiers()) {
+    const anchors = RULE_ANCHORS[d.name[0]]
+    const ruleIds = d.rules.map(r => r.id)
+    const orders = d.cases.map(c => evidenceOrder(c.visibleData[0].value, ruleIds, anchors))
+    assert.equal(new Set(orders).size, orders.length, `${d.name} repeats an evidence order: ${orders.join(' | ')}`)
+  }
+})
+
+test('the last sentence is a distractor in fewer than half the cases', () => {
+  let lastIsDistractor = 0
+  let total = 0
+  for (const d of experimentalDossiers()) {
+    const anchors = RULE_ANCHORS[d.name[0]]
+    const ruleIds = d.rules.map(r => r.id)
+    for (const c of d.cases) {
+      const sentences = splitSentences(c.visibleData[0].value)
+      const last = sentences[sentences.length - 1]
+      total++
+      if (!ruleIds.some(rid => anchors[rid].test(last))) lastIsDistractor++
+    }
+  }
+  assert.ok(lastIsDistractor / total < 0.5,
+    `"skip the last sentence" is a usable shortcut: ${lastIsDistractor}/${total}`)
+})
+
+test('every case splits into the same number of sentences in all 5 languages', () => {
+  for (const d of experimentalDossiers()) {
+    for (const c of d.cases) {
+      const vd = c.visibleData[0]
+      const counts = ['value', 'value_es', 'value_de', 'value_it', 'value_fr'].map(k => splitSentences(vd[k]).length)
+      assert.equal(new Set(counts).size, 1,
+        `${c.caseNumber} languages are misaligned: ${counts.join(',')}`)
+    }
+  }
+})

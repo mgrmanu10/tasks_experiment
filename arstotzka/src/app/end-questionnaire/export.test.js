@@ -7,6 +7,7 @@ const assert = require('node:assert/strict')
 const {
   buildFullExperimentCsvData,
   buildFullExperimentExportPaths,
+  parseFullExperimentCsv,
 } = require('./export')
 
 test('buildFullExperimentExportPaths uses participant and UTC timestamp', () => {
@@ -120,4 +121,49 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
   assert.equal(result.headers.at(-1), 'Experiment_Finished_At')
   assert.equal(result.row[0], 'participant001')
   assert.equal(result.headers.length, result.row.length)
+})
+
+function minimalExportInput (nasaTlx) {
+  return {
+    participantId: 'participant001',
+    baselineQuestionnaire: {
+      age: 30, gender: 'F', study: 'CS', work: 'w', computerUse: 'Usually', dominantHand: 'Right',
+      wearGlasses: 'No', drowsiness: 'Not Drowsy', hunger: 'Not Hungry', timeSinceSmoke: '', timeSinceCaffeine: '',
+      timeSinceAlcohol: '', timeSinceActivity: '', timeSinceStress: ''
+    },
+    dossiers: [{
+      orderIndex: 1, dossierName: 'Dossier A', sessionStatus: 'COMPLETED', elapsedTimeSecs: 120,
+      startedAt: '', finishedAt: '', remainingTime: 0,
+      cases: [],
+      nasaTlx
+    }]
+  }
+}
+
+const ZERO_TLX = {
+  mentalDemand: 0, physicalDemand: 0, temporalDemand: 0, performance: 0, effort: 0, frustration: 0,
+  mentalWeight: 0, physicalWeight: 0, temporalWeight: 0, performanceWeight: 0, effortWeight: 0, frustrationWeight: 0,
+  overallScore: 0
+}
+
+test('a missing NASA-TLX is written as empty cells, not zeros', () => {
+  const { headers, row } = buildFullExperimentCsvData(minimalExportInput(null))
+  const cell = name => row[headers.indexOf(name)]
+  assert.equal(cell('Dossier_1_NASA_MentalDemand'), '')
+  assert.equal(cell('Dossier_1_NASA_OverallScore'), '')
+  assert.equal(headers.length, row.length)
+})
+
+test('reading the wide CSV back treats empty and all-zero NASA-TLX blocks as missing', () => {
+  const missing = parseFullExperimentCsv(buildFullExperimentCsvData(minimalExportInput(null)).csvContent)
+  assert.equal(missing.dossiers[0].nasaTlx, null)
+
+  // Exports written before this fix filled missing questionnaires with zeros.
+  const legacyZeros = parseFullExperimentCsv(buildFullExperimentCsvData(minimalExportInput(ZERO_TLX)).csvContent)
+  assert.equal(legacyZeros.dossiers[0].nasaTlx, null)
+
+  const real = { ...ZERO_TLX, mentalDemand: 70, mentalWeight: 5, temporalWeight: 10, overallScore: 23.33 }
+  const stored = parseFullExperimentCsv(buildFullExperimentCsvData(minimalExportInput(real)).csvContent)
+  assert.equal(stored.dossiers[0].nasaTlx.mentalDemand, 70)
+  assert.equal(stored.dossiers[0].nasaTlx.temporalWeight, 10)
 })

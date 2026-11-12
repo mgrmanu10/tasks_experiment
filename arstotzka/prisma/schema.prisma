@@ -23,6 +23,7 @@ model User {
   sessions              TaskSession[]
   decisions             DossierCaseResponse[]
   nasaTlx               NasaTlxSubmission[]
+  ruleMarkEvents        CaseRuleMarkEvent[]
 }
 
 model Dossier {
@@ -77,6 +78,12 @@ model TaskSession {
   elapsedTime      Int    @default(0) // total time spent on this dossier (hidden from user)
   status           String @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "INTERRUPTED"
 
+  // Set when the 180s dossier clock reaches zero. Without it a participant who ran
+  // out of time is indistinguishable from one who did not, and their accuracy is not
+  // comparable.
+  timedOut   Boolean   @default(false)
+  timedOutAt DateTime?
+
   startedAt     DateTime  @default(now())
   finishedAt    DateTime?
   lastUpdatedAt DateTime  @default(now()) @updatedAt
@@ -91,7 +98,12 @@ model CaseTimeLap {
   sessionId     String
   lapNumber     Int
   sessionTimeMs Int
-  createdAt     DateTime @default(now())
+  // Wall-clock bounds of the lap, taken in the browser. createdAt is only when the row
+  // was written, which is not when the work happened; these are what physiological
+  // recordings are aligned with. Null for laps recorded before they existed.
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime  @default(now())
 
   @@unique([userId, caseId, lapNumber])
 }
@@ -189,11 +201,11 @@ model BaselineQuestionnaire {
   motherLanguage String @default("")
   study          String
   work           String
-  computerUse  String
-  dominantHand String
-  wearGlasses  String
-  drowsiness   String
-  hunger       String
+  computerUse    String
+  dominantHand   String
+  wearGlasses    String
+  drowsiness     String
+  hunger         String
 
   timeSinceSmoke    String
   timeSinceCaffeine String
@@ -255,4 +267,39 @@ model EndQuestionnaire {
   comments String?
 
   createdAt DateTime @default(now())
+}
+
+// One row per rule mark the participant makes, with the moment it happened.
+//
+// DossierCaseRuleResponse only keeps the final answer, so the timing inside a case
+// was invisible: there was no way to compute how long somebody took to get going
+// again after an interruption, which is the standard dependent measure in the
+// interruption literature.
+//
+// sinceResumeMs is the time since the current continuous stretch (lap) began, so the
+// first event of a lap with lapNumber > 1 IS the resumption lag.
+model CaseRuleMarkEvent {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId String
+  ruleId String
+
+  mark     String // "PASS" or "DENIED"
+  sequence Int // 1-based order of this mark within the case
+
+  elapsedMs     Int // total time on the case, across every lap
+  sinceResumeMs Int // time since the current lap started
+  lapNumber     Int
+
+  isRevision Boolean @default(false) // the rule already carried a different mark
+
+  // Wall-clock time of the click, taken in the browser. Events are written in batches
+  // (when the case is left or submitted), so createdAt says nothing about when the
+  // mark was made. Null for events recorded before this field existed.
+  occurredAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, caseId])
 }

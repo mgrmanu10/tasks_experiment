@@ -55,6 +55,7 @@ type DossierExport = {
   dossierAccuracy?: number
   dossierPerformance?: number
   cases: DossierCase[]
+  /** Null when no NASA-TLX was stored for the dossier: written as empty cells, never zeros. */
   nasaTlx: {
     mentalDemand: number
     physicalDemand: number
@@ -69,7 +70,7 @@ type DossierExport = {
     effortWeight: number
     frustrationWeight: number
     overallScore: number
-  }
+  } | null
 }
 
 type EndQuestionnaire = {
@@ -265,20 +266,17 @@ export function buildFullExperimentCsvData(input: {
       `Dossier_${dossier.orderIndex}_NASA_FrustrationWeight`,
       `Dossier_${dossier.orderIndex}_NASA_OverallScore`
     )
+    const tlx = dossier.nasaTlx
     row.push(
-      dossier.nasaTlx.mentalDemand,
-      dossier.nasaTlx.physicalDemand,
-      dossier.nasaTlx.temporalDemand,
-      dossier.nasaTlx.performance,
-      dossier.nasaTlx.effort,
-      dossier.nasaTlx.frustration,
-      dossier.nasaTlx.mentalWeight,
-      dossier.nasaTlx.physicalWeight,
-      dossier.nasaTlx.temporalWeight,
-      dossier.nasaTlx.performanceWeight,
-      dossier.nasaTlx.effortWeight,
-      dossier.nasaTlx.frustrationWeight,
-      dossier.nasaTlx.overallScore
+      ...(tlx
+        ? [
+            tlx.mentalDemand, tlx.physicalDemand, tlx.temporalDemand,
+            tlx.performance, tlx.effort, tlx.frustration,
+            tlx.mentalWeight, tlx.physicalWeight, tlx.temporalWeight,
+            tlx.performanceWeight, tlx.effortWeight, tlx.frustrationWeight,
+            tlx.overallScore
+          ]
+        : Array(13).fill(''))
     )
 
     headers.push(
@@ -513,21 +511,28 @@ export function parseFullExperimentCsv(csvContent: string): {
         dossierAccuracy: optNum(get(`${dPrefix}_Dossier_Accuracy`)),
         dossierPerformance: optNum(get(`${dPrefix}_Dossier_Performance`)),
         cases,
-        nasaTlx: {
-          mentalDemand: numVal(get(`${dPrefix}_NASA_MentalDemand`)),
-          physicalDemand: numVal(get(`${dPrefix}_NASA_PhysicalDemand`)),
-          temporalDemand: numVal(get(`${dPrefix}_NASA_TemporalDemand`)),
-          performance: numVal(get(`${dPrefix}_NASA_Performance`)),
-          effort: numVal(get(`${dPrefix}_NASA_Effort`)),
-          frustration: numVal(get(`${dPrefix}_NASA_Frustration`)),
-          mentalWeight: numVal(get(`${dPrefix}_NASA_MentalWeight`)),
-          physicalWeight: numVal(get(`${dPrefix}_NASA_PhysicalWeight`)),
-          temporalWeight: numVal(get(`${dPrefix}_NASA_TemporalWeight`)),
-          performanceWeight: numVal(get(`${dPrefix}_NASA_PerformanceWeight`)),
-          effortWeight: numVal(get(`${dPrefix}_NASA_EffortWeight`)),
-          frustrationWeight: numVal(get(`${dPrefix}_NASA_FrustrationWeight`)),
-          overallScore: numVal(get(`${dPrefix}_NASA_OverallScore`))
-        }
+        nasaTlx: (() => {
+          const tlx = {
+            mentalDemand: numVal(get(`${dPrefix}_NASA_MentalDemand`)),
+            physicalDemand: numVal(get(`${dPrefix}_NASA_PhysicalDemand`)),
+            temporalDemand: numVal(get(`${dPrefix}_NASA_TemporalDemand`)),
+            performance: numVal(get(`${dPrefix}_NASA_Performance`)),
+            effort: numVal(get(`${dPrefix}_NASA_Effort`)),
+            frustration: numVal(get(`${dPrefix}_NASA_Frustration`)),
+            mentalWeight: numVal(get(`${dPrefix}_NASA_MentalWeight`)),
+            physicalWeight: numVal(get(`${dPrefix}_NASA_PhysicalWeight`)),
+            temporalWeight: numVal(get(`${dPrefix}_NASA_TemporalWeight`)),
+            performanceWeight: numVal(get(`${dPrefix}_NASA_PerformanceWeight`)),
+            effortWeight: numVal(get(`${dPrefix}_NASA_EffortWeight`)),
+            frustrationWeight: numVal(get(`${dPrefix}_NASA_FrustrationWeight`)),
+            overallScore: numVal(get(`${dPrefix}_NASA_OverallScore`))
+          }
+          // Real questionnaires have weights summing to 15. Empty cells, or the all-zero
+          // rows older exports wrote for missing ones, are a missing NASA-TLX.
+          const weightSum = tlx.mentalWeight + tlx.physicalWeight + tlx.temporalWeight
+            + tlx.performanceWeight + tlx.effortWeight + tlx.frustrationWeight
+          return weightSum > 0 ? tlx : null
+        })()
       })
     }
 

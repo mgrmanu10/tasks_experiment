@@ -6,6 +6,106 @@ import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
+import { hashSeed, seededShuffle } from '@/lib/shuffle'
+import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
+
+/**
+ * What a participant had already done on a case before leaving it: the time of its
+ * previous laps and the marks they made. Both are needed to resume the case where it
+ * was left, rather than restarting its clock and its rule panel from zero.
+ */
+async function loadCaseProgress(userId: string, caseId: string) {
+  const laps = await prisma.caseTimeLap.findMany({
+    where: { userId, caseId },
+    select: { sessionTimeMs: true }
+  })
+  return {
+    lapsTotalMs: laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0),
+    lapCount: laps.length,
+    markEvents: await loadCaseMarkEvents(prisma, userId, caseId)
+  }
+}
+
+const NO_CASE_PROGRESS = { lapsTotalMs: 0, lapCount: 0, markEvents: [] as RuleMarkEventInput[] }
+
+/** The dossier the participant is in the middle of, if any, and how far its current case got. */
+async function loadActiveDossierProgress(userId: string) {
+  const session = await prisma.taskSession.findFirst({
+    where: {
+      userId,
+      status: { in: ['IN_PROGRESS', 'INTERRUPTED'] }
+    },
+    orderBy: { lastUpdatedAt: 'desc' },
+    include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
+  })
+  const currentCase = session?.dossier?.cases[session.currentCaseIndex]
+  const progress = currentCase ? await loadCaseProgress(userId, currentCase.id) : NO_CASE_PROGRESS
+  return { session, progress }
+}
+
+/**
+ * Dossiers whose cases the participant has all answered but whose NASA-TLX is not
+ * stored, most recently finished first. Normally empty, or just the dossier finished a
+ * moment ago. A finished dossier is never left without its questionnaire: the
+ * dashboard asks for every one of these before the experiment can end, so a missing
+ * NASA-TLX cannot reach the export disguised as a row of zeros.
+ */
+async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
+  const [dossiers, responses, submissions] = await Promise.all([
+    prisma.dossier.findMany({
+      where: { name: { not: 'B_T_Identities' } },
+      select: { id: true, cases: { select: { id: true } } }
+    }),
+    prisma.dossierCaseResponse.findMany({
+      where: { userId },
+      select: { caseId: true, createdAt: true }
+    }),
+    prisma.nasaTlxSubmission.findMany({
+      where: { userId, taskType: 'DOSSIER' },
+      select: { dossierId: true, taskId: true }
+    })
+  ])
+  const answeredAt = new Map(responses.map(r => [r.caseId, r.createdAt.getTime()]))
+  const submitted = new Set(submissions.map(s => s.dossierId ?? s.taskId))
+
+  return dossiers
+    .filter(d => d.cases.length > 0 && !submitted.has(d.id) && d.cases.every(c => answeredAt.has(c.id)))
+    .map(d => ({ id: d.id, finishedAt: Math.max(...d.cases.map(c => answeredAt.get(c.id) ?? 0)) }))
+    .sort((a, b) => b.finishedAt - a.finishedAt)
+    .map(d => d.id)
+}
+
+/** Every dossier of the experiment is closed: all cases answered and NASA-TLX stored. */
+async function areAllDossiersCompleted(userId: string): Promise<boolean> {
+  const [dossierCount, completedCount] = await Promise.all([
+    prisma.dossier.count({ where: { name: { not: 'B_T_Identities' } } }),
+    prisma.taskSession.count({
+      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED', dossier: { name: { not: 'B_T_Identities' } } }
+    })
+  ])
+  return dossierCount > 0 && completedCount >= dossierCount
+}
+
+/**
+ * Current state of the dossier in progress. Read by the dashboard after a reload, once
+ * it has re-sent the interruption it stored before unloading: the server-rendered page
+ * may predate the unload beacon and show the dossier as it was before the reload.
+ */
+export async function getActiveCaseProgress() {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  const { session, progress } = await loadActiveDossierProgress(authUserId)
+  if (!session) return null
+  return {
+    sessionId: session.id,
+    remainingTime: session.remainingTime,
+    elapsedTime: session.elapsedTime,
+    currentCaseIndex: session.currentCaseIndex,
+    ...progress
+  }
+}
 
 export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
   const authUserId = cookies().get('auth_user_id')?.value
@@ -77,72 +177,16 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
     where: { userId: authUserId }
   })
 
-  const session = await prisma.taskSession.findFirst({
-    where: { 
-      userId: authUserId,
-      status: { in: ['IN_PROGRESS', 'INTERRUPTED'] }
-    },
-    orderBy: { lastUpdatedAt: 'desc' },
-    include: { dossier: { include: { cases: { orderBy: { orderIndex: 'asc' } } } } }
-  })
+  const { session, progress } = await loadActiveDossierProgress(authUserId)
+  const currentCaseLapsTotalMs = progress.lapsTotalMs
+  const currentCaseLapCount = progress.lapCount
+  const currentCaseMarkEvents = progress.markEvents
 
-  let currentCaseLapsTotalMs = 0
-  let currentCaseLapCount = 0
+  // A reload can land while a finished dossier still owes its NASA-TLX; the dashboard
+  // asks for it (and for any other one missing) before anything else.
+  const awaitingNasaTlxDossierIds = await findDossiersAwaitingNasaTlx(authUserId)
 
-  if (session && session.dossier && session.dossier.cases.length > 0) {
-    const currentCase = session.dossier.cases[session.currentCaseIndex]
-    if (currentCase) {
-      const laps = await prisma.caseTimeLap.findMany({
-        where: { userId: authUserId, caseId: currentCase.id },
-        orderBy: { lapNumber: 'asc' }
-      })
-      currentCaseLapsTotalMs = laps.reduce((sum, lap) => sum + lap.sessionTimeMs, 0)
-      currentCaseLapCount = laps.length
-    }
-  }
-
-  let pendingNasaTlxDossierId: string | null = null
-
-  const tlxSubmissions = await prisma.nasaTlxSubmission.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const tlxDossierIds = new Set(tlxSubmissions.filter(s => s.dossierId).map(s => s.dossierId!))
-
-  const checkPendingTlx = (s: { status: string; dossierId: string | null; currentCaseIndex?: number }, dossier: { id: string; cases: { id: string }[] } | null) => {
-    if (!s.dossierId || s.dossierId === 'B_T_Identities') return false
-    if (tlxDossierIds.has(s.dossierId)) return false
-    if (dossier && s.currentCaseIndex !== undefined && s.currentCaseIndex >= dossier.cases.length - 1) {
-      return true
-    }
-    if (s.status === 'COMPLETED') return true
-    return false
-  }
-
-  if (session && session.dossier && session.dossier.name !== 'B_T_Identities') {
-    if (checkPendingTlx(session, session.dossier)) {
-      const lastCase = session.dossier.cases[session.dossier.cases.length - 1]
-      if (lastCase) {
-        const lastCaseResponse = await prisma.dossierCaseResponse.findUnique({
-          where: { userId_caseId: { userId: authUserId, caseId: lastCase.id } }
-        })
-        if (lastCaseResponse && session.dossier.id) {
-          pendingNasaTlxDossierId = session.dossier.id
-        }
-      }
-    }
-  }
-
-  if (!pendingNasaTlxDossierId) {
-    for (const s of allSessions) {
-      if (s.status !== 'COMPLETED') continue
-      if (!s.dossierId || s.dossierId === 'B_T_Identities') continue
-      if (tlxDossierIds.has(s.dossierId)) continue
-      pendingNasaTlxDossierId = s.dossierId
-      break
-    }
-  }
-
-  return { dossiers: localizedDossiers, session, allSessions, pendingNasaTlxDossierId, currentCaseLapsTotalMs, currentCaseLapCount }
+  return { dossiers: localizedDossiers, session, allSessions, awaitingNasaTlxDossierIds, currentCaseLapsTotalMs, currentCaseLapCount, currentCaseMarkEvents }
 }
 
 export async function startDossier(dossierId: string) {
@@ -181,27 +225,34 @@ export async function startDossier(dossierId: string) {
     }
   })
 
-  let currentCaseLapCount = 0
   const cases = await prisma.dossierCase.findMany({
     where: { dossierId },
     orderBy: { orderIndex: 'asc' }
   })
   const currentCase = cases[session.currentCaseIndex]
-  if (currentCase) {
-    currentCaseLapCount = await prisma.caseTimeLap.count({
-      where: { userId: authUserId, caseId: currentCase.id }
-    })
-  }
+  // Returning to an interrupted dossier resumes the case in progress: its clock and
+  // its rule marks pick up where they were left.
+  const progress = currentCase ? await loadCaseProgress(authUserId, currentCase.id) : NO_CASE_PROGRESS
 
-  return { session, currentCaseLapCount }
+  return {
+    session,
+    currentCaseLapCount: progress.lapCount,
+    currentCaseLapsTotalMs: progress.lapsTotalMs,
+    currentCaseMarkEvents: progress.markEvents
+  }
 }
 
 type SubmitCaseDecisionInput = {
   sessionId: string
   caseId: string
   ruleMarks: { ruleId: string; mark: 'PASS' | 'DENIED' }[]
+  /** Every mark the participant made on the case, across all its laps. Drives the resumption lag. */
+  ruleMarkEvents?: RuleMarkEventInput[]
   timeSpent: number
   currentSessionTimeMs?: number
+  /** Wall-clock bounds (epoch ms) of the final lap; it ends with the verdict click. */
+  lapStartedAt?: number | null
+  lapEndedAt?: number | null
   likertScaleCase10: number
   remainingTime: number
   elapsedTime: number
@@ -296,6 +347,11 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
       })
     }
 
+    // Timing of every individual mark. Replaced wholesale so a resubmitted case does
+    // not accumulate duplicate events. The buffer already holds the events saved at
+    // any earlier interruption, because they are restored when the case is resumed.
+    await replaceCaseMarkEvents(tx, userId, data.caseId, data.ruleMarkEvents ?? [])
+
     // Keep legacy breachedRules for backwards compat (only DENIED rules)
     await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
     const deniedRules = evaluation.ruleEvaluations.filter(r => r.userMark === 'DENIED')
@@ -327,7 +383,9 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
           caseId: data.caseId,
           sessionId: data.sessionId,
           lapNumber: lapCount + 1,
-          sessionTimeMs: data.currentSessionTimeMs
+          sessionTimeMs: data.currentSessionTimeMs,
+          startedAt: toTimestamp(data.lapStartedAt),
+          endedAt: toTimestamp(data.lapEndedAt)
         }
       })
     }
@@ -335,36 +393,28 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
 
 }
 
-export async function saveInterruption(
-  sessionId: string,
-  remainingTime: number,
-  elapsedTime: number,
-  currentCaseIndex: number,
-  caseId?: string,
-  caseTimeMs?: number
-) {
+export async function saveInterruption(input: InterruptionInput) {
   const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
 
-  await prisma.taskSession.update({
-    where: { id: sessionId },
-    data: { status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex }
+  await recordInterruption(authUserId, input)
+}
+
+/**
+ * Records that a dossier ran out of its 180s budget.
+ *
+ * Nothing used to be persisted when the clock hit zero, so a participant who ran out
+ * of time was indistinguishable from one who did not and their accuracy could neither
+ * be flagged nor excluded.
+ */
+export async function markSessionTimedOut(sessionId: string) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  await prisma.taskSession.updateMany({
+    where: { id: sessionId, userId: authUserId, timedOut: false },
+    data: { timedOut: true, timedOutAt: new Date() }
   })
-
-  if (authUserId && caseId && caseTimeMs !== undefined && caseTimeMs > 0) {
-    const existingCount = await prisma.caseTimeLap.count({
-      where: { userId: authUserId, caseId }
-    })
-    await prisma.caseTimeLap.create({
-      data: {
-        userId: authUserId,
-        caseId,
-        sessionId,
-        lapNumber: existingCount + 1,
-        sessionTimeMs: caseTimeMs
-      }
-    })
-  }
-
 }
 
 export async function saveExperimentSummary(totalTimeMs: number) {
@@ -390,7 +440,9 @@ export async function resetUserProgress() {
   await prisma.dossierCaseResponse.deleteMany({ where: { userId: authUserId } })
   await prisma.nasaTlxSubmission.deleteMany({ where: { userId: authUserId } })
   await prisma.caseTimeLap.deleteMany({ where: { userId: authUserId } })
-  
+  // Marks are restored on resumption, so stale ones would reappear in a fresh run.
+  await prisma.caseRuleMarkEvent.deleteMany({ where: { userId: authUserId } })
+
   revalidatePath('/dashboard')
 }
 
@@ -453,6 +505,22 @@ export async function submitNasaTlx(data: {
     throw new Error(`Invalid NASA-TLX overallScore: ${data.overallScore}`)
   }
 
+  // A NASA-TLX belongs to a dossier the participant has just finished. Refusing one
+  // for a dossier with unanswered cases stops a questionnaire from being filed under
+  // the wrong dossier, which is how finished dossiers used to end up with none.
+  const targetDossier = await prisma.dossier.findUnique({
+    where: { id: data.taskId },
+    select: { name: true, cases: { select: { id: true } } }
+  })
+  if (!targetDossier) throw new Error(`Dossier not found for NASA-TLX: ${data.taskId}`)
+  const answeredCases = await prisma.dossierCaseResponse.count({
+    where: { userId: authUserId, caseId: { in: targetDossier.cases.map(c => c.id) } }
+  })
+  if (answeredCases < targetDossier.cases.length) {
+    console.error('[submitNasaTlx] dossier not finished', { taskId: data.taskId, answeredCases, totalCases: targetDossier.cases.length })
+    throw new Error(`NASA-TLX refused: dossier ${targetDossier.name} has ${answeredCases}/${targetDossier.cases.length} cases answered`)
+  }
+
   try {
     const submission = await prisma.nasaTlxSubmission.upsert({
       where: {
@@ -505,20 +573,29 @@ export async function submitNasaTlx(data: {
 
     console.log('NASA-TLX submission successful:', submission.id)
 
+    // Closes the dossier whatever state it was left in: a reload with the
+    // questionnaire open can leave it INTERRUPTED, and it must not reopen afterwards.
     await prisma.taskSession.updateMany({
       where: {
         userId: authUserId,
         taskType: data.taskType,
         taskId: data.taskId,
-        status: 'IN_PROGRESS'
+        status: { not: 'COMPLETED' }
       },
       data: { status: 'COMPLETED', finishedAt: new Date() }
     })
 
+    // What the dashboard does next is decided here, from the stored data, rather than
+    // from its own view of which dossiers are done.
+    const progress = {
+      awaitingNasaTlxDossierIds: await findDossiersAwaitingNasaTlx(authUserId),
+      allDossiersCompleted: await areAllDossiersCompleted(authUserId)
+    }
+
     // ---- CSV GENERATION & EMAIL SENDING ---- //
-    if (data.taskName === 'B_T_Identities') {
+    if (targetDossier.name === 'B_T_Identities') {
       revalidatePath('/dashboard')
-      return { success: true, csvContent: '', fileName: '' }
+      return { success: true, csvContent: '', fileName: '', ...progress }
     }
 
     let generatedCsv = ''
@@ -653,7 +730,9 @@ export async function submitNasaTlx(data: {
         ]
 
         generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-        generatedFileName = `${user.username}_${(dossier.displayName || dossier.name).replace(/\s+/g, '_')}_results.csv`
+        // Named after the internal key, not the label shown to the participant: the
+        // labels are meant to become opaque codes, and this file is for the researchers.
+        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
 
         const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
         await fs.mkdir(resultsDir, { recursive: true })
@@ -669,7 +748,8 @@ export async function submitNasaTlx(data: {
     return {
       success: true,
       csvContent: generatedCsv,
-      fileName: generatedFileName
+      fileName: generatedFileName,
+      ...progress
     }
   } catch (error) {
     console.error('Error in submitNasaTlx:', error)
@@ -681,15 +761,44 @@ type CaseLapRecord = {
   caseId: string
   lapNumber: number
   sessionTimeMs: number
+  startedAt: Date | null
+  endedAt: Date | null
+}
+
+/**
+ * Short, stable fingerprint of the dossier material a participant was served.
+ * Rule wording and case texts get revised between pilot rounds; recording this
+ * lets a dataset be matched to the exact content it was collected with.
+ */
+function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
+  const payload = dossiers
+    .map(d => `${d.name}|${d.rules}`)
+    .sort()
+    .join('\n')
+  let h1 = 0x811c9dc5
+  let h2 = 0x01000193
+  for (let i = 0; i < payload.length; i++) {
+    const c = payload.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0
+    h2 = Math.imul(h2 + c, 2246822519) >>> 0
+  }
+  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
 }
 
 function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
   const caseLaps = allLaps.filter(l => l.caseId === caseId)
   return {
     lapsCount: caseLaps.length,
+    // Milliseconds are what the laps actually store. Cases run 2-40s, so rounding to
+    // whole seconds throws away a fifth of the signal in the fast ones; both are
+    // exported and analyses should prefer the ms figure.
+    timeSpentMs: caseLaps.reduce((sum, l) => sum + l.sessionTimeMs, 0),
     laps: caseLaps.map(l => ({
       lapNumber: l.lapNumber,
-      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
+      sessionTimeMs: l.sessionTimeMs,
+      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000),
+      startedAt: l.startedAt?.toISOString() ?? '',
+      endedAt: l.endedAt?.toISOString() ?? ''
     }))
   }
 }
@@ -727,6 +836,10 @@ export async function getExperimentResults() {
   const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
     where: { response: { userId: authUserId } }
   })
+  const allMarkEvents = await prisma.caseRuleMarkEvent.findMany({
+    where: { userId: authUserId },
+    orderBy: [{ caseId: 'asc' }, { sequence: 'asc' }]
+  })
 
   const userScore = await computeUserScore(authUserId)
   const perDossierScore = new Map(
@@ -738,14 +851,31 @@ export async function getExperimentResults() {
     const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
     const dScore = perDossierScore.get(dossier.id)
 
+    // Panel order is reshuffled per (participant, case), so the slot a rule occupied
+    // is not stored anywhere: recompute it from the same deterministic seed the UI
+    // uses, otherwise position effects are unanalysable after the fact.
+    const dossierRuleIds: string[] = (() => {
+      try {
+        return (JSON.parse(dossier.rules) as { id: string }[]).map(r => r.id)
+      } catch {
+        return []
+      }
+    })()
+    const panelPositionFor = (caseId: string) => {
+      const shuffled = seededShuffle(dossierRuleIds, hashSeed(`${authUserId}:${caseId}`))
+      return new Map(shuffled.map((ruleId, index) => [ruleId, index + 1]))
+    }
+
     return {
       orderIndex: dossier.orderIndex,
+      dossierKey: dossier.name,
       dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
       startedAt: session?.startedAt?.toISOString() ?? '',
       finishedAt: session?.finishedAt?.toISOString() ?? '',
       remainingTime: session?.remainingTime ?? 0,
+      timedOut: session?.timedOut ?? false,
       dossierAccuracy: dScore?.dossierAccuracy,
       dossierPerformance: dScore?.dossierPerformance,
       cases: dossier.cases.map(c => {
@@ -755,8 +885,10 @@ export async function getExperimentResults() {
           verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
-        const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+        const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+        const panelPositions = panelPositionFor(c.id)
+        const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
         const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -766,6 +898,17 @@ export async function getExperimentResults() {
           verdictMode: verdictColumns[1],
           breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
           timeSpentSecs: decision?.timeSpent || 0,
+          timeSpentMs,
+          markEvents: markEvents.map(e => ({
+            ruleId: e.ruleId,
+            mark: e.mark,
+            sequence: e.sequence,
+            elapsedMs: e.elapsedMs,
+            sinceResumeMs: e.sinceResumeMs,
+            lapNumber: e.lapNumber,
+            isRevision: e.isRevision,
+            occurredAt: e.occurredAt?.toISOString() ?? ''
+          })),
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
@@ -785,30 +928,34 @@ export async function getExperimentResults() {
             ruleId: rr.ruleId,
             userMark: rr.userMark,
             correctMark: rr.correctMark,
-            isCorrect: rr.isCorrect
+            isCorrect: rr.isCorrect,
+            panelPosition: panelPositions.get(rr.ruleId)
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList
         }
       }),
+      // A missing questionnaire stays missing. Filling it with zeros made it look like a
+      // real answer (0 = lowest workload) and hid lost NASA-TLX for months.
       nasaTlx: (() => {
         if (!tlx) {
           console.warn(`[getExperimentResults] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
+          return null
         }
         return {
-          mentalDemand: tlx?.mentalDemand ?? 0,
-          physicalDemand: tlx?.physicalDemand ?? 0,
-          temporalDemand: tlx?.temporalDemand ?? 0,
-          performance: tlx?.performance ?? 0,
-          effort: tlx?.effort ?? 0,
-          frustration: tlx?.frustration ?? 0,
-          mentalWeight: tlx?.mentalWeight ?? 0,
-          physicalWeight: tlx?.physicalWeight ?? 0,
-          temporalWeight: tlx?.temporalWeight ?? 0,
-          performanceWeight: tlx?.performanceWeight ?? 0,
-          effortWeight: tlx?.effortWeight ?? 0,
-          frustrationWeight: tlx?.frustrationWeight ?? 0,
-          overallScore: tlx?.overallWorkloadScore ?? 0
+          mentalDemand: tlx.mentalDemand,
+          physicalDemand: tlx.physicalDemand,
+          temporalDemand: tlx.temporalDemand,
+          performance: tlx.performance,
+          effort: tlx.effort,
+          frustration: tlx.frustration,
+          mentalWeight: tlx.mentalWeight,
+          physicalWeight: tlx.physicalWeight,
+          temporalWeight: tlx.temporalWeight,
+          performanceWeight: tlx.performanceWeight,
+          effortWeight: tlx.effortWeight,
+          frustrationWeight: tlx.frustrationWeight,
+          overallScore: tlx.overallWorkloadScore
         }
       })()
     }
@@ -837,16 +984,32 @@ export async function getExperimentResults() {
       timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
-    dossiers: dossierData
+    dossiers: dossierData,
+    appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
+    // Fingerprint of the material actually served. Rule wording and case texts change
+    // between pilot rounds; without this a dataset cannot be traced to its version.
+    dossiersVersion: fingerprintDossiers(dossiers)
   }
 
   const csvData = buildFullExperimentCsvData(fullInput)
 
   const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
-  const exportPaths = buildFullExperimentExportPaths(user.username, new Date())
+  // Anchored on when the experiment finished, not on "now": this function runs again
+  // on every visit to the results view, and a fresh timestamp each time produced a
+  // new near-identical folder per visit (participant-006 accumulated six).
+  const exportPaths = buildFullExperimentExportPaths(
+    user.username,
+    user.experimentFinishedAt ?? new Date()
+  )
 
   const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
-  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName, language)
+  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
+
+  const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
+  const companionFiles = [
+    { name: `${exportPaths.folderName}_codebook.csv`, content: buildCodebookCsv() },
+    { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString()) }
+  ]
 
   // Build in-memory ZIP
   let zipBase64 = ''
@@ -857,6 +1020,9 @@ export async function getExperimentResults() {
     ]
     for (const csv of Object.values(normalizedCsvs)) {
       files.push({ name: csv.name, content: csv.content })
+    }
+    for (const companion of companionFiles) {
+      files.push({ name: companion.name, content: companion.content })
     }
     const zipBuffer = await createZip(files)
     zipBase64 = zipBuffer.toString('base64')
@@ -902,14 +1068,18 @@ export async function getExperimentResults() {
     const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
     await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
 
-    // Write normalized CSVs to disk
+    // Write normalized CSVs, the codebook and the README to disk
     for (const csv of Object.values(normalizedCsvs)) {
       await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
     }
+    for (const companion of companionFiles) {
+      await fs.writeFile(path.join(exportFolder, companion.name), companion.content, 'utf-8')
+    }
 
-    // Write ZIP to disk
+    // Write ZIP to disk. The name carries the same timestamp as the rest of the
+    // folder, otherwise re-exports produce indistinguishable archives.
     if (zipBase64) {
-      const zipFilePath = path.join(exportFolder, `${user.username}_full_experiment.zip`)
+      const zipFilePath = path.join(exportFolder, `${exportPaths.folderName}_full_experiment.zip`)
       await fs.writeFile(zipFilePath, Buffer.from(zipBase64, 'base64'))
     }
 
@@ -923,7 +1093,7 @@ export async function getExperimentResults() {
       pdfBase64: pdfBuffer.toString('base64'),
       pdfFileName: exportPaths.pdfFileName,
       zipBase64,
-      zipFileName: `${user.username}_full_experiment.zip`
+      zipFileName: `${exportPaths.folderName}_full_experiment.zip`
     }
   } catch (err) {
     console.error('Error generating experiment exports:', err)
