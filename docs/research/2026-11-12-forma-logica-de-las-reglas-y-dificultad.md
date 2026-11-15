@@ -1285,3 +1285,59 @@ Claves ya existentes en `docs/paper/research_method.bib` y reutilizadas sin dupl
   doi     = {10.1016/0749-5978(86)90044-0}
 }
 ```
+
+## 14. Revisión del material en español (15 de noviembre de 2026)
+
+Las secciones 2 a 10 se escribieron leyendo los textos en inglés. El investigador indica que **la versión española (`text_es`, `value_es`) es la vigente** y la única que se va a tocar por ahora; el resto de idiomas se actualizará más adelante. Esta sección repite la revisión sobre el español, oración por oración.
+
+### 14.1 Estructura de las notas: tríadas y oraciones de ruido
+
+El planteamiento del investigador: cada nota contiene las oraciones que dan la evidencia de una tríada (una conjunción, una disyunción y una negación) en Fácil, o de dos tríadas en Difícil, mezcladas con oraciones de ruido que no sirven para juzgar ninguna regla.
+
+| Condición | Tríadas | Oraciones por nota | Oraciones de ruido | Palabras por nota (es) |
+|---|---|---|---|---|
+| E_NI | 1 (R1–R3) | 5–6 | 2 | 64–98 |
+| E_I | 1 (R4–R6) | 5–8 | 2 (más 2–3 de la otra tríada en IntPhD) | 68–117 |
+| D_NI | 2 (R1–R6) | 7–9 | 2 | 103–149 |
+| D_I | 2 (R1–R6) | 7–10 | 2 | 108–154 |
+
+Hallazgos:
+
+1. **Todas las notas tienen exactamente dos oraciones de ruido**, en Fácil y en Difícil. El ruido no crece con el número de tríadas: es alrededor de un tercio de la nota en Fácil y entre un quinto y un cuarto en Difícil.
+2. **Una tríada no son tres oraciones.** La evidencia de una conjunción ocupa una o dos oraciones según el caso (IntPhD R1 siempre dos: inicio y fin; IntPhD R4, Prof R1, Prof R4 y SpinOff R4, una o dos), y una regla que se incumple por omisión no tiene ninguna. Por eso una tríada ocupa entre dos y cinco oraciones.
+3. **Las tres notas de IntPhD en E_I llevan oraciones de la tríada inactiva** (las fechas de inicio y fin de R1 y, en un caso, el tema de tesis de R2). Funcionan como ruido adicional: esas notas tienen cuatro o cinco oraciones que no sirven para ninguna regla activa, frente a dos en el resto. No ocurre en Prof ni en SpinOff, ni en E_NI.
+4. **Dos oraciones de ruido contienen cifras** que recuerdan a una regla: «El presupuesto solicitado asciende a 5.400 EUR» (1_E_NI 1.2) y «El presupuesto inicial aprobado asciende a 180.000 EUR» (3_E_I 3.1, junto a la cuantificación de mercado de R5). El resto del ruido es ambiental (cafetería, edificio, aparcamiento).
+5. **Errata**: «Mi metodología docente se basa en la los libros de texto» (2_E_NI 2.2).
+
+### 14.2 Lo que se mantiene de la auditoría en inglés
+
+- **R6 de IntPhD en 1_D_NI**: en español ocurre lo mismo. Los casos 1.1 y 1.3 no dicen nada de publicaciones previas con el grupo; los otros expedientes sí («No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino»).
+- **R5 de Prof**: «al menos dos trabajos en una revista indexada o en un congreso indexado». Las notas dicen «congresos internacionales», no «indexados», y tres casos tienen publicaciones de los dos tipos.
+- **Negaciones**: «no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales» (dos elementos negativos) y «no debe presentar la propuesta con menos de dos socios» (negación más cuantificador decreciente) se conservan en español.
+- **Ambigüedades**: «transparencias proyectadas» (2_D_I 2.3), «doctor en Ciencia de Datos» (2_D_I 2.2), «800 unidades anuales como clientes potenciales» (3_D_I 3.1), «un equipo de investigadores español» sin «exclusivamente» (R3 de IntPhD).
+- Los recuentos de incumplimientos, de omisiones y contradicciones y la posición de los casos que se aprueban no dependen del idioma.
+
+## 15. Respaldo bibliográfico del planteamiento
+
+Qué fuentes sostienen cada pieza del diseño. Se usa la misma convención: [V] resumen o texto verificado; [B] solo datos bibliográficos o descripción de segunda mano.
+
+| Pieza del diseño | Qué la respalda | Fuentes |
+|---|---|---|
+| **La interrupción modera el efecto de la dificultad** (hipótesis central) | En dos experimentos de toma de decisiones, las interrupciones mejoraron el rendimiento en tareas simples y lo empeoraron en tareas complejas; los autores lo explican porque la interrupción quita tiempo, genera presión temporal y lleva a la sobrecarga de información. Es el antecedente más directo. | Speier, Valacich & Vessey (1999) [V]; Speier, Vessey & Valacich (2003) [V] |
+| **Interrupciones en trabajo de oficina realista** | Tareas realistas de edición de texto en una oficina simulada, manipulando la frecuencia y la complejidad de las interrupciones. Con trabajo interrumpido se registran más estrés, frustración, presión temporal y esfuerzo. | Zijlstra, Roe, Leonova & Krediet (1999) [V, resumen parcial]; Mark, Gudith & Klocke (2008) [V] |
+| **Tiempo fijo de 180 s** | Con el tiempo constante, más reglas significa menos tiempo por regla, y la interrupción resta tiempo útil: es el mecanismo de presión temporal que proponen Speier et al. Bajo presión temporal, quienes deciden cambian a estrategias más rápidas y examinan menos información. | Speier et al. (1999) [V]; Payne, Bettman & Johnson (1988) [B: el efecto de la presión temporal procede de descripciones de segunda mano] |
+| **Dificultad como número de tríadas (3 frente a 6 reglas)** | La carga intrínseca depende del número de elementos que se procesan a la vez; el foco de atención sostiene 3–5; la complejidad de los experimentos de Speier se manipuló también con la cantidad de información. | Sweller, van Merriënboer & Paas (2019) [V]; Cowan (2001, 2010) [V]; Halford, Wilson & Phillips (1998) [V] |
+| **Tríadas con una conjunción, una disyunción y una negación** | Cada forma tiene un coste distinto y documentado: la negación alarga la verificación; la disyunción exige más modelos mentales que la conjunción. Poner una regla de cada forma en cada tríada reparte esos costes por igual, que es la lógica del emparejamiento. | Wason (1959, 1961) [V]; Johnson-Laird, Byrne & Schaeken (1992) [V]; Johnson-Laird (2001, 2010) [V] |
+| **Oraciones de ruido** | Quien lee con un objetivo usa señales de relevancia para localizar los fragmentos que sirven a ese objetivo; la información interesante pero irrelevante perjudica el rendimiento (efecto de los detalles seductores) y cuenta como carga extrínseca. El ruido obliga a buscar la evidencia en lugar de encontrarla ya aislada. | McCrudden & Schraw (2007) [V]; Sundararajan & Adesope (2020) [B: resultado conocido por la nota de prensa de la universidad]; Rey (2012) [B]; Sweller et al. (2019) [V] |
+| **Coste de reanudar tras una interrupción** | Memoria para metas y *problem state*: lo que se pierde es el estado intermedio de la tarea. | Altmann & Trafton (2002) [V]; Borst, Taatgen & van Rijn (2010, 2015) [V]; Monk, Trafton & Boehm-Davis (2008) [V] |
+
+**Lo que la literatura no cubre**, y que por tanto es aportación propia del diseño y no algo validado: (a) la combinación concreta de tríadas de formas lógicas con oraciones de ruido en una tarea de verificación de reglas contra texto libre; (b) cuántas oraciones de ruido son adecuadas, o si el ruido debe crecer con el número de tríadas; (c) el efecto de la interrupción según la forma lógica de la regla en curso. Los detalles seductores se han estudiado en aprendizaje, no en verificación de reglas, así que ese respaldo es por analogía.
+
+### Referencias añadidas
+
+- Mark, G., Gudith, D., & Klocke, U. (2008). The cost of interrupted work: more speed and stress. *Proceedings of CHI 2008*, 107–110. https://doi.org/10.1145/1357054.1357072
+- McCrudden, M. T., & Schraw, G. (2007). Relevance and goal-focusing in text processing. *Educational Psychology Review*, 19(2), 113–139. https://doi.org/10.1007/s10648-006-9010-7
+- Payne, J. W., Bettman, J. R., & Johnson, E. J. (1988). Adaptive strategy selection in decision making. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, 14(3), 534–552. https://doi.org/10.1037/0278-7393.14.3.534
+- Rey, G. D. (2012). A review of research and a meta-analysis of the seductive detail effect. *Educational Research Review*, 7(3), 216–237. https://doi.org/10.1016/j.edurev.2012.05.003
+- Sundararajan, N., & Adesope, O. (2020). Keep it coherent: A meta-analysis of the seductive details effect. *Educational Psychology Review*, 32(3), 707–734. https://doi.org/10.1007/s10648-020-09522-4
+- Zijlstra, F. R. H., Roe, R. A., Leonova, A. B., & Krediet, I. (1999). Temporal factors in mental work: Effects of interrupted activities. *Journal of Occupational and Organizational Psychology*, 72(2), 163–185. https://doi.org/10.1348/096317999166581
