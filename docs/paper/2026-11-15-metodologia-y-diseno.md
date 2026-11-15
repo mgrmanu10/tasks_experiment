@@ -61,7 +61,7 @@ Hay tres convocatorias: movilidad doctoral (IntPhD), contrato de profesorado (Pr
 - La forma lógica está en la regla, no en la oración de la nota: las oraciones de evidencia son casi siempre hechos en afirmativo. La excepción es R6 de IntPhD, que solo se cumple con una oración negada. **[Hecho]**
 - El orden de las reglas en el panel se baraja por participante y caso, con una semilla derivada de sus identificadores, y se mantiene al reanudar un caso. **[Hecho]**
 
-**[Pendiente]** Revisar la redacción de R5 de Prof (no queda claro si los dos trabajos se cuentan juntos o por separado), y decidir si se mantienen las dobles negaciones de R3 de Prof («no… no digitales») y de R3 de SpinOff («no… menos de dos»).
+**[Decidido]** R5 de Prof se reescribe para que no admita dos lecturas: «El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados», y las notas dirán «congresos indexados». Las dobles negaciones de R3 de Prof («no… no digitales») y de R3 de SpinOff («no… con menos de dos») se mantienen: con el contrabalanceo ya no sesgan el efecto de la interrupción.
 
 ### 3.3 Expedientes y casos
 
@@ -88,7 +88,7 @@ Cada nota mezcla oraciones de evidencia y oraciones de ruido, en orden desordena
 - **Idioma**: la versión española es la vigente y la única que se revisa por ahora. Los otros cuatro idiomas (inglés, alemán, italiano, francés) se actualizarán después. **[Decidido]**
 - Se asume reescribir las 36 notas para dejarlas conformes con todo lo anterior. **[Decidido]**
 
-**[Pendiente]** Corregir las ambigüedades detectadas («transparencias proyectadas», «doctor en Ciencia de Datos», «800 unidades anuales como clientes potenciales», «un equipo de investigadores español» sin «exclusivamente», «congresos internacionales» frente a «indexados») y la errata «se basa en la los libros de texto». Decidir si se equilibra el tipo de incumplimiento: hoy las conjunciones fallan casi siempre por omisión (13 de 15) y las negaciones siempre por contradicción (15 de 15).
+**[Decidido]** Al reescribir las notas se corrigen las ambigüedades detectadas («transparencias proyectadas», «doctor en Ciencia de Datos», «800 unidades anuales como clientes potenciales», «un equipo de investigadores español» sin «exclusivamente», «congresos internacionales» frente a «indexados») y la errata «se basa en la los libros de texto». El tipo de incumplimiento no se reequilibra (hoy las conjunciones fallan casi siempre por omisión, 13 de 15, y las negaciones siempre por contradicción, 15 de 15): se exporta como propiedad de cada regla para usarlo en el análisis.
 
 ## 4. Procedimiento
 
@@ -157,7 +157,7 @@ Hay tres relojes: el del experimento, el del expediente (cuenta atrás de 180 s)
 
 Las covariables registradas son el orden de los bloques, la posición de cada expediente y de cada caso en la sesión y, con el contrabalanceo, la versión. **[Hecho, salvo la versión: Decidido]**
 
-**[Pendiente]** Exportar como propiedades de cada ítem la forma lógica de la regla, el tipo de incumplimiento (omisión o contradicción) y el tipo de oración de ruido, para poder usarlos en el análisis.
+**[Decidido]** Se exportan como propiedades de cada ítem la forma lógica de la regla, el tipo de incumplimiento (omisión o contradicción) y el tipo de oración de ruido, para poder usarlos en el análisis.
 
 ## 6. Datos y calidad
 
@@ -179,8 +179,8 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Un cambio de expediente cancelado cuenta como suspensión | El cambio cancelado no suspende | Decidido |
 | El ruido se descarta sin esfuerzo | Una oración de ruido afín a una regla en cada nota | Decidido |
 | Difícil no es solo más reglas: notas más largas, más incumplimientos por caso, menos tiempo por regla | Se asume como parte de la manipulación; el ruido se mantiene fijo en 2 para no añadir más diferencias | Decidido en parte |
-| Las tríadas no están emparejadas en carga de negación | El contrabalanceo evita que sesgue el efecto de la interrupción; la redacción queda por revisar | Pendiente |
-| Tipo de incumplimiento ligado a la forma lógica | Sin decidir: equilibrar o registrar como covariable | Pendiente |
+| Las tríadas no están emparejadas en carga de negación | El contrabalanceo evita que sesgue el efecto de la interrupción; la redacción de las negaciones se mantiene | Decidido |
+| Tipo de incumplimiento ligado a la forma lógica | No se reequilibra; se exporta como propiedad de cada regla y entra en el análisis | Decidido |
 | Aprendizaje y fatiga | Orden de bloques aleatorio; orden y posición como covariables | Hecho |
 
 ## 8. Lo que falta por decidir o por rellenar
@@ -194,7 +194,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 7. Formato de la entrevista final.
 8. Plan de análisis estadístico, incluida la versión como factor de contrabalanceo.
 9. Piloto: si se calibra la dificultad por regla antes de la recogida.
-10. Redacción de R5 de Prof y de las dobles negaciones; ambigüedades de las notas; equilibrio entre omisión y contradicción.
+10. Si las sesiones se hacen solo en español hasta que se actualicen los otros cuatro idiomas.
 11. Viabilidad del envío automático de mensajes por Microsoft Graph.
 
 ## 9. Glosario
