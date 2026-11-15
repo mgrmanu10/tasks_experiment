@@ -36,8 +36,11 @@ _Evitar_: subconjunto de reglas
 Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
 
 **Oración de ruido**:
-Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente, incluidas las que hablan de una regla de la tríada que no se usa.
-_Evitar_: relleno, humo, basura
+Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Puede ser ambiental (habla del entorno: la cafetería, el edificio) o afín a una regla (se parece a su evidencia sin serlo y nunca cambia el veredicto).
+_Evitar_: relleno, humo, basura, señuelo
+
+**Versión**:
+Grupo de contrabalanceo de un participante (A o B), que determina en qué juego de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
 
 **Jefe**:
 Papel que asigna cada expediente y envía las interrupciones por Microsoft Teams.
