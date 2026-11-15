@@ -28,6 +28,20 @@ Una solicitud que el participante aprueba o rechaza tras juzgar cada regla.
 Los tres expedientes de una misma condición, uno por convocatoria.
 _Evitar_: sesión
 
+**Tríada**:
+Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
+_Evitar_: subconjunto de reglas
+
+**Oración de evidencia**:
+Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
+
+**Oración de ruido**:
+Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Puede ser ambiental (habla del entorno: la cafetería, el edificio) o afín a una regla (se parece a su evidencia sin serlo y nunca cambia el veredicto).
+_Evitar_: relleno, humo, basura, señuelo
+
+**Versión**:
+Grupo de contrabalanceo de un participante (A o B), que determina en qué juego de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
+
 **Jefe**:
 Papel que asigna cada expediente y envía las interrupciones por Microsoft Teams.
 _Evitar_: supervisor
