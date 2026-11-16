@@ -19,6 +19,7 @@ import { buildAllNormalizedCsvs } from './export-normalized'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { normalizeLanguage } from '@/lib/i18n'
+import { loadEventsForExport } from '@/lib/participant-events'
 
 type CaseLapRecord = {
   caseId: string
@@ -299,6 +300,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
       baselineQuestionnaire: baselineInput,
       dossiers: dossierData,
+      events: await loadEventsForExport(prisma, authUserId, allDossiers),
       endQuestionnaire: endInput
     }
 
@@ -519,6 +521,7 @@ export async function getFullExperimentDownload() {
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
     dossiers: dossierData,
+    events: await loadEventsForExport(prisma, authUserId, allDossiersDownload),
     endQuestionnaire: {
       date: user.endQuestionnaire.date,
       time: user.endQuestionnaire.time,

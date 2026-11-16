@@ -11,6 +11,7 @@ const {
   buildCaseRulesCsv,
   buildDossiersCsv,
   buildConditionsCsv,
+  buildEventsCsv,
   buildGlobalCsv
 } = require('./export-normalized')
 
@@ -408,4 +409,87 @@ test('Trial_Number runs 1..n in the order the participant met the cases', () => 
     ['1_E_I_1.1', 2], ['1_E_I_1.2', 3],
     ['1_D_NI_1.1', 4]
   ])
+})
+
+test('events.csv lists the events in time order, each in its dossier, case and lap', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'VERDICT', occurredAt: '2026-01-01T10:00:20.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.1', lapNumber: 2, detail: 'REJECT' },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T09:00:10.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: 1, detail: '1_E_I_International Mobility (Ph.D.)' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Occurred_At]), [
+    ['DOSSIER_CHOSEN', '2026-01-01T09:00:10.000Z'],
+    ['VERDICT', '2026-01-01T10:00:20.000Z']
+  ])
+  const [chosen, verdict] = rows
+  assert.equal(chosen.Phase, 'WARMUP')
+  assert.equal(chosen.Detail, '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(verdict.Participant_ID, 'p1')
+  assert.equal(verdict.Dossier_OrderIndex, '5')
+  assert.equal(verdict.Dossier_Key, '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(verdict.Dossier_Name, 'Exp 24-003 IntPhD')
+  assert.equal(verdict.Phase, 'EXPERIMENTAL')
+  assert.equal(verdict.Call_Label, 'IntPhD')
+  assert.equal(verdict.Condition, 'E_I')
+  assert.equal(verdict.Case_Number, '1_E_I_1.1')
+  assert.equal(verdict.Case_Index, '1')
+  assert.equal(verdict.Lap_Number, '2')
+  assert.equal(verdict.Detail, 'REJECT')
+})
+
+test('events.csv keeps events outside any dossier, and lists simultaneous ones in the order they happen', () => {
+  const input = makeInput()
+  const confirmedAt = '2026-01-01T10:01:00.000Z'
+  input.events = [
+    { type: 'DOSSIER_SUSPENDED', occurredAt: confirmedAt, dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: null },
+    { type: 'DOSSIER_CHANGE_CONFIRMED', occurredAt: confirmedAt, dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T08:59:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: 'W_T_1' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => r.Event_Type), ['DOSSIER_CHOSEN', 'DOSSIER_CHANGE_CONFIRMED', 'DOSSIER_SUSPENDED'])
+  const outside = rows[0]
+  assert.equal(outside.Participant_ID, 'p1')
+  assert.equal(outside.Dossier_Key, '')
+  assert.equal(outside.Phase, '')
+  assert.equal(outside.Case_Number, '')
+  assert.equal(outside.Lap_Number, '')
+  assert.equal(outside.Detail, 'W_T_1')
+})
+
+test('the export ships events.csv, explained in the codebook and the README', () => {
+  const { buildCodebookCsv, buildReadme } = require('./export-codebook')
+  const { PARTICIPANT_EVENT_TYPES } = require('../../lib/participant-events')
+
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1_20260101')
+  assert.equal(files.events.name, 'p1_20260101_events.csv')
+
+  const codebook = buildCodebookCsv()
+  for (const column of ['Event_Type', 'Occurred_At', 'Case_Number', 'Lap_Number', 'Detail']) {
+    assert.ok(codebook.includes(`"events.csv","${column}"`), `codebook lacks ${column}`)
+  }
+  for (const type of PARTICIPANT_EVENT_TYPES) {
+    assert.ok(codebook.includes(`"events.csv","Event_Type = ${type}"`), `codebook lacks ${type}`)
+  }
+  assert.match(buildReadme('p1', '2026-01-01T12:00:00.000Z'), /events\.csv/)
+})
+
+test('a cancelled change reaches events.csv as two events and no suspension', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T10:00:30.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' },
+    { type: 'DOSSIER_CHANGE_CANCELLED', occurredAt: '2026-01-01T10:00:41.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Case_Number, r.Lap_Number]), [
+    ['DOSSIER_CHOSEN', '1_E_I_1.2', '1'],
+    ['DOSSIER_CHANGE_CANCELLED', '1_E_I_1.2', '1']
+  ])
+  assert.ok(rows.every(r => r.Event_Type !== 'DOSSIER_SUSPENDED'))
 })

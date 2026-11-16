@@ -9,6 +9,7 @@ import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/ap
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
+import { loadEventsForExport, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -198,6 +199,13 @@ export async function startDossier(dossierId: string) {
   })
   if (!dossier) throw new Error('Dossier not found')
 
+  // A session already there means the dossier was started before and left unfinished:
+  // opening it again is a resumption.
+  const previous = await prisma.taskSession.findUnique({
+    where: { userId_taskType_taskId: { userId: authUserId, taskType: 'DOSSIER', taskId: dossierId } },
+    select: { id: true }
+  })
+
   // Mark any other IN_PROGRESS sessions as INTERRUPTED
   await prisma.taskSession.updateMany({
     where: {
@@ -236,6 +244,7 @@ export async function startDossier(dossierId: string) {
 
   return {
     session,
+    resumed: previous !== null,
     currentCaseLapCount: progress.lapCount,
     currentCaseLapsTotalMs: progress.lapsTotalMs,
     currentCaseMarkEvents: progress.markEvents
@@ -258,6 +267,8 @@ type SubmitCaseDecisionInput = {
   elapsedTime: number
   nextCaseIndex: number
   isDossierComplete: boolean
+  /** Events still queued in the browser, the verdict among them. */
+  events?: OutgoingParticipantEvent[]
 }
 
 export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
@@ -352,6 +363,10 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     // any earlier interruption, because they are restored when the case is resumed.
     await replaceCaseMarkEvents(tx, userId, data.caseId, data.ruleMarkEvents ?? [])
 
+    // The verdict and the events that go with it are stored together: a verdict that
+    // fails is offered again, and resubmitting must not find half of it stored.
+    await recordParticipantEvents(tx, userId, data.events)
+
     // Keep legacy breachedRules for backwards compat (only DENIED rules)
     await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
     const deniedRules = evaluation.ruleEvaluations.filter(r => r.userMark === 'DENIED')
@@ -390,7 +405,14 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
       })
     }
   })
+}
 
+/** Events with no other call to go with: a dossier chosen, a change cancelled, a dossier resumed. */
+export async function recordEvents(events: OutgoingParticipantEvent[]) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  await recordParticipantEvents(prisma, authUserId, events)
 }
 
 export async function saveInterruption(input: InterruptionInput) {
@@ -985,6 +1007,7 @@ export async function getExperimentResults() {
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
     dossiers: dossierData,
+    events: await loadEventsForExport(prisma, authUserId, allDossiers),
     appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
     // Fingerprint of the material actually served. Rule wording and case texts change
     // between pilot rounds; without this a dataset cannot be traced to its version.

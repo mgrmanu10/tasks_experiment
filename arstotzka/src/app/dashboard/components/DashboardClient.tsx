@@ -6,8 +6,9 @@ import type { UserScore } from '@/lib/scoring'
 import NasaTlxModal, { type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
+import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { readSession, suspensionAt } from '../participant-session'
+import { readSession, suspensionAt, type DossierToOpen } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -147,6 +148,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
   // A confirmation in flight: a second click must not open the dossier twice.
   const confirmingDossierRef = useRef(false)
+  // The dossier in progress when the page loaded has been reopened.
+  const reopenedActiveDossierRef = useRef(false)
   const [showLikertModal, setShowLikertModal] = useState(false)
   const [pendingVerdict, setPendingVerdict] = useState<PendingVerdict | null>(null)
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
@@ -172,12 +175,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
   const [showTutorial, setShowTutorial] = useState(false)
   const t = TRANSLATIONS[language]
+  // The events every action records wait here until the server has stored them.
+  const outbox = useEventOutbox(authUserId)
   // The experiment, dossier and case clocks. They are read at render time; the
   // periodic repaint only refreshes what is shown, it never adds time.
-  const { session, sessionRef, apply, experimentStatus } = useParticipantSession({
+  const { session, sessionRef, apply, prepare, applyStep, experimentStatus } = useParticipantSession({
     storageKey: `arstotzka_experiment_timer:${authUserId}`,
     ownerId: authUserId,
-    awaitingNasaTlx: awaitingNasaTlxDossierIds.length > 0
+    awaitingNasaTlx: awaitingNasaTlxDossierIds.length > 0,
+    outbox
   })
   const reading = readSession(session, Date.now())
   const isWorking = session.phase === 'working'
@@ -205,8 +211,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
    * Starts the clocks of a dossier, or resumes them where it was left: its countdown,
    * its case in progress and the time of that case's earlier laps.
    */
-  const openDossier = (dossier: Dossier, progress: { caseIndex: number; elapsedSecs: number; previousLapsMs: number; previousLapCount: number }) => {
-    apply({ type: 'openDossier', dossier: { caseCount: dossier.cases.length, timeLimitSecs: dossier.timeLimit, ...progress } })
+  const openDossier = (dossier: Dossier, progress: Omit<DossierToOpen, 'dossierId' | 'caseIds' | 'timeLimitSecs'>) => {
+    apply({
+      type: 'openDossier',
+      dossier: { dossierId: dossier.id, caseIds: dossier.cases.map(c => c.id), timeLimitSecs: dossier.timeLimit, ...progress }
+    })
+    // A resumption has no call of its own to go with.
+    outbox.flush()
   }
 
   /**
@@ -306,7 +317,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           console.error('Could not restore the interruption saved before the reload:', err)
         }
       }
-      if (cancelled) return
+      // React runs this effect twice in development: the dossier is reopened, and its
+      // resumption recorded, only once.
+      if (cancelled || reopenedActiveDossierRef.current) return
+      reopenedActiveDossierRef.current = true
 
       showCaseMarks(state.markEvents)
       if (initialSession.status === 'IN_PROGRESS' || initialSession.status === 'INTERRUPTED') {
@@ -314,7 +328,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           caseIndex: state.currentCaseIndex,
           elapsedSecs: state.elapsedTime,
           previousLapsMs: state.lapsTotalMs,
-          previousLapCount: state.lapCount
+          previousLapCount: state.lapCount,
+          // The dossier was in progress before the page loaded.
+          resumed: true
         })
       }
     }
@@ -353,12 +369,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const handleBeforeUnload = () => {
       // Also with the confirmation of another dossier open: the lap ended at the choice
       // but is not stored yet.
-      const interruption = interruptionAt(Date.now())
-      if (!interruption) return
+      const suspension = interruptionAt(Date.now())
+      if (!suspension) return
+      // Queued events go along; without a suspension they stay queued for the next page.
+      const delivery = { ...suspension, events: outbox.pending() }
       // The beacon can arrive after the reloaded page is rendered; the stored copy is
       // re-sent by that page so nothing done before the reload is lost.
-      storePendingInterruption(authUserId, interruption)
-      navigator.sendBeacon('/api/interruption', JSON.stringify(interruption))
+      storePendingInterruption(authUserId, delivery)
+      navigator.sendBeacon('/api/interruption', JSON.stringify(delivery))
     }
 
     window.addEventListener('beforeunload', handleBeforeUnload)
@@ -449,9 +467,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const handleSelectDossier = (dossierId: string) => {
     if (showExperimentCompleteModal) return
 
+    const chosen = dossiers.find(d => d.id === dossierId)
+    if (!chosen) return
+
     // The dossier and case clocks pause at the choice; the experiment clock goes on.
-    // Nothing is stored yet: only a confirmation suspends the dossier in progress.
-    apply({ type: 'chooseDossier' })
+    // Nothing is suspended yet: only a confirmation suspends the dossier in progress.
+    apply({ type: 'chooseDossier', chosenDossierKey: chosen.name })
+    outbox.flush()
     setPendingDossierId(dossierId)
     setShowConfirmationModal(true)
   }
@@ -461,6 +483,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setShowConfirmationModal(false)
     setPendingDossierId(null)
     apply({ type: 'cancelDossierChange' })
+    outbox.flush()
   }
 
   const handleConfirmDossier = async () => {
@@ -476,20 +499,30 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       return
     }
 
-    // The dossier left behind is suspended now, with its lap ended at the choice.
-    const interruption = sessionRef.current.phase === 'choosing' ? interruptionAt(Date.now()) : null
-    if (interruption) {
+    // The change is applied only once the server has stored what it leads to: the
+    // suspension of the dossier left behind, its lap ended at the choice, together with
+    // the events that record the confirmation and the suspension.
+    const confirmedAt = Date.now()
+    const confirmation = prepare({ type: 'confirmDossierChange' }, confirmedAt)
+    const suspends = confirmation.events.some(e => e.type === 'DOSSIER_SUSPENDED')
+    const suspension = suspends ? interruptionAt(confirmedAt) : null
+    if (suspension) {
       try {
-        await saveInterruption(interruption)
+        await outbox.sendWith(events => saveInterruption({ ...suspension, events }), confirmation.events)
       } catch (err) {
-        // Nothing was stored: the participant goes on with the same dossier and lap.
+        // Nothing was stored, so the change did not happen: it ends as a cancelled
+        // change and the same lap goes on.
         console.error('Could not suspend the dossier in progress:', err)
         handleCancelDossierChange()
         confirmingDossierRef.current = false
         return
       }
-      const { sessionId, remainingTime, elapsedTime, currentCaseIndex } = interruption
+      applyStep(confirmation, { stored: true })
+      const { sessionId, remainingTime, elapsedTime, currentCaseIndex } = suspension
       setSessions(prev => prev.map(s => (s.id === sessionId ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
+    } else {
+      applyStep(confirmation)
+      outbox.flush()
     }
 
     let started: Awaited<ReturnType<typeof startDossier>>
@@ -502,7 +535,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.location.reload()
       return
     }
-    const { session: newSession, currentCaseLapCount, currentCaseLapsTotalMs, currentCaseMarkEvents } = started
+    const { session: newSession, resumed, currentCaseLapCount, currentCaseLapsTotalMs, currentCaseMarkEvents } = started
 
     // Only now: until the new dossier is open, an unload must still suspend the old one
     // against its own cases.
@@ -516,7 +549,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       caseIndex: newSession.currentCaseIndex,
       elapsedSecs: newSession.elapsedTime || 0,
       previousLapsMs: currentCaseLapsTotalMs || 0,
-      previousLapCount: currentCaseLapCount || 0
+      previousLapCount: currentCaseLapCount || 0,
+      resumed
     })
     setPendingDossierId(null)
     confirmingDossierRef.current = false
@@ -544,7 +578,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     // The three clocks pause at the click: the rating is not work on the case, and the
     // lap ends here, not when the rating is submitted.
-    apply({ type: 'giveVerdict' }, clickedAt)
+    apply({ type: 'giveVerdict', decision }, clickedAt)
 
     // The verdict is fixed here, at the click: the rating asked next is saved for this
     // case and with these marks, whatever the screen shows by the time it is confirmed.
@@ -594,7 +628,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setLikertError('')
 
     try {
-      await submitCaseDecision({
+      // The verdict event, and anything else still queued, goes with the verdict.
+      await outbox.sendWith(events => submitCaseDecision({
         sessionId: verdict.sessionId,
         caseId: verdict.caseId,
         ruleMarks: verdict.ruleMarks,
@@ -607,8 +642,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         remainingTime: verdict.remainingTime,
         elapsedTime: verdict.elapsedTime,
         nextCaseIndex: verdict.isLastCase ? verdict.caseIndex : verdict.caseIndex + 1,
-        isDossierComplete: verdict.isLastCase
-      })
+        isDossierComplete: verdict.isLastCase,
+        events
+      }))
     } catch (err) {
       // Nothing was saved: offer the same verdict again instead of leaving the
       // participant on a case whose buttons no longer respond.
@@ -633,7 +669,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const finalizeExperiment = async () => {
     const finishedAt = Date.now()
-    const finished = apply({ type: 'finishExperiment' }, finishedAt)
+    const { state: finished } = apply({ type: 'finishExperiment' }, finishedAt)
     await saveExperimentSummary(readSession(finished, finishedAt).experimentMs)
     await showExperimentResults()
   }

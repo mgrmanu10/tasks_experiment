@@ -19,6 +19,7 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_case_rules.csv      ~162 filas una por juicio de regla
 ├── <prefijo>_case_laps.csv         var.     una por tramo continuo de trabajo
 ├── <prefijo>_rule_events.csv     ~162 filas una por clic de marca, con su instante
+├── <prefijo>_events.csv            var.     una por evento de la sesión del participante, con hora UTC
 ├── <prefijo>_nasa_tlx.csv         12 filas  carga de trabajo por convocatoria
 ├── <prefijo>_conditions.csv        4 filas  una por celda del 2×2
 ├── <prefijo>_global.csv            1 fila   resumen y versiones
@@ -217,6 +218,40 @@ WHERE Is_First_Of_Lap = 'TRUE' AND Lap_Number > 1
 Esta consulta no ve los tramos reanudados sin ninguna marca nueva: los de un participante
 que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag_Ms`, en
 `cases.csv`, sí los incluye (ver §4).
+
+### `events.csv` — 18 columnas, 1 fila por evento
+
+**Es el registro de la sesión del participante**: lo que ocurre en el panel y cuándo, para
+reconstruirla y alinearla con el UI log, el ECG y la mirada. Cada evento se sitúa
+en el expediente, el caso y el tramo en curso cuando ocurrió; si no había ninguno, esas
+columnas quedan vacías.
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `Event_Type` | vocabulario cerrado | Tipo de evento (tabla siguiente) |
+| `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Los eventos del mismo instante salen en el orden en que ocurren |
+| `Case_Number` / `Case_Index` | | Caso en curso |
+| `Lap_Number` | entero | Tramo en curso de ese caso, como en `case_laps.csv` |
+| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del otro expediente del cambio; en el veredicto, `APPROVE` o `REJECT` |
+
+Además lleva las columnas comunes (§2): participante, expediente y factores.
+
+| `Event_Type` | Cuándo |
+|---|---|
+| `DOSSIER_CHOSEN` | Se elige otro expediente en el desplegable y se abre la confirmación. Los relojes del expediente y del caso se pausan aquí |
+| `DOSSIER_CHANGE_CANCELLED` | Se cancela la confirmación: un **cambio cancelado**. Sigue el mismo tramo y no hay suspensión |
+| `DOSSIER_CHANGE_CONFIRMED` | Se confirma el cambio |
+| `DOSSIER_SUSPENDED` | El expediente en curso queda suspendido por la confirmación. Su tramo terminó en el `DOSSIER_CHOSEN` anterior |
+| `DOSSIER_RESUMED` | Se vuelve a abrir un expediente que se dejó sin terminar, en un tramo nuevo |
+| `VERDICT` | Clic en Aprobar o Rechazar; el tramo termina aquí. «Volver» y decidir de nuevo deja otro `VERDICT` |
+
+Un cambio cancelado aparece siempre como `DOSSIER_CHOSEN` + `DOSSIER_CHANGE_CANCELLED`, nunca como
+suspensión, y la diferencia entre sus dos horas es lo que duró la pausa.
+
+Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada uno un
+identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los
+duplica. Los tipos que faltan (inicio y fin del experimento, valoración 0–10, NASA-TLX,
+tiempo agotado y recarga) llegan con la incidencia siguiente.
 
 ### `nasa_tlx.csv` — 34 columnas, 1 fila por convocatoria
 
@@ -464,6 +499,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 |---|---|
 | Generación de los CSV normalizados | `src/app/end-questionnaire/export-normalized.ts` |
 | Diccionario de datos y README | `src/app/end-questionnaire/export-codebook.ts` |
+| Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | CSV ancho heredado | `src/app/end-questionnaire/export.ts` |

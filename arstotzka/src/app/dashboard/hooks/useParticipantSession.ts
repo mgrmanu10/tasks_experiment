@@ -4,10 +4,16 @@
  * The participant session on the dashboard: applies every action at the time it
  * happens, keeps the experiment clock across reloads and repaints the clocks while
  * one of them runs. The clocks themselves live in the participant session; this hook
- * only feeds it the time and the stored state.
+ * only feeds it the time and the stored state. The events each action records join
+ * the event outbox, which delivers them to the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { applySessionAction, hasRunningClock, loadSession, type Clock, type ParticipantSession, type SessionAction } from '../participant-session'
+import type { OutgoingParticipantEvent } from '@/lib/participant-events'
+import type { EventOutbox } from './useEventOutbox'
+
+/** The session an action leads to and the events it records, with their ids. */
+export type SessionStepWithIds = { state: ParticipantSession; events: OutgoingParticipantEvent[] }
 
 type ExperimentStatus = 'running' | 'paused' | 'completed'
 
@@ -28,7 +34,7 @@ const LEGACY_TIMER_KEY = 'arstotzka_experiment_timer'
 
 // Until the stored clock is read on mount. The server render and the first client
 // render must agree, and only the browser has the stored clock.
-const NOT_LOADED: ParticipantSession = { phase: 'noDossier', experiment: { accumulatedMs: 0, runningSince: null }, dossier: null }
+const NOT_LOADED: ParticipantSession = { phase: 'noDossier', experiment: { accumulatedMs: 0, runningSince: null }, dossier: null, choice: null }
 
 const REPAINT_EVERY_MS = 250
 
@@ -139,17 +145,22 @@ export function formatExperimentTime(ms: number) {
   return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
 }
 
-export function useParticipantSession({ storageKey, ownerId, awaitingNasaTlx }: {
+export function useParticipantSession({ storageKey, ownerId, awaitingNasaTlx, outbox }: {
   storageKey: string
   ownerId: string
   /** The page loads on a finished dossier that still owes its NASA-TLX. */
   awaitingNasaTlx: boolean
+  /** Where the events of every action go. */
+  outbox: Pick<EventOutbox, 'withIds' | 'queue'>
 }) {
   const [session, setSession] = useState<ParticipantSession>(NOT_LOADED)
   // Always the latest session, so that an action applied right after another one, or
   // from an event listener, never starts from a stale render.
   const sessionRef = useRef<ParticipantSession>(NOT_LOADED)
   const experimentStartAtRef = useRef<number | null>(null)
+  // React runs effects twice in development; a second load would reset a session that
+  // the dashboard has already moved on, such as a dossier it has just reopened.
+  const loadedRef = useRef(false)
 
   const commit = useCallback((next: ParticipantSession) => {
     sessionRef.current = next
@@ -157,6 +168,8 @@ export function useParticipantSession({ storageKey, ownerId, awaitingNasaTlx }: 
   }, [])
 
   useEffect(() => {
+    if (loadedRef.current) return
+    loadedRef.current = true
     const now = Date.now()
     const stored = readStoredExperimentClock(storageKey, ownerId, now)
     experimentStartAtRef.current = stored.experimentStartAt
@@ -172,17 +185,37 @@ export function useParticipantSession({ storageKey, ownerId, awaitingNasaTlx }: 
 
   useRepaint(hasRunningClock(session))
 
-  /** Applies an action at the time it happens; returns the session it leads to. */
-  const apply = useCallback((action: SessionAction, at: number = Date.now()) => {
-    const next = applySessionAction(sessionRef.current, action, at)
-    commit(next)
-    return next
-  }, [commit])
+  const { withIds, queue } = outbox
+
+  /** The step an action at a given time leads to, without applying it. */
+  const prepare = useCallback((action: SessionAction, at: number = Date.now()): SessionStepWithIds => {
+    const step = applySessionAction(sessionRef.current, action, at)
+    return { state: step.state, events: withIds(step.events) }
+  }, [withIds])
+
+  /**
+   * Applies a prepared step. Its events join the outbox, unless the call that carried
+   * them has already stored them. Nothing else may be applied between preparing a step
+   * and applying it.
+   */
+  const applyStep = useCallback((step: SessionStepWithIds, { stored = false } = {}) => {
+    commit(step.state)
+    if (!stored) queue(step.events)
+  }, [commit, queue])
+
+  /** Applies an action at the time it happens; its events join the outbox. */
+  const apply = useCallback((action: SessionAction, at: number = Date.now()): SessionStepWithIds => {
+    const step = prepare(action, at)
+    applyStep(step)
+    return step
+  }, [prepare, applyStep])
 
   return {
     session,
     sessionRef,
     apply,
+    prepare,
+    applyStep,
     // Before the stored clock is read the timer shows 00:00 as running, as it always has.
     experimentStatus: session === NOT_LOADED ? 'running' : experimentStatusOf(session)
   }

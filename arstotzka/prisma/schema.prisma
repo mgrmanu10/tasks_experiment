@@ -24,6 +24,7 @@ model User {
   decisions             DossierCaseResponse[]
   nasaTlx               NasaTlxSubmission[]
   ruleMarkEvents        CaseRuleMarkEvent[]
+  events                ParticipantEvent[]
 }
 
 model Dossier {
@@ -302,4 +303,31 @@ model CaseRuleMarkEvent {
   createdAt DateTime @default(now())
 
   @@index([userId, caseId])
+}
+
+// Event log of the participant session: one row per thing that happens on the
+// dashboard (a dossier chosen, confirmed, cancelled, suspended or resumed, a verdict),
+// with when it happened. Exported as events.csv; the vocabulary of `type` is closed
+// and lives in src/lib/participant-events.ts.
+model ParticipantEvent {
+  // Given by the browser, so an event delivered twice (a reload re-sends whatever was
+  // still queued) is recognised and stored once.
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  // Wall-clock time of the event, taken in the browser: the same clock as the laps and
+  // the rule marks. createdAt is only when the row was written.
+  occurredAt DateTime
+
+  // Dossier, case and lap in progress when it happened; null when there were none.
+  dossierId  String?
+  caseId     String?
+  lapNumber  Int?
+  // The other dossier of a dossier change (its key), or the verdict.
+  detail     String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([userId, occurredAt])
 }

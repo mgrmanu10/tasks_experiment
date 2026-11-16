@@ -14,6 +14,7 @@
  */
 import prisma from '@/lib/prisma'
 import { replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 export type InterruptionInput = {
   sessionId: string
@@ -29,6 +30,8 @@ export type InterruptionInput = {
   /** Wall-clock bounds (epoch ms) of the lap that just ended. */
   lapStartedAt?: number | null
   lapEndedAt?: number | null
+  /** Events still queued in the browser, the suspension among them. */
+  events?: OutgoingParticipantEvent[]
 }
 
 /** Returns false when the interruption had already been recorded. */
@@ -36,6 +39,10 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
   const lapStartedAt = toTimestamp(input.lapStartedAt)
 
   return prisma.$transaction(async tx => {
+    // The suspension and the events that record it are stored together, or not at
+    // all. Events already stored by an earlier delivery are ignored.
+    await recordParticipantEvents(tx, userId, input.events)
+
     if (input.caseId && lapStartedAt) {
       const alreadyRecorded = await tx.caseTimeLap.findFirst({
         where: { userId, caseId: input.caseId, startedAt: lapStartedAt },

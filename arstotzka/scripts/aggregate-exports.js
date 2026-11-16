@@ -12,8 +12,19 @@
 const fs = require('fs')
 const path = require('path')
 
-const TABLES = ['baseline', 'dossiers', 'cases', 'case_rules', 'case_laps', 'rule_events', 'nasa_tlx', 'conditions', 'global']
+const TABLES = ['baseline', 'dossiers', 'cases', 'case_rules', 'case_laps', 'rule_events', 'events', 'nasa_tlx', 'conditions', 'global']
 const BOM = '﻿'
+
+/**
+ * The table a file of an export folder belongs to: the longest table name it ends
+ * with, since one name can end another ("<prefix>_rule_events.csv" also ends in
+ * "_events.csv").
+ */
+function tableOf(fileName) {
+  return TABLES
+    .filter(table => fileName.endsWith(`_${table}.csv`))
+    .sort((a, b) => b.length - a.length)[0]
+}
 
 const args = process.argv.slice(2)
 const outFlag = args.indexOf('--out')
@@ -80,7 +91,7 @@ function main () {
     const skipped = []
 
     for (const [participant, { dir }] of [...folders].sort()) {
-      const file = fs.readdirSync(dir).find(f => f.endsWith(`_${table}.csv`))
+      const file = fs.readdirSync(dir).find(f => tableOf(f) === table)
       if (!file) { skipped.push(`${participant} (missing)`); continue }
       const text = fs.readFileSync(path.join(dir, file), 'utf8')
       const lines = splitCsvLines(text)

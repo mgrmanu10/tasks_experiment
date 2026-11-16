@@ -4,6 +4,7 @@ import {
   parseExperimentFactors,
   type ExperimentFactors
 } from '../../lib/experiment-factors'
+import { PARTICIPANT_EVENT_TYPES } from '../../lib/participant-events'
 
 type BaselineQuestionnaire = {
   age: number
@@ -111,10 +112,24 @@ type DossierExport = {
   } | null
 }
 
+/** An entry of the event log, with its dossier and case already resolved. */
+type EventExport = {
+  type: string
+  /** ISO 8601 UTC, browser clock. */
+  occurredAt: string
+  /** orderIndex of the dossier in progress, as in DossierExport; null when there was none. */
+  dossierOrderIndex: number | null
+  caseNumber: string | null
+  lapNumber: number | null
+  detail: string | null
+}
+
 type FullExperimentInput = {
   participantId: string
   baselineQuestionnaire: BaselineQuestionnaire
   dossiers: DossierExport[]
+  /** Event log of the participant session. */
+  events?: EventExport[]
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
@@ -468,6 +483,43 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
   return buildCsv(headers, rows)
 }
 
+/**
+ * One row per event of the participant session, in the order they happened: the log
+ * that reconstructs the session and aligns it with the UI log, the ECG and the gaze.
+ * Each event sits in the dossier, case and lap in progress when it happened; one
+ * outside any dossier keeps its row with those columns empty.
+ */
+export function buildEventsCsv(input: FullExperimentInput): string {
+  const filtered = experimentalDossiers(input)
+  const order = presentationOrder(filtered)
+  const byOrderIndex = new Map(filtered.map(d => [d.orderIndex, d]))
+  const headers = [
+    'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
+    ...FACTOR_HEADERS,
+    'Event_Type', 'Occurred_At', 'Case_Number', 'Case_Index', 'Lap_Number', 'Detail'
+  ]
+  // Events that share a timestamp, such as a confirmation and the suspension it causes,
+  // follow the order of the vocabulary, which is the order they happen in.
+  const typeRank = (type: string) => {
+    const rank = (PARTICIPANT_EVENT_TYPES as readonly string[]).indexOf(type)
+    return rank === -1 ? PARTICIPANT_EVENT_TYPES.length : rank
+  }
+  const events = [...(input.events ?? [])].sort((a, b) =>
+    a.occurredAt.localeCompare(b.occurredAt) || typeRank(a.type) - typeRank(b.type))
+  const rows = events.map(e => {
+    const d = e.dossierOrderIndex === null ? undefined : byOrderIndex.get(e.dossierOrderIndex)
+    const dossierCells = d
+      ? [d.orderIndex, d.dossierKey ?? '', d.dossierName, ...factorCells(d, order)]
+      : Array(3 + FACTOR_HEADERS.length).fill('')
+    return [
+      input.participantId, ...dossierCells,
+      e.type, e.occurredAt, e.caseNumber ?? '', e.caseNumber ? parseCaseIndex(e.caseNumber) : '',
+      e.lapNumber ?? '', e.detail ?? ''
+    ]
+  })
+  return buildCsv(headers, rows)
+}
+
 export function buildNasaTlxCsv(input: FullExperimentInput): string {
   const filtered = experimentalDossiers(input)
   const order = presentationOrder(filtered)
@@ -618,6 +670,7 @@ export interface NormalizedCsvFiles {
   caseLaps: { name: string; content: string }
   nasaTlx: { name: string; content: string }
   ruleEvents: { name: string; content: string }
+  events: { name: string; content: string }
   conditions: { name: string; content: string }
   global: { name: string; content: string }
 }
@@ -634,6 +687,7 @@ export function buildAllNormalizedCsvs(
     caseLaps: { name: `${prefix}_case_laps.csv`, content: buildCaseLapsCsv(input) },
     nasaTlx: { name: `${prefix}_nasa_tlx.csv`, content: buildNasaTlxCsv(input) },
     ruleEvents: { name: `${prefix}_rule_events.csv`, content: buildRuleEventsCsv(input) },
+    events: { name: `${prefix}_events.csv`, content: buildEventsCsv(input) },
     conditions: { name: `${prefix}_conditions.csv`, content: buildConditionsCsv(input) },
     global: { name: `${prefix}_global.csv`, content: buildGlobalCsv(input) }
   }
