@@ -64,6 +64,10 @@ _Evitar_: suspensión cancelada
 Periodo continuo de trabajo sobre un caso. Una suspensión cierra el tramo, y volver al caso abre uno nuevo.
 _Evitar_: lap, vuelta
 
+**Sesión del participante**:
+Lo que el participante está haciendo en el panel en cada momento (trabajar en un caso, dar la valoración 0–10, elegir otro expediente, responder el NASA-TLX) y los tres relojes que dependen de ello: el del experimento, el del expediente y el del caso. Los relojes miden hora real.
+_Evitar_: «sesión» a secas, que no nombra ni un expediente ni un bloque
+
 ### Medidas
 
 **Valoración 0–10**:
