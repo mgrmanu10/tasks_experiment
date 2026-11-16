@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { applySessionAction, hasRunningClock, loadSession, readSession } = require('./participant-session')
+const { applySessionAction, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
 
 // Wall-clock origin of every scenario; times are given in seconds after it.
 const T0 = Date.UTC(2026, 10, 15, 10, 0, 0)
@@ -162,7 +162,7 @@ test('a 30 s gap between two actions, with no repaint in between, takes 30 s off
   assert.equal(readSession(state, at(30)).dossier.remainingSecs, 150)
 })
 
-test('choosing another dossier pauses the dossier and case clocks and ends the lap; the experiment clock goes on', () => {
+test('choosing another dossier pauses the dossier and case clocks; the experiment clock goes on', () => {
   const state = play([
     [0, { type: 'openDossier', dossier: dossier() }],
     [30, { type: 'chooseDossier' }]
@@ -172,8 +172,74 @@ test('choosing another dossier pauses the dossier and case clocks and ends the l
   assert.equal(reading.experimentMs, 90_000)
   assert.equal(reading.dossier.remainingSecs, 150)
   assert.equal(reading.case.elapsedMs, 30_000)
-  assert.equal(reading.case.lapMs, 30_000)
-  assert.equal(reading.case.lapEndedAt, at(30))
+})
+
+test('confirming stores the suspension with the lap ended at the choice, not at the confirmation', () => {
+  const state = play([
+    [0, { type: 'openDossier', dossier: dossier({ caseIndex: 1, previousLapsMs: 20_000, previousLapCount: 1 }) }],
+    [30, { type: 'chooseDossier' }]
+  ])
+
+  // Taken when the participant confirms, 15 s after choosing.
+  assert.deepEqual(suspensionAt(state, at(45)), {
+    caseIndex: 1,
+    remainingSecs: 150,
+    elapsedSecs: 30,
+    lapMs: 30_000,
+    lapStartedAt: at(0),
+    lapEndedAt: at(30)
+  })
+})
+
+test('a reload while working suspends the lap at the reload', () => {
+  const state = play([[0, { type: 'openDossier', dossier: dossier() }]])
+
+  const suspension = suspensionAt(state, at(20))
+  assert.equal(suspension.lapEndedAt, at(20))
+  assert.equal(suspension.lapMs, 20_000)
+  assert.equal(suspension.remainingSecs, 160)
+})
+
+test('there is nothing to suspend without a lap in progress', () => {
+  const rating = play([
+    [0, { type: 'openDossier', dossier: dossier() }],
+    [30, { type: 'giveVerdict' }]
+  ])
+  assert.equal(suspensionAt(rating, at(40)), null)
+  assert.equal(suspensionAt(play([]), at(40)), null)
+
+  const cancelled = applySessionAction(
+    play([[0, { type: 'openDossier', dossier: dossier() }], [30, { type: 'chooseDossier' }]]),
+    { type: 'cancelDossierChange' },
+    at(40)
+  )
+  assert.equal(suspensionAt(cancelled, at(50)).lapEndedAt, at(50))
+})
+
+test('cancelling the change resumes the same lap; the time with the confirmation open does not count', () => {
+  const state = play([
+    [0, { type: 'openDossier', dossier: dossier({ previousLapsMs: 20_000, previousLapCount: 1 }) }],
+    [30, { type: 'chooseDossier' }],
+    [50, { type: 'cancelDossierChange' }]
+  ])
+
+  assert.equal(state.phase, 'working')
+  const reading = readSession(state, at(60))
+  assert.equal(reading.experimentMs, 60_000)
+  assert.equal(reading.dossier.remainingSecs, 140)
+  assert.equal(reading.case.elapsedMs, 60_000)
+  assert.equal(reading.case.lapNumber, 2)
+  assert.equal(reading.case.lapStartedAt, at(0))
+  assert.equal(reading.case.lapEndedAt, null)
+  assert.equal(reading.case.lapMs, 40_000)
+})
+
+test('cancelling does nothing when no change of dossier is pending', () => {
+  const working = play([[0, { type: 'openDossier', dossier: dossier() }]])
+  assert.equal(applySessionAction(working, { type: 'cancelDossierChange' }, at(10)), working)
+
+  const noDossier = play([])
+  assert.equal(applySessionAction(noDossier, { type: 'cancelDossierChange' }, at(10)), noDossier)
 })
 
 test('confirming the chosen dossier starts its clocks while the experiment clock goes on', () => {

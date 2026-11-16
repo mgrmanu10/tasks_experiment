@@ -77,8 +77,13 @@ export type SessionAction =
   | { type: 'confirmRating' }
   /** After the NASA-TLX, the participant goes back to the list of dossiers. */
   | { type: 'closeDossier' }
-  /** Another dossier is picked in the drop-down and its confirmation opens. */
+  /**
+   * Another dossier is picked in the drop-down and its confirmation opens. Nothing is
+   * suspended yet: the lap to suspend ends here, but it is only stored on confirmation.
+   */
   | { type: 'chooseDossier' }
+  /** The confirmation is cancelled: a cancelled change, not a suspension. The same lap goes on. */
+  | { type: 'cancelDossierChange' }
   /** Every dossier is done. */
   | { type: 'finishExperiment' }
 
@@ -113,6 +118,11 @@ function stopClock(clock: Clock, at: number): Clock {
 /** Work on the case stops: the dossier and case clocks pause and the lap ends. */
 function pauseCaseWork(open: OpenDossier, at: number): OpenDossier {
   return { ...open, clock: stopClock(open.clock, at), case: { ...open.case, clock: stopClock(open.case.clock, at), lapEndedAt: at } }
+}
+
+/** Work on the case goes on in the same lap: the dossier and case clocks run again. */
+function resumeCaseWork(open: OpenDossier, at: number): OpenDossier {
+  return { ...open, clock: startClock(open.clock, at), case: { ...open.case, clock: startClock(open.case.clock, at), lapEndedAt: null } }
 }
 
 /** A lap on a case starts: the case clock goes on from the time of its stored laps. */
@@ -162,16 +172,7 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
 
     case 'backFromRating': {
       if (state.phase !== 'rating' || !state.dossier) return state
-      const open = state.dossier
-      return {
-        phase: 'working',
-        experiment: startClock(state.experiment, at),
-        dossier: {
-          ...open,
-          clock: startClock(open.clock, at),
-          case: { ...open.case, clock: startClock(open.case.clock, at), lapEndedAt: null }
-        }
-      }
+      return { phase: 'working', experiment: startClock(state.experiment, at), dossier: resumeCaseWork(state.dossier, at) }
     }
 
     case 'confirmRating': {
@@ -197,6 +198,11 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
       return { ...state, phase: 'choosing', dossier: pauseCaseWork(state.dossier, at) }
     }
 
+    case 'cancelDossierChange': {
+      if (state.phase !== 'choosing' || !state.dossier) return state
+      return { ...state, phase: 'working', dossier: resumeCaseWork(state.dossier, at) }
+    }
+
     case 'finishExperiment': {
       const open = state.dossier
       return {
@@ -211,6 +217,36 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
 /** Whether any of the three clocks is running, that is, whether the screen has something to repaint. */
 export function hasRunningClock(state: ParticipantSession): boolean {
   return state.experiment.runningSince !== null || (state.dossier !== null && state.dossier.clock.runningSince !== null)
+}
+
+/** What a suspension of the dossier in progress stores about its case and its countdown. */
+export type Suspension = {
+  caseIndex: number
+  remainingSecs: number
+  elapsedSecs: number
+  /** Time of the lap that ends: earlier laps are already stored. */
+  lapMs: number
+  lapStartedAt: number
+  lapEndedAt: number
+}
+
+/**
+ * The suspension of the lap in progress, if the dossier were left at a given time; null
+ * when no lap is in progress. With another dossier chosen, the lap already ended at the
+ * choice and its clocks have not moved since, so the confirmation is not counted.
+ */
+export function suspensionAt(state: ParticipantSession, at: number): Suspension | null {
+  if (state.phase !== 'working' && state.phase !== 'choosing') return null
+  const { dossier, case: caseInProgress } = readSession(state, at)
+  if (!dossier || !caseInProgress) return null
+  return {
+    caseIndex: caseInProgress.index,
+    remainingSecs: dossier.remainingSecs,
+    elapsedSecs: dossier.elapsedSecs,
+    lapMs: caseInProgress.lapMs,
+    lapStartedAt: caseInProgress.lapStartedAt,
+    lapEndedAt: caseInProgress.lapEndedAt ?? at
+  }
 }
 
 /** The clocks as they stand at a given time. */

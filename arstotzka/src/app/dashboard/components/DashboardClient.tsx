@@ -7,7 +7,7 @@ import NasaTlxModal, { type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { readSession } from '../participant-session'
+import { readSession, suspensionAt } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -145,6 +145,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [nasaTlxTarget, setNasaTlxTarget] = useState<NasaTlxTarget | null>(null)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
+  // A confirmation in flight: a second click must not open the dossier twice.
+  const confirmingDossierRef = useRef(false)
   const [showLikertModal, setShowLikertModal] = useState(false)
   const [pendingVerdict, setPendingVerdict] = useState<PendingVerdict | null>(null)
   const [likertScaleCase10, setLikertScaleCase10] = useState('')
@@ -207,22 +209,24 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     apply({ type: 'openDossier', dossier: { caseCount: dossier.cases.length, timeLimitSecs: dossier.timeLimit, ...progress } })
   }
 
-  /** What is stored when the dossier in progress is left unfinished at a given time. */
+  /**
+   * What is stored when the dossier in progress is suspended at a given time; null when
+   * no lap is in progress. After choosing another dossier, the lap ended at the choice.
+   */
   const interruptionAt = (at: number): InterruptionInput | null => {
-    const { dossier, case: caseInProgress } = readSession(sessionRef.current, at)
-    if (!currentSession || !dossier || !caseInProgress) return null
+    const suspension = suspensionAt(sessionRef.current, at)
+    if (!currentSession || !selectedDossier || !suspension) return null
     return {
       sessionId: currentSession.id,
-      remainingTime: dossier.remainingSecs,
-      elapsedTime: dossier.elapsedSecs,
-      currentCaseIndex: caseInProgress.index,
-      caseId: selectedDossier?.cases[caseInProgress.index]?.id,
-      // Only the lap that is ending: earlier laps are already stored.
-      caseTimeMs: caseInProgress.lapMs,
-      // Saved so the marks survive the interruption and come back on resumption.
+      remainingTime: suspension.remainingSecs,
+      elapsedTime: suspension.elapsedSecs,
+      currentCaseIndex: suspension.caseIndex,
+      caseId: selectedDossier.cases[suspension.caseIndex]?.id,
+      caseTimeMs: suspension.lapMs,
+      // Saved so the marks survive the suspension and come back on resumption.
       ruleMarkEvents: ruleMarkEventsRef.current,
-      lapStartedAt: caseInProgress.lapStartedAt,
-      lapEndedAt: at
+      lapStartedAt: suspension.lapStartedAt,
+      lapEndedAt: suspension.lapEndedAt
     }
   }
 
@@ -347,7 +351,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (sessionRef.current.phase !== 'working') return
+      // Also with the confirmation of another dossier open: the lap ended at the choice
+      // but is not stored yet.
       const interruption = interruptionAt(Date.now())
       if (!interruption) return
       // The beacon can arrive after the reloaded page is rendered; the stored copy is
@@ -441,42 +446,67 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     return () => window.removeEventListener('arstotzka:tutorial:open', handler)
   }, [])
 
-  const handleSelectDossier = async (dossierId: string) => {
+  const handleSelectDossier = (dossierId: string) => {
     if (showExperimentCompleteModal) return
 
-    if (currentSession && sessionRef.current.phase === 'working') {
-      // The dossier and case clocks pause at the choice; the experiment clock goes on.
-      const at = Date.now()
-      const interruption = interruptionAt(at)
-      apply({ type: 'chooseDossier' }, at)
-      if (interruption) {
-        await saveInterruption(interruption)
-        const { remainingTime, elapsedTime, currentCaseIndex } = interruption
-        setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
-      }
-    }
-
+    // The dossier and case clocks pause at the choice; the experiment clock goes on.
+    // Nothing is stored yet: only a confirmation suspends the dossier in progress.
+    apply({ type: 'chooseDossier' })
     setPendingDossierId(dossierId)
     setShowConfirmationModal(true)
   }
 
+  /** A cancelled change: the same dossier and the same lap go on, with nothing stored. */
+  const handleCancelDossierChange = () => {
+    setShowConfirmationModal(false)
+    setPendingDossierId(null)
+    apply({ type: 'cancelDossierChange' })
+  }
+
   const handleConfirmDossier = async () => {
-    if (!pendingDossierId) return
+    if (!pendingDossierId || confirmingDossierRef.current) return
+    confirmingDossierRef.current = true
     // This click is the user gesture that lets the time-up warning play later on.
     primeAlertSound()
 
     setShowConfirmationModal(false)
     const dossier = dossiers.find(d => d.id === pendingDossierId)
-    if (!dossier) return
+    if (!dossier) {
+      confirmingDossierRef.current = false
+      return
+    }
 
+    // The dossier left behind is suspended now, with its lap ended at the choice.
+    const interruption = sessionRef.current.phase === 'choosing' ? interruptionAt(Date.now()) : null
+    if (interruption) {
+      try {
+        await saveInterruption(interruption)
+      } catch (err) {
+        // Nothing was stored: the participant goes on with the same dossier and lap.
+        console.error('Could not suspend the dossier in progress:', err)
+        handleCancelDossierChange()
+        confirmingDossierRef.current = false
+        return
+      }
+      const { sessionId, remainingTime, elapsedTime, currentCaseIndex } = interruption
+      setSessions(prev => prev.map(s => (s.id === sessionId ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
+    }
+
+    let started: Awaited<ReturnType<typeof startDossier>>
+    try {
+      started = await startDossier(dossier.id)
+    } catch (err) {
+      // The dossier left behind is already suspended: reloading resumes from what the
+      // server has, as after any reload.
+      console.error('Could not start the chosen dossier:', err)
+      window.location.reload()
+      return
+    }
+    const { session: newSession, currentCaseLapCount, currentCaseLapsTotalMs, currentCaseMarkEvents } = started
+
+    // Only now: until the new dossier is open, an unload must still suspend the old one
+    // against its own cases.
     setSelectedDossier(dossier)
-    const {
-      session: newSession,
-      currentCaseLapCount,
-      currentCaseLapsTotalMs,
-      currentCaseMarkEvents
-    } = await startDossier(dossier.id)
-
     setSessions(prev => (prev.some(s => s.id === newSession.id) ? prev.map(s => (s.id === newSession.id ? newSession : s)) : [...prev, newSession]))
     setCurrentSession(newSession)
     // Returning to an interrupted dossier resumes its case in progress instead of
@@ -489,6 +519,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       previousLapCount: currentCaseLapCount || 0
     })
     setPendingDossierId(null)
+    confirmingDossierRef.current = false
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
@@ -1155,10 +1186,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               {t.dashboardConfirmStart}
             </button>
             <button
-              onClick={() => {
-                setShowConfirmationModal(false)
-                setPendingDossierId(null)
-              }}
+              onClick={handleCancelDossierChange}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-slate-200 focus:ring-offset-2 focus:outline-none"
             >
               {t.dashboardConfirmCancel}
