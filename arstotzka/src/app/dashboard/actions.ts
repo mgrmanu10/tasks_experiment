@@ -1072,7 +1072,8 @@ export async function getExperimentResults() {
       globalAccuracy: userScore?.globalAccuracy,
       globalPerformance: userScore?.globalPerformance,
       totalTimeSecs: userScore?.totalTimeSeconds,
-      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+      events: fullInput.events
     })
 
     const fs = await import('fs/promises')

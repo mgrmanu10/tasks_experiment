@@ -4,7 +4,7 @@ import {
   parseExperimentFactors,
   type ExperimentFactors
 } from '../../lib/experiment-factors'
-import { PARTICIPANT_EVENT_TYPES } from '../../lib/participant-events'
+import { inTimeOrder } from '../../lib/participant-events'
 
 type BaselineQuestionnaire = {
   age: number
@@ -498,14 +498,7 @@ export function buildEventsCsv(input: FullExperimentInput): string {
     ...FACTOR_HEADERS,
     'Event_Type', 'Occurred_At', 'Case_Number', 'Case_Index', 'Lap_Number', 'Detail'
   ]
-  // Events that share a timestamp, such as a confirmation and the suspension it causes,
-  // follow the order of the vocabulary, which is the order they happen in.
-  const typeRank = (type: string) => {
-    const rank = (PARTICIPANT_EVENT_TYPES as readonly string[]).indexOf(type)
-    return rank === -1 ? PARTICIPANT_EVENT_TYPES.length : rank
-  }
-  const events = [...(input.events ?? [])].sort((a, b) =>
-    a.occurredAt.localeCompare(b.occurredAt) || typeRank(a.type) - typeRank(b.type))
+  const events = inTimeOrder(input.events ?? [])
   const rows = events.map(e => {
     const d = e.dossierOrderIndex === null ? undefined : byOrderIndex.get(e.dossierOrderIndex)
     const dossierCells = d
@@ -693,4 +686,4 @@ export function buildAllNormalizedCsvs(
   }
 }
 
-export { type FullExperimentInput as NormalizedCsvInput, type BaselineQuestionnaire, type DossierExport, type DossierCase }
+export { type FullExperimentInput as NormalizedCsvInput, type BaselineQuestionnaire, type DossierExport, type DossierCase, type EventExport }

@@ -7,6 +7,9 @@ import {
   type DossierChartData
 } from './charts'
 import { parseExperimentFactors } from '../../lib/experiment-factors'
+import type { ParticipantEventType } from '../../lib/participant-events'
+import type { EventExport } from './export-normalized'
+import { buildDossierTimelines, type TimelineEntry } from './timeline'
 
 const PDF_LABELS = {
   en: {
@@ -74,6 +77,33 @@ const PDF_LABELS = {
     overallScore: 'Overall workload',
     totalTime: 'Total time (secs)',
     experimentFinishedAt: 'Experiment finished at',
+    timeline: 'Timeline',
+    timelineNote: 'Main events of the dossier, in UTC. Duration: time until the next event of the dossier. A change of dossier shows in the dossier left, with the name of the dossier picked; the dossier entered starts with the change confirmed. Rule marks are not shown; they are in rule_events.csv.',
+    timelineEmpty: 'No events recorded for this dossier.',
+    timelineTime: 'Time (UTC)',
+    timelineEvent: 'Event',
+    timelineWhere: 'Case, lap',
+    timelineDetail: 'Detail',
+    timelineDuration: 'Duration',
+    lap: 'lap',
+    timelineEvents: {
+      EXPERIMENT_STARTED: 'Experiment started',
+      DOSSIER_CHOSEN: 'Dossier chosen',
+      DOSSIER_CHANGE_CANCELLED: 'Change cancelled',
+      DOSSIER_CHANGE_CONFIRMED: 'Change confirmed',
+      DOSSIER_SUSPENDED: 'Suspended',
+      DOSSIER_RESUMED: 'Resumed',
+      DOSSIER_TIME_UP: 'Time up',
+      VERDICT: 'Verdict',
+      RATING_OPENED: 'Rating opened',
+      RATING_BACK: 'Back from rating',
+      RATING_CONFIRMED: 'Rating confirmed',
+      NASA_TLX_OPENED: 'NASA-TLX opened',
+      NASA_TLX_SUBMITTED: 'NASA-TLX submitted',
+      PAGE_RELOADED: 'Page reloaded',
+      BOSS_MESSAGE_SENT: 'Boss message sent',
+      EXPERIMENT_FINISHED: 'Experiment finished'
+    } satisfies Record<ParticipantEventType, string>,
   },
   es: {
     generatedOn: 'Generado el',
@@ -140,6 +170,33 @@ const PDF_LABELS = {
     overallScore: 'Carga de trabajo',
     totalTime: 'Tiempo total (segs)',
     experimentFinishedAt: 'Experimento terminado',
+    timeline: 'Línea de tiempo',
+    timelineNote: 'Eventos principales del expediente, en UTC. Duración: tiempo hasta el siguiente evento del expediente. Un cambio de expediente aparece en el expediente que se deja, con el nombre del expediente elegido; el expediente al que se entra empieza con el cambio confirmado. Las marcas de regla no aparecen; están en rule_events.csv.',
+    timelineEmpty: 'No hay eventos registrados para este expediente.',
+    timelineTime: 'Hora (UTC)',
+    timelineEvent: 'Evento',
+    timelineWhere: 'Caso, tramo',
+    timelineDetail: 'Detalle',
+    timelineDuration: 'Duración',
+    lap: 'tramo',
+    timelineEvents: {
+      EXPERIMENT_STARTED: 'Experimento iniciado',
+      DOSSIER_CHOSEN: 'Expediente elegido',
+      DOSSIER_CHANGE_CANCELLED: 'Cambio cancelado',
+      DOSSIER_CHANGE_CONFIRMED: 'Cambio confirmado',
+      DOSSIER_SUSPENDED: 'Suspendido',
+      DOSSIER_RESUMED: 'Reanudado',
+      DOSSIER_TIME_UP: 'Tiempo agotado',
+      VERDICT: 'Veredicto',
+      RATING_OPENED: 'Valoración abierta',
+      RATING_BACK: 'Volver desde la valoración',
+      RATING_CONFIRMED: 'Valoración confirmada',
+      NASA_TLX_OPENED: 'NASA-TLX abierto',
+      NASA_TLX_SUBMITTED: 'NASA-TLX enviado',
+      PAGE_RELOADED: 'Página recargada',
+      BOSS_MESSAGE_SENT: 'Mensaje del jefe enviado',
+      EXPERIMENT_FINISHED: 'Experimento terminado'
+    } satisfies Record<ParticipantEventType, string>,
   },
   de: {
     generatedOn: 'Generiert am',
@@ -206,6 +263,33 @@ const PDF_LABELS = {
     overallScore: 'Gesamtbelastung',
     totalTime: 'Gesamtzeit (Sek.)',
     experimentFinishedAt: 'Experiment beendet am',
+    timeline: 'Zeitleiste',
+    timelineNote: 'Wichtigste Ereignisse des Vorgangs, in UTC. Dauer: Zeit bis zum nächsten Ereignis des Vorgangs. Ein Vorgangswechsel steht beim verlassenen Vorgang, mit dem Namen des gewählten Vorgangs; der neue Vorgang beginnt mit dem bestätigten Wechsel. Regelmarkierungen werden nicht gezeigt; sie stehen in rule_events.csv.',
+    timelineEmpty: 'Für diesen Vorgang sind keine Ereignisse erfasst.',
+    timelineTime: 'Zeit (UTC)',
+    timelineEvent: 'Ereignis',
+    timelineWhere: 'Fall, Abschnitt',
+    timelineDetail: 'Detail',
+    timelineDuration: 'Dauer',
+    lap: 'Abschnitt',
+    timelineEvents: {
+      EXPERIMENT_STARTED: 'Experiment gestartet',
+      DOSSIER_CHOSEN: 'Vorgang gewählt',
+      DOSSIER_CHANGE_CANCELLED: 'Wechsel abgebrochen',
+      DOSSIER_CHANGE_CONFIRMED: 'Wechsel bestätigt',
+      DOSSIER_SUSPENDED: 'Ausgesetzt',
+      DOSSIER_RESUMED: 'Fortgesetzt',
+      DOSSIER_TIME_UP: 'Zeit abgelaufen',
+      VERDICT: 'Entscheidung',
+      RATING_OPENED: 'Bewertung geöffnet',
+      RATING_BACK: 'Zurück von der Bewertung',
+      RATING_CONFIRMED: 'Bewertung bestätigt',
+      NASA_TLX_OPENED: 'NASA-TLX geöffnet',
+      NASA_TLX_SUBMITTED: 'NASA-TLX gesendet',
+      PAGE_RELOADED: 'Seite neu geladen',
+      BOSS_MESSAGE_SENT: 'Nachricht des Chefs gesendet',
+      EXPERIMENT_FINISHED: 'Experiment beendet'
+    } satisfies Record<ParticipantEventType, string>,
   },
   it: {
     generatedOn: 'Generato il',
@@ -272,6 +356,33 @@ const PDF_LABELS = {
     overallScore: 'Carico di lavoro',
     totalTime: 'Tempo totale (sec)',
     experimentFinishedAt: 'Esperimento terminato il',
+    timeline: 'Cronologia',
+    timelineNote: 'Eventi principali del fascicolo, in UTC. Durata: tempo fino all’evento successivo del fascicolo. Un cambio di fascicolo compare nel fascicolo lasciato, con il nome del fascicolo scelto; il fascicolo in cui si entra inizia con il cambio confermato. Le marcature delle regole non compaiono; sono in rule_events.csv.',
+    timelineEmpty: 'Nessun evento registrato per questo fascicolo.',
+    timelineTime: 'Ora (UTC)',
+    timelineEvent: 'Evento',
+    timelineWhere: 'Caso, tratto',
+    timelineDetail: 'Dettaglio',
+    timelineDuration: 'Durata',
+    lap: 'tratto',
+    timelineEvents: {
+      EXPERIMENT_STARTED: 'Esperimento avviato',
+      DOSSIER_CHOSEN: 'Fascicolo scelto',
+      DOSSIER_CHANGE_CANCELLED: 'Cambio annullato',
+      DOSSIER_CHANGE_CONFIRMED: 'Cambio confermato',
+      DOSSIER_SUSPENDED: 'Sospeso',
+      DOSSIER_RESUMED: 'Ripreso',
+      DOSSIER_TIME_UP: 'Tempo scaduto',
+      VERDICT: 'Verdetto',
+      RATING_OPENED: 'Valutazione aperta',
+      RATING_BACK: 'Indietro dalla valutazione',
+      RATING_CONFIRMED: 'Valutazione confermata',
+      NASA_TLX_OPENED: 'NASA-TLX aperto',
+      NASA_TLX_SUBMITTED: 'NASA-TLX inviato',
+      PAGE_RELOADED: 'Pagina ricaricata',
+      BOSS_MESSAGE_SENT: 'Messaggio del capo inviato',
+      EXPERIMENT_FINISHED: 'Esperimento terminato'
+    } satisfies Record<ParticipantEventType, string>,
   },
   fr: {
     generatedOn: 'Généré le',
@@ -338,6 +449,33 @@ const PDF_LABELS = {
     overallScore: 'Charge de travail',
     totalTime: 'Temps total (sec)',
     experimentFinishedAt: 'Expérience terminée le',
+    timeline: 'Chronologie',
+    timelineNote: 'Principaux événements du dossier, en UTC. Durée : temps jusqu’à l’événement suivant du dossier. Un changement de dossier figure dans le dossier quitté, avec le nom du dossier choisi ; le dossier dans lequel on entre commence par le changement confirmé. Les marques des règles n’apparaissent pas ; elles sont dans rule_events.csv.',
+    timelineEmpty: 'Aucun événement enregistré pour ce dossier.',
+    timelineTime: 'Heure (UTC)',
+    timelineEvent: 'Événement',
+    timelineWhere: 'Cas, séquence',
+    timelineDetail: 'Détail',
+    timelineDuration: 'Durée',
+    lap: 'séquence',
+    timelineEvents: {
+      EXPERIMENT_STARTED: 'Expérience commencée',
+      DOSSIER_CHOSEN: 'Dossier choisi',
+      DOSSIER_CHANGE_CANCELLED: 'Changement annulé',
+      DOSSIER_CHANGE_CONFIRMED: 'Changement confirmé',
+      DOSSIER_SUSPENDED: 'Suspendu',
+      DOSSIER_RESUMED: 'Repris',
+      DOSSIER_TIME_UP: 'Temps écoulé',
+      VERDICT: 'Verdict',
+      RATING_OPENED: 'Évaluation ouverte',
+      RATING_BACK: 'Retour depuis l’évaluation',
+      RATING_CONFIRMED: 'Évaluation confirmée',
+      NASA_TLX_OPENED: 'NASA-TLX ouvert',
+      NASA_TLX_SUBMITTED: 'NASA-TLX envoyé',
+      PAGE_RELOADED: 'Page rechargée',
+      BOSS_MESSAGE_SENT: 'Message du chef envoyé',
+      EXPERIMENT_FINISHED: 'Expérience terminée'
+    } satisfies Record<ParticipantEventType, string>,
   }
 }
 
@@ -468,6 +606,8 @@ export async function buildFullExperimentPdf(input: {
   globalPerformance?: number
   totalTimeSecs?: number
   experimentFinishedAt?: string
+  /** Event log of the participant session: each dossier's timeline is drawn from it. */
+  events?: EventExport[]
 }): Promise<Buffer> {
   // The report is a researcher-facing artefact: keep it in one language for every
   // participant instead of following the participant's UI language, which used to
@@ -539,12 +679,27 @@ export async function buildFullExperimentPdf(input: {
     }
   }
 
+  /**
+   * Starts a new page when the next `height` points would run into the page footer, and
+   * says whether it did. Rows placed at an absolute height need it: without it, a table
+   * that reaches the bottom of a page loses its remaining rows.
+   */
+  const ensureRoom = (height: number): boolean => {
+    if (doc.y + height <= doc.page.height - doc.page.margins.bottom - 24) return false
+    doc.addPage()
+    return true
+  }
+
   const drawKeyValueTable = (rows: { label: string; value: string }[], options?: {
     valueColor?: string
     labelWidth?: number
   }) => {
     const colLabelWidth = options?.labelWidth ?? 200
     rows.forEach(({ label, value }) => {
+      ensureRoom(Math.max(
+        doc.font('Helvetica-Bold').fontSize(10).heightOfString(label, { width: colLabelWidth }),
+        doc.font('Helvetica').fontSize(10).heightOfString(value || '-', { width: 320 })
+      ))
       const startY = doc.y
       doc.font('Helvetica-Bold').fontSize(10).fillColor('#1e293b')
         .text(label, doc.page.margins.left, startY, { width: colLabelWidth })
@@ -557,6 +712,80 @@ export async function buildFullExperimentPdf(input: {
   }
 
   const colorBool = (b: boolean): string => b ? GREEN_HEX : RED_HEX
+
+  const timelines = new Map(buildDossierTimelines({ dossiers: input.dossiers, events: input.events }).map(t => [t.orderIndex, t.entries]))
+
+  /**
+   * The dossier's timeline as buildDossierTimelines prepares it: one row per event, with
+   * its UTC time, what happened, the case and lap, the detail and how long it lasted until
+   * the next event of the dossier.
+   */
+  const drawTimeline = (entries: TimelineEntry[]) => {
+    type RowStyle = { bold?: boolean; color?: string }
+    const left = doc.page.margins.left
+    const columns = [
+      { x: left, width: 68 },
+      { x: left + 70, width: 132 },
+      { x: left + 204, width: 110 },
+      { x: left + 316, width: 136 },
+      { x: left + 454, width: 56 }
+    ]
+    const headerCells = [PL.timelineTime, PL.timelineEvent, PL.timelineWhere, PL.timelineDetail, PL.timelineDuration]
+    const headerStyle: RowStyle = { bold: true, color: '#334155' }
+    const applyRowStyle = (style: RowStyle) =>
+      doc.font(style.bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8).fillColor(style.color ?? '#0f172a')
+    const heightOfRow = (cells: string[], style: RowStyle) => {
+      applyRowStyle(style)
+      return Math.max(...cells.map((cell, i) => doc.heightOfString(cell || '-', { width: columns[i].width })))
+    }
+    const placeRow = (cells: string[], style: RowStyle, height: number) => {
+      applyRowStyle(style) // after a page break the footer leaves its own colour behind
+      const y = doc.y
+      cells.forEach((cell, i) => {
+        doc.text(cell || '-', columns[i].x, y, { width: columns[i].width, align: i === 4 ? 'right' : 'left' })
+      })
+      doc.x = left
+      doc.y = y + height + 2
+    }
+    const drawHeader = () => placeRow(headerCells, headerStyle, heightOfRow(headerCells, headerStyle))
+    const drawRow = (cells: string[], style: RowStyle) => {
+      const height = heightOfRow(cells, style)
+      // A table that goes on in the next page starts there with its header again.
+      if (ensureRoom(height)) drawHeader()
+      placeRow(cells, style, height)
+    }
+
+    doc.moveDown(0.4)
+    doc.x = left
+    // The title and its note go to the next page with the header and the first row, not alone.
+    ensureRoom(
+      doc.font('Helvetica-Bold').fontSize(11).heightOfString(PL.timeline) +
+      doc.font('Helvetica').fontSize(8).heightOfString(PL.timelineNote) + 40
+    )
+    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.timeline)
+    doc.font('Helvetica').fontSize(8).fillColor('#64748b').text(PL.timelineNote)
+    doc.moveDown(0.3)
+    if (entries.length === 0) {
+      doc.font('Helvetica').fontSize(9).fillColor('#64748b').text(PL.timelineEmpty)
+      doc.fillColor('#0f172a')
+      return
+    }
+    drawHeader()
+    for (const entry of entries) {
+      const where = [
+        entry.caseNumber ? `${PL.caseNumber} ${entry.caseNumber}` : '',
+        entry.lapNumber !== null ? `${PL.lap} ${entry.lapNumber}` : ''
+      ].filter(Boolean).join(', ')
+      drawRow([
+        entry.occurredAt.slice(11, 23),
+        PL.timelineEvents[entry.type as ParticipantEventType] ?? entry.type,
+        where,
+        entry.detail ?? '',
+        entry.durationMs !== null ? `${(entry.durationMs / 1000).toFixed(1)} s` : ''
+      ], { color: entry.type === 'DOSSIER_TIME_UP' ? RED_HEX : undefined })
+    }
+    doc.fillColor('#0f172a')
+  }
 
   const drawMetricsExplanation = () => {
     const L = PDF_LABELS.en
@@ -871,6 +1100,8 @@ export async function buildFullExperimentPdf(input: {
       }
       doc.moveDown(0.3)
     })
+
+    drawTimeline(timelines.get(dossier.orderIndex) ?? [])
 
     // NASA-TLX within dossier
     doc.moveDown(0.4)

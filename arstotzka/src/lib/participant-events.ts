@@ -89,6 +89,19 @@ export function participantEvent(
   return { type, occurredAt, ...place, detail }
 }
 
+/**
+ * The events in the order they happened (ISO 8601 UTC times), as a new list. Events that
+ * share a timestamp, such as a confirmed change and the suspension it causes, follow the
+ * order of the vocabulary, which is the order they happen in.
+ */
+export function inTimeOrder<E extends { type: string; occurredAt: string }>(events: readonly E[]): E[] {
+  const rank = (type: string) => {
+    const index = (PARTICIPANT_EVENT_TYPES as readonly string[]).indexOf(type)
+    return index === -1 ? PARTICIPANT_EVENT_TYPES.length : index
+  }
+  return [...events].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt) || rank(a.type) - rank(b.type))
+}
+
 /** An event on its way to the server, with its id: the browser's, the server's for EXPERIMENT_STARTED. */
 export type OutgoingParticipantEvent = ParticipantEvent & { id: string }
 

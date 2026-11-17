@@ -176,6 +176,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
       return {
         orderIndex: dossier.orderIndex,
+        dossierKey: dossier.name,
         dossierName: dossier.displayName || dossier.name,
         sessionStatus: session?.status || 'NOT_STARTED',
         elapsedTimeSecs: session?.elapsedTime || 0,
@@ -333,7 +334,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         globalAccuracy: userScore?.globalAccuracy,
         globalPerformance: userScore?.globalPerformance,
         totalTimeSecs: userScore?.totalTimeSeconds,
-        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+        events: fullInput.events
       })
 
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
@@ -422,6 +424,7 @@ export async function getFullExperimentDownload() {
 
     return {
       orderIndex: dossier.orderIndex,
+      dossierKey: dossier.name,
       dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,

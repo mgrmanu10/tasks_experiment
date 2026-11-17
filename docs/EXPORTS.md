@@ -467,10 +467,18 @@ corrió el participante.
 4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
    real**, encabezadas `3. Exp 24-002 IntPhD — Difficult / Not interleaved`. Por cada
    una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
-   casos interrumpidos, y luego caso por caso con el detalle regla a regla en verde o
-   rojo.
+   casos interrumpidos; luego caso por caso con el detalle regla a regla en verde o
+   rojo, la **línea de tiempo** del expediente y su NASA-TLX.
 5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
 6. **Global summary**.
+
+La **línea de tiempo** de cada expediente sale del registro de eventos (`events.csv`):
+sus eventos principales en el orden en que ocurrieron, con la hora UTC, el caso y el
+tramo, el detalle y cuánto duró cada uno hasta el siguiente evento del mismo expediente.
+Así se lee la pausa de un cambio cancelado o el tiempo que pasó suspendido. Un cambio de
+expediente aparece en el que se deja, con el nombre del elegido; el expediente al que se
+entra empieza con el cambio confirmado. El tiempo agotado va en rojo. Las marcas de
+regla no aparecen; están en `rule_events.csv`.
 
 El índice del PDF no lleva números de página, pero el documento tiene marcadores
 (*bookmarks*) para navegar.
@@ -515,6 +523,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
+| Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
 | CSV ancho heredado | `src/app/end-questionnaire/export.ts` |
 | Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
 | Barajado determinista del panel | `src/lib/shuffle.ts` |
