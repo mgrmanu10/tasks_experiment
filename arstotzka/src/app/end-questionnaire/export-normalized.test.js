@@ -14,6 +14,7 @@ const {
   buildEventsCsv,
   buildGlobalCsv
 } = require('./export-normalized')
+const { ALL_FILES, buildCodebookCsv, buildReportGuide } = require('./export-codebook')
 
 const BOM = '﻿'
 
@@ -133,8 +134,10 @@ function makeInput () {
   }
 }
 
+const withoutBom = text => (text.startsWith(BOM) ? text.slice(1) : text)
+
 function parseCsv (text) {
-  const clean = text.startsWith(BOM) ? text.slice(1) : text
+  const clean = withoutBom(text)
   const rows = []
   let row = []
   let cell = ''
@@ -156,6 +159,21 @@ function parseCsv (text) {
   return body.filter(r => r.length === headers.length).map(r =>
     Object.fromEntries(headers.map((h, i) => [h, r[i]]))
   )
+}
+
+/** The column names of a CSV, from its header line. */
+function csvHeaders (text) {
+  return withoutBom(text).split('\n')[0].split(',').map(cell => cell.slice(1, -1))
+}
+
+/** The codebook as it ships, one [File, Column, Unit_Or_Values, Description] per row. */
+function codebookRows () {
+  return parseCsv(buildCodebookCsv()).map(r => [r.File, r.Column, r.Unit_Or_Values, r.Description])
+}
+
+/** Every entry of the guide of the PDF: its times, then the fields of each file. */
+function guideEntries (guide = buildReportGuide()) {
+  return [...guide.times, ...guide.fields.flatMap(f => f.entries)]
 }
 
 test('every CSV starts with a UTF-8 BOM so Excel reads accents correctly', () => {
@@ -521,4 +539,52 @@ test('the codebook keeps the boss message type reserved, not yet in use', () => 
 
   assert.ok(row, 'the codebook has no BOSS_MESSAGE_SENT row')
   assert.match(row, /Reserved/)
+})
+
+test('the guide of the PDF is the codebook: every column of it, with its unit and its words, file by file, and nothing else', () => {
+  const guide = buildReportGuide()
+
+  for (const { file, entries } of guide.fields) {
+    assert.ok(entries.every(e => e.file === file), `the ${file} part of the guide holds columns of other files`)
+  }
+  const explained = guideEntries(guide).map(e => [e.file, e.column, e.unit, e.description])
+  const sorted = rows => rows.map(row => JSON.stringify(row)).sort()
+  assert.deepEqual(sorted(explained), sorted(codebookRows()))
+})
+
+test('the guide gathers the times of every file first: when dossiers, laps, marks and events happened, the resumption time and the time left', () => {
+  const guide = buildReportGuide()
+  const times = guide.times.map(e => `${e.file} ${e.column}`)
+
+  for (const time of [
+    'dossiers.csv Session_Started_At', 'dossiers.csv Session_Finished_At',
+    'case_laps.csv Lap_Started_At', 'case_laps.csv Lap_Ended_At',
+    'rule_events.csv Occurred_At', 'events.csv Occurred_At',
+    'cases.csv Resumption_Lag_Ms', 'rule_events.csv Since_Resume_Ms',
+    'dossiers.csv Remaining_Time_Secs', 'cases.csv RemainingTime_Secs'
+  ]) {
+    assert.ok(times.includes(time), `${time} is not among the times`)
+  }
+  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is:
+  // a rate per second, such as Case_Performance, is not a time.
+  const namedAsTimes = guideEntries(guide).filter(e => /(At|_Ms|_Secs)$/.test(e.column)).map(e => `${e.file} ${e.column}`)
+  assert.deepEqual([...times].sort(), namedAsTimes.sort())
+})
+
+test('the guide explains every column of every exported file', () => {
+  const explained = guideEntries()
+  for (const { name, content } of Object.values(buildAllNormalizedCsvs(makeInput(), 'p1'))) {
+    const file = name.slice('p1_'.length)
+    const headers = csvHeaders(content)
+    // An entry explains one column, or a run of them written "first .. last".
+    const explains = (column, header) => {
+      const [first, last] = column.split(' .. ')
+      if (last === undefined) return column === header
+      const at = headers.indexOf(header)
+      return headers.includes(first) && headers.indexOf(first) <= at && at <= headers.indexOf(last)
+    }
+    const unexplained = headers.filter(header =>
+      !explained.some(e => (e.file === file || e.file === ALL_FILES) && explains(e.column, header)))
+    assert.deepEqual(unexplained, [], `${file} has columns the guide does not explain`)
+  }
 })

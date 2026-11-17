@@ -81,6 +81,7 @@ tener que cruzarlo con otro.
 | `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 |
 | `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
+| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
 | `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
 
@@ -107,7 +108,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 |---|---|---|
 | `Session_Status` | texto | `IN_PROGRESS` / `INTERRUPTED` / `COMPLETED` / `NOT_STARTED` |
 | `Total_Elapsed_Time_Secs` | segundos | Tiempo acumulado. El límite son 180 s |
-| `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | |
+| `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | Hora del servidor en que se abrió el expediente por primera vez / en que se envió su NASA-TLX y quedó cerrado |
 | `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
 | `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
 | `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
@@ -140,7 +141,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `First_Action_Ms` | ms | Desde que empieza el caso hasta su primera marca (primer tramo). Vacío si se interrumpió antes de marcar nada |
 | `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los laps reanudados); ver §4. Vacío si nunca se interrumpió |
 | `Laps_Count` / `Interrupted` | | Tramos continuos / hubo al menos una interrupción |
-| `RemainingTime_Secs` | s | Reloj del dossier en ese momento |
+| `RemainingTime_Secs` | s | El `Remaining_Time_Secs` del expediente, repetido en cada caso: lo que quedaba al acabar el expediente, no al responder ese caso |
 
 **Aciertos y errores**
 
@@ -156,7 +157,9 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Mark_Revisions` | Marcas cambiadas de valor antes de enviar, también a través de una interrupción (indicador de incertidumbre) |
 
 **Otros**: `Likert_Case_10` (dificultad percibida 0–10, preguntada justo después del
-veredicto), `Verdict_Mode`, `CreatedAt`, `Attachments`.
+veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó el
+veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
+`Attachments`.
 
 ### `case_rules.csv` — 19 columnas, 1 fila por juicio de regla
 
@@ -304,7 +307,8 @@ contrastes estadísticos conviene partir de `cases.csv`.
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
 | `Global_Performance` | Métrica del *leaderboard* |
-| `Total_Time_Secs`, `Experiment_Finished_At` | |
+| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de todos los casos respondidos, calentamiento incluido: el tiempo en los casos, no la duración del experimento |
+| `Experiment_Finished_At` | Hora del servidor a la que terminó el experimento; da nombre a la carpeta. `EXPERIMENT_FINISHED`, en `events.csv`, es el mismo instante con el reloj del navegador |
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
 
@@ -471,6 +475,9 @@ corrió el participante.
    rojo, la **línea de tiempo** del expediente y su NASA-TLX.
 5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
 6. **Global summary**.
+7. **How to read this report** — qué significa cada tiempo y cada campo de la
+   exportación. Primero, los tiempos de todos los ficheros (horas ISO 8601 UTC y
+   duraciones), cada uno con su fichero; después, los demás campos, fichero a fichero.
 
 La **línea de tiempo** de cada expediente sale del registro de eventos (`events.csv`):
 sus eventos principales en el orden en que ocurrieron, con la hora UTC, el caso y el
@@ -480,8 +487,18 @@ expediente aparece en el que se deja, con el nombre del elegido; el expediente a
 entra empieza con el cambio confirmado. El tiempo agotado va en rojo. Las marcas de
 regla no aparecen; están en `rule_events.csv`.
 
+La guía **How to read this report** se genera a partir del codebook: reproduce cada
+entrada de `codebook.csv` con sus mismas palabras, en inglés, así que el PDF y los CSV no
+pueden contradecirse. Una entrada nueva del codebook aparece sola en la guía. Las pruebas
+comprueban que la guía recoge todo el codebook y que explica cada columna de los ficheros
+normalizados; el CSV ancho heredado se describe en una sola entrada. Para cambiar la
+explicación de un campo, se cambia en el codebook. Los valores posibles de las respuestas
+del cuestionario inicial salen de sus propias listas de opciones
+(`src/app/questionnaire/schema.ts`). La guía va entera en inglés, títulos incluidos, aunque
+el resto de etiquetas del PDF existan en cinco idiomas.
+
 El índice del PDF no lleva números de página, pero el documento tiene marcadores
-(*bookmarks*) para navegar.
+(*bookmarks*) para navegar; los de la guía llevan a cada una de sus partes.
 
 ---
 
@@ -519,7 +536,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Qué | Fichero |
 |---|---|
 | Generación de los CSV normalizados | `src/app/end-questionnaire/export-normalized.ts` |
-| Diccionario de datos y README | `src/app/end-questionnaire/export-codebook.ts` |
+| Diccionario de datos, README y guía «How to read this report» del PDF | `src/app/end-questionnaire/export-codebook.ts` |
 | Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |

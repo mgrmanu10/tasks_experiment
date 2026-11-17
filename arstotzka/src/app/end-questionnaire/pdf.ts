@@ -10,6 +10,7 @@ import { parseExperimentFactors } from '../../lib/experiment-factors'
 import type { ParticipantEventType } from '../../lib/participant-events'
 import type { EventExport } from './export-normalized'
 import { buildDossierTimelines, type TimelineEntry } from './timeline'
+import { ALL_FILES, buildReportGuide } from './export-codebook'
 
 const PDF_LABELS = {
   en: {
@@ -479,6 +480,22 @@ const PDF_LABELS = {
   }
 }
 
+/**
+ * Labels of "How to read this report". The guide is the codebook, in English like
+ * codebook.csv (a default decision, open to review), so its labels stay in English too
+ * instead of following the languages of PDF_LABELS.
+ */
+const GUIDE_LABELS = {
+  section: 'HOW TO READ THIS REPORT',
+  note: 'What each time and each field of the export means. This guide is generated from codebook.csv, in its very words, so that the report and the CSV files never disagree. The times of every file come first, clock times (ISO 8601 UTC) and durations; then the other fields, file by file.',
+  times: 'Times',
+  sharedColumns: 'Columns shared by the files',
+  file: 'File',
+  column: 'Column',
+  unit: 'Unit or values',
+  description: 'Description'
+}
+
 type BaselineSnapshot = {
   age: number
   gender: string
@@ -665,6 +682,7 @@ export async function buildFullExperimentPdf(input: {
     doc.restore()
   }
 
+  /** The title of a section and, given `outlineLabel`, its bookmark, returned for the bookmarks under it. */
   const drawSectionTitle = (title: string, outlineLabel?: string) => {
     doc.moveDown(0.8)
     doc.x = doc.page.margins.left
@@ -674,9 +692,7 @@ export async function buildFullExperimentPdf(input: {
       .strokeColor('#cbd5f5').stroke()
     doc.moveDown(0.4)
     doc.fillColor('#0f172a').font('Helvetica').fontSize(10)
-    if (outlineLabel) {
-      doc.outline.addItem(outlineLabel, { expanded: true })
-    }
+    return outlineLabel ? doc.outline.addItem(outlineLabel, { expanded: true }) : undefined
   }
 
   /**
@@ -713,6 +729,48 @@ export async function buildFullExperimentPdf(input: {
 
   const colorBool = (b: boolean): string => b ? GREEN_HEX : RED_HEX
 
+  type TableColumn = { header: string; width: number; align?: 'left' | 'right'; bold?: boolean }
+  type TableRow = { cells: string[]; color?: string; bold?: boolean }
+  /** What sits right above a table, such as a title or a note, and the height it takes. */
+  type TableHeading = { height: number; draw: () => void }
+
+  /**
+   * A table in small print under its heading, its rows placed at absolute heights: each row
+   * as tall as its tallest cell, an empty cell shown as "-". The heading goes to the next page
+   * with the header and the first row rather than stay alone at the foot of a page, and a
+   * table that goes on in the next page starts there with its header again.
+   */
+  const drawTable = (heading: TableHeading, columns: TableColumn[], rows: TableRow[]) => {
+    const columnGap = 2
+    const rowGap = 2
+    const left = doc.page.margins.left
+    const xs = columns.map((_, i) => left + columns.slice(0, i).reduce((x, c) => x + c.width + columnGap, 0))
+    const header: TableRow = { cells: columns.map(c => c.header), color: '#334155', bold: true }
+    const fontOf = (row: TableRow, i: number) => (row.bold || columns[i].bold ? 'Helvetica-Bold' : 'Helvetica')
+    const heightOf = (row: TableRow) => rowGap + Math.max(...row.cells.map((cell, i) =>
+      doc.font(fontOf(row, i)).fontSize(8).heightOfString(cell || '-', { width: columns[i].width })))
+    const place = (row: TableRow) => {
+      const height = heightOf(row)
+      const y = doc.y
+      row.cells.forEach((cell, i) => {
+        // The colour goes on every row: after a page break the footer leaves its own behind.
+        doc.font(fontOf(row, i)).fontSize(8).fillColor(row.color ?? '#0f172a')
+          .text(cell || '-', xs[i], y, { width: columns[i].width, align: columns[i].align ?? 'left' })
+      })
+      doc.x = left
+      doc.y = y + height
+    }
+
+    ensureRoom(heading.height + heightOf(header) + (rows.length > 0 ? heightOf(rows[0]) : 0))
+    heading.draw()
+    place(header)
+    for (const row of rows) {
+      if (ensureRoom(heightOf(row))) place(header)
+      place(row)
+    }
+    doc.fillColor('#0f172a')
+  }
+
   const timelines = new Map(buildDossierTimelines({ dossiers: input.dossiers, events: input.events }).map(t => [t.orderIndex, t.entries]))
 
   /**
@@ -721,70 +779,89 @@ export async function buildFullExperimentPdf(input: {
    * the next event of the dossier.
    */
   const drawTimeline = (entries: TimelineEntry[]) => {
-    type RowStyle = { bold?: boolean; color?: string }
-    const left = doc.page.margins.left
-    const columns = [
-      { x: left, width: 68 },
-      { x: left + 70, width: 132 },
-      { x: left + 204, width: 110 },
-      { x: left + 316, width: 136 },
-      { x: left + 454, width: 56 }
-    ]
-    const headerCells = [PL.timelineTime, PL.timelineEvent, PL.timelineWhere, PL.timelineDetail, PL.timelineDuration]
-    const headerStyle: RowStyle = { bold: true, color: '#334155' }
-    const applyRowStyle = (style: RowStyle) =>
-      doc.font(style.bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8).fillColor(style.color ?? '#0f172a')
-    const heightOfRow = (cells: string[], style: RowStyle) => {
-      applyRowStyle(style)
-      return Math.max(...cells.map((cell, i) => doc.heightOfString(cell || '-', { width: columns[i].width })))
-    }
-    const placeRow = (cells: string[], style: RowStyle, height: number) => {
-      applyRowStyle(style) // after a page break the footer leaves its own colour behind
-      const y = doc.y
-      cells.forEach((cell, i) => {
-        doc.text(cell || '-', columns[i].x, y, { width: columns[i].width, align: i === 4 ? 'right' : 'left' })
-      })
-      doc.x = left
-      doc.y = y + height + 2
-    }
-    const drawHeader = () => placeRow(headerCells, headerStyle, heightOfRow(headerCells, headerStyle))
-    const drawRow = (cells: string[], style: RowStyle) => {
-      const height = heightOfRow(cells, style)
-      // A table that goes on in the next page starts there with its header again.
-      if (ensureRoom(height)) drawHeader()
-      placeRow(cells, style, height)
-    }
-
     doc.moveDown(0.4)
-    doc.x = left
-    // The title and its note go to the next page with the header and the first row, not alone.
-    ensureRoom(
-      doc.font('Helvetica-Bold').fontSize(11).heightOfString(PL.timeline) +
-      doc.font('Helvetica').fontSize(8).heightOfString(PL.timelineNote) + 40
-    )
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.timeline)
-    doc.font('Helvetica').fontSize(8).fillColor('#64748b').text(PL.timelineNote)
-    doc.moveDown(0.3)
+    doc.x = doc.page.margins.left
+    const heading: TableHeading = {
+      height: doc.font('Helvetica-Bold').fontSize(11).heightOfString(PL.timeline) +
+        doc.font('Helvetica').fontSize(8).heightOfString(PL.timelineNote) + 8,
+      draw: () => {
+        doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.timeline)
+        doc.font('Helvetica').fontSize(8).fillColor('#64748b').text(PL.timelineNote)
+        doc.moveDown(0.3)
+      }
+    }
     if (entries.length === 0) {
+      ensureRoom(heading.height + doc.font('Helvetica').fontSize(9).heightOfString(PL.timelineEmpty))
+      heading.draw()
       doc.font('Helvetica').fontSize(9).fillColor('#64748b').text(PL.timelineEmpty)
       doc.fillColor('#0f172a')
       return
     }
-    drawHeader()
-    for (const entry of entries) {
+    drawTable(heading, [
+      { header: PL.timelineTime, width: 68 },
+      { header: PL.timelineEvent, width: 132 },
+      { header: PL.timelineWhere, width: 110 },
+      { header: PL.timelineDetail, width: 136 },
+      { header: PL.timelineDuration, width: 56, align: 'right' }
+    ], entries.map((entry): TableRow => {
       const where = [
         entry.caseNumber ? `${PL.caseNumber} ${entry.caseNumber}` : '',
         entry.lapNumber !== null ? `${PL.lap} ${entry.lapNumber}` : ''
       ].filter(Boolean).join(', ')
-      drawRow([
-        entry.occurredAt.slice(11, 23),
-        PL.timelineEvents[entry.type as ParticipantEventType] ?? entry.type,
-        where,
-        entry.detail ?? '',
-        entry.durationMs !== null ? `${(entry.durationMs / 1000).toFixed(1)} s` : ''
-      ], { color: entry.type === 'DOSSIER_TIME_UP' ? RED_HEX : undefined })
+      return {
+        cells: [
+          entry.occurredAt.slice(11, 23),
+          PL.timelineEvents[entry.type as ParticipantEventType] ?? entry.type,
+          where,
+          entry.detail ?? '',
+          entry.durationMs !== null ? `${(entry.durationMs / 1000).toFixed(1)} s` : ''
+        ],
+        color: entry.type === 'DOSSIER_TIME_UP' ? RED_HEX : undefined
+      }
+    }))
+  }
+
+  /**
+   * "How to read this report": every time and every field of the export, in the words of the
+   * codebook. buildReportGuide arranges them, the times first; this only draws them, with a
+   * bookmark for each part.
+   */
+  const drawReportGuide = () => {
+    const guide = buildReportGuide()
+    doc.addPage()
+    const bookmark = drawSectionTitle(GUIDE_LABELS.section, GUIDE_LABELS.section)
+    doc.font('Helvetica').fontSize(9).fillColor('#475569').text(GUIDE_LABELS.note)
+
+    const drawPart = (title: string, columns: TableColumn[], rows: TableRow[]) => {
+      doc.moveDown(0.8)
+      doc.x = doc.page.margins.left
+      drawTable({
+        height: doc.font('Helvetica-Bold').fontSize(10).heightOfString(title) + 4,
+        draw: () => {
+          bookmark?.addItem(title)
+          doc.font('Helvetica-Bold').fontSize(10).fillColor('#0f172a').text(title)
+          doc.moveDown(0.2)
+        }
+      }, columns, rows)
     }
-    doc.fillColor('#0f172a')
+
+    const timeColumns: TableColumn[] = [
+      { header: GUIDE_LABELS.file, width: 60 },
+      { header: GUIDE_LABELS.column, width: 110, bold: true },
+      { header: GUIDE_LABELS.unit, width: 60 },
+      { header: GUIDE_LABELS.description, width: 274 }
+    ]
+    drawPart(GUIDE_LABELS.times, timeColumns, guide.times.map(e => ({ cells: [e.file, e.column, e.unit, e.description] })))
+
+    const fieldColumns: TableColumn[] = [
+      { header: GUIDE_LABELS.column, width: 132, bold: true },
+      { header: GUIDE_LABELS.unit, width: 130 },
+      { header: GUIDE_LABELS.description, width: 242 }
+    ]
+    for (const { file, entries } of guide.fields) {
+      const title = file === ALL_FILES ? GUIDE_LABELS.sharedColumns : file
+      drawPart(title, fieldColumns, entries.map(e => ({ cells: [e.column, e.unit, e.description] })))
+    }
   }
 
   const drawMetricsExplanation = () => {
@@ -975,6 +1052,7 @@ export async function buildFullExperimentPdf(input: {
     doc.text(PL.locusSection, { indent: 16 })
   }
   doc.text(PL.globalSummarySection, { indent: 16 })
+  doc.text(GUIDE_LABELS.section, { indent: 16 })
 
   drawConditionSummary()
 
@@ -1217,6 +1295,9 @@ export async function buildFullExperimentPdf(input: {
     { label: PL.totalTime, value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' },
     { label: PL.experimentFinishedAt, value: input.experimentFinishedAt || '-' }
   ])
+
+  // --- How to read this report ---
+  drawReportGuide()
 
   // Finalize
   doc.flushPages()
