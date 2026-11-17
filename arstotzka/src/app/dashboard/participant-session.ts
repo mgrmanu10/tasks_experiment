@@ -12,11 +12,19 @@
  * countdown right when the browser throttles its timers in the background, for
  * example while the participant reads the boss in Teams.
  *
- * Every action also returns the events it records (lib/participant-events.ts), placed
- * in the dossier, case and lap in progress.
+ * Every action also returns the events it records (lib/participant-events.ts). An event
+ * sits in the dossier, case and lap in progress; a dossier change with none in progress,
+ * in the dossier picked; an event on a NASA-TLX, in the dossier it rates; the start and
+ * end of the experiment, in no dossier.
  */
 
-import type { ParticipantEvent, ParticipantEventType } from '../../lib/participant-events'
+import {
+  NOWHERE,
+  participantEvent,
+  type EventPlace,
+  type ParticipantEvent,
+  type ParticipantEventType
+} from '../../lib/participant-events'
 
 export type Clock = {
   /** Time measured before the current run, in ms. */
@@ -47,17 +55,26 @@ type OpenDossier = {
   /** Ids of the dossier's cases, in order. */
   caseIds: string[]
   timeLimitSecs: number
+  /** The countdown has reached 0 s and that is recorded, now or before the dossier was last left. */
+  timeUpRecorded: boolean
   /** Time spent on the dossier: the 180 s countdown counts down from its limit. */
   clock: Clock
   case: CaseInProgress
 }
 
+/** A dossier picked in the drop-down, while its confirmation is open. */
+export type DossierChoice = { dossierId: string; key: string }
+
+/** Where a NASA-TLX sits: the dossier it rates, after its last case. */
+export type NasaTlxPlace = { dossierId: string; caseId: string | null }
+
 export type ParticipantSession = {
   phase: SessionPhase
   experiment: Clock
   dossier: OpenDossier | null
-  /** Key of the dossier picked in the drop-down while its confirmation is open. */
-  choice: string | null
+  choice: DossierChoice | null
+  /** The NASA-TLX on screen, which after a reload is the only trace of its dossier. */
+  nasaTlx: NasaTlxPlace | null
 }
 
 /** A dossier being started or resumed, as the server stores it. */
@@ -84,17 +101,25 @@ export type SessionAction =
   | { type: 'openDossier'; dossier: DossierToOpen }
   /** Approve or Reject: the 0-10 rating opens. */
   | { type: 'giveVerdict'; decision: 'APPROVE' | 'REJECT' }
+  /** The rating window shows, once the stamp of the verdict is over. */
+  | { type: 'openRating' }
   /** "Back" from the rating, to change a mark: the same lap goes on. */
   | { type: 'backFromRating' }
-  /** The rating is confirmed and the verdict saved. */
-  | { type: 'confirmRating' }
+  /** The rating is confirmed and the verdict sent to be saved; nothing moves on yet. */
+  | { type: 'confirmRating'; rating: number }
+  /** The verdict is saved: the next case starts, or the NASA-TLX after the last one. */
+  | { type: 'verdictStored' }
+  /** The NASA-TLX of a finished dossier shows; it rates that dossier, after its last case. */
+  | { type: 'openNasaTlx'; place: NasaTlxPlace }
+  /** The NASA-TLX is sent. */
+  | { type: 'submitNasaTlx'; place: NasaTlxPlace }
   /** After the NASA-TLX, the participant goes back to the list of dossiers. */
   | { type: 'closeDossier' }
   /**
    * Another dossier is picked in the drop-down and its confirmation opens. Nothing is
    * suspended yet: the lap to suspend ends here, but it is only stored on confirmation.
    */
-  | { type: 'chooseDossier'; chosenDossierKey: string }
+  | { type: 'chooseDossier'; choice: DossierChoice }
   /** The confirmation is cancelled: a cancelled change, not a suspension. The same lap goes on. */
   | { type: 'cancelDossierChange' }
   /**
@@ -102,6 +127,10 @@ export type SessionAction =
    * paused, its lap ended at the choice, until the chosen dossier opens.
    */
   | { type: 'confirmDossierChange' }
+  /** The screen notices that the countdown has reached 0 s. */
+  | { type: 'timeUp' }
+  /** The page is about to be reloaded or closed. */
+  | { type: 'reloadPage' }
   /** Every dossier is done. */
   | { type: 'finishExperiment' }
 
@@ -163,27 +192,62 @@ export function loadSession(
   stored: { experiment: Clock; finished: boolean; awaitingNasaTlx: boolean },
   at: number
 ): ParticipantSession {
-  if (stored.finished) return { phase: 'finished', experiment: stopClock(stored.experiment, at), dossier: null, choice: null }
+  const empty = { dossier: null, choice: null, nasaTlx: null }
+  if (stored.finished) return { phase: 'finished', experiment: stopClock(stored.experiment, at), ...empty }
   // A finished dossier that still owes its NASA-TLX is asked for before anything else,
   // and the questionnaire does not count as experiment time.
-  if (stored.awaitingNasaTlx) return { phase: 'nasaTlx', experiment: stopClock(stored.experiment, at), dossier: null, choice: null }
-  return { phase: 'noDossier', experiment: startClock(stored.experiment, at), dossier: null, choice: null }
+  if (stored.awaitingNasaTlx) return { phase: 'nasaTlx', experiment: stopClock(stored.experiment, at), ...empty }
+  return { phase: 'noDossier', experiment: startClock(stored.experiment, at), ...empty }
 }
 
-/** An event placed in the dossier, case and lap in progress, if any. */
-function eventIn(state: ParticipantSession, type: ParticipantEventType, at: number, detail: string | null = null): ParticipantEvent {
+/** Where the participant is: the dossier, case and lap in progress, or else the NASA-TLX on screen. */
+function placeOf(state: ParticipantSession): EventPlace {
   const open = state.dossier
-  return {
-    type,
-    occurredAt: at,
-    dossierId: open?.dossierId ?? null,
-    caseId: open ? open.caseIds[open.case.index] ?? null : null,
-    lapNumber: open?.case.lapNumber ?? null,
-    detail
-  }
+  if (open) return { dossierId: open.dossierId, caseId: open.caseIds[open.case.index] ?? null, lapNumber: open.case.lapNumber }
+  if (state.nasaTlx) return { ...state.nasaTlx, lapNumber: null }
+  return NOWHERE
+}
+
+/** An event where the participant is. */
+function eventIn(state: ParticipantSession, type: ParticipantEventType, at: number, detail: string | null = null): ParticipantEvent {
+  return participantEvent(type, at, placeOf(state), detail)
+}
+
+/**
+ * An event of a dossier change. It sits in the dossier in progress; with none, in the
+ * dossier picked, so that picking a warmup dossier from the list counts as warmup.
+ */
+function changeEventIn(state: ParticipantSession, type: ParticipantEventType, at: number, choice: DossierChoice): ParticipantEvent {
+  const place = state.dossier ? placeOf(state) : { ...NOWHERE, dossierId: choice.dossierId }
+  return participantEvent(type, at, place, choice.key)
 }
 
 const unchanged = (state: ParticipantSession): SessionStep => ({ state, events: [] })
+
+/**
+ * Records that the dossier ran out of time, if its countdown has reached 0 s since its
+ * clock last started and that is not recorded yet. The event carries the very instant
+ * the countdown reached 0, which the screen may only notice later. Every action that
+ * stops the dossier clock goes through here first, so the event is never missed.
+ */
+function noteTimeUp(state: ParticipantSession, at: number): SessionStep {
+  const open = state.dossier
+  if (!open || open.timeUpRecorded || open.clock.runningSince === null) return unchanged(state)
+  const limitMs = open.timeLimitSecs * 1000
+  if (clockMs(open.clock, at) < limitMs) return unchanged(state)
+  const ranOutAt = open.clock.runningSince + Math.max(0, limitMs - open.clock.accumulatedMs)
+  return {
+    state: { ...state, dossier: { ...open, timeUpRecorded: true } },
+    events: [eventIn(state, 'DOSSIER_TIME_UP', ranOutAt)]
+  }
+}
+
+/** Applies an action that stops the dossier clock, after recording a time-up not noticed yet. */
+function afterTimeUp(state: ParticipantSession, at: number, apply: (session: ParticipantSession) => SessionStep): SessionStep {
+  const timeUp = noteTimeUp(state, at)
+  const step = apply(timeUp.state)
+  return { state: step.state, events: [...timeUp.events, ...step.events] }
+}
 
 export function applySessionAction(state: ParticipantSession, action: SessionAction, at: number): SessionStep {
   switch (action.type) {
@@ -196,23 +260,33 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
           dossierId: toOpen.dossierId,
           caseIds: toOpen.caseIds,
           timeLimitSecs: toOpen.timeLimitSecs,
+          // A dossier opened with no time left ran out before it was last left.
+          timeUpRecorded: toOpen.elapsedSecs >= toOpen.timeLimitSecs,
           clock: { accumulatedMs: toOpen.elapsedSecs * 1000, runningSince: at },
           case: startLap(toOpen.caseIndex, toOpen.previousLapsMs, toOpen.previousLapCount, at)
         },
-        choice: null
+        choice: null,
+        nasaTlx: null
       }
       return { state: next, events: toOpen.resumed ? [eventIn(next, 'DOSSIER_RESUMED', at)] : [] }
     }
 
     case 'giveVerdict': {
       if (state.phase !== 'working' || !state.dossier) return unchanged(state)
-      const next: ParticipantSession = {
-        ...state,
-        phase: 'rating',
-        experiment: stopClock(state.experiment, at),
-        dossier: pauseCaseWork(state.dossier, at)
-      }
-      return { state: next, events: [eventIn(state, 'VERDICT', at, action.decision)] }
+      return afterTimeUp(state, at, session => ({
+        state: {
+          ...session,
+          phase: 'rating',
+          experiment: stopClock(session.experiment, at),
+          dossier: session.dossier && pauseCaseWork(session.dossier, at)
+        },
+        events: [eventIn(session, 'VERDICT', at, action.decision)]
+      }))
+    }
+
+    case 'openRating': {
+      if (state.phase !== 'rating' || !state.dossier) return unchanged(state)
+      return { state, events: [eventIn(state, 'RATING_OPENED', at)] }
     }
 
     case 'backFromRating': {
@@ -223,10 +297,15 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
         experiment: startClock(state.experiment, at),
         dossier: resumeCaseWork(state.dossier, at)
       }
-      return { state: next, events: [] }
+      return { state: next, events: [eventIn(state, 'RATING_BACK', at)] }
     }
 
     case 'confirmRating': {
+      if (state.phase !== 'rating' || !state.dossier) return unchanged(state)
+      return { state, events: [eventIn(state, 'RATING_CONFIRMED', at, String(action.rating))] }
+    }
+
+    case 'verdictStored': {
       if (state.phase !== 'rating' || !state.dossier) return unchanged(state)
       const open = state.dossier
       // The last case finishes the dossier: its clocks stay where they stopped and the
@@ -241,26 +320,48 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
       return { state: next, events: [] }
     }
 
+    case 'openNasaTlx':
+    case 'submitNasaTlx': {
+      if (state.phase !== 'nasaTlx') return unchanged(state)
+      // After a reload no dossier is open, so the questionnaire says which one it rates.
+      const type = action.type === 'openNasaTlx' ? 'NASA_TLX_OPENED' : 'NASA_TLX_SUBMITTED'
+      return {
+        state: { ...state, nasaTlx: action.place },
+        events: [participantEvent(type, at, { ...action.place, lapNumber: null })]
+      }
+    }
+
     case 'closeDossier': {
       if (state.phase !== 'nasaTlx') return unchanged(state)
-      return { state: { phase: 'noDossier', experiment: startClock(state.experiment, at), dossier: null, choice: null }, events: [] }
+      const next: ParticipantSession = {
+        phase: 'noDossier',
+        experiment: startClock(state.experiment, at),
+        dossier: null,
+        choice: null,
+        nasaTlx: null
+      }
+      return { state: next, events: [] }
     }
 
     case 'chooseDossier': {
       if (state.choice !== null) return unchanged(state)
-      const chosen = action.chosenDossierKey
-      const events = [eventIn(state, 'DOSSIER_CHOSEN', at, chosen)]
+      const choice = action.choice
       // With a dossier in progress its clocks pause; with none, only the choice is kept.
       if (state.phase === 'working' && state.dossier) {
-        return { state: { ...state, phase: 'choosing', dossier: pauseCaseWork(state.dossier, at), choice: chosen }, events }
+        return afterTimeUp(state, at, session => ({
+          state: { ...session, phase: 'choosing', dossier: session.dossier && pauseCaseWork(session.dossier, at), choice },
+          events: [changeEventIn(session, 'DOSSIER_CHOSEN', at, choice)]
+        }))
       }
-      if (state.phase === 'noDossier') return { state: { ...state, choice: chosen }, events }
+      if (state.phase === 'noDossier') {
+        return { state: { ...state, choice }, events: [changeEventIn(state, 'DOSSIER_CHOSEN', at, choice)] }
+      }
       return unchanged(state)
     }
 
     case 'cancelDossierChange': {
       if (state.choice === null) return unchanged(state)
-      const events = [eventIn(state, 'DOSSIER_CHANGE_CANCELLED', at, state.choice)]
+      const events = [changeEventIn(state, 'DOSSIER_CHANGE_CANCELLED', at, state.choice)]
       const dossier = state.phase === 'choosing' && state.dossier ? resumeCaseWork(state.dossier, at) : state.dossier
       const phase = state.phase === 'choosing' ? 'working' : state.phase
       return { state: { ...state, phase, dossier, choice: null }, events }
@@ -268,20 +369,35 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
 
     case 'confirmDossierChange': {
       if (state.choice === null) return unchanged(state)
-      const events = [eventIn(state, 'DOSSIER_CHANGE_CONFIRMED', at, state.choice)]
+      const events = [changeEventIn(state, 'DOSSIER_CHANGE_CONFIRMED', at, state.choice)]
       if (state.phase === 'choosing' && state.dossier) events.push(eventIn(state, 'DOSSIER_SUSPENDED', at))
       return { state: { ...state, choice: null }, events }
     }
 
+    case 'timeUp':
+      return noteTimeUp(state, at)
+
+    case 'reloadPage': {
+      // Leaving the page once the experiment is over is not a reload.
+      if (state.phase === 'finished') return unchanged(state)
+      return afterTimeUp(state, at, session => ({ state: session, events: [eventIn(session, 'PAGE_RELOADED', at)] }))
+    }
+
     case 'finishExperiment': {
-      const open = state.dossier
-      const next: ParticipantSession = {
-        phase: 'finished',
-        experiment: stopClock(state.experiment, at),
-        dossier: open && { ...open, clock: stopClock(open.clock, at), case: { ...open.case, clock: stopClock(open.case.clock, at) } },
-        choice: null
-      }
-      return { state: next, events: [] }
+      if (state.phase === 'finished') return unchanged(state)
+      return afterTimeUp(state, at, session => {
+        const open = session.dossier
+        return {
+          state: {
+            phase: 'finished',
+            experiment: stopClock(session.experiment, at),
+            dossier: open && { ...open, clock: stopClock(open.clock, at), case: { ...open.case, clock: stopClock(open.case.clock, at) } },
+            choice: null,
+            nasaTlx: null
+          },
+          events: [participantEvent('EXPERIMENT_FINISHED', at)]
+        }
+      })
     }
   }
 }

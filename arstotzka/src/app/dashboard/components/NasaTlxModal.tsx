@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { submitNasaTlx } from '../actions'
+import type { submitNasaTlx } from '../actions'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 
 type DimensionKey = 'mental' | 'physical' | 'temporal' | 'performance' | 'effort' | 'frustration'
@@ -46,15 +46,21 @@ export type NasaTlxProgress = {
   allDossiersCompleted: boolean
 }
 
+/** The answers of a NASA-TLX. */
+export type NasaTlxAnswers = Pick<Parameters<typeof submitNasaTlx>[0], 'ratings' | 'weights' | 'overallScore'>
+
 type NasaTlxModalProps = {
-  taskId: string
-  taskType: 'DOSSIER'
   taskName: string
   language: Language
+  /**
+   * Sends the answers. The dashboard knows which dossier they rate, and records the
+   * submission and sends its events along.
+   */
+  submit: (answers: NasaTlxAnswers) => ReturnType<typeof submitNasaTlx>
   onComplete: (progress: NasaTlxProgress) => void
 }
 
-export default function NasaTlxModal({ taskId, taskType, taskName, language, onComplete }: NasaTlxModalProps) {
+export default function NasaTlxModal({ taskName, language, submit, onComplete }: NasaTlxModalProps) {
   const [phase, setPhase] = useState<1 | 2>(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const t = TRANSLATIONS[language]
@@ -128,11 +134,7 @@ export default function NasaTlxModal({ taskId, taskType, taskName, language, onC
 
     try {
       // 4. Enviar al Backend
-      console.log('Submitting NASA-TLX with taskId:', taskId)
-      const response = await submitNasaTlx({
-        taskId,
-        taskType,
-        taskName,
+      const response = await submit({
         ratings,
         weights,
         overallScore: overallWorkloadScore

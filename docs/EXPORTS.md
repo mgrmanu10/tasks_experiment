@@ -223,35 +223,48 @@ que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag
 
 **Es el registro de la sesión del participante**: lo que ocurre en el panel y cuándo, para
 reconstruirla y alinearla con el UI log, el ECG y la mirada. Cada evento se sitúa
-en el expediente, el caso y el tramo en curso cuando ocurrió; si no había ninguno, esas
-columnas quedan vacías.
+en el expediente, el caso y el tramo en curso cuando ocurrió. Si se elige un expediente
+desde la lista sin ninguno abierto, el evento se sitúa en el expediente elegido, de modo
+que los eventos del calentamiento salen con `Phase = WARMUP`. El inicio y el fin del
+experimento no están en ningún expediente y dejan esas columnas vacías.
 
 | Columna | Unidad | Qué es |
 |---|---|---|
 | `Event_Type` | vocabulario cerrado | Tipo de evento (tabla siguiente) |
-| `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Los eventos del mismo instante salen en el orden en que ocurren |
+| `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Solo `EXPERIMENT_STARTED` la toma el servidor. Los eventos del mismo instante salen en el orden en que ocurren |
 | `Case_Number` / `Case_Index` | | Caso en curso |
 | `Lap_Number` | entero | Tramo en curso de ese caso, como en `case_laps.csv` |
-| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del otro expediente del cambio; en el veredicto, `APPROVE` o `REJECT` |
+| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (0–10) |
 
 Además lleva las columnas comunes (§2): participante, expediente y factores.
 
 | `Event_Type` | Cuándo |
 |---|---|
+| `EXPERIMENT_STARTED` | Se envía el cuestionario inicial y arranca el reloj del experimento. Lo registra el servidor, a la misma hora desde la que cuenta ese reloj |
 | `DOSSIER_CHOSEN` | Se elige otro expediente en el desplegable y se abre la confirmación. Los relojes del expediente y del caso se pausan aquí |
 | `DOSSIER_CHANGE_CANCELLED` | Se cancela la confirmación: un **cambio cancelado**. Sigue el mismo tramo y no hay suspensión |
 | `DOSSIER_CHANGE_CONFIRMED` | Se confirma el cambio |
 | `DOSSIER_SUSPENDED` | El expediente en curso queda suspendido por la confirmación. Su tramo terminó en el `DOSSIER_CHOSEN` anterior |
 | `DOSSIER_RESUMED` | Se vuelve a abrir un expediente que se dejó sin terminar, en un tramo nuevo |
+| `DOSSIER_TIME_UP` | La cuenta atrás de 180 s llega a 0, en ese instante de tiempo real del expediente, aunque la pantalla lo note después. Una vez por expediente, y marca `Timed_Out` en `dossiers.csv`. Tras cada suspensión o recarga la cuenta atrás sigue desde segundos enteros, así que cada una puede desplazar este instante menos de un segundo |
 | `VERDICT` | Clic en Aprobar o Rechazar; el tramo termina aquí. «Volver» y decidir de nuevo deja otro `VERDICT` |
+| `RATING_OPENED` | Se muestra la valoración 0–10, tras el sello del veredicto. Se abre de nuevo si falla guardar el veredicto |
+| `RATING_BACK` | «Volver» desde la valoración, para cambiar una marca: sigue el mismo tramo |
+| `RATING_CONFIRMED` | Se confirma la valoración y se envía el veredicto. El caso siguiente empieza cuando queda guardado |
+| `NASA_TLX_OPENED` | Se muestra el NASA-TLX de un expediente terminado, situado en ese expediente y su último caso. Se abre de nuevo tras una recarga si aún no se envió |
+| `NASA_TLX_SUBMITTED` | Se envía el NASA-TLX |
+| `PAGE_RELOADED` | Se recarga o se cierra la página durante el experimento. Con un expediente en curso, el `DOSSIER_RESUMED` siguiente cierra el hueco |
+| `BOSS_MESSAGE_SENT` | Reservado para los mensajes del jefe que la plataforma envíe a Teams. Todavía sin uso |
+| `EXPERIMENT_FINISHED` | Se terminan todos los expedientes y acaba el experimento |
 
 Un cambio cancelado aparece siempre como `DOSSIER_CHOSEN` + `DOSSIER_CHANGE_CANCELLED`, nunca como
-suspensión, y la diferencia entre sus dos horas es lo que duró la pausa.
+suspensión, y la diferencia entre sus dos horas es lo que duró la pausa. Del mismo modo,
+el hueco de una recarga es la diferencia entre `PAGE_RELOADED` y el `DOSSIER_RESUMED`
+que la sigue.
 
 Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada uno un
 identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los
-duplica. Los tipos que faltan (inicio y fin del experimento, valoración 0–10, NASA-TLX,
-tiempo agotado y recarga) llegan con la incidencia siguiente.
+duplica.
 
 ### `nasa_tlx.csv` — 34 columnas, 1 fila por convocatoria
 

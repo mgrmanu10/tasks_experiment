@@ -34,7 +34,7 @@ const LEGACY_TIMER_KEY = 'arstotzka_experiment_timer'
 
 // Until the stored clock is read on mount. The server render and the first client
 // render must agree, and only the browser has the stored clock.
-const NOT_LOADED: ParticipantSession = { phase: 'noDossier', experiment: { accumulatedMs: 0, runningSince: null }, dossier: null, choice: null }
+const NOT_LOADED: ParticipantSession = { phase: 'noDossier', experiment: { accumulatedMs: 0, runningSince: null }, dossier: null, choice: null, nasaTlx: null }
 
 const REPAINT_EVERY_MS = 250
 

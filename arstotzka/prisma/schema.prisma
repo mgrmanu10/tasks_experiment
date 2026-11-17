@@ -310,21 +310,24 @@ model CaseRuleMarkEvent {
 // with when it happened. Exported as events.csv; the vocabulary of `type` is closed
 // and lives in src/lib/participant-events.ts.
 model ParticipantEvent {
-  // Given by the browser, so an event delivered twice (a reload re-sends whatever was
-  // still queued) is recognised and stored once.
+  // Given by the browser (by the server for EXPERIMENT_STARTED), so an event delivered
+  // twice (a reload re-sends whatever was still queued) is recognised and stored once.
   id         String   @id
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   type       String
-  // Wall-clock time of the event, taken in the browser: the same clock as the laps and
-  // the rule marks. createdAt is only when the row was written.
+  // Wall-clock time of the event, taken in the browser (by the server for
+  // EXPERIMENT_STARTED): the same clock as the laps and the rule marks. createdAt is
+  // only when the row was written.
   occurredAt DateTime
 
-  // Dossier, case and lap in progress when it happened; null when there were none.
+  // Where the event sits: the dossier, case and lap in progress (see
+  // src/app/dashboard/participant-session.ts); null for the start and end of the
+  // experiment.
   dossierId  String?
   caseId     String?
   lapNumber  Int?
-  // The other dossier of a dossier change (its key), or the verdict.
+  // The dossier picked in a dossier change (its key), the verdict, or the rating given.
   detail     String?
 
   createdAt  DateTime @default(now())

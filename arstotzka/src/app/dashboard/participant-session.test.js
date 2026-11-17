@@ -25,8 +25,8 @@ const dossier = overrides => ({
   ...overrides
 })
 
-/** Picking another dossier in the drop-down, identified by its key. */
-const chooseOther = { type: 'chooseDossier', chosenDossierKey: 'key-other' }
+/** Picking another dossier in the drop-down. */
+const chooseOther = { type: 'chooseDossier', choice: { dossierId: 'dossier-other', key: 'key-other' } }
 
 /** Plays [seconds, action] pairs on a session that has just started at T0. */
 function playSteps(steps) {
@@ -97,11 +97,11 @@ test('"Back" from the rating resumes the three clocks in the same lap', () => {
   assert.equal(reading.case.lapEndedAt, null)
 })
 
-test('confirming the rating moves on to the next case, which starts from zero', () => {
+test('once the verdict is stored the next case starts, from zero', () => {
   const state = play([
     [0, { type: 'openDossier', dossier: dossier() }],
     [30, { type: 'giveVerdict', decision: 'APPROVE' }],
-    [40, { type: 'confirmRating' }]
+    [40, { type: 'verdictStored' }]
   ])
 
   const reading = readSession(state, at(50))
@@ -117,7 +117,7 @@ test('during the NASA-TLX the experiment clock is paused and the dossier and cas
   const state = play([
     [10, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
     [40, { type: 'giveVerdict', decision: 'APPROVE' }],
-    [50, { type: 'confirmRating' }]
+    [50, { type: 'verdictStored' }]
   ])
 
   assert.equal(state.phase, 'nasaTlx')
@@ -138,7 +138,7 @@ test('with no dossier open only the experiment clock runs', () => {
   const state = play([
     [10, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
     [40, { type: 'giveVerdict', decision: 'APPROVE' }],
-    [50, { type: 'confirmRating' }],
+    [50, { type: 'verdictStored' }],
     [100, { type: 'closeDossier' }]
   ])
   const afterDossier = readSession(state, at(130))
@@ -310,7 +310,7 @@ test('finishing the experiment stops its clock for good, also after a reload', (
   const state = play([
     [10, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
     [40, { type: 'giveVerdict', decision: 'APPROVE' }],
-    [50, { type: 'confirmRating' }],
+    [50, { type: 'verdictStored' }],
     [120, { type: 'finishExperiment' }]
   ])
   assert.equal(state.phase, 'finished')
@@ -324,7 +324,7 @@ test('finishing the experiment stops its clock for good, also after a reload', (
 test('a clock is running in every phase except the rating, the NASA-TLX and the finished experiment', () => {
   const working = play([[0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }]])
   const rating = applySessionAction(working, { type: 'giveVerdict', decision: 'APPROVE' }, at(30)).state
-  const nasaTlx = applySessionAction(rating, { type: 'confirmRating' }, at(40)).state
+  const nasaTlx = applySessionAction(rating, { type: 'verdictStored' }, at(40)).state
 
   assert.equal(hasRunningClock(play([])), true)
   assert.equal(hasRunningClock(working), true)
@@ -358,15 +358,16 @@ test('a cancelled change is recorded as chosen and cancelled, never as a suspens
   ])
 })
 
-test('picking a dossier with none in progress is recorded too, and so is cancelling it', () => {
+test('picking a dossier with none in progress is recorded in the dossier picked, and so is cancelling it', () => {
+  // Placed in the dossier picked, so that picking a warmup dossier counts as warmup.
   const events = recordedEvents([
     [10, chooseOther],
     [20, { type: 'cancelDossierChange' }]
   ])
 
   assert.deepEqual(events, [
-    { type: 'DOSSIER_CHOSEN', occurredAt: at(10), dossierId: null, caseId: null, lapNumber: null, detail: 'key-other' },
-    { type: 'DOSSIER_CHANGE_CANCELLED', occurredAt: at(20), dossierId: null, caseId: null, lapNumber: null, detail: 'key-other' }
+    { type: 'DOSSIER_CHOSEN', occurredAt: at(10), dossierId: 'dossier-other', caseId: null, lapNumber: null, detail: 'key-other' },
+    { type: 'DOSSIER_CHANGE_CANCELLED', occurredAt: at(20), dossierId: 'dossier-other', caseId: null, lapNumber: null, detail: 'key-other' }
   ])
 })
 
@@ -393,9 +394,9 @@ test('confirming with no dossier in progress records the confirmation alone', ()
     [20, { type: 'confirmDossierChange' }]
   ])
 
-  assert.deepEqual(events.map(e => [e.type, e.detail]), [
-    ['DOSSIER_CHOSEN', 'key-other'],
-    ['DOSSIER_CHANGE_CONFIRMED', 'key-other']
+  assert.deepEqual(events.map(e => [e.type, e.dossierId, e.detail]), [
+    ['DOSSIER_CHOSEN', 'dossier-other', 'key-other'],
+    ['DOSSIER_CHANGE_CONFIRMED', 'dossier-other', 'key-other']
   ])
 })
 
@@ -418,8 +419,176 @@ test('every verdict click is recorded in its case and lap, with the decision', (
     [33, { type: 'giveVerdict', decision: 'REJECT' }]
   ])
 
-  assert.deepEqual(events, [
+  assert.deepEqual(events.filter(e => e.type === 'VERDICT'), [
     { type: 'VERDICT', occurredAt: at(20), dossierId: 'dossier-1', caseId: 'case-1', lapNumber: 1, detail: 'APPROVE' },
     { type: 'VERDICT', occurredAt: at(32), dossierId: 'dossier-1', caseId: 'case-1', lapNumber: 1, detail: 'REJECT' }
+  ])
+})
+
+test('the rating window opening is recorded in the case and lap it rates', () => {
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier() }],
+    [20, { type: 'giveVerdict', decision: 'APPROVE' }],
+    // The window shows once the stamp animation is over.
+    [20.5, { type: 'openRating' }]
+  ])
+
+  assert.deepEqual(events.slice(1), [
+    { type: 'RATING_OPENED', occurredAt: at(20.5), dossierId: 'dossier-1', caseId: 'case-1', lapNumber: 1, detail: null }
+  ])
+  assert.deepEqual(recordedEvents([[0, { type: 'openDossier', dossier: dossier() }], [5, { type: 'openRating' }]]), [])
+})
+
+test('"Back" from the rating and its confirmation are recorded, the confirmation with the rating given', () => {
+  const { state, events } = playSteps([
+    [0, { type: 'openDossier', dossier: dossier() }],
+    [20, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [20.5, { type: 'openRating' }],
+    [24, { type: 'backFromRating' }],
+    [30, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [30.5, { type: 'openRating' }],
+    [36, { type: 'confirmRating', rating: 7 }]
+  ])
+
+  assert.deepEqual(events.map(e => [e.type, e.occurredAt, e.caseId, e.lapNumber, e.detail]), [
+    ['VERDICT', at(20), 'case-1', 1, 'APPROVE'],
+    ['RATING_OPENED', at(20.5), 'case-1', 1, null],
+    ['RATING_BACK', at(24), 'case-1', 1, null],
+    ['VERDICT', at(30), 'case-1', 1, 'APPROVE'],
+    ['RATING_OPENED', at(30.5), 'case-1', 1, null],
+    ['RATING_CONFIRMED', at(36), 'case-1', 1, '7']
+  ])
+  // Confirming does not move on yet: the next case starts once the verdict is stored.
+  assert.equal(state.phase, 'rating')
+  assert.equal(readSession(state, at(40)).case.index, 0)
+})
+
+test('the NASA-TLX opening and its submission are recorded in the dossier and case they follow', () => {
+  const place = { dossierId: 'dossier-1', caseId: 'case-3' }
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
+    [20, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [24, { type: 'confirmRating', rating: 5 }],
+    [24.2, { type: 'verdictStored' }],
+    [24.3, { type: 'openNasaTlx', place }],
+    [70, { type: 'submitNasaTlx', place }]
+  ])
+
+  assert.deepEqual(events.slice(-2), [
+    { type: 'NASA_TLX_OPENED', occurredAt: at(24.3), dossierId: 'dossier-1', caseId: 'case-3', lapNumber: null, detail: null },
+    { type: 'NASA_TLX_SUBMITTED', occurredAt: at(70), dossierId: 'dossier-1', caseId: 'case-3', lapNumber: null, detail: null }
+  ])
+  // Nothing is recorded while working on a case.
+  assert.deepEqual(recordedEvents([[0, { type: 'openDossier', dossier: dossier() }], [5, { type: 'openNasaTlx', place }]]), [])
+})
+
+test('a pending NASA-TLX that a reload opens again is recorded in its own dossier', () => {
+  const reloaded = loadSession({ experiment: { accumulatedMs: 40_000, runningSince: null }, finished: false, awaitingNasaTlx: true }, at(100))
+
+  assert.deepEqual(applySessionAction(reloaded, { type: 'openNasaTlx', place: { dossierId: 'dossier-9', caseId: 'case-27' } }, at(101)).events, [
+    { type: 'NASA_TLX_OPENED', occurredAt: at(101), dossierId: 'dossier-9', caseId: 'case-27', lapNumber: null, detail: null }
+  ])
+})
+
+test('running out of time is recorded at the 180 real seconds of the dossier, however late the screen notices', () => {
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 170 }) }],
+    [9, { type: 'timeUp' }],
+    // A throttled repaint notices it 2.6 s late, and then again.
+    [12.6, { type: 'timeUp' }],
+    [13, { type: 'timeUp' }]
+  ])
+
+  assert.deepEqual(events, [
+    { type: 'DOSSIER_TIME_UP', occurredAt: at(10), dossierId: 'dossier-1', caseId: 'case-1', lapNumber: 1, detail: null }
+  ])
+})
+
+test('running out of time is recorded even when the next action comes before the screen notices', () => {
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 175 }) }],
+    [5.1, { type: 'giveVerdict', decision: 'REJECT' }]
+  ])
+
+  assert.deepEqual(events.map(e => [e.type, e.occurredAt]), [
+    ['DOSSIER_TIME_UP', at(5)],
+    ['VERDICT', at(5.1)]
+  ])
+})
+
+test('a dossier that ran out of time before it was left is not recorded as running out again', () => {
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 200, resumed: true }) }],
+    [5, { type: 'timeUp' }],
+    [6, chooseOther]
+  ])
+
+  assert.deepEqual(events.map(e => e.type), ['DOSSIER_RESUMED', 'DOSSIER_CHOSEN'])
+})
+
+test('a reload with a dossier in progress is recorded, and so is the resumption after it, so the gap can be measured', () => {
+  assert.deepEqual(recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier() }],
+    [30, { type: 'reloadPage' }]
+  ]), [
+    { type: 'PAGE_RELOADED', occurredAt: at(30), dossierId: 'dossier-1', caseId: 'case-1', lapNumber: 1, detail: null }
+  ])
+
+  // The reloaded page resumes the dossier 4 s later, in a new lap.
+  const reloaded = loadSession({ experiment: { accumulatedMs: 30_000, runningSince: T0 }, finished: false, awaitingNasaTlx: false }, at(34))
+  const resumed = dossier({ elapsedSecs: 30, previousLapsMs: 30_000, previousLapCount: 1, resumed: true })
+  assert.deepEqual(applySessionAction(reloaded, { type: 'openDossier', dossier: resumed }, at(34)).events.map(e => [e.type, e.occurredAt, e.lapNumber]), [
+    ['DOSSIER_RESUMED', at(34), 2]
+  ])
+
+  // A countdown that ran out unnoticed before the reload is recorded first.
+  assert.deepEqual(recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 175 }) }],
+    [10, { type: 'reloadPage' }]
+  ]).map(e => [e.type, e.occurredAt]), [
+    ['DOSSIER_TIME_UP', at(5)],
+    ['PAGE_RELOADED', at(10)]
+  ])
+})
+
+test('leaving the page once the experiment has finished is not a reload', () => {
+  const finished = loadSession({ experiment: { accumulatedMs: 900_000, runningSince: null }, finished: true, awaitingNasaTlx: false }, at(0))
+
+  assert.deepEqual(applySessionAction(finished, { type: 'reloadPage' }, at(10)).events, [])
+})
+
+test('the end of the experiment is recorded once, outside any dossier', () => {
+  const { state, events } = playSteps([
+    [0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
+    [20, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [24, { type: 'confirmRating', rating: 5 }],
+    [24.2, { type: 'verdictStored' }],
+    [60, { type: 'finishExperiment' }]
+  ])
+
+  assert.deepEqual(events.slice(-1), [
+    { type: 'EXPERIMENT_FINISHED', occurredAt: at(60), dossierId: null, caseId: null, lapNumber: null, detail: null }
+  ])
+  assert.deepEqual(applySessionAction(state, { type: 'finishExperiment' }, at(70)).events, [])
+})
+
+test('choosing another dossier also records a time-up the screen had not noticed', () => {
+  const events = recordedEvents([
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 178 }) }],
+    [2.4, chooseOther]
+  ])
+
+  assert.deepEqual(events.map(e => [e.type, e.occurredAt]), [
+    ['DOSSIER_TIME_UP', at(2)],
+    ['DOSSIER_CHOSEN', at(2.4)]
+  ])
+})
+
+test('a reload during a NASA-TLX that an earlier reload reopened sits in the dossier it rates', () => {
+  const reloaded = loadSession({ experiment: { accumulatedMs: 40_000, runningSince: null }, finished: false, awaitingNasaTlx: true }, at(100))
+  const onQuestionnaire = applySessionAction(reloaded, { type: 'openNasaTlx', place: { dossierId: 'dossier-9', caseId: 'case-27' } }, at(101)).state
+
+  assert.deepEqual(applySessionAction(onQuestionnaire, { type: 'reloadPage' }, at(130)).events, [
+    { type: 'PAGE_RELOADED', occurredAt: at(130), dossierId: 'dossier-9', caseId: 'case-27', lapNumber: null, detail: null }
   ])
 })

@@ -493,3 +493,32 @@ test('a cancelled change reaches events.csv as two events and no suspension', ()
   ])
   assert.ok(rows.every(r => r.Event_Type !== 'DOSSIER_SUSPENDED'))
 })
+
+test('events of the warmup dossiers carry Phase WARMUP; the start and end of the experiment, no dossier at all', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'EXPERIMENT_STARTED', occurredAt: '2026-01-01T08:58:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: null },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T08:59:00.000Z', dossierOrderIndex: 0, caseNumber: null, lapNumber: null, detail: 'W_T_1' },
+    { type: 'RATING_CONFIRMED', occurredAt: '2026-01-01T09:00:20.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: 1, detail: '4' },
+    { type: 'NASA_TLX_SUBMITTED', occurredAt: '2026-01-01T09:01:00.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: null, detail: null },
+    { type: 'EXPERIMENT_FINISHED', occurredAt: '2026-01-01T12:00:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: null }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Phase, r.Dossier_Key]), [
+    ['EXPERIMENT_STARTED', '', ''],
+    ['DOSSIER_CHOSEN', 'WARMUP', 'W_T_1'],
+    ['RATING_CONFIRMED', 'WARMUP', 'W_T_1'],
+    ['NASA_TLX_SUBMITTED', 'WARMUP', 'W_T_1'],
+    ['EXPERIMENT_FINISHED', '', '']
+  ])
+})
+
+test('the codebook keeps the boss message type reserved, not yet in use', () => {
+  const { buildCodebookCsv } = require('./export-codebook')
+  const row = buildCodebookCsv().split('\n').find(line => line.startsWith('"events.csv","Event_Type = BOSS_MESSAGE_SENT"'))
+
+  assert.ok(row, 'the codebook has no BOSS_MESSAGE_SENT row')
+  assert.match(row, /Reserved/)
+})

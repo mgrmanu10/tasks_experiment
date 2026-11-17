@@ -1,14 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getActiveCaseProgress, getExperimentResults, markSessionTimedOut, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision, submitNasaTlx } from '../actions'
 import type { UserScore } from '@/lib/scoring'
-import NasaTlxModal, { type NasaTlxProgress } from './NasaTlxModal'
+import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { readSession, suspensionAt, type DossierToOpen } from '../participant-session'
+import { readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -98,7 +98,7 @@ type TaskSession = {
  * never derived from whatever dossier is on screen at submission: that is how
  * questionnaires used to be filed under the wrong dossier.
  */
-type NasaTlxTarget = { dossierId: string; label: string }
+type NasaTlxTarget = { place: NasaTlxPlace; label: string }
 
 /**
  * A case verdict, frozen at the Approve/Reject click: which case it is for, the marks
@@ -193,9 +193,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
 
+  /** The NASA-TLX of a dossier: it rates that dossier, after its last case. */
   const nasaTlxTargetFor = (dossierId: string): NasaTlxTarget | null => {
     const dossier = dossiers.find(d => d.id === dossierId)
-    return dossier ? { dossierId: dossier.id, label: dossier.displayName || dossier.name } : null
+    if (!dossier) return null
+    return {
+      place: { dossierId: dossier.id, caseId: dossier.cases.at(-1)?.id ?? null },
+      label: dossier.displayName || dossier.name
+    }
   }
 
   /**
@@ -347,12 +352,27 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     timerExpiredFiredRef.current = true
     setShowTimerExpiredToast(true)
     playAlertSound()
-    // Persist the overrun so the dataset can flag or exclude these dossiers.
-    if (currentSession) {
-      void markSessionTimedOut(currentSession.id).catch(err =>
-        console.error('Could not record dossier timeout:', err))
-    }
+    // The event carries the instant the countdown reached 0, whenever this notices it.
+    // Storing it also flags the dossier, so the dataset can flag or exclude it.
+    apply({ type: 'timeUp' })
+    outbox.flush()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dossierTimeUp, currentSession])
+
+  // Each NASA-TLX that shows is recorded once, even when React runs effects twice.
+  const nasaTlxShownRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!nasaTlxTarget) {
+      nasaTlxShownRef.current = null
+      return
+    }
+    if (nasaTlxShownRef.current === nasaTlxTarget.place.dossierId) return
+    // Only once the session is on the questionnaire does the opening count; until then
+    // this runs again as the phase changes.
+    const { events } = apply({ type: 'openNasaTlx', place: nasaTlxTarget.place })
+    if (events.length > 0) nasaTlxShownRef.current = nasaTlxTarget.place.dossierId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nasaTlxTarget, session.phase])
 
   useEffect(() => {
     if (!showTimerExpiredToast) return
@@ -379,8 +399,16 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       navigator.sendBeacon('/api/interruption', JSON.stringify(delivery))
     }
 
+    // The reload is recorded only once the page is really leaving: beforeunload also
+    // fires when the participant then stays. The next page sends it.
+    const handlePageHide = () => { apply({ type: 'reloadPage' }) }
+
     window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+    window.addEventListener('pagehide', handlePageHide)
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      window.removeEventListener('pagehide', handlePageHide)
+    }
     // The clocks are read from the session ref at unload time; only the dossier in
     // progress has to be current here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -472,7 +500,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     // The dossier and case clocks pause at the choice; the experiment clock goes on.
     // Nothing is suspended yet: only a confirmation suspends the dossier in progress.
-    apply({ type: 'chooseDossier', chosenDossierKey: chosen.name })
+    apply({ type: 'chooseDossier', choice: { dossierId: chosen.id, key: chosen.name } })
     outbox.flush()
     setPendingDossierId(dossierId)
     setShowConfirmationModal(true)
@@ -607,6 +635,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       setLikertScaleCase10('')
       setLikertError('')
       setShowLikertModal(true)
+      apply({ type: 'openRating' })
     }, 500)
   }
 
@@ -626,9 +655,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     setShowLikertModal(false)
     setLikertError('')
+    apply({ type: 'confirmRating', rating: likertValue })
 
     try {
-      // The verdict event, and anything else still queued, goes with the verdict.
+      // The verdict, the rating and anything else still queued go with the verdict.
       await outbox.sendWith(events => submitCaseDecision({
         sessionId: verdict.sessionId,
         caseId: verdict.caseId,
@@ -651,12 +681,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       console.error('Could not save the case verdict:', err)
       setLikertError((err as Error).message)
       setShowLikertModal(true)
+      apply({ type: 'openRating' })
       return
     }
 
     // The verdict is saved: the next case starts from zero, or, after the last one, the
     // dossier is finished and its NASA-TLX follows with the clocks still stopped.
-    apply({ type: 'confirmRating' })
+    apply({ type: 'verdictStored' })
     if (verdict.isLastCase) {
       setNasaTlxTarget(nasaTlxTargetFor(verdict.dossierId))
     } else {
@@ -670,7 +701,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const finalizeExperiment = async () => {
     const finishedAt = Date.now()
     const { state: finished } = apply({ type: 'finishExperiment' }, finishedAt)
-    await saveExperimentSummary(readSession(finished, finishedAt).experimentMs)
+    const totalMs = readSession(finished, finishedAt).experimentMs
+    await outbox.sendWith(events => saveExperimentSummary(totalMs, events))
     await showExperimentResults()
   }
 
@@ -721,9 +753,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }
 
+  const submitNasaTlxFor = (target: NasaTlxTarget) => (answers: NasaTlxAnswers) => {
+    apply({ type: 'submitNasaTlx', place: target.place })
+    return outbox.sendWith(events => submitNasaTlx({
+      taskType: 'DOSSIER',
+      taskId: target.place.dossierId,
+      taskName: target.label,
+      ...answers,
+      events
+    }))
+  }
+
   const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress) => {
     setNasaTlxTarget(null)
-    setSessions(prev => prev.map(s => (s.dossierId === target.dossierId ? { ...s, status: 'COMPLETED' } : s)))
+    setSessions(prev => prev.map(s => (s.dossierId === target.place.dossierId ? { ...s, status: 'COMPLETED' } : s)))
 
     // The server, not this page's view of the sessions, says what is still owed. A
     // finished dossier without its questionnaire is asked for before anything else,
@@ -1114,11 +1157,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         // Keyed by dossier: each questionnaire starts empty, so answers given for one
         // dossier can never carry over to another one's.
         <NasaTlxModal
-          key={nasaTlxTarget.dossierId}
-          taskId={nasaTlxTarget.dossierId}
-          taskType="DOSSIER"
+          key={nasaTlxTarget.place.dossierId}
           taskName={nasaTlxTarget.label}
           language={language}
+          submit={submitNasaTlxFor(nasaTlxTarget)}
           onComplete={progress => handleNasaTlxComplete(nasaTlxTarget, progress)}
         />
       )}
@@ -1301,6 +1343,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 setLikertScaleCase10('')
                 // Same lap continues: it now ends at the next verdict click.
                 apply({ type: 'backFromRating' })
+                outbox.flush()
               }}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
             >

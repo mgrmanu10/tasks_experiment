@@ -18,40 +18,78 @@ import { toTimestamp } from './rule-mark-events'
  * together.
  */
 export const PARTICIPANT_EVENT_TYPES = [
+  'EXPERIMENT_STARTED',
   'DOSSIER_CHOSEN',
   'DOSSIER_CHANGE_CANCELLED',
   'DOSSIER_CHANGE_CONFIRMED',
   'DOSSIER_SUSPENDED',
   'DOSSIER_RESUMED',
-  'VERDICT'
+  'DOSSIER_TIME_UP',
+  'VERDICT',
+  'RATING_OPENED',
+  'RATING_BACK',
+  'RATING_CONFIRMED',
+  'NASA_TLX_OPENED',
+  'NASA_TLX_SUBMITTED',
+  'PAGE_RELOADED',
+  'BOSS_MESSAGE_SENT',
+  'EXPERIMENT_FINISHED'
 ] as const
 
 export type ParticipantEventType = typeof PARTICIPANT_EVENT_TYPES[number]
 
 /** What each type means. The codebook is written from this. */
 export const PARTICIPANT_EVENT_MEANINGS: Record<ParticipantEventType, string> = {
+  EXPERIMENT_STARTED: 'The baseline questionnaire was sent and the experiment clock started. Recorded by the server, at the start time the experiment clock counts from. Outside any dossier.',
   DOSSIER_CHOSEN: 'Another dossier was picked in the drop-down and its confirmation opened. The dossier and case clocks pause here, and the lap in progress ends here if the change is confirmed. Detail: Dossier_Key of the dossier picked.',
   DOSSIER_CHANGE_CANCELLED: 'The change of dossier was cancelled: a cancelled change, never a suspension. The same lap goes on. Detail: Dossier_Key of the dossier that had been picked. The pause lasted from the DOSSIER_CHOSEN before it.',
   DOSSIER_CHANGE_CONFIRMED: 'The change of dossier was confirmed. Detail: Dossier_Key of the dossier picked, which starts or resumes next.',
   DOSSIER_SUSPENDED: 'The dossier in progress was left unfinished because a change of dossier was confirmed. Its lap ended at the DOSSIER_CHOSEN before it.',
   DOSSIER_RESUMED: 'A dossier left unfinished earlier opened again. Case and lap are the new lap on its case in progress.',
-  VERDICT: 'Approve or Reject was clicked; the lap ends here. Detail: APPROVE | REJECT. Going "Back" from the rating and deciding again records another verdict.'
+  DOSSIER_TIME_UP: 'The 180 s countdown of the dossier reached 0, at that instant of real time on the dossier, even if the screen noticed later. Recorded once per dossier, and it sets Timed_Out in dossiers.csv. The hidden time keeps counting; such dossiers are not comparable. The countdown goes on from whole seconds after each suspension or reload, so each one can shift this instant by under a second.',
+  VERDICT: 'Approve or Reject was clicked; the lap ends here. Detail: APPROVE | REJECT. Going "Back" from the rating and deciding again records another verdict.',
+  RATING_OPENED: 'The 0-10 rating of the case showed, after the stamp of the verdict. It opens again if saving the verdict fails.',
+  RATING_BACK: '"Back" was clicked in the rating, to change a mark: the same lap goes on.',
+  RATING_CONFIRMED: 'The rating was confirmed and the verdict sent to be saved. Detail: the rating, 0-10. The next case starts once it is saved.',
+  NASA_TLX_OPENED: 'The NASA-TLX of a finished dossier showed. Dossier and case: the dossier it rates and its last case. It opens again if the page is reloaded before it is sent.',
+  NASA_TLX_SUBMITTED: 'The NASA-TLX was sent. Dossier and case as in NASA_TLX_OPENED.',
+  PAGE_RELOADED: 'The page was reloaded or closed during the experiment. With a dossier in progress, the DOSSIER_RESUMED that follows closes the gap.',
+  BOSS_MESSAGE_SENT: 'Reserved for the boss messages sent to Microsoft Teams by the platform. Not in use yet.',
+  EXPERIMENT_FINISHED: 'Every dossier was done and the experiment ended (browser clock). Outside any dossier.'
 }
 
 /** An event as the participant session records it. */
 export type ParticipantEvent = {
   type: ParticipantEventType
-  /** Wall-clock time it happened at (epoch ms, browser clock). */
+  /** Wall-clock time it happened at (epoch ms): the browser's, the server's for EXPERIMENT_STARTED. */
   occurredAt: number
-  /** Dossier, case and lap in progress when it happened; null when there were none. */
+  /**
+   * Where it sits: the dossier, case and lap in progress (the participant session says
+   * which for each event); all null for the start and end of the experiment.
+   */
   dossierId: string | null
   caseId: string | null
   lapNumber: number | null
-  /** The other dossier of a dossier change (its key), or the verdict. */
+  /** The dossier picked in a dossier change (its key), the verdict, or the rating given. */
   detail: string | null
 }
 
-/** An event on its way to the server, with the id the browser gave it. */
+/** Where an event sits. */
+export type EventPlace = Pick<ParticipantEvent, 'dossierId' | 'caseId' | 'lapNumber'>
+
+/** The place of the start and end of the experiment, which sit in no dossier. */
+export const NOWHERE: EventPlace = { dossierId: null, caseId: null, lapNumber: null }
+
+export function participantEvent(
+  type: ParticipantEventType,
+  occurredAt: number,
+  place: EventPlace = NOWHERE,
+  detail: string | null = null
+): ParticipantEvent {
+  return { type, occurredAt, ...place, detail }
+}
+
+/** An event on its way to the server, with its id: the browser's, the server's for EXPERIMENT_STARTED. */
 export type OutgoingParticipantEvent = ParticipantEvent & { id: string }
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -100,6 +138,9 @@ function parseEvents(value: unknown): EventRow[] {
  * reloaded page re-sends); the request that loses that race finds them stored and
  * looks again. Pass the transaction of the write the events go with, so that both are
  * stored or neither is.
+ *
+ * A time-up also flags its dossier session as timed out, at the instant it happened,
+ * whichever call brings the event: dossiers.csv and events.csv never disagree.
  */
 export async function recordParticipantEvents(db: Db, userId: string, events: unknown): Promise<void> {
   const rows = parseEvents(events)
@@ -113,11 +154,18 @@ export async function recordParticipantEvents(db: Db, userId: string, events: un
     if (fresh.length === 0) return
     try {
       await db.participantEvent.createMany({ data: fresh.map(r => ({ ...r, userId })) })
-      return
     } catch (err) {
       const duplicate = (err as { code?: unknown }).code === 'P2002'
       if (!duplicate || attempt >= 3) throw err
+      continue
     }
+    for (const timeUp of fresh.filter(r => r.type === 'DOSSIER_TIME_UP' && r.dossierId !== null)) {
+      await db.taskSession.updateMany({
+        where: { userId, dossierId: timeUp.dossierId, timedOut: false },
+        data: { timedOut: true, timedOutAt: timeUp.occurredAt }
+      })
+    }
+    return
   }
 }
 

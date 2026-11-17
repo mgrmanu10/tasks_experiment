@@ -422,33 +422,19 @@ export async function saveInterruption(input: InterruptionInput) {
   await recordInterruption(authUserId, input)
 }
 
-/**
- * Records that a dossier ran out of its 180s budget.
- *
- * Nothing used to be persisted when the clock hit zero, so a participant who ran out
- * of time was indistinguishable from one who did not and their accuracy could neither
- * be flagged nor excluded.
- */
-export async function markSessionTimedOut(sessionId: string) {
+export async function saveExperimentSummary(totalTimeMs: number, events?: OutgoingParticipantEvent[]) {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  await prisma.taskSession.updateMany({
-    where: { id: sessionId, userId: authUserId, timedOut: false },
-    data: { timedOut: true, timedOutAt: new Date() }
-  })
-}
-
-export async function saveExperimentSummary(totalTimeMs: number) {
-  const authUserId = cookies().get('auth_user_id')?.value
-  if (!authUserId) throw new Error('Not authenticated')
-
-  await prisma.user.update({
-    where: { id: authUserId },
-    data: {
-      experimentTotalTimeMs: totalTimeMs,
-      experimentFinishedAt: new Date()
-    }
+  await prisma.$transaction(async tx => {
+    await tx.user.update({
+      where: { id: authUserId },
+      data: {
+        experimentTotalTimeMs: totalTimeMs,
+        experimentFinishedAt: new Date()
+      }
+    })
+    await recordParticipantEvents(tx, authUserId, events)
   })
 
   revalidatePath('/dashboard')
@@ -489,6 +475,8 @@ export async function submitNasaTlx(data: {
     frustration: number
   }
   overallScore: number
+  /** Events still queued in the browser, the submission among them. */
+  events?: OutgoingParticipantEvent[]
 }) {
   console.log('submitNasaTlx called with:', { taskId: data.taskId, taskType: data.taskType, taskName: data.taskName })
   
@@ -606,6 +594,10 @@ export async function submitNasaTlx(data: {
       },
       data: { status: 'COMPLETED', finishedAt: new Date() }
     })
+
+    // After the dossier is closed: if storing the events fails, the questionnaire and the
+    // closed dossier stay, and sending again only rewrites them.
+    await recordParticipantEvents(prisma, authUserId, data.events)
 
     // What the dashboard does next is decided here, from the stored data, rather than
     // from its own view of which dossiers are done.
