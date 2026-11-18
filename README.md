@@ -35,3 +35,25 @@ npm run dev
 ```
 
 Checkout packages.json to see more commands
+
+## Supervisor messages
+
+`messages.py` prints the supervisor messages of a session, one at a time, to paste
+into Teams, and saves them to `logs/` with the seed and the version.
+
+```bash
+python3 messages.py es B 1234
+```
+
+The arguments are the language (`es`, `gb`, `de`, `it`, `fr`), the participant's
+version (`A` or `B`, ADR 0003) and the seed, in that order. It asks for whatever is
+missing, and draws a random seed if none is given. The version decides which dossiers
+each block hands out: version A gets set 1 without interruptions and set 2 with
+them, version B the reverse. The dossier names come from
+`arstotzka/prisma/seed/seed_data/dossiers.json`, the same file the database is seeded from.
+
+Tests:
+
+```bash
+python3 -m unittest test_messages
+```
