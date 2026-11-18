@@ -161,10 +161,10 @@ const PER_FILE: Entry[] = [
   ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell that have a NASA-TLX; missing questionnaires are left out.'],
   ['conditions.csv', 'Cases_Interrupted', 'integer', 'Cases of the cell that were left and resumed at least once.'],
 
-  ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules. NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
+  ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules of the experimental dossiers (warmup excluded). NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
   ['global.csv', 'Global_Rule_Accuracy_Balanced', '0..1', 'Mean of the per-dossier rule accuracies, so every cell of the design counts the same. Prefer this one.'],
-  ['global.csv', 'Global_Performance', 'accuracy/second', 'Leaderboard metric. Same caveat as Case_Performance.'],
-  ['global.csv', 'Total_Time_Secs', 'seconds', 'Sum of TimeSpent_Secs over every case answered, warmup included: the time spent on the cases, not the length of the experiment.'],
+  ['global.csv', 'Global_Performance', 'accuracy/second', 'Leaderboard metric: mean Case_Performance over the 36 experimental cases (warmup excluded). Same caveat as Case_Performance.'],
+  ['global.csv', 'Total_Time_Secs', 'seconds', 'Sum of TimeSpent_Secs over the answered cases of the experimental dossiers, warmup excluded: the time spent on the cases, not the length of the experiment.'],
   ['global.csv', 'Experiment_Finished_At', 'ISO 8601 UTC', 'When the experiment ended, every dossier done, by the server clock. The export folder is named after it; EXPERIMENT_FINISHED in events.csv is the same moment by the browser clock.'],
   ['global.csv', 'App_Version', 'text', 'Build of the application that produced this dataset.'],
   ['global.csv', 'Dossiers_Version', 'text', 'Fingerprint of the dossier content served. Changes whenever rules or case texts change, so datasets from different material can be told apart.'],

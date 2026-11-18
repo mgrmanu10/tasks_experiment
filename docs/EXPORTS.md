@@ -336,7 +336,7 @@ contrastes estadísticos conviene partir de `cases.csv`.
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
 | `Global_Performance` | Métrica del *leaderboard* |
-| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de todos los casos respondidos, calentamiento incluido: el tiempo en los casos, no la duración del experimento |
+| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de los casos respondidos de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, no la duración del experimento |
 | `Experiment_Finished_At` | Hora del servidor a la que terminó el experimento; da nombre a la carpeta. `EXPERIMENT_FINISHED`, en `events.csv`, es el mismo instante con el reloj del navegador |
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
@@ -433,7 +433,7 @@ versión sin pesos; tenerla permite comparar con otros estudios sin recalcular.
 **`Global_Rule_Accuracy_Balanced`** — media de las medias por dossier, de modo que cada
 celda del diseño cuenta lo mismo. Es la que conviene reportar.
 
-**`Global_Performance`** — media de las 36 `Case_Performance`. Métrica del
+**`Global_Performance`** — media de las 36 `Case_Performance` de los expedientes experimentales; el calentamiento no cuenta. Métrica del
 *leaderboard* (mayor es mejor; empate → gana quien terminó antes). Mismo aviso que
 `Case_Performance`.
 
