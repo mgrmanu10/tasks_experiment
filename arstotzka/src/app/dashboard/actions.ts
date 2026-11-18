@@ -332,9 +332,16 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   }
 
   await prisma.$transaction(async (tx) => {
+    // A reload with the rating open stores this same lap as a suspension (#54). If the
+    // verdict was already on its way, it can land after that: the lap is then stored
+    // once, and it is not an interruption of the case.
+    const lapStartedAt = toTimestamp(data.lapStartedAt)
+    const lapAlreadyStored = lapStartedAt
+      ? await tx.caseTimeLap.findFirst({ where: { userId, caseId: data.caseId, startedAt: lapStartedAt }, select: { id: true } })
+      : null
     const existingLapCount = await tx.caseTimeLap.count({
       where: { userId, caseId: data.caseId }
-    })
+    }) - (lapAlreadyStored ? 1 : 0)
 
     const upsert = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId, caseId: data.caseId } },
@@ -386,7 +393,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     })
 
     // Create final lap for this case session
-    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0) {
+    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0 && !lapAlreadyStored) {
       const lapCount = await tx.caseTimeLap.count({
         where: { userId, caseId: data.caseId }
       })
@@ -397,7 +404,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
           sessionId: data.sessionId,
           lapNumber: lapCount + 1,
           sessionTimeMs: data.currentSessionTimeMs,
-          startedAt: toTimestamp(data.lapStartedAt),
+          startedAt: lapStartedAt,
           endedAt: toTimestamp(data.lapEndedAt)
         }
       })

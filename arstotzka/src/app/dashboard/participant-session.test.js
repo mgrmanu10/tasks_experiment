@@ -216,13 +216,38 @@ test('a reload while working suspends the lap at the reload', () => {
   assert.equal(suspension.remainingSecs, 160)
 })
 
+// #54: with the 0-10 rating open, the verdict is not stored yet. A reload there must keep
+// the lap, its marks and the dossier time, as with any case in progress. The lap ended at
+// the verdict: the time on the rating is not work on the case.
+test('a reload with the rating open suspends the lap ended at the verdict', () => {
+  const steps = [
+    [0, { type: 'openDossier', dossier: dossier({ caseIndex: 1, elapsedSecs: 50, previousLapsMs: 20_000, previousLapCount: 1 }) }],
+    [40, { type: 'giveVerdict', decision: 'REJECT' }]
+  ]
+  const expected = {
+    caseIndex: 1,
+    remainingSecs: 90,
+    elapsedSecs: 90,
+    lapMs: 40_000,
+    lapStartedAt: at(0),
+    lapEndedAt: at(40)
+  }
+  // During the stamp, with the rating on screen, and while the confirmed verdict is being sent.
+  assert.deepEqual(suspensionAt(play(steps), at(40.3)), expected)
+  assert.deepEqual(suspensionAt(play([...steps, [40.5, { type: 'openRating' }]]), at(52)), expected)
+  assert.deepEqual(suspensionAt(play([...steps, [40.5, { type: 'openRating' }], [55, { type: 'confirmRating', rating: 6 }]]), at(56)), expected)
+})
+
 test('there is nothing to suspend without a lap in progress', () => {
-  const rating = play([
-    [0, { type: 'openDossier', dossier: dossier() }],
-    [30, { type: 'giveVerdict', decision: 'APPROVE' }]
-  ])
-  assert.equal(suspensionAt(rating, at(40)), null)
   assert.equal(suspensionAt(play([]), at(40)), null)
+  // The last verdict is stored: the dossier is finished and owes its NASA-TLX.
+  const nasaTlx = play([
+    [0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }],
+    [30, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [35, { type: 'confirmRating', rating: 4 }],
+    [36, { type: 'verdictStored' }]
+  ])
+  assert.equal(suspensionAt(nasaTlx, at(40)), null)
 
   const cancelled = applySessionAction(
     play([[0, { type: 'openDossier', dossier: dossier() }], [30, chooseOther]]),

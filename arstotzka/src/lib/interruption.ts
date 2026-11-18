@@ -51,6 +51,19 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
       if (alreadyRecorded) return false
     }
 
+    // The case already has its verdict: a reload with the rating open whose verdict got
+    // to the server after all (#54), or a finished dossier that only owes its NASA-TLX.
+    // The verdict already stored the dossier where it goes on from, and time spent on the
+    // rating or the questionnaire is not work on the case: nothing else is recorded.
+    // Writing the session here would send the participant back to the answered case.
+    if (input.caseId) {
+      const alreadyAnswered = await tx.dossierCaseResponse.findUnique({
+        where: { userId_caseId: { userId, caseId: input.caseId } },
+        select: { id: true }
+      })
+      if (alreadyAnswered) return true
+    }
+
     const updated = await tx.taskSession.updateMany({
       where: { id: input.sessionId, userId },
       data: {
@@ -65,15 +78,6 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
     if (updated.count === 0) return false
 
     if (!input.caseId) return true
-
-    // The case already has its verdict: the dossier is finished and only owes its
-    // NASA-TLX. Time spent on the questionnaire is not work on the case, so neither a
-    // lap nor marks are recorded for it.
-    const alreadyAnswered = await tx.dossierCaseResponse.findUnique({
-      where: { userId_caseId: { userId, caseId: input.caseId } },
-      select: { id: true }
-    })
-    if (alreadyAnswered) return true
 
     if (Array.isArray(input.ruleMarkEvents)) {
       await replaceCaseMarkEvents(tx, userId, input.caseId, input.ruleMarkEvents)

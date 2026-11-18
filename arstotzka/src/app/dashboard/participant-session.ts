@@ -422,9 +422,13 @@ export type Suspension = {
  * The suspension of the lap in progress, if the dossier were left at a given time; null
  * when no lap is in progress. With another dossier chosen, the lap already ended at the
  * choice and its clocks have not moved since, so the confirmation is not counted.
+ *
+ * With the rating open the verdict is not stored yet, so the case is still in progress:
+ * its lap ended at the verdict, and the time on the rating is not counted either (#54).
+ * If the verdict does reach the server, the server keeps it and ignores the suspension.
  */
 export function suspensionAt(state: ParticipantSession, at: number): Suspension | null {
-  if (state.phase !== 'working' && state.phase !== 'choosing') return null
+  if (state.phase !== 'working' && state.phase !== 'choosing' && state.phase !== 'rating') return null
   const { dossier, case: caseInProgress } = readSession(state, at)
   if (!dossier || !caseInProgress) return null
   return {
