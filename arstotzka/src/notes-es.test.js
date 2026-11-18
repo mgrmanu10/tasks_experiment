@@ -16,7 +16,13 @@ const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data
 const experimental = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name))
 const cases = experimental.flatMap(d => d.cases.map(c => ({ dossier: d, case: c, note: c.visibleData[0] })))
 
-const FORMS = ['CONJUNCTION', 'DISJUNCTION', 'NEGATION', 'ATOMIC']
+const FORMS = ['CONJUNCTION', 'DISJUNCTION', 'NEGATION']
+// Each triad is a conjunction, a disjunction and a negation, in every call. SpinOff R6
+// was the one atomic rule until #59.
+const TRIAD_FORMS = {
+  rule_1: 'CONJUNCTION', rule_2: 'DISJUNCTION', rule_3: 'NEGATION',
+  rule_4: 'CONJUNCTION', rule_5: 'DISJUNCTION', rule_6: 'NEGATION'
+}
 const BREACH_TYPES = ['OMISSION', 'CONTRADICTION']
 
 const evidenceOf = note => new Set(note.sentences_es.filter(s => s.role === 'EVIDENCE').flatMap(s => s.rules))
@@ -62,14 +68,13 @@ test('each rule has a logical form, the same for a rule in every dossier of its 
   for (const d of experimental) {
     for (const r of d.rules) {
       assert.ok(FORMS.includes(r.logicalForm), `${d.name} ${r.id}: ${r.logicalForm}`)
+      assert.equal(r.logicalForm, TRIAD_FORMS[r.id], `${d.name} ${r.id}`)
       const key = `${d.name[0]} ${r.id}`
       if (formOf.has(key)) assert.equal(r.logicalForm, formOf.get(key), key)
       formOf.set(key, r.logicalForm)
     }
   }
   assert.equal(formOf.size, 18)
-  // Each triad is a conjunction, a disjunction and a negation, but SpinOff R6, which is atomic.
-  assert.deepEqual([...formOf].filter(([, form]) => form === 'ATOMIC').map(([key]) => key), ['3 rule_6'])
 })
 
 test('each breached rule has its type: 51 breaches, 18 of them omissions', () => {
@@ -137,6 +142,17 @@ test('R5 of Prof adds up indexed journals and indexed conferences, and the notes
     .flatMap(x => x.note.sentences_es.filter(s => /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
   assert.equal(conferences.length, 3)
   for (const s of conferences) assert.match(s, /congresos indexados/)
+})
+
+// R6 of SpinOff is a negation of an exclusivity, like R3 of IntPhD and R6 of Prof (#59).
+// It speaks of the research staff only, so the other posts in a hiring plan (a manager,
+// a technician, a salesperson) neither make it hold nor break it.
+test('R6 of SpinOff says the research staff of the hiring plan must not be exclusively senior', () => {
+  const r6 = experimental.filter(d => d.name.startsWith('3_')).flatMap(d => d.rules.filter(r => r.id === 'rule_6'))
+  assert.equal(r6.length, 3)
+  for (const r of r6) {
+    assert.equal(r.text_es, 'El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior).')
+  }
 })
 
 // Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).

@@ -2917,11 +2917,11 @@
       {
         "id": "rule_6",
         "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
+        "text_es": "El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior).",
         "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
         "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
         "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "ATOMIC"
+        "logicalForm": "NEGATION"
       },
       {
         "id": "rule_1",
@@ -3226,11 +3226,11 @@
       {
         "id": "rule_6",
         "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
+        "text_es": "El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior).",
         "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
         "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
         "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "ATOMIC"
+        "logicalForm": "NEGATION"
       },
       {
         "id": "rule_5",
@@ -3455,11 +3455,11 @@
       {
         "id": "rule_6",
         "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
+        "text_es": "El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior).",
         "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
         "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
         "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "ATOMIC"
+        "logicalForm": "NEGATION"
       },
       {
         "id": "rule_2",
