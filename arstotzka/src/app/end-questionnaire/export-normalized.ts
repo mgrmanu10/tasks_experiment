@@ -84,7 +84,7 @@ type DossierExport = {
   /** Internal name ("1_E_NI_International Mobility (Ph.D.)"): carries the call, the
    *  difficulty and the case set. The interruption also needs the participant's version. */
   dossierKey?: string
-  /** Label shown to the participant ("Exp 24-001 IntPhD"). */
+  /** Code name shown to the participant ("Exp 24-Otter IntPhD"). */
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number

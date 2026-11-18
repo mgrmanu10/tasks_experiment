@@ -566,14 +566,38 @@
   },
   {
     "orderIndex": 3,
-    "name": "1_E_NI_International Mobility (Ph.D.)",
-    "displayName": "Exp 24-001 IntPhD",
+    "name": "1_D_I_International Mobility (Ph.D.)",
+    "displayName": "Exp 24-Badger IntPhD",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "description_de": "Bewertung von Anträgen auf internationale Mobilität für Doktorandenaufenthalte.",
     "description_it": "Valutare le richieste di mobilità internazionale per soggiorni di dottorato.",
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
+      {
+        "id": "rule_4",
+        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
+        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
+        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
+        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
+        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
+      },
+      {
+        "id": "rule_2",
+        "text": "The proposed research topic belongs to Computer Science or Engineering.",
+        "text_es": "El tema de investigación propuesto pertenece a Informática o Ingeniería.",
+        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
+        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
+        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
+      },
+      {
+        "id": "rule_5",
+        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
+        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
+        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
+        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
+        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
+      },
       {
         "id": "rule_3",
         "text": "The host research group must not be composed exclusively of researchers from a single country.",
@@ -583,25 +607,25 @@
         "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
       },
       {
+        "id": "rule_6",
+        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
+        "text_es": "El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud.",
+        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
+        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
+        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
+      },
+      {
         "id": "rule_1",
         "text": "The work plan specifies both a start date and an end date for the research stay.",
         "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
         "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
         "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
         "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
-      },
-      {
-        "id": "rule_2",
-        "text": "The proposed research topic belongs to Computer Science or Engineering.",
-        "text_es": "El tema de investigación propuesto pertenece a Informática o Ingeniería.",
-        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
-        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
-        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
       }
     ],
     "cases": [
       {
-        "caseNumber": "1_E_NI_1.1",
+        "caseNumber": "1_D_I_1.1",
         "visibleData": [
           {
             "label": "Note",
@@ -609,68 +633,70 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The host research group includes researchers from institutions in Germany, Belgium, and the Netherlands. The departmental library closes on Sundays during the summer. My doctoral thesis analyses the evolution of commercial relations between the Italian maritime republics and the Byzantine Empire during the 12th and 13th centuries, drawing on notarial records and primary archival sources. The stay will begin on 15 March 2026. The work plan establishes that the stay will end on 15 June 2026. The institute building was constructed in 1892 and retains its original facade.",
-            "value_es": "El grupo de investigación de destino cuenta con investigadores de instituciones de Alemania, Bélgica y Países Bajos. La biblioteca del departamento cierra los domingos durante el verano. Mi tesis doctoral analiza la evolución de las relaciones comerciales entre las repúblicas marítimas italianas y el Imperio bizantino durante los siglos XII y XIII, a partir de registros notariales y fuentes archivísticas primarias. La estancia comenzará el 15 de marzo de 2026. El plan de trabajo establece que la estancia finalizará el 15 de junio de 2026. El edificio del instituto fue construido en 1892 y conserva la fachada original.",
-            "value_de": "Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Deutschland, Belgien und den Niederlanden. Die Fachbereichsbibliothek schließt im Sommer sonntags. Meine Doktorarbeit analysiert die Entwicklung der Handelsbeziehungen zwischen den italienischen Seerepubliken und dem Byzantinischen Reich im 12. und 13. Jahrhundert anhand notarieller Aufzeichnungen und primärer Archivquellen. Der Aufenthalt beginnt am 15. März 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. Juni 2026 endet. Das Institutsgebäude wurde 1892 erbaut und bewahrt die ursprüngliche Fassade.",
-            "value_it": "Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Germania, Belgio e Paesi Bassi. La biblioteca del dipartimento chiude la domenica durante l'estate. La mia tesi di dottorato analizza l'evoluzione delle relazioni commerciali tra le repubbliche marittime italiane e l'Impero bizantino durante i secoli XII e XIII, a partire da registri notarili e fonti archivistiche primarie. Il soggiorno inizierà il 15 marzo 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 giugno 2026. L'edificio dell'istituto fu costruito nel 1892 e conserva la facciata originale.",
-            "value_fr": "Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Allemagne, en Belgique et aux Pays-Bas. La bibliothèque du département ferme le dimanche pendant l'été. Ma thèse de doctorat analyse l'évolution des relations commerciales entre les républiques maritimes italiennes et l'Empire byzantin aux XIIe et XIIIe siècles, à partir de registres notariés et de sources archivistiques primaires. Le séjour débutera le 15 mars 2026. Le plan de travail établit que le séjour se terminera le 15 juin 2026. Le bâtiment de l'institut a été construit en 1892 et conserve sa façade d'origine.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_2"
-        ]
-      },
-      {
-        "caseNumber": "1_E_NI_1.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "To get to the campus I use metro line 7. My doctoral thesis focuses on the design of fault-tolerant control systems for unmanned aerial vehicles. The stay will begin on 5 February 2026. The requested budget amounts to 5,400 EUR for accommodation and subsistence. The host research group is composed of a team of Spanish researchers.",
-            "value_es": "Para desplazarme al campus utilizo la línea 7 de metro. Mi tesis doctoral se centra en el diseño de sistemas de control tolerantes a fallos para vehículos aéreos no tripulados. La estancia comenzará el 5 de febrero de 2026. El presupuesto solicitado asciende a 5.400 EUR para alojamiento y manutención. El grupo de investigación de destino está compuesto por un equipo de investigadores español.",
-            "value_de": "Um zum Campus zu gelangen, nutze ich die U-Bahn-Linie 7. Meine Doktorarbeit befasst sich mit dem Entwurf fehlertoleranter Steuerungssysteme für unbemannte Luftfahrzeuge. Der Aufenthalt beginnt am 5. Februar 2026. Das beantragte Budget beläuft sich auf 5.400 EUR für Unterkunft und Lebenshaltungskosten. Die Gastforschungsgruppe besteht aus einem Team spanischer Forschender.",
-            "value_it": "Per raggiungere il campus utilizzo la linea 7 della metropolitana. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo tolleranti ai guasti per veicoli aerei senza pilota. Il soggiorno inizierà il 5 febbraio 2026. Il budget richiesto ammonta a 5.400 EUR per alloggio e sussistenza. Il gruppo di ricerca ospitante è composto da un team di ricercatori spagnolo.",
-            "value_fr": "Pour me rendre sur le campus, j'utilise la ligne 7 du métro. Ma thèse de doctorat porte sur la conception de systèmes de commande tolérants aux pannes pour les véhicules aériens sans pilote. Le séjour débutera le 5 février 2026. Le budget demandé s'élève à 5.400 EUR pour l'hébergement et la subsistance. Le groupe de recherche d'accueil est composé d'une équipe de chercheurs espagnols.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_1",
-          "rule_3"
-        ]
-      },
-      {
-        "caseNumber": "1_E_NI_1.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 31 January 2027. The doctoral students' common room at the institute has large windows overlooking the botanical garden. The stay will begin on 1 October 2026. The research group offices are located on the third floor of the main building. The host research group includes researchers from institutions in France, Italy, and Portugal. My doctoral thesis focuses on the development of deep learning architectures for early fault detection in industrial systems.",
-            "value_es": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2027. La sala de doctorandos del instituto tiene ventanales que dan al jardín botánico. La estancia comenzará el 1 de octubre de 2026. Los despachos del grupo de investigación están en la tercera planta del edificio principal. El grupo de investigación de destino incluye investigadores de instituciones de Francia, Italia y Portugal. Mi tesis doctoral se centra en el desarrollo de arquitecturas de aprendizaje profundo para la detección temprana de fallos en sistemas industriales.",
-            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet. Der Doktorandenraum des Instituts hat große Fenster mit Blick auf den botanischen Garten. Der Aufenthalt beginnt am 1. Oktober 2026. Die Büros der Forschungsgruppe befinden sich im dritten Stock des Hauptgebäudes. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Frankreich, Italien und Portugal. Meine Doktorarbeit befasst sich mit der Entwicklung von Deep-Learning-Architekturen zur Früherkennung von Fehlern in industriellen Systemen.",
-            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 31 gennaio 2027. La sala dottorandi dell'istituto ha grandi finestre che danno sul giardino botanico. Il soggiorno inizierà il 1° ottobre 2026. Gli uffici del gruppo di ricerca si trovano al terzo piano dell'edificio principale. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Francia, Italia e Portogallo. La mia tesi di dottorato si concentra sullo sviluppo di architetture di apprendimento profondo per il rilevamento precoce dei guasti nei sistemi industriali.",
-            "value_fr": "Le plan de travail établit que le séjour se terminera le 31 janvier 2027. La salle des doctorants de l'institut possède de grandes fenêtres donnant sur le jardin botanique. Le séjour débutera le 1er octobre 2026. Les bureaux du groupe de recherche se trouvent au troisième étage du bâtiment principal. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en France, en Italie et au Portugal. Ma thèse de doctorat porte sur le développement d'architectures d'apprentissage profond pour la détection précoce des défaillances dans les systèmes industriels.",
+            "value": "The department seminars are recorded and published openly. The host research group includes researchers from institutions in Portugal, Spain, and Brazil. The host institution has a real-time electrical network simulator with capacity for dynamic modelling. The campus has a botanical garden that houses native species of the region. The stay will begin on 1 February 2026. This simulator is not available at my home university. I have not previously collaborated on any publication with the researchers of the host group. The work plan establishes that the stay will end on 31 May 2026. My doctoral thesis focuses on the development of genetic algorithms for the optimisation of urban electricity distribution networks. As a result of the stay, a joint publication on smart grid optimisation will be produced.",
+            "value_es": "Los seminarios del departamento se graban y se publican en abierto. El grupo de investigación de destino incluye investigadores de instituciones de Portugal, España y Brasil. La institución de destino dispone de un simulador de redes eléctricas con capacidad de modelado en tiempo real. El campus cuenta con un jardín botánico que alberga especies autóctonas de la región. La estancia comenzará el 1 de febrero de 2026. Dicho simulador no está disponible en mi universidad de origen. No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino. El plan de trabajo establece que la estancia finalizará el 31 de mayo de 2026. Mi tesis doctoral se centra en el desarrollo de algoritmos genéticos para la optimización de redes de distribución eléctrica en entornos urbanos. Como resultado de la estancia se elaborará una publicación conjunta sobre optimización de redes inteligentes.",
+            "value_de": "Die Fachbereichsseminare werden aufgezeichnet und öffentlich zugänglich gemacht. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Portugal, Spanien und Brasilien. Die Gasteinrichtung verfügt über einen Echtzeit-Stromnetzsimulator mit dynamischer Modellierungsfähigkeit. Der Campus besitzt einen botanischen Garten, der einheimische Arten der Region beherbergt. Der Aufenthalt beginnt am 1. Februar 2026. Dieser Simulator ist an meiner Heimathochschule nicht verfügbar. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Mai 2026 endet. Meine Doktorarbeit befasst sich mit der Entwicklung genetischer Algorithmen zur Optimierung städtischer Stromverteilungsnetze. Als Ergebnis des Aufenthalts wird eine gemeinsame Publikation zur Optimierung intelligenter Netze erstellt.",
+            "value_it": "I seminari del dipartimento vengono registrati e pubblicati apertamente. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Portogallo, Spagna e Brasile. L'istituzione ospitante dispone di un simulatore di reti elettriche in tempo reale con capacità di modellazione dinamica. Il campus possiede un giardino botanico che ospita specie autoctone della regione. Il soggiorno inizierà il 1° febbraio 2026. Tale simulatore non è disponibile presso la mia università di origine. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il piano di lavoro stabilisce che il soggiorno terminerà il 31 maggio 2026. La mia tesi di dottorato si concentra sullo sviluppo di algoritmi genetici per l'ottimizzazione delle reti di distribuzione elettrica in ambienti urbani. Come risultato del soggiorno sarà elaborata una pubblicazione congiunta sull'ottimizzazione delle reti intelligenti.",
+            "value_fr": "Les séminaires du département sont enregistrés et publiés en libre accès. Le groupe de recherche d'accueil comprend des chercheurs d'institutions au Portugal, en Espagne et au Brésil. L'institution d'accueil dispose d'un simulateur de réseaux électriques en temps réel avec capacité de modélisation dynamique. Le campus possède un jardin botanique qui abrite des espèces autochtones de la région. Le séjour débutera le 1er février 2026. Ce simulateur n'est pas disponible dans mon université d'origine. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le plan de travail établit que le séjour se terminera le 31 mai 2026. Ma thèse de doctorat porte sur le développement d'algorithmes génétiques pour l'optimisation des réseaux de distribution électrique en milieux urbains. Comme résultat du séjour, une publication conjointe sur l'optimisation des réseaux intelligents sera élaborée.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
+      },
+      {
+        "caseNumber": "1_D_I_1.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "I do not commit to any concrete deliverable during the stay period. The corridors of the research building are decorated with historical photographs of the university. The host institution has an electron beam fusion 3D printer for experimentation with titanium alloys. The work plan establishes that the stay will end on 30 September 2026. My doctoral thesis focuses on the design of predictive control systems for additive manufacturing processes in the aerospace industry. The stay will begin on 1 April 2026. The department canteen has a terrace overlooking the lake. The host research group includes researchers from institutions in Sweden, Denmark, and Norway. At the ICRA 2025 conference I presented a paper co-authored with Dr Svensson, a member of the host group.",
+            "value_es": "No me comprometo a ningún entregable concreto durante el período de estancia. Los pasillos del edificio de investigación están decorados con fotografías históricas de la universidad. La institución de destino dispone de una impresora 3D de fusión por haz de electrones para experimentación con aleaciones de titanio. El plan de trabajo establece que la estancia finalizará el 30 de septiembre de 2026. Mi tesis doctoral se centra en el diseño de sistemas de control predictivo para procesos de fabricación aditiva en la industria aeroespacial. La estancia comenzará el 1 de abril de 2026. La cantina del departamento tiene una terraza con vistas al lago. El grupo de investigación de destino cuenta con investigadores de instituciones de Suecia, Dinamarca y Noruega. Durante el congreso ICRA 2025 presenté un trabajo en coautoría con el Dr. Svensson, miembro del grupo de destino.",
+            "value_de": "Ich verpflichte mich zu keinem konkreten Ergebnis während des Aufenthaltszeitraums. Die Flure des Forschungsgebäudes sind mit historischen Fotografien der Universität geschmückt. Die Gasteinrichtung verfügt über einen Elektronenstrahl-Schmelz-3D-Drucker für Experimente mit Titanlegierungen. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. September 2026 endet. Meine Doktorarbeit befasst sich mit dem Entwurf prädiktiver Steuerungssysteme für additive Fertigungsprozesse in der Luft- und Raumfahrtindustrie. Der Aufenthalt beginnt am 1. April 2026. Die Fachbereichskantine hat eine Terrasse mit Seeblick. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Schweden, Dänemark und Norwegen. Auf der Konferenz ICRA 2025 präsentierte ich einen Artikel in Koautorenschaft mit Dr. Svensson, einem Mitglied der Gastgruppe.",
+            "value_it": "Non mi impegno a nessun risultato concreto durante il periodo di soggiorno. I corridoi dell'edificio di ricerca sono decorati con fotografie storiche dell'università. L'istituzione ospitante dispone di una stampante 3D a fusione a fascio di elettroni per la sperimentazione con leghe di titanio. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 settembre 2026. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo predittivo per processi di fabbricazione additiva nell'industria aerospaziale. Il soggiorno inizierà il 1° aprile 2026. La mensa del dipartimento ha una terrazza con vista sul lago. Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Svezia, Danimarca e Norvegia. Durante il congresso ICRA 2025 ho presentato un lavoro in co-autorialità con il Dr. Svensson, membro del gruppo ospitante.",
+            "value_fr": "Je ne m'engage à aucun livrable concret durant la période de séjour. Les couloirs du bâtiment de recherche sont décorés de photographies historiques de l'université. L'institution d'accueil dispose d'une imprimante 3D à fusion par faisceau d'électrons pour l'expérimentation avec des alliages de titane. Le plan de travail établit que le séjour se terminera le 30 septembre 2026. Ma thèse de doctorat porte sur la conception de systèmes de commande prédictive pour les procédés de fabrication additive dans l'industrie aérospatiale. Le séjour débutera le 1er avril 2026. La cantine du département a une terrasse avec vue sur le lac. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Suède, au Danemark et en Norvège. Lors de la conférence ICRA 2025, j'ai présenté un travail en co-rédaction avec le Dr Svensson, membre du groupe d'accueil.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_4",
+          "rule_5",
+          "rule_6"
+        ]
+      },
+      {
+        "caseNumber": "1_D_I_1.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "My doctoral thesis analyses the evolution of troubadour poetry in the 12th-century Occitan courts, based on the comparative study of songbooks and manuscripts. The researchers' residence organises themed dinners on the last Friday of every month. The host institution holds a database of digitised medieval manuscripts. This database is not accessible from my home university. As a result of the stay, a publication will be produced with the critical edition of twenty unpublished poems. I have not previously collaborated on any publication with the researchers of the host group. The host research group is formed by a team of French researchers. The faculty building dates from 1905 and is listed as architectural heritage. The stay will begin on 15 May 2026. The work plan establishes that the stay will end on 30 November 2026.",
+            "value_es": "Mi tesis doctoral analiza la evolución de la poesía trovadoresca en las cortes occitanas del siglo XII, a partir del estudio comparado de cancioneros y manuscritos. La residencia de investigadores organiza cenas temáticas el último viernes de cada mes. La institución de destino dispone de una base de datos de manuscritos medievales digitalizados. Dicha base de datos no está accesible desde mi universidad de origen. Como resultado de la estancia se elaborará una publicación con la edición crítica de veinte poemas inéditos. No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino. El grupo de investigación de destino está formado por un equipo de investigadores francés. El edificio de la facultad data de 1905 y está catalogado como patrimonio arquitectónico. La estancia comenzará el 15 de mayo de 2026. El plan de trabajo establece que la estancia finalizará el 30 de noviembre de 2026.",
+            "value_de": "Meine Doktorarbeit analysiert die Entwicklung der Troubadourdichtung an den okzitanischen Höfen des 12. Jahrhunderts anhand der vergleichenden Untersuchung von Liederbüchern und Handschriften. Die Forscherresidenz veranstaltet am letzten Freitag jeden Monats thematische Abendessen. Die Gasteinrichtung verfügt über eine Datenbank digitalisierter mittelalterlicher Handschriften. Diese Datenbank ist von meiner Heimathochschule aus nicht zugänglich. Als Ergebnis des Aufenthalts wird eine Publikation mit der kritischen Edition von zwanzig unveröffentlichten Gedichten erstellt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Die Gastforschungsgruppe besteht aus einem Team französischer Forschender. Das Fakultätsgebäude stammt aus dem Jahr 1905 und ist als architektonisches Erbe gelistet. Der Aufenthalt beginnt am 15. Mai 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. November 2026 endet.",
+            "value_it": "La mia tesi di dottorato analizza l'evoluzione della poesia trobadorica nelle corti occitane del XII secolo, a partire dallo studio comparato di canzonieri e manoscritti. La residenza per ricercatori organizza cene a tema l'ultimo venerdì di ogni mese. L'istituzione ospitante dispone di una banca dati di manoscritti medievali digitalizzati. Tale banca dati non è accessibile dalla mia università di origine. Come risultato del soggiorno sarà elaborata una pubblicazione con l'edizione critica di venti poesie inedite. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il gruppo di ricerca ospitante è formato da un team di ricercatori francese. L'edificio della facoltà risale al 1905 ed è catalogato come patrimonio architettonico. Il soggiorno inizierà il 15 maggio 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 novembre 2026.",
+            "value_fr": "Ma thèse de doctorat analyse l'évolution de la poésie troubadour dans les cours occitanes du XIIe siècle, à partir de l'étude comparée de chansonniers et de manuscrits. La résidence des chercheurs organise des dîners à thème le dernier vendredi de chaque mois. L'institution d'accueil dispose d'une base de données de manuscrits médiévaux numérisés. Cette base de données n'est pas accessible depuis mon université d'origine. Comme résultat du séjour, une publication avec l'édition critique de vingt poèmes inédits sera élaborée. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le groupe de recherche d'accueil est formé par une équipe de chercheurs français. Le bâtiment de la faculté date de 1905 et est classé au patrimoine architectural. Le séjour débutera le 15 mai 2026. Le plan de travail établit que le séjour se terminera le 30 novembre 2026.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_3"
+        ]
       }
     ]
   },
   {
     "orderIndex": 4,
     "name": "1_D_NI_International Mobility (Ph.D.)",
-    "displayName": "Exp 24-002 IntPhD",
+    "displayName": "Exp 24-Lynx IntPhD",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "description_de": "Bewertung von Anträgen auf internationale Mobilität für Doktorandenaufenthalte.",
@@ -798,8 +824,111 @@
   },
   {
     "orderIndex": 5,
+    "name": "1_E_NI_International Mobility (Ph.D.)",
+    "displayName": "Exp 24-Marten IntPhD",
+    "description": "Evaluate international mobility requests for doctoral stays.",
+    "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
+    "description_de": "Bewertung von Anträgen auf internationale Mobilität für Doktorandenaufenthalte.",
+    "description_it": "Valutare le richieste di mobilità internazionale per soggiorni di dottorato.",
+    "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
+    "rules": [
+      {
+        "id": "rule_3",
+        "text": "The host research group must not be composed exclusively of researchers from a single country.",
+        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
+        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
+        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
+        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
+      },
+      {
+        "id": "rule_1",
+        "text": "The work plan specifies both a start date and an end date for the research stay.",
+        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
+        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
+        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
+        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
+      },
+      {
+        "id": "rule_2",
+        "text": "The proposed research topic belongs to Computer Science or Engineering.",
+        "text_es": "El tema de investigación propuesto pertenece a Informática o Ingeniería.",
+        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
+        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
+        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "1_E_NI_1.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The host research group includes researchers from institutions in Germany, Belgium, and the Netherlands. The departmental library closes on Sundays during the summer. My doctoral thesis analyses the evolution of commercial relations between the Italian maritime republics and the Byzantine Empire during the 12th and 13th centuries, drawing on notarial records and primary archival sources. The stay will begin on 15 March 2026. The work plan establishes that the stay will end on 15 June 2026. The institute building was constructed in 1892 and retains its original facade.",
+            "value_es": "El grupo de investigación de destino cuenta con investigadores de instituciones de Alemania, Bélgica y Países Bajos. La biblioteca del departamento cierra los domingos durante el verano. Mi tesis doctoral analiza la evolución de las relaciones comerciales entre las repúblicas marítimas italianas y el Imperio bizantino durante los siglos XII y XIII, a partir de registros notariales y fuentes archivísticas primarias. La estancia comenzará el 15 de marzo de 2026. El plan de trabajo establece que la estancia finalizará el 15 de junio de 2026. El edificio del instituto fue construido en 1892 y conserva la fachada original.",
+            "value_de": "Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Deutschland, Belgien und den Niederlanden. Die Fachbereichsbibliothek schließt im Sommer sonntags. Meine Doktorarbeit analysiert die Entwicklung der Handelsbeziehungen zwischen den italienischen Seerepubliken und dem Byzantinischen Reich im 12. und 13. Jahrhundert anhand notarieller Aufzeichnungen und primärer Archivquellen. Der Aufenthalt beginnt am 15. März 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. Juni 2026 endet. Das Institutsgebäude wurde 1892 erbaut und bewahrt die ursprüngliche Fassade.",
+            "value_it": "Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Germania, Belgio e Paesi Bassi. La biblioteca del dipartimento chiude la domenica durante l'estate. La mia tesi di dottorato analizza l'evoluzione delle relazioni commerciali tra le repubbliche marittime italiane e l'Impero bizantino durante i secoli XII e XIII, a partire da registri notarili e fonti archivistiche primarie. Il soggiorno inizierà il 15 marzo 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 giugno 2026. L'edificio dell'istituto fu costruito nel 1892 e conserva la facciata originale.",
+            "value_fr": "Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Allemagne, en Belgique et aux Pays-Bas. La bibliothèque du département ferme le dimanche pendant l'été. Ma thèse de doctorat analyse l'évolution des relations commerciales entre les républiques maritimes italiennes et l'Empire byzantin aux XIIe et XIIIe siècles, à partir de registres notariés et de sources archivistiques primaires. Le séjour débutera le 15 mars 2026. Le plan de travail établit que le séjour se terminera le 15 juin 2026. Le bâtiment de l'institut a été construit en 1892 et conserve sa façade d'origine.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2"
+        ]
+      },
+      {
+        "caseNumber": "1_E_NI_1.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "To get to the campus I use metro line 7. My doctoral thesis focuses on the design of fault-tolerant control systems for unmanned aerial vehicles. The stay will begin on 5 February 2026. The requested budget amounts to 5,400 EUR for accommodation and subsistence. The host research group is composed of a team of Spanish researchers.",
+            "value_es": "Para desplazarme al campus utilizo la línea 7 de metro. Mi tesis doctoral se centra en el diseño de sistemas de control tolerantes a fallos para vehículos aéreos no tripulados. La estancia comenzará el 5 de febrero de 2026. El presupuesto solicitado asciende a 5.400 EUR para alojamiento y manutención. El grupo de investigación de destino está compuesto por un equipo de investigadores español.",
+            "value_de": "Um zum Campus zu gelangen, nutze ich die U-Bahn-Linie 7. Meine Doktorarbeit befasst sich mit dem Entwurf fehlertoleranter Steuerungssysteme für unbemannte Luftfahrzeuge. Der Aufenthalt beginnt am 5. Februar 2026. Das beantragte Budget beläuft sich auf 5.400 EUR für Unterkunft und Lebenshaltungskosten. Die Gastforschungsgruppe besteht aus einem Team spanischer Forschender.",
+            "value_it": "Per raggiungere il campus utilizzo la linea 7 della metropolitana. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo tolleranti ai guasti per veicoli aerei senza pilota. Il soggiorno inizierà il 5 febbraio 2026. Il budget richiesto ammonta a 5.400 EUR per alloggio e sussistenza. Il gruppo di ricerca ospitante è composto da un team di ricercatori spagnolo.",
+            "value_fr": "Pour me rendre sur le campus, j'utilise la ligne 7 du métro. Ma thèse de doctorat porte sur la conception de systèmes de commande tolérants aux pannes pour les véhicules aériens sans pilote. Le séjour débutera le 5 février 2026. Le budget demandé s'élève à 5.400 EUR pour l'hébergement et la subsistance. Le groupe de recherche d'accueil est composé d'une équipe de chercheurs espagnols.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_1",
+          "rule_3"
+        ]
+      },
+      {
+        "caseNumber": "1_E_NI_1.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The work plan establishes that the stay will end on 31 January 2027. The doctoral students' common room at the institute has large windows overlooking the botanical garden. The stay will begin on 1 October 2026. The research group offices are located on the third floor of the main building. The host research group includes researchers from institutions in France, Italy, and Portugal. My doctoral thesis focuses on the development of deep learning architectures for early fault detection in industrial systems.",
+            "value_es": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2027. La sala de doctorandos del instituto tiene ventanales que dan al jardín botánico. La estancia comenzará el 1 de octubre de 2026. Los despachos del grupo de investigación están en la tercera planta del edificio principal. El grupo de investigación de destino incluye investigadores de instituciones de Francia, Italia y Portugal. Mi tesis doctoral se centra en el desarrollo de arquitecturas de aprendizaje profundo para la detección temprana de fallos en sistemas industriales.",
+            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet. Der Doktorandenraum des Instituts hat große Fenster mit Blick auf den botanischen Garten. Der Aufenthalt beginnt am 1. Oktober 2026. Die Büros der Forschungsgruppe befinden sich im dritten Stock des Hauptgebäudes. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Frankreich, Italien und Portugal. Meine Doktorarbeit befasst sich mit der Entwicklung von Deep-Learning-Architekturen zur Früherkennung von Fehlern in industriellen Systemen.",
+            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 31 gennaio 2027. La sala dottorandi dell'istituto ha grandi finestre che danno sul giardino botanico. Il soggiorno inizierà il 1° ottobre 2026. Gli uffici del gruppo di ricerca si trovano al terzo piano dell'edificio principale. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Francia, Italia e Portogallo. La mia tesi di dottorato si concentra sullo sviluppo di architetture di apprendimento profondo per il rilevamento precoce dei guasti nei sistemi industriali.",
+            "value_fr": "Le plan de travail établit que le séjour se terminera le 31 janvier 2027. La salle des doctorants de l'institut possède de grandes fenêtres donnant sur le jardin botanique. Le séjour débutera le 1er octobre 2026. Les bureaux du groupe de recherche se trouvent au troisième étage du bâtiment principal. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en France, en Italie et au Portugal. Ma thèse de doctorat porte sur le développement d'architectures d'apprentissage profond pour la détection précoce des défaillances dans les systèmes industriels.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      }
+    ]
+  },
+  {
+    "orderIndex": 6,
     "name": "1_E_I_International Mobility (Ph.D.)",
-    "displayName": "Exp 24-003 IntPhD",
+    "displayName": "Exp 24-Otter IntPhD",
     "description": "Evaluate international mobility requests for doctoral stays.",
     "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
     "description_de": "Bewertung von Anträgen auf internationale Mobilität für Doktorandenaufenthalte.",
@@ -900,138 +1029,9 @@
     ]
   },
   {
-    "orderIndex": 6,
-    "name": "1_D_I_International Mobility (Ph.D.)",
-    "displayName": "Exp 24-004 IntPhD",
-    "description": "Evaluate international mobility requests for doctoral stays.",
-    "description_es": "Evaluar solicitudes de movilidad internacional para estancias doctorales.",
-    "description_de": "Bewertung von Anträgen auf internationale Mobilität für Doktorandenaufenthalte.",
-    "description_it": "Valutare le richieste di mobilità internazionale per soggiorni di dottorato.",
-    "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
-    "rules": [
-      {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur."
-      },
-      {
-        "id": "rule_2",
-        "text": "The proposed research topic belongs to Computer Science or Engineering.",
-        "text_es": "El tema de investigación propuesto pertenece a Informática o Ingeniería.",
-        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
-        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
-        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie."
-      },
-      {
-        "id": "rule_5",
-        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
-        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
-        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
-        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
-        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données."
-      },
-      {
-        "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays."
-      },
-      {
-        "id": "rule_6",
-        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
-        "text_es": "El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud.",
-        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
-        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
-        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande."
-      },
-      {
-        "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche."
-      }
-    ],
-    "cases": [
-      {
-        "caseNumber": "1_D_I_1.1",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The department seminars are recorded and published openly. The host research group includes researchers from institutions in Portugal, Spain, and Brazil. The host institution has a real-time electrical network simulator with capacity for dynamic modelling. The campus has a botanical garden that houses native species of the region. The stay will begin on 1 February 2026. This simulator is not available at my home university. I have not previously collaborated on any publication with the researchers of the host group. The work plan establishes that the stay will end on 31 May 2026. My doctoral thesis focuses on the development of genetic algorithms for the optimisation of urban electricity distribution networks. As a result of the stay, a joint publication on smart grid optimisation will be produced.",
-            "value_es": "Los seminarios del departamento se graban y se publican en abierto. El grupo de investigación de destino incluye investigadores de instituciones de Portugal, España y Brasil. La institución de destino dispone de un simulador de redes eléctricas con capacidad de modelado en tiempo real. El campus cuenta con un jardín botánico que alberga especies autóctonas de la región. La estancia comenzará el 1 de febrero de 2026. Dicho simulador no está disponible en mi universidad de origen. No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino. El plan de trabajo establece que la estancia finalizará el 31 de mayo de 2026. Mi tesis doctoral se centra en el desarrollo de algoritmos genéticos para la optimización de redes de distribución eléctrica en entornos urbanos. Como resultado de la estancia se elaborará una publicación conjunta sobre optimización de redes inteligentes.",
-            "value_de": "Die Fachbereichsseminare werden aufgezeichnet und öffentlich zugänglich gemacht. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Portugal, Spanien und Brasilien. Die Gasteinrichtung verfügt über einen Echtzeit-Stromnetzsimulator mit dynamischer Modellierungsfähigkeit. Der Campus besitzt einen botanischen Garten, der einheimische Arten der Region beherbergt. Der Aufenthalt beginnt am 1. Februar 2026. Dieser Simulator ist an meiner Heimathochschule nicht verfügbar. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Mai 2026 endet. Meine Doktorarbeit befasst sich mit der Entwicklung genetischer Algorithmen zur Optimierung städtischer Stromverteilungsnetze. Als Ergebnis des Aufenthalts wird eine gemeinsame Publikation zur Optimierung intelligenter Netze erstellt.",
-            "value_it": "I seminari del dipartimento vengono registrati e pubblicati apertamente. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Portogallo, Spagna e Brasile. L'istituzione ospitante dispone di un simulatore di reti elettriche in tempo reale con capacità di modellazione dinamica. Il campus possiede un giardino botanico che ospita specie autoctone della regione. Il soggiorno inizierà il 1° febbraio 2026. Tale simulatore non è disponibile presso la mia università di origine. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il piano di lavoro stabilisce che il soggiorno terminerà il 31 maggio 2026. La mia tesi di dottorato si concentra sullo sviluppo di algoritmi genetici per l'ottimizzazione delle reti di distribuzione elettrica in ambienti urbani. Come risultato del soggiorno sarà elaborata una pubblicazione congiunta sull'ottimizzazione delle reti intelligenti.",
-            "value_fr": "Les séminaires du département sont enregistrés et publiés en libre accès. Le groupe de recherche d'accueil comprend des chercheurs d'institutions au Portugal, en Espagne et au Brésil. L'institution d'accueil dispose d'un simulateur de réseaux électriques en temps réel avec capacité de modélisation dynamique. Le campus possède un jardin botanique qui abrite des espèces autochtones de la région. Le séjour débutera le 1er février 2026. Ce simulateur n'est pas disponible dans mon université d'origine. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le plan de travail établit que le séjour se terminera le 31 mai 2026. Ma thèse de doctorat porte sur le développement d'algorithmes génétiques pour l'optimisation des réseaux de distribution électrique en milieux urbains. Comme résultat du séjour, une publication conjointe sur l'optimisation des réseaux intelligents sera élaborée.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "1_D_I_1.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "I do not commit to any concrete deliverable during the stay period. The corridors of the research building are decorated with historical photographs of the university. The host institution has an electron beam fusion 3D printer for experimentation with titanium alloys. The work plan establishes that the stay will end on 30 September 2026. My doctoral thesis focuses on the design of predictive control systems for additive manufacturing processes in the aerospace industry. The stay will begin on 1 April 2026. The department canteen has a terrace overlooking the lake. The host research group includes researchers from institutions in Sweden, Denmark, and Norway. At the ICRA 2025 conference I presented a paper co-authored with Dr Svensson, a member of the host group.",
-            "value_es": "No me comprometo a ningún entregable concreto durante el período de estancia. Los pasillos del edificio de investigación están decorados con fotografías históricas de la universidad. La institución de destino dispone de una impresora 3D de fusión por haz de electrones para experimentación con aleaciones de titanio. El plan de trabajo establece que la estancia finalizará el 30 de septiembre de 2026. Mi tesis doctoral se centra en el diseño de sistemas de control predictivo para procesos de fabricación aditiva en la industria aeroespacial. La estancia comenzará el 1 de abril de 2026. La cantina del departamento tiene una terraza con vistas al lago. El grupo de investigación de destino cuenta con investigadores de instituciones de Suecia, Dinamarca y Noruega. Durante el congreso ICRA 2025 presenté un trabajo en coautoría con el Dr. Svensson, miembro del grupo de destino.",
-            "value_de": "Ich verpflichte mich zu keinem konkreten Ergebnis während des Aufenthaltszeitraums. Die Flure des Forschungsgebäudes sind mit historischen Fotografien der Universität geschmückt. Die Gasteinrichtung verfügt über einen Elektronenstrahl-Schmelz-3D-Drucker für Experimente mit Titanlegierungen. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. September 2026 endet. Meine Doktorarbeit befasst sich mit dem Entwurf prädiktiver Steuerungssysteme für additive Fertigungsprozesse in der Luft- und Raumfahrtindustrie. Der Aufenthalt beginnt am 1. April 2026. Die Fachbereichskantine hat eine Terrasse mit Seeblick. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Schweden, Dänemark und Norwegen. Auf der Konferenz ICRA 2025 präsentierte ich einen Artikel in Koautorenschaft mit Dr. Svensson, einem Mitglied der Gastgruppe.",
-            "value_it": "Non mi impegno a nessun risultato concreto durante il periodo di soggiorno. I corridoi dell'edificio di ricerca sono decorati con fotografie storiche dell'università. L'istituzione ospitante dispone di una stampante 3D a fusione a fascio di elettroni per la sperimentazione con leghe di titanio. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 settembre 2026. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo predittivo per processi di fabbricazione additiva nell'industria aerospaziale. Il soggiorno inizierà il 1° aprile 2026. La mensa del dipartimento ha una terrazza con vista sul lago. Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Svezia, Danimarca e Norvegia. Durante il congresso ICRA 2025 ho presentato un lavoro in co-autorialità con il Dr. Svensson, membro del gruppo ospitante.",
-            "value_fr": "Je ne m'engage à aucun livrable concret durant la période de séjour. Les couloirs du bâtiment de recherche sont décorés de photographies historiques de l'université. L'institution d'accueil dispose d'une imprimante 3D à fusion par faisceau d'électrons pour l'expérimentation avec des alliages de titane. Le plan de travail établit que le séjour se terminera le 30 septembre 2026. Ma thèse de doctorat porte sur la conception de systèmes de commande prédictive pour les procédés de fabrication additive dans l'industrie aérospatiale. Le séjour débutera le 1er avril 2026. La cantine du département a une terrasse avec vue sur le lac. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Suède, au Danemark et en Norvège. Lors de la conférence ICRA 2025, j'ai présenté un travail en co-rédaction avec le Dr Svensson, membre du groupe d'accueil.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_4",
-          "rule_5",
-          "rule_6"
-        ]
-      },
-      {
-        "caseNumber": "1_D_I_1.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "My doctoral thesis analyses the evolution of troubadour poetry in the 12th-century Occitan courts, based on the comparative study of songbooks and manuscripts. The researchers' residence organises themed dinners on the last Friday of every month. The host institution holds a database of digitised medieval manuscripts. This database is not accessible from my home university. As a result of the stay, a publication will be produced with the critical edition of twenty unpublished poems. I have not previously collaborated on any publication with the researchers of the host group. The host research group is formed by a team of French researchers. The faculty building dates from 1905 and is listed as architectural heritage. The stay will begin on 15 May 2026. The work plan establishes that the stay will end on 30 November 2026.",
-            "value_es": "Mi tesis doctoral analiza la evolución de la poesía trovadoresca en las cortes occitanas del siglo XII, a partir del estudio comparado de cancioneros y manuscritos. La residencia de investigadores organiza cenas temáticas el último viernes de cada mes. La institución de destino dispone de una base de datos de manuscritos medievales digitalizados. Dicha base de datos no está accesible desde mi universidad de origen. Como resultado de la estancia se elaborará una publicación con la edición crítica de veinte poemas inéditos. No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino. El grupo de investigación de destino está formado por un equipo de investigadores francés. El edificio de la facultad data de 1905 y está catalogado como patrimonio arquitectónico. La estancia comenzará el 15 de mayo de 2026. El plan de trabajo establece que la estancia finalizará el 30 de noviembre de 2026.",
-            "value_de": "Meine Doktorarbeit analysiert die Entwicklung der Troubadourdichtung an den okzitanischen Höfen des 12. Jahrhunderts anhand der vergleichenden Untersuchung von Liederbüchern und Handschriften. Die Forscherresidenz veranstaltet am letzten Freitag jeden Monats thematische Abendessen. Die Gasteinrichtung verfügt über eine Datenbank digitalisierter mittelalterlicher Handschriften. Diese Datenbank ist von meiner Heimathochschule aus nicht zugänglich. Als Ergebnis des Aufenthalts wird eine Publikation mit der kritischen Edition von zwanzig unveröffentlichten Gedichten erstellt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Die Gastforschungsgruppe besteht aus einem Team französischer Forschender. Das Fakultätsgebäude stammt aus dem Jahr 1905 und ist als architektonisches Erbe gelistet. Der Aufenthalt beginnt am 15. Mai 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. November 2026 endet.",
-            "value_it": "La mia tesi di dottorato analizza l'evoluzione della poesia trobadorica nelle corti occitane del XII secolo, a partire dallo studio comparato di canzonieri e manoscritti. La residenza per ricercatori organizza cene a tema l'ultimo venerdì di ogni mese. L'istituzione ospitante dispone di una banca dati di manoscritti medievali digitalizzati. Tale banca dati non è accessibile dalla mia università di origine. Come risultato del soggiorno sarà elaborata una pubblicazione con l'edizione critica di venti poesie inedite. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il gruppo di ricerca ospitante è formato da un team di ricercatori francese. L'edificio della facoltà risale al 1905 ed è catalogato come patrimonio architettonico. Il soggiorno inizierà il 15 maggio 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 novembre 2026.",
-            "value_fr": "Ma thèse de doctorat analyse l'évolution de la poésie troubadour dans les cours occitanes du XIIe siècle, à partir de l'étude comparée de chansonniers et de manuscrits. La résidence des chercheurs organise des dîners à thème le dernier vendredi de chaque mois. L'institution d'accueil dispose d'une base de données de manuscrits médiévaux numérisés. Cette base de données n'est pas accessible depuis mon université d'origine. Comme résultat du séjour, une publication avec l'édition critique de vingt poèmes inédits sera élaborée. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le groupe de recherche d'accueil est formé par une équipe de chercheurs français. Le bâtiment de la faculté date de 1905 et est classé au patrimoine architectural. Le séjour débutera le 15 mai 2026. Le plan de travail établit que le séjour se terminera le 30 novembre 2026.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_2",
-          "rule_3"
-        ]
-      }
-    ]
-  },
-  {
     "orderIndex": 7,
-    "name": "2_E_NI_Assistant Professor Contract",
-    "displayName": "Exp 34-001 Prof",
+    "name": "2_E_I_Assistant Professor Contract",
+    "displayName": "Exp 34-Birch Prof",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes de profesor ayudante doctor.",
     "description_de": "Bewertung von Bewerbungen für Assistenzprofessuren.",
@@ -1039,33 +1039,33 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_2",
-        "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
-        "text_es": "El solicitante posee un doctorado en Informática o una Ingeniería técnica.",
-        "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
-        "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
-        "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique."
+        "id": "rule_5",
+        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
+        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
+        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
+        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
+        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée."
       },
       {
-        "id": "rule_3",
-        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
-        "text_es": "La metodología docente del solicitante no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales.",
-        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
-        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
-        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
+        "id": "rule_6",
+        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
+        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
+        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
+        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
+        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
       },
       {
-        "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
+        "id": "rule_4",
+        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
+        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
+        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
+        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
+        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
       }
     ],
     "cases": [
       {
-        "caseNumber": "2_E_NI_2.1",
+        "caseNumber": "2_E_I_2.1",
         "visibleData": [
           {
             "label": "Note",
@@ -1073,21 +1073,22 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The faculty building has an underground bicycle parking facility. My teaching activity has accumulated a total of 180 hours of classroom teaching in undergraduate courses. In my classes I use a virtual platform where students submit their practical work and access supplementary materials. My doctorate focused on the study of amphibian biodiversity in Mediterranean ecosystems. I have been teaching at university level for four years. The department offices were renovated last summer.",
-            "value_es": "El edificio de la facultad dispone de un aparcamiento subterráneo para bicicletas. Mi actividad docente ha acumulado un total de 180 horas de clase presencial en asignaturas de grado. En mis clases utilizo una plataforma virtual donde los estudiantes entregan sus prácticas y acceden al material complementario. Mi doctorado se centró en el estudio de la biodiversidad de anfibios en ecosistemas mediterráneos. Imparto docencia universitaria desde hace cuatro años. Los despachos del departamento se renovaron durante el verano pasado.",
-            "value_de": "Das Fakultätsgebäude verfügt über eine Tiefgarage für Fahrräder. Meine Lehrtätigkeit umfasst insgesamt 180 Stunden Präsenzunterricht in grundständigen Studiengängen. In meinen Lehrveranstaltungen nutze ich eine virtuelle Plattform, auf der die Studierenden ihre praktischen Arbeiten einreichen und auf ergänzende Materialien zugreifen. Meine Promotion befasste sich mit der Untersuchung der Amphibien-Biodiversität in mediterranen Ökosystemen. Ich unterrichte seit vier Jahren auf Hochschulniveau. Die Fachbereichsbüros wurden im letzten Sommer renoviert.",
-            "value_it": "L'edificio della facoltà dispone di un parcheggio sotterraneo per biciclette. La mia attività didattica ha accumulato un totale di 180 ore di lezione frontale in corsi di laurea. Nelle mie lezioni utilizzo una piattaforma virtuale dove gli studenti consegnano i loro lavori pratici e accedono ai materiali supplementari. Il mio dottorato si è concentrato sullo studio della biodiversità degli anfibi negli ecosistemi mediterranei. Insegno a livello universitario da quattro anni. Gli uffici del dipartimento sono stati rinnovati la scorsa estate.",
-            "value_fr": "Le bâtiment de la faculté dispose d'un parking souterrain pour vélos. Mon activité d'enseignement totalise 180 heures de cours en présentiel dans des matières de licence. Dans mes cours, j'utilise une plateforme virtuelle où les étudiants remettent leurs travaux pratiques et accèdent aux ressources complémentaires. Mon doctorat a porté sur l'étude de la biodiversité des amphibiens dans les écosystèmes méditerranéens. J'enseigne au niveau universitaire depuis quatre ans. Les bureaux du département ont été rénovés l'été dernier.",
+            "value": "The main entrance hall of the building has an information desk staffed by student interns. I have one publication in the indexed journal Energy and Buildings by Elsevier. I have participated in the collaborative project GreenCampus on energy efficiency in university buildings. This project did not receive external funding and was developed using the university's own resources. Before joining the university I worked for five years as a project engineer in a sustainability consultancy. The department laboratories were fitted with new furniture last semester.",
+            "value_es": "La entrada principal del edificio tiene un mostrador de información atendido por estudiantes en prácticas. Cuento con una publicación en la revista indexada Energy and Buildings de Elsevier. He participado en el proyecto colaborativo GreenCampus sobre eficiencia energética en edificios universitarios. Dicho proyecto no recibió financiación externa y se desarrolló con recursos propios de la universidad. Antes de incorporarme a la universidad trabajé durante cinco años como ingeniero de proyectos en una consultora de sostenibilidad. Los laboratorios del departamento fueron equipados con nuevo mobiliario el semestre pasado.",
+            "value_de": "Der Haupteingang des Gebäudes verfügt über einen Informationsschalter, der von studentischen Praktikanten betreut wird. Ich verfüge über eine Publikation in der indexierten Zeitschrift Energy and Buildings von Elsevier. Ich habe am Verbundprojekt GreenCampus zur Energieeffizienz in Hochschulgebäuden mitgewirkt. Dieses Projekt erhielt keine externe Förderung und wurde mit universitätseigenen Mitteln durchgeführt. Bevor ich an die Universität wechselte, arbeitete ich fünf Jahre als Projektingenieur in einer Nachhaltigkeitsberatung. Die Fachbereichslabore wurden im letzten Semester mit neuen Möbeln ausgestattet.",
+            "value_it": "L'ingresso principale dell'edificio ha un banco informazioni gestito da studenti in tirocinio. Ho una pubblicazione sulla rivista indicizzata Energy and Buildings di Elsevier. Ho partecipato al progetto collaborativo GreenCampus sull'efficienza energetica negli edifici universitari. Tale progetto non ha ricevuto finanziamenti esterni ed è stato sviluppato con risorse proprie dell'università. Prima di entrare all'università ho lavorato per cinque anni come ingegnere di progetto in una società di consulenza per la sostenibilità. I laboratori del dipartimento sono stati dotati di nuovi arredi il semestre scorso.",
+            "value_fr": "Le hall d'entrée du bâtiment dispose d'un comptoir d'information tenu par des étudiants stagiaires. J'ai une publication dans la revue indexée Energy and Buildings d'Elsevier. J'ai participé au projet collaboratif GreenCampus sur l'efficacité énergétique dans les bâtiments universitaires. Ce projet n'a pas reçu de financement externe et a été développé avec les ressources propres de l'université. Avant de rejoindre l'université, j'ai travaillé pendant cinq ans comme ingénieur de projet dans un cabinet de conseil en développement durable. Les laboratoires du département ont été équipés de nouveau mobilier le semestre dernier.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_2"
+          "rule_4",
+          "rule_5"
         ]
       },
       {
-        "caseNumber": "2_E_NI_2.2",
+        "caseNumber": "2_E_I_2.2",
         "visibleData": [
           {
             "label": "Note",
@@ -1095,46 +1096,45 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I hold a PhD in Telecommunications Engineering from the Polytechnic University of Valencia. The classroom where I teach has capacity for sixty students. I have experience teaching at university for three academic years. The campus library extended its opening hours last semester. My teaching methodology is based on textbooks, complemented by solving exercises on the blackboard and discussing readings in the classroom.",
-            "value_es": "Mi doctorado es en Ingeniería de Telecomunicaciones por la Universidad Politécnica de Valencia. El aula donde imparto mis clases tiene capacidad para sesenta estudiantes. Tengo experiencia impartiendo clases en la universidad desde hace tres cursos académicos. La biblioteca del campus amplió su horario de apertura el semestre pasado. Mi metodología docente se basa en la los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
-            "value_de": "Ich besitze einen Doktortitel in Telekommunikationstechnik von der Polytechnischen Universität Valencia. Der Hörsaal, in dem ich unterrichte, bietet Platz für sechzig Studierende. Ich verfüge über Lehrerfahrung an der Universität seit drei akademischen Jahren. Die Campusbibliothek hat ihre Öffnungszeiten im letzten Semester erweitert. Meine Lehrmethodik basiert auf Lehrbüchern, ergänzt durch das Lösen von Übungen an der Tafel und die Diskussion von Fachtexten im Unterricht.",
-            "value_it": "Possiedo un dottorato in Ingegneria delle Telecomunicazioni presso l'Università Politecnica di Valencia. L'aula dove insegno ha una capienza di sessanta studenti. Ho esperienza di insegnamento all'università da tre anni accademici. La biblioteca del campus ha ampliato l'orario di apertura il semestre scorso. La mia metodologia didattica si basa sui libri di testo, integrata dalla risoluzione di esercizi alla lavagna e dalla discussione di letture in aula.",
-            "value_fr": "Je suis titulaire d'un doctorat en Ingénierie des Télécommunications de l'Université Polytechnique de Valence. La salle où j'enseigne a une capacité de soixante étudiants. J'ai de l'expérience dans l'enseignement universitaire depuis trois années académiques. La bibliothèque du campus a élargi ses horaires d'ouverture le semestre dernier. Ma méthodologie d'enseignement repose sur les manuels, complété par la résolution d'exercices au tableau et la discussion de lectures en classe.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_1",
-          "rule_3"
-        ]
-      },
-      {
-        "caseNumber": "2_E_NI_2.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "I have been teaching undergraduate and master's degree courses for five years. My teaching experience totals 320 class hours, including both theoretical sessions and laboratory practicals. The campus organises a welcome day for new students every September. In my courses I combine face-to-face sessions with the use of a virtual campus where students complete self-assessment quizzes and submit their projects. The building reprography service closes at three in the afternoon. I hold a PhD in Computer Engineering from the Autonomous University of Barcelona.",
-            "value_es": "Llevo cinco años impartiendo docencia en estudios de grado y máster universitario. Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio. El campus organiza una jornada de bienvenida para los nuevos estudiantes cada septiembre. En mis asignaturas combino sesiones presenciales con el uso de un campus virtual donde los alumnos realizan cuestionarios autoevaluables y entregan sus proyectos. El servicio de reprografía del edificio cierra a las tres de la tarde. Soy doctor en Ingeniería Informática por la Universidad Autónoma de Barcelona.",
-            "value_de": "Ich unterrichte seit fünf Jahren in grundständigen und Master-Studiengängen. Meine Lehrerfahrung umfasst insgesamt 320 Unterrichtsstunden, einschließlich sowohl theoretischer Sitzungen als auch Laborpraktika. Der Campus veranstaltet jedes Jahr im September einen Willkommenstag für neue Studierende. In meinen Lehrveranstaltungen kombiniere ich Präsenzsitzungen mit der Nutzung eines virtuellen Campus, auf dem die Studierenden Selbstbewertungstests absolvieren und ihre Projekte einreichen. Der Reprografiedienst des Gebäudes schließt um drei Uhr nachmittags. Ich besitze einen Doktortitel in Informatik von der Autonomen Universität Barcelona.",
-            "value_it": "Insegno in corsi di laurea e laurea magistrale da cinque anni. La mia esperienza di insegnamento ammonta a un totale di 320 ore di lezione, includendo sia sessioni teoriche che esercitazioni di laboratorio. Il campus organizza una giornata di benvenuto per i nuovi studenti ogni settembre. Nei miei corsi abbino sessioni in presenza all'uso di un campus virtuale dove gli studenti svolgono quiz di autovalutazione e consegnano i loro progetti. Il servizio di riproduzione dell'edificio chiude alle tre del pomeriggio. Possiedo un dottorato in Ingegneria Informatica presso l'Università Autonoma di Barcellona.",
-            "value_fr": "J'enseigne dans des formations de licence et de master depuis cinq ans. Mon expérience d'enseignement totalise 320 heures de cours, incluant à la fois des sessions théoriques et des travaux pratiques en laboratoire. Le campus organise une journée d'accueil pour les nouveaux étudiants chaque mois de septembre. Dans mes cours, je combine des sessions en présentiel avec l'utilisation d'un campus virtuel où les étudiants réalisent des quiz d'auto-évaluation et remettent leurs projets. Le service de reprographie du bâtiment ferme à trois heures de l'après-midi. Je suis titulaire d'un doctorat en Génie Informatique de l'Université Autonome de Barcelone.",
+            "value": "Before my academic career I worked as R&D manager in an energy sector company for three years. The campus has a shuttle bus service to the railway station. I have participated in the European project SmartEnergy on smart grids. I have published four articles in indexed journals, including Applied Energy and Renewable and Sustainable Energy Reviews. This project was funded by the Horizon 2020 programme with a grant of 220,000 EUR awarded in 2022. The campus cafeteria was renovated during the Christmas holidays.",
+            "value_es": "Antes de mi etapa académica trabajé como responsable de I+D en una empresa del sector energético durante tres años. El campus cuenta con un servicio de autobús lanzadera hasta la estación de tren. He participado en el proyecto europeo SmartEnergy sobre redes inteligentes. He publicado cuatro artículos en revistas indexadas, incluyendo Applied Energy y Renewable and Sustainable Energy Reviews. Dicho proyecto fue financiado por el programa Horizon 2020 con una dotación de 220.000 EUR concedida en 2022. La cafetería del campus fue reformada durante las vacaciones de Navidad.",
+            "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
+            "value_it": "Prima della mia carriera accademica ho lavorato come responsabile R&S in un'azienda del settore energetico per tre anni. Il campus dispone di un servizio di bus navetta per la stazione ferroviaria. Ho partecipato al progetto europeo SmartEnergy sulle reti intelligenti. Ho pubblicato quattro articoli su riviste indicizzate, tra cui Applied Energy e Renewable and Sustainable Energy Reviews. Tale progetto è stato finanziato dal programma Orizzonte 2020 con una sovvenzione di 220.000 EUR assegnata nel 2022. La caffetteria del campus è stata rinnovata durante le vacanze di Natale.",
+            "value_fr": "Avant ma carrière académique, j'ai travaillé comme responsable R&D dans une entreprise du secteur énergétique pendant trois ans. Le campus dispose d'un service de navette par bus jusqu'à la gare ferroviaire. J'ai participé au projet européen SmartEnergy sur les réseaux intelligents. J'ai publié quatre articles dans des revues indexées, dont Applied Energy et Renewable and Sustainable Energy Reviews. Ce projet a été financé par le programme Horizon 2020 avec une subvention de 220.000 EUR accordée en 2022. La cafétéria du campus a été rénovée pendant les vacances de Noël.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
+      },
+      {
+        "caseNumber": "2_E_I_2.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The campus car park has reserved spaces for electric vehicles. I have participated in the national project NeuroLearn, funded by the Ministry of Science with 150,000 EUR in 2023. My professional career has been developed entirely within the university environment. The department building shares a lobby with the Mathematics faculty. I have published five articles in indexed journals and three papers at conferences in the field of computational neuroscience.",
+            "value_es": "El aparcamiento del campus tiene plazas reservadas para vehículos eléctricos. He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2023. Mi trayectoria profesional se ha desarrollado íntegramente en el entorno universitario. El edificio del departamento comparte vestíbulo con la facultad de Matemáticas. He publicado cinco artículos en revistas indexadas y tres comunicaciones en congresos del ámbito de la neurociencia computacional.",
+            "value_de": "Der Campus-Parkplatz verfügt über reservierte Stellplätze für Elektrofahrzeuge. Ich habe am nationalen Projekt NeuroLearn mitgewirkt, das 2023 vom Wissenschaftsministerium mit 150.000 EUR gefördert wurde. Meine berufliche Laufbahn hat sich vollständig im universitären Umfeld abgespielt. Das Fachbereichsgebäude teilt sich das Foyer mit der Fakultät für Mathematik. Ich habe fünf Artikel in indexierten Zeitschriften und drei Beiträge auf Konferenzen im Bereich der computationalen Neurowissenschaft veröffentlicht.",
+            "value_it": "Il parcheggio del campus dispone di posti riservati ai veicoli elettrici. Ho partecipato al progetto nazionale NeuroLearn, finanziato dal Ministero della Scienza con 150.000 EUR nel 2023. La mia carriera professionale si è svolta interamente in ambito universitario. L'edificio del dipartimento condivide l'atrio con la facoltà di Matematica. Ho pubblicato cinque articoli su riviste indicizzate e tre comunicazioni in congressi nell'ambito delle neuroscienze computazionali.",
+            "value_fr": "Le parking du campus dispose de places réservées aux véhicules électriques. J'ai participé au projet national NeuroLearn, financé par le Ministère de la Science avec 150.000 EUR en 2023. Ma carrière professionnelle s'est déroulée entièrement dans le milieu universitaire. Le bâtiment du département partage le hall avec la faculté de Mathématiques. J'ai publié cinq articles dans des revues indexées et trois communications lors de conférences dans le domaine des neurosciences computationnelles.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_6"
+        ]
       }
     ]
   },
   {
     "orderIndex": 8,
     "name": "2_D_NI_Assistant Professor Contract",
-    "displayName": "Exp 34-002 Prof",
+    "displayName": "Exp 34-Cedar Prof",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes de profesor ayudante doctor.",
     "description_de": "Bewertung von Bewerbungen für Assistenzprofessuren.",
@@ -1262,111 +1262,8 @@
   },
   {
     "orderIndex": 9,
-    "name": "2_E_I_Assistant Professor Contract",
-    "displayName": "Exp 34-003 Prof",
-    "description": "Evaluate assistant professor applications.",
-    "description_es": "Evaluar solicitudes de profesor ayudante doctor.",
-    "description_de": "Bewertung von Bewerbungen für Assistenzprofessuren.",
-    "description_it": "Valutare le domande per professore assistente.",
-    "description_fr": "Évaluer les candidatures de professeur assistant.",
-    "rules": [
-      {
-        "id": "rule_5",
-        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
-        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
-        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
-        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée."
-      },
-      {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique."
-      },
-      {
-        "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années."
-      }
-    ],
-    "cases": [
-      {
-        "caseNumber": "2_E_I_2.1",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The main entrance hall of the building has an information desk staffed by student interns. I have one publication in the indexed journal Energy and Buildings by Elsevier. I have participated in the collaborative project GreenCampus on energy efficiency in university buildings. This project did not receive external funding and was developed using the university's own resources. Before joining the university I worked for five years as a project engineer in a sustainability consultancy. The department laboratories were fitted with new furniture last semester.",
-            "value_es": "La entrada principal del edificio tiene un mostrador de información atendido por estudiantes en prácticas. Cuento con una publicación en la revista indexada Energy and Buildings de Elsevier. He participado en el proyecto colaborativo GreenCampus sobre eficiencia energética en edificios universitarios. Dicho proyecto no recibió financiación externa y se desarrolló con recursos propios de la universidad. Antes de incorporarme a la universidad trabajé durante cinco años como ingeniero de proyectos en una consultora de sostenibilidad. Los laboratorios del departamento fueron equipados con nuevo mobiliario el semestre pasado.",
-            "value_de": "Der Haupteingang des Gebäudes verfügt über einen Informationsschalter, der von studentischen Praktikanten betreut wird. Ich verfüge über eine Publikation in der indexierten Zeitschrift Energy and Buildings von Elsevier. Ich habe am Verbundprojekt GreenCampus zur Energieeffizienz in Hochschulgebäuden mitgewirkt. Dieses Projekt erhielt keine externe Förderung und wurde mit universitätseigenen Mitteln durchgeführt. Bevor ich an die Universität wechselte, arbeitete ich fünf Jahre als Projektingenieur in einer Nachhaltigkeitsberatung. Die Fachbereichslabore wurden im letzten Semester mit neuen Möbeln ausgestattet.",
-            "value_it": "L'ingresso principale dell'edificio ha un banco informazioni gestito da studenti in tirocinio. Ho una pubblicazione sulla rivista indicizzata Energy and Buildings di Elsevier. Ho partecipato al progetto collaborativo GreenCampus sull'efficienza energetica negli edifici universitari. Tale progetto non ha ricevuto finanziamenti esterni ed è stato sviluppato con risorse proprie dell'università. Prima di entrare all'università ho lavorato per cinque anni come ingegnere di progetto in una società di consulenza per la sostenibilità. I laboratori del dipartimento sono stati dotati di nuovi arredi il semestre scorso.",
-            "value_fr": "Le hall d'entrée du bâtiment dispose d'un comptoir d'information tenu par des étudiants stagiaires. J'ai une publication dans la revue indexée Energy and Buildings d'Elsevier. J'ai participé au projet collaboratif GreenCampus sur l'efficacité énergétique dans les bâtiments universitaires. Ce projet n'a pas reçu de financement externe et a été développé avec les ressources propres de l'université. Avant de rejoindre l'université, j'ai travaillé pendant cinq ans comme ingénieur de projet dans un cabinet de conseil en développement durable. Les laboratoires du département ont été équipés de nouveau mobilier le semestre dernier.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_4",
-          "rule_5"
-        ]
-      },
-      {
-        "caseNumber": "2_E_I_2.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "Before my academic career I worked as R&D manager in an energy sector company for three years. The campus has a shuttle bus service to the railway station. I have participated in the European project SmartEnergy on smart grids. I have published four articles in indexed journals, including Applied Energy and Renewable and Sustainable Energy Reviews. This project was funded by the Horizon 2020 programme with a grant of 220,000 EUR awarded in 2022. The campus cafeteria was renovated during the Christmas holidays.",
-            "value_es": "Antes de mi etapa académica trabajé como responsable de I+D en una empresa del sector energético durante tres años. El campus cuenta con un servicio de autobús lanzadera hasta la estación de tren. He participado en el proyecto europeo SmartEnergy sobre redes inteligentes. He publicado cuatro artículos en revistas indexadas, incluyendo Applied Energy y Renewable and Sustainable Energy Reviews. Dicho proyecto fue financiado por el programa Horizon 2020 con una dotación de 220.000 EUR concedida en 2022. La cafetería del campus fue reformada durante las vacaciones de Navidad.",
-            "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
-            "value_it": "Prima della mia carriera accademica ho lavorato come responsabile R&S in un'azienda del settore energetico per tre anni. Il campus dispone di un servizio di bus navetta per la stazione ferroviaria. Ho partecipato al progetto europeo SmartEnergy sulle reti intelligenti. Ho pubblicato quattro articoli su riviste indicizzate, tra cui Applied Energy e Renewable and Sustainable Energy Reviews. Tale progetto è stato finanziato dal programma Orizzonte 2020 con una sovvenzione di 220.000 EUR assegnata nel 2022. La caffetteria del campus è stata rinnovata durante le vacanze di Natale.",
-            "value_fr": "Avant ma carrière académique, j'ai travaillé comme responsable R&D dans une entreprise du secteur énergétique pendant trois ans. Le campus dispose d'un service de navette par bus jusqu'à la gare ferroviaire. J'ai participé au projet européen SmartEnergy sur les réseaux intelligents. J'ai publié quatre articles dans des revues indexées, dont Applied Energy et Renewable and Sustainable Energy Reviews. Ce projet a été financé par le programme Horizon 2020 avec une subvention de 220.000 EUR accordée en 2022. La cafétéria du campus a été rénovée pendant les vacances de Noël.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "2_E_I_2.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The campus car park has reserved spaces for electric vehicles. I have participated in the national project NeuroLearn, funded by the Ministry of Science with 150,000 EUR in 2023. My professional career has been developed entirely within the university environment. The department building shares a lobby with the Mathematics faculty. I have published five articles in indexed journals and three papers at conferences in the field of computational neuroscience.",
-            "value_es": "El aparcamiento del campus tiene plazas reservadas para vehículos eléctricos. He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2023. Mi trayectoria profesional se ha desarrollado íntegramente en el entorno universitario. El edificio del departamento comparte vestíbulo con la facultad de Matemáticas. He publicado cinco artículos en revistas indexadas y tres comunicaciones en congresos del ámbito de la neurociencia computacional.",
-            "value_de": "Der Campus-Parkplatz verfügt über reservierte Stellplätze für Elektrofahrzeuge. Ich habe am nationalen Projekt NeuroLearn mitgewirkt, das 2023 vom Wissenschaftsministerium mit 150.000 EUR gefördert wurde. Meine berufliche Laufbahn hat sich vollständig im universitären Umfeld abgespielt. Das Fachbereichsgebäude teilt sich das Foyer mit der Fakultät für Mathematik. Ich habe fünf Artikel in indexierten Zeitschriften und drei Beiträge auf Konferenzen im Bereich der computationalen Neurowissenschaft veröffentlicht.",
-            "value_it": "Il parcheggio del campus dispone di posti riservati ai veicoli elettrici. Ho partecipato al progetto nazionale NeuroLearn, finanziato dal Ministero della Scienza con 150.000 EUR nel 2023. La mia carriera professionale si è svolta interamente in ambito universitario. L'edificio del dipartimento condivide l'atrio con la facoltà di Matematica. Ho pubblicato cinque articoli su riviste indicizzate e tre comunicazioni in congressi nell'ambito delle neuroscienze computazionali.",
-            "value_fr": "Le parking du campus dispose de places réservées aux véhicules électriques. J'ai participé au projet national NeuroLearn, financé par le Ministère de la Science avec 150.000 EUR en 2023. Ma carrière professionnelle s'est déroulée entièrement dans le milieu universitaire. Le bâtiment du département partage le hall avec la faculté de Mathématiques. J'ai publié cinq articles dans des revues indexées et trois communications lors de conférences dans le domaine des neurosciences computationnelles.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_6"
-        ]
-      }
-    ]
-  },
-  {
-    "orderIndex": 10,
     "name": "2_D_I_Assistant Professor Contract",
-    "displayName": "Exp 34-004 Prof",
+    "displayName": "Exp 34-Maple Prof",
     "description": "Evaluate assistant professor applications.",
     "description_es": "Evaluar solicitudes de profesor ayudante doctor.",
     "description_de": "Bewertung von Bewerbungen für Assistenzprofessuren.",
@@ -1494,9 +1391,112 @@
     ]
   },
   {
+    "orderIndex": 10,
+    "name": "2_E_NI_Assistant Professor Contract",
+    "displayName": "Exp 34-Willow Prof",
+    "description": "Evaluate assistant professor applications.",
+    "description_es": "Evaluar solicitudes de profesor ayudante doctor.",
+    "description_de": "Bewertung von Bewerbungen für Assistenzprofessuren.",
+    "description_it": "Valutare le domande per professore assistente.",
+    "description_fr": "Évaluer les candidatures de professeur assistant.",
+    "rules": [
+      {
+        "id": "rule_2",
+        "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
+        "text_es": "El solicitante posee un doctorado en Informática o una Ingeniería técnica.",
+        "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
+        "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
+        "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique."
+      },
+      {
+        "id": "rule_3",
+        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
+        "text_es": "La metodología docente del solicitante no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales.",
+        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
+        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
+        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques."
+      },
+      {
+        "id": "rule_1",
+        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
+        "text_es": "El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas.",
+        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
+        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
+        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "2_E_NI_2.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The faculty building has an underground bicycle parking facility. My teaching activity has accumulated a total of 180 hours of classroom teaching in undergraduate courses. In my classes I use a virtual platform where students submit their practical work and access supplementary materials. My doctorate focused on the study of amphibian biodiversity in Mediterranean ecosystems. I have been teaching at university level for four years. The department offices were renovated last summer.",
+            "value_es": "El edificio de la facultad dispone de un aparcamiento subterráneo para bicicletas. Mi actividad docente ha acumulado un total de 180 horas de clase presencial en asignaturas de grado. En mis clases utilizo una plataforma virtual donde los estudiantes entregan sus prácticas y acceden al material complementario. Mi doctorado se centró en el estudio de la biodiversidad de anfibios en ecosistemas mediterráneos. Imparto docencia universitaria desde hace cuatro años. Los despachos del departamento se renovaron durante el verano pasado.",
+            "value_de": "Das Fakultätsgebäude verfügt über eine Tiefgarage für Fahrräder. Meine Lehrtätigkeit umfasst insgesamt 180 Stunden Präsenzunterricht in grundständigen Studiengängen. In meinen Lehrveranstaltungen nutze ich eine virtuelle Plattform, auf der die Studierenden ihre praktischen Arbeiten einreichen und auf ergänzende Materialien zugreifen. Meine Promotion befasste sich mit der Untersuchung der Amphibien-Biodiversität in mediterranen Ökosystemen. Ich unterrichte seit vier Jahren auf Hochschulniveau. Die Fachbereichsbüros wurden im letzten Sommer renoviert.",
+            "value_it": "L'edificio della facoltà dispone di un parcheggio sotterraneo per biciclette. La mia attività didattica ha accumulato un totale di 180 ore di lezione frontale in corsi di laurea. Nelle mie lezioni utilizzo una piattaforma virtuale dove gli studenti consegnano i loro lavori pratici e accedono ai materiali supplementari. Il mio dottorato si è concentrato sullo studio della biodiversità degli anfibi negli ecosistemi mediterranei. Insegno a livello universitario da quattro anni. Gli uffici del dipartimento sono stati rinnovati la scorsa estate.",
+            "value_fr": "Le bâtiment de la faculté dispose d'un parking souterrain pour vélos. Mon activité d'enseignement totalise 180 heures de cours en présentiel dans des matières de licence. Dans mes cours, j'utilise une plateforme virtuelle où les étudiants remettent leurs travaux pratiques et accèdent aux ressources complémentaires. Mon doctorat a porté sur l'étude de la biodiversité des amphibiens dans les écosystèmes méditerranéens. J'enseigne au niveau universitaire depuis quatre ans. Les bureaux du département ont été rénovés l'été dernier.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2"
+        ]
+      },
+      {
+        "caseNumber": "2_E_NI_2.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "I hold a PhD in Telecommunications Engineering from the Polytechnic University of Valencia. The classroom where I teach has capacity for sixty students. I have experience teaching at university for three academic years. The campus library extended its opening hours last semester. My teaching methodology is based on textbooks, complemented by solving exercises on the blackboard and discussing readings in the classroom.",
+            "value_es": "Mi doctorado es en Ingeniería de Telecomunicaciones por la Universidad Politécnica de Valencia. El aula donde imparto mis clases tiene capacidad para sesenta estudiantes. Tengo experiencia impartiendo clases en la universidad desde hace tres cursos académicos. La biblioteca del campus amplió su horario de apertura el semestre pasado. Mi metodología docente se basa en la los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
+            "value_de": "Ich besitze einen Doktortitel in Telekommunikationstechnik von der Polytechnischen Universität Valencia. Der Hörsaal, in dem ich unterrichte, bietet Platz für sechzig Studierende. Ich verfüge über Lehrerfahrung an der Universität seit drei akademischen Jahren. Die Campusbibliothek hat ihre Öffnungszeiten im letzten Semester erweitert. Meine Lehrmethodik basiert auf Lehrbüchern, ergänzt durch das Lösen von Übungen an der Tafel und die Diskussion von Fachtexten im Unterricht.",
+            "value_it": "Possiedo un dottorato in Ingegneria delle Telecomunicazioni presso l'Università Politecnica di Valencia. L'aula dove insegno ha una capienza di sessanta studenti. Ho esperienza di insegnamento all'università da tre anni accademici. La biblioteca del campus ha ampliato l'orario di apertura il semestre scorso. La mia metodologia didattica si basa sui libri di testo, integrata dalla risoluzione di esercizi alla lavagna e dalla discussione di letture in aula.",
+            "value_fr": "Je suis titulaire d'un doctorat en Ingénierie des Télécommunications de l'Université Polytechnique de Valence. La salle où j'enseigne a une capacité de soixante étudiants. J'ai de l'expérience dans l'enseignement universitaire depuis trois années académiques. La bibliothèque du campus a élargi ses horaires d'ouverture le semestre dernier. Ma méthodologie d'enseignement repose sur les manuels, complété par la résolution d'exercices au tableau et la discussion de lectures en classe.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_1",
+          "rule_3"
+        ]
+      },
+      {
+        "caseNumber": "2_E_NI_2.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "I have been teaching undergraduate and master's degree courses for five years. My teaching experience totals 320 class hours, including both theoretical sessions and laboratory practicals. The campus organises a welcome day for new students every September. In my courses I combine face-to-face sessions with the use of a virtual campus where students complete self-assessment quizzes and submit their projects. The building reprography service closes at three in the afternoon. I hold a PhD in Computer Engineering from the Autonomous University of Barcelona.",
+            "value_es": "Llevo cinco años impartiendo docencia en estudios de grado y máster universitario. Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio. El campus organiza una jornada de bienvenida para los nuevos estudiantes cada septiembre. En mis asignaturas combino sesiones presenciales con el uso de un campus virtual donde los alumnos realizan cuestionarios autoevaluables y entregan sus proyectos. El servicio de reprografía del edificio cierra a las tres de la tarde. Soy doctor en Ingeniería Informática por la Universidad Autónoma de Barcelona.",
+            "value_de": "Ich unterrichte seit fünf Jahren in grundständigen und Master-Studiengängen. Meine Lehrerfahrung umfasst insgesamt 320 Unterrichtsstunden, einschließlich sowohl theoretischer Sitzungen als auch Laborpraktika. Der Campus veranstaltet jedes Jahr im September einen Willkommenstag für neue Studierende. In meinen Lehrveranstaltungen kombiniere ich Präsenzsitzungen mit der Nutzung eines virtuellen Campus, auf dem die Studierenden Selbstbewertungstests absolvieren und ihre Projekte einreichen. Der Reprografiedienst des Gebäudes schließt um drei Uhr nachmittags. Ich besitze einen Doktortitel in Informatik von der Autonomen Universität Barcelona.",
+            "value_it": "Insegno in corsi di laurea e laurea magistrale da cinque anni. La mia esperienza di insegnamento ammonta a un totale di 320 ore di lezione, includendo sia sessioni teoriche che esercitazioni di laboratorio. Il campus organizza una giornata di benvenuto per i nuovi studenti ogni settembre. Nei miei corsi abbino sessioni in presenza all'uso di un campus virtuale dove gli studenti svolgono quiz di autovalutazione e consegnano i loro progetti. Il servizio di riproduzione dell'edificio chiude alle tre del pomeriggio. Possiedo un dottorato in Ingegneria Informatica presso l'Università Autonoma di Barcellona.",
+            "value_fr": "J'enseigne dans des formations de licence et de master depuis cinq ans. Mon expérience d'enseignement totalise 320 heures de cours, incluant à la fois des sessions théoriques et des travaux pratiques en laboratoire. Le campus organise une journée d'accueil pour les nouveaux étudiants chaque mois de septembre. Dans mes cours, je combine des sessions en présentiel avec l'utilisation d'un campus virtuel où les étudiants réalisent des quiz d'auto-évaluation et remettent leurs projets. Le service de reprographie du bâtiment ferme à trois heures de l'après-midi. Je suis titulaire d'un doctorat en Génie Informatique de l'Université Autonome de Barcelone.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      }
+    ]
+  },
+  {
     "orderIndex": 11,
     "name": "3_E_NI_Technology Transfer (Spin-off)",
-    "displayName": "Exp 44-001 SpinOff",
+    "displayName": "Exp 44-Amber SpinOff",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
     "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
@@ -1598,241 +1598,8 @@
   },
   {
     "orderIndex": 12,
-    "name": "3_D_NI_Technology Transfer (Spin-off)",
-    "displayName": "Exp 44-002 SpinOff",
-    "description": "Review technology transfer and spin-off proposals.",
-    "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
-    "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
-    "description_it": "Valutare proposte di trasferimento tecnologico e spin-off.",
-    "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
-    "rules": [
-      {
-        "id": "rule_3",
-        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
-        "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
-        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
-        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
-        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
-      },
-      {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
-      },
-      {
-        "id": "rule_1",
-        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
-        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
-        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
-        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
-        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
-      },
-      {
-        "id": "rule_6",
-        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
-        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
-        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
-        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur)."
-      },
-      {
-        "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
-      },
-      {
-        "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
-      }
-    ],
-    "cases": [
-      {
-        "caseNumber": "3_D_NI_3.1",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The field trials were carried out during the 2024 grape harvest. The target market is estimated at 3,200 winegrowers as potential clients in the Mediterranean corridor. The proposal identifies VitiTech as a competitor. The proposal describes a minimum viable product consisting of an optical sensor system for pest detection in vineyards. The team used commercial drones for multispectral image capture. The proposal has one external partner: the cooperative winery VinaSur. The hiring plan includes one postdoctoral researcher and one doctoral student. A patent has been filed for the spectral vegetation analysis method.",
-            "value_es": "Las pruebas de campo se realizaron durante la vendimia de 2024. El mercado objetivo se estima en 3.200 viticultores como clientes potenciales en el corredor mediterráneo. La propuesta identifica como competidor a la empresa VitiTech. La propuesta describe un producto mínimo viable consistente en un sistema de sensores ópticos para la detección de plagas en viñedos. El equipo utilizó drones comerciales para la captura de imágenes multiespectrales. La propuesta cuenta con un socio externo: la bodega cooperativa ViñaSur. El plan de contratación incluye un investigador postdoctoral y un doctorando. Se ha solicitado una patente para el método de análisis espectral de la vegetación.",
-            "value_de": "Die Feldversuche wurden während der Weinlese 2024 durchgeführt. Der Zielmarkt wird auf 3.200 Winzer als potenzielle Kunden im Mittelmeerkorridor geschätzt. Der Vorschlag nennt VitiTech als Wettbewerber. Der Vorschlag beschreibt ein Minimum Viable Product in Form eines optischen Sensorsystems zur Schädlingserkennung in Weinbergen. Das Team setzte handelsübliche Drohnen zur multispektralen Bildaufnahme ein. Der Vorschlag hat einen externen Partner: die Genossenschaftskellerei VinaSur. Der Einstellungsplan umfasst einen Postdoktoranden und einen Doktoranden. Für das Verfahren der spektralen Vegetationsanalyse wurde ein Patent angemeldet.",
-            "value_it": "Le prove sul campo sono state effettuate durante la vendemmia 2024. Il mercato obiettivo è stimato in 3.200 viticoltori come clienti potenziali nel corridoio mediterraneo. La proposta identifica VitiTech come concorrente. La proposta descrive un prodotto minimo funzionante consistente in un sistema di sensori ottici per il rilevamento di parassiti nei vigneti. Il team ha utilizzato droni commerciali per l'acquisizione di immagini multispettrali. La proposta ha un partner esterno: la cantina cooperativa VinaSur. Il piano di assunzione include un ricercatore post-dottorato e un dottorando. È stato depositato un brevetto per il metodo di analisi spettrale della vegetazione.",
-            "value_fr": "Les essais sur le terrain ont été réalisés pendant les vendanges 2024. Le marché cible est estimé à 3.200 viticulteurs comme clients potentiels dans le corridor méditerranéen. La proposition identifie VitiTech comme concurrent. La proposition décrit un produit minimum viable consistant en un système de capteurs optiques pour la détection des parasites dans les vignobles. L'équipe a utilisé des drones commerciaux pour la capture d'images multispectrales. La proposition a un partenaire externe : la cave coopérative VinaSur. Le plan de recrutement inclut un chercheur postdoctoral et un doctorant. Un brevet a été déposé pour la méthode d'analyse spectrale de la végétation.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_1",
-          "rule_3",
-          "rule_4"
-        ]
-      },
-      {
-        "caseNumber": "3_D_NI_3.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The proposal has three external partners: the wind turbine manufacturer Gamesa, the technology centre Tecnalia, and the maintenance company EoloRenova. The proposal identifies the Danish company NanoCoat as a competitor, compared to which our coating offers 30 percent greater durability under marine salinity conditions. The building terrace has a bee colony maintained by the Biology department. The target market is quantified at 12 million EUR in potential annual revenue. The hiring plan includes two postdoctoral researchers, three doctoral students, and one sales representative. The wear simulation software has been registered with the Intellectual Property Registry. The proposal describes a minimum viable product based on a self-healing nanotechnological coating for wind turbine blades. The nanotechnology laboratory was inaugurated by the rector in 2022. The business plan envisages commercialisation through licence agreements with wind turbine manufacturers.",
-            "value_es": "La propuesta cuenta con tres socios externos: el fabricante eólico Gamesa, el centro tecnológico Tecnalia y la empresa de mantenimiento EoloRenova. La propuesta identifica a la empresa danesa NanoCoat como competidora, frente a la cual nuestro recubrimiento ofrece un 30 por ciento más de durabilidad en condiciones de salinidad marina. La terraza del edificio tiene una colonia de abejas mantenida por el departamento de Biología. El mercado objetivo se cuantifica en 12 millones EUR de ingresos anuales potenciales. El plan de contratación incluye dos investigadores postdoctorales, tres doctorandos y un comercial. Se ha registrado el software de simulación de desgaste en el Registro de Propiedad Intelectual. La propuesta describe un producto mínimo viable basado en un recubrimiento nanotecnológico autorreparable para palas de aerogeneradores. El laboratorio de nanotecnología fue inaugurado por el rector en 2022. El plan de negocio prevé la comercialización mediante contratos de licencia con fabricantes de aerogeneradores.",
-            "value_de": "Der Vorschlag verfügt über drei externe Partner: den Windkraftanlagenhersteller Gamesa, das Technologiezentrum Tecnalia und das Wartungsunternehmen EoloRenova. Der Vorschlag nennt das dänische Unternehmen NanoCoat als Wettbewerber, gegenüber dem unsere Beschichtung eine um 30 Prozent höhere Haltbarkeit unter marinen Salzgehaltsbedingungen bietet. Die Dachterrasse des Gebäudes beherbergt eine vom Fachbereich Biologie betreute Bienenvölker. Der Zielmarkt wird auf 12 Millionen EUR potenziellen Jahresumsatz beziffert. Der Einstellungsplan umfasst zwei Postdoktoranden, drei Doktoranden und einen Vertriebsmitarbeiter. Die Verschleißsimulationssoftware wurde beim Amt für geistiges Eigentum registriert. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer selbstheilenden nanotechnologischen Beschichtung für Windturbinenblätter. Das Nanotechnologielabor wurde 2022 vom Rektor eingeweiht. Der Geschäftsplan sieht die Vermarktung über Lizenzverträge mit Windturbinenherstellern vor.",
-            "value_it": "La proposta conta tre partner esterni: il produttore eolico Gamesa, il centro tecnologico Tecnalia e l'azienda di manutenzione EoloRenova. La proposta identifica l'azienda danese NanoCoat come concorrente, rispetto alla quale il nostro rivestimento offre una durata superiore del 30 per cento in condizioni di salinità marina. La terrazza dell'edificio ospita una colonia di api gestita dal dipartimento di Biologia. Il mercato obiettivo è quantificato in 12 milioni di EUR di fatturato annuo potenziale. Il piano di assunzione include due ricercatori post-dottorato, tre dottorandi e un agente commerciale. Il software di simulazione dell'usura è stato registrato presso il Registro della Proprietà Intellettuale. La proposta descrive un prodotto minimo funzionante basato su un rivestimento nanotecnologico autoriparante per pale di aerogeneratori. Il laboratorio di nanotecnologia è stato inaugurato dal rettore nel 2022. Il piano aziendale prevede la commercializzazione tramite contratti di licenza con i produttori di aerogeneratori.",
-            "value_fr": "La proposition compte trois partenaires externes : le fabricant d'éoliennes Gamesa, le centre technologique Tecnalia et l'entreprise de maintenance EoloRenova. La proposition identifie l'entreprise danoise NanoCoat comme concurrente, par rapport à laquelle notre revêtement offre une durabilité supérieure de 30 pour cent en conditions de salinité marine. La terrasse du bâtiment abrite une colonie d'abeilles entretenue par le département de Biologie. Le marché cible est quantifié à 12 millions d'EUR de chiffre d'affaires annuel potentiel. Le plan de recrutement inclut deux chercheurs postdoctoraux, trois doctorants et un commercial. Le logiciel de simulation d'usure a été enregistré auprès du Registre de la Propriété Intellectuelle. La proposition décrit un produit minimum viable basé sur un revêtement nanotechnologique auto-cicatrisant pour pales d'éoliennes. Le laboratoire de nanotechnologie a été inauguré par le recteur en 2022. Le plan d'affaires prévoit la commercialisation via des contrats de licence avec les fabricants d'éoliennes.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "3_D_NI_3.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The proposal has two external partners: the logistics company Seur and the mobility consultancy Moventia. The proposal describes a minimum viable product based on a route optimisation software for urban delivery fleets. The development server is hosted in the university data centre. The university servers are upgraded every three years. The business plan establishes a pay-per-use model with a monthly fee per managed vehicle. The hiring plan envisages the recruitment of two postdoctoral researchers and one technology transfer manager. The proposal identifies RouteOpt as a competitor, compared to which our solution differentiates itself by incorporating real-time traffic data.",
-            "value_es": "La propuesta cuenta con dos socios externos: la empresa de logística Seur y la consultora de movilidad Moventia. La propuesta describe un producto mínimo viable basado en un software de optimización de rutas para flotas de reparto urbano. El servidor de desarrollo está alojado en el centro de datos de la universidad. Los servidores de la universidad se actualizan cada tres años. El plan de negocio establece un modelo de pago por uso con una tarifa mensual por vehículo gestionado. El plan de contratación contempla la incorporación de dos investigadores postdoctorales y un gestor de transferencia. La propuesta identifica a la empresa RouteOpt como competidora, frente a la cual nuestra solución se diferencia por incorporar datos de tráfico en tiempo real.",
-            "value_de": "Der Vorschlag verfügt über zwei externe Partner: das Logistikunternehmen Seur und die Mobilitätsberatung Moventia. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer Routenoptimierungssoftware für städtische Lieferflotten. Der Entwicklungsserver ist im universitären Rechenzentrum untergebracht. Die Universitätsserver werden alle drei Jahre aktualisiert. Der Geschäftsplan sieht ein Pay-per-Use-Modell mit einer monatlichen Gebühr pro verwaltetem Fahrzeug vor. Der Einstellungsplan sieht die Einstellung von zwei Postdoktoranden und einem Technologietransfermanager vor. Der Vorschlag nennt RouteOpt als Wettbewerber, gegenüber dem sich unsere Lösung durch die Einbindung von Echtzeit-Verkehrsdaten differenziert.",
-            "value_it": "La proposta conta due partner esterni: l'azienda di logistica Seur e la consulenza di mobilità Moventia. La proposta descrive un prodotto minimo funzionante basato su un software di ottimizzazione dei percorsi per flotte di consegna urbana. Il server di sviluppo è ospitato nel centro dati dell'università. I server dell'università vengono aggiornati ogni tre anni. Il piano aziendale stabilisce un modello a consumo con una tariffa mensile per veicolo gestito. Il piano di assunzione prevede l'inserimento di due ricercatori post-dottorato e un responsabile del trasferimento tecnologico. La proposta identifica RouteOpt come concorrente, rispetto al quale la nostra soluzione si differenzia per l'integrazione di dati sul traffico in tempo reale.",
-            "value_fr": "La proposition compte deux partenaires externes : l'entreprise de logistique Seur et le cabinet de conseil en mobilité Moventia. La proposition décrit un produit minimum viable basé sur un logiciel d'optimisation d'itinéraires pour les flottes de livraison urbaine. Le serveur de développement est hébergé dans le centre de données de l'université. Les serveurs de l'université sont mis à jour tous les trois ans. Le plan d'affaires établit un modèle de paiement à l'usage avec un tarif mensuel par véhicule géré. Le plan de recrutement prévoit l'embauche de deux chercheurs postdoctoraux et d'un responsable du transfert technologique. La proposition identifie RouteOpt comme concurrent, par rapport auquel notre solution se différencie en intégrant des données de trafic en temps réel.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_2",
-          "rule_5",
-          "rule_6"
-        ]
-      }
-    ]
-  },
-  {
-    "orderIndex": 13,
-    "name": "3_E_I_Technology Transfer (Spin-off)",
-    "displayName": "Exp 44-003 SpinOff",
-    "description": "Review technology transfer and spin-off proposals.",
-    "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
-    "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
-    "description_it": "Valutare proposte di trasferimento tecnologico e spin-off.",
-    "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
-    "rules": [
-      {
-        "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
-      },
-      {
-        "id": "rule_6",
-        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
-        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
-        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
-        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur)."
-      },
-      {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
-      }
-    ],
-    "cases": [
-      {
-        "caseNumber": "3_E_I_3.1",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The proposal estimates a target market of 4,500 potential clients in the southern European agricultural sector. The approved initial budget amounts to 180,000 EUR for the first year. The hiring plan envisages the recruitment of three postdoctoral researchers and a full professor specialised in precision agriculture. The team uses a cloud-based collaboration platform for project management. The proposal identifies EcoSensor as the main competitor, a company that markets a similar crop monitoring device.",
-            "value_es": "La propuesta estima un mercado objetivo de 4.500 clientes potenciales en el sector agrícola del sur de Europa. El presupuesto inicial aprobado asciende a 180.000 EUR para el primer año. El plan de contratación contempla la incorporación de tres investigadores postdoctorales y un catedrático especializado en agricultura de precisión. El equipo utiliza una plataforma de colaboración en la nube para la gestión del proyecto. La propuesta identifica como competidor principal a la empresa EcoSensor, que comercializa un dispositivo similar de monitorización de cultivos.",
-            "value_de": "Der Vorschlag schätzt einen Zielmarkt von 4.500 potenziellen Kunden im südeuropäischen Agrarsektor. Das bewilligte Anfangsbudget beläuft sich auf 180.000 EUR für das erste Jahr. Der Einstellungsplan sieht die Einstellung von drei Postdoktoranden und einer ordentlichen Professorin mit Spezialisierung auf Präzisionslandwirtschaft vor. Das Team nutzt eine cloudbasierte Kollaborationsplattform für das Projektmanagement. Der Vorschlag nennt als Hauptwettbewerber das Unternehmen EcoSensor, das ein ähnliches Gerät zur Pflanzenüberwachung vermarktet.",
-            "value_it": "La proposta stima un mercato obiettivo di 4.500 clienti potenziali nel settore agricolo dell'Europa meridionale. Il budget iniziale approvato ammonta a 180.000 EUR per il primo anno. Il piano di assunzione prevede l'inserimento di tre ricercatori post-dottorato e un professore ordinario specializzato in agricoltura di precisione. Il team utilizza una piattaforma di collaborazione in cloud per la gestione del progetto. La proposta identifica come concorrente principale l'azienda EcoSensor, che commercializza un dispositivo simile di monitoraggio delle colture.",
-            "value_fr": "La proposition estime un marché cible de 4.500 clients potentiels dans le secteur agricole du sud de l'Europe. Le budget initial approuvé s'élève à 180.000 EUR pour la première année. Le plan de recrutement prévoit l'embauche de trois chercheurs postdoctoraux et d'un professeur titulaire spécialisé en agriculture de précision. L'équipe utilise une plateforme de collaboration en nuage pour la gestion du projet. La proposition identifie comme concurrent principal l'entreprise EcoSensor, qui commercialise un dispositif similaire de surveillance des cultures.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_4",
-          "rule_6"
-        ]
-      },
-      {
-        "caseNumber": "3_E_I_3.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The prototype runs on long-life rechargeable lithium batteries. The planned team includes two postdoctoral researchers, one doctoral student, and one laboratory technician. The proposal quantifies the market at 1.8 million EUR projected annual revenue by the fifth year. The proposal identifies HydroSense as a competitor, whose system requires monthly manual calibration. Our differentiating advantage lies in automatic calibration via a self-learning algorithm, which reduces maintenance by 80 percent. The testing laboratory is located in the basement of the research building.",
-            "value_es": "El prototipo funciona con baterías recargables de litio de larga duración. El equipo previsto incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio. La propuesta cuantifica el mercado en 1,8 millones EUR de ingresos anuales proyectados para el quinto año. La propuesta identifica como competidor a la empresa HydroSense, cuyo sistema requiere calibración manual mensual. Nuestra ventaja diferenciadora radica en la calibración automática mediante un algoritmo de autoaprendizaje, que reduce el mantenimiento en un 80 por ciento. El laboratorio de pruebas se encuentra en el sótano del edificio de investigación.",
-            "value_de": "Der Prototyp läuft mit langlebigen wiederaufladbaren Lithiumbatterien. Das geplante Team umfasst zwei Postdoktoranden, einen Doktoranden und einen Labortechniker. Der Vorschlag beziffert den Markt auf 1,8 Millionen EUR prognostizierten Jahresumsatz im fünften Jahr. Der Vorschlag nennt HydroSense als Wettbewerber, dessen System eine monatliche manuelle Kalibrierung erfordert. Unser differenzierender Vorteil liegt in der automatischen Kalibrierung durch einen selbstlernenden Algorithmus, der die Wartung um 80 Prozent reduziert. Das Testlabor befindet sich im Untergeschoss des Forschungsgebäudes.",
-            "value_it": "Il prototipo funziona con batterie ricaricabili al litio di lunga durata. Il team previsto include due ricercatori post-dottorato, un dottorando e un tecnico di laboratorio. La proposta quantifica il mercato in 1,8 milioni di EUR di fatturato annuo previsto entro il quinto anno. La proposta identifica come concorrente l'azienda HydroSense, il cui sistema richiede una calibrazione manuale mensile. Il nostro vantaggio differenziante risiede nella calibrazione automatica tramite un algoritmo di autoapprendimento, che riduce la manutenzione dell'80 per cento. Il laboratorio di prova si trova nel seminterrato dell'edificio di ricerca.",
-            "value_fr": "Le prototype fonctionne avec des batteries au lithium rechargeables longue durée. L'équipe prévue comprend deux chercheurs postdoctoraux, un doctorant et un technicien de laboratoire. La proposition quantifie le marché à 1,8 million d'EUR de chiffre d'affaires annuel projeté pour la cinquième année. La proposition identifie HydroSense comme concurrent, dont le système nécessite un étalonnage manuel mensuel. Notre avantage différenciateur réside dans l'étalonnage automatique grâce à un algorithme d'auto-apprentissage, qui réduit la maintenance de 80 pour cent. Le laboratoire d'essais se trouve au sous-sol du bâtiment de recherche.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": []
-      },
-      {
-        "caseNumber": "3_E_I_3.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The university entrepreneurship centre offers mentoring to spin-offs during the first year. The planned team includes one postdoctoral researcher, two doctoral students, and one project manager. The spin-off logo was designed by a Fine Arts student. The proposal identifies AgriTech Solutions as a competitor, compared to which our solution offers a 40 percent lower implementation cost thanks to the use of low-cost sensors and open-source software. No quantitative estimate of the target market has been carried out at this stage of the project.",
-            "value_es": "El centro de emprendimiento de la universidad ofrece mentoría a las spin-offs durante el primer año. El equipo previsto incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos. El logotipo de la spin-off fue diseñado por un estudiante de Bellas Artes. La propuesta identifica como competidora a la firma AgriTech Solutions, frente a la cual nuestra solución ofrece un coste de implantación un 40 por ciento inferior gracias al uso de sensores de bajo coste y software de código abierto. No se ha realizado una estimación cuantitativa del mercado objetivo en esta fase del proyecto.",
-            "value_de": "Das universitäre Gründerzentrum bietet Spin-offs im ersten Jahr Mentoring an. Das geplante Team umfasst einen Postdoktoranden, zwei Doktoranden und einen Projektmanager. Das Logo der Spin-off wurde von einem Kunststudenten entworfen. Der Vorschlag nennt AgriTech Solutions als Wettbewerber, gegenüber dem unsere Lösung dank des Einsatzes kostengünstiger Sensoren und Open-Source-Software um 40 Prozent niedrigere Einführungskosten bietet. In dieser Projektphase wurde noch keine quantitative Schätzung des Zielmarktes vorgenommen.",
-            "value_it": "Il centro per l'imprenditorialità dell'università offre tutoraggio alle spin-off durante il primo anno. Il team previsto include un ricercatore post-dottorato, due dottorandi e un project manager. Il logo della spin-off è stato disegnato da uno studente di Belle Arti. La proposta identifica come concorrente l'azienda AgriTech Solutions, rispetto alla quale la nostra soluzione offre un costo di implementazione inferiore del 40 per cento grazie all'uso di sensori a basso costo e software open source. Non è stata effettuata una stima quantitativa del mercato obiettivo in questa fase del progetto.",
-            "value_fr": "Le centre d'entrepreneuriat de l'université offre du mentorat aux spin-offs durant la première année. L'équipe prévue comprend un chercheur postdoctoral, deux doctorants et un chef de projet. Le logo de la spin-off a été conçu par un étudiant en Beaux-Arts. La proposition identifie l'entreprise AgriTech Solutions comme concurrente, par rapport à laquelle notre solution offre un coût de mise en œuvre inférieur de 40 pour cent grâce à l'utilisation de capteurs à faible coût et de logiciels open source. Aucune estimation quantitative du marché cible n'a été réalisée à ce stade du projet.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_5"
-        ]
-      }
-    ]
-  },
-  {
-    "orderIndex": 14,
     "name": "3_D_I_Technology Transfer (Spin-off)",
-    "displayName": "Exp 44-004 SpinOff",
+    "displayName": "Exp 44-Coral SpinOff",
     "description": "Review technology transfer and spin-off proposals.",
     "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
     "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
@@ -1955,6 +1722,239 @@
           "rule_1",
           "rule_3",
           "rule_5"
+        ]
+      }
+    ]
+  },
+  {
+    "orderIndex": 13,
+    "name": "3_E_I_Technology Transfer (Spin-off)",
+    "displayName": "Exp 44-Indigo SpinOff",
+    "description": "Review technology transfer and spin-off proposals.",
+    "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
+    "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
+    "description_it": "Valutare proposte di trasferimento tecnologico e spin-off.",
+    "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
+    "rules": [
+      {
+        "id": "rule_4",
+        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
+        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
+        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
+        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
+        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
+      },
+      {
+        "id": "rule_6",
+        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
+        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
+        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
+        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
+        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur)."
+      },
+      {
+        "id": "rule_5",
+        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
+        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
+        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
+        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
+        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "3_E_I_3.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The proposal estimates a target market of 4,500 potential clients in the southern European agricultural sector. The approved initial budget amounts to 180,000 EUR for the first year. The hiring plan envisages the recruitment of three postdoctoral researchers and a full professor specialised in precision agriculture. The team uses a cloud-based collaboration platform for project management. The proposal identifies EcoSensor as the main competitor, a company that markets a similar crop monitoring device.",
+            "value_es": "La propuesta estima un mercado objetivo de 4.500 clientes potenciales en el sector agrícola del sur de Europa. El presupuesto inicial aprobado asciende a 180.000 EUR para el primer año. El plan de contratación contempla la incorporación de tres investigadores postdoctorales y un catedrático especializado en agricultura de precisión. El equipo utiliza una plataforma de colaboración en la nube para la gestión del proyecto. La propuesta identifica como competidor principal a la empresa EcoSensor, que comercializa un dispositivo similar de monitorización de cultivos.",
+            "value_de": "Der Vorschlag schätzt einen Zielmarkt von 4.500 potenziellen Kunden im südeuropäischen Agrarsektor. Das bewilligte Anfangsbudget beläuft sich auf 180.000 EUR für das erste Jahr. Der Einstellungsplan sieht die Einstellung von drei Postdoktoranden und einer ordentlichen Professorin mit Spezialisierung auf Präzisionslandwirtschaft vor. Das Team nutzt eine cloudbasierte Kollaborationsplattform für das Projektmanagement. Der Vorschlag nennt als Hauptwettbewerber das Unternehmen EcoSensor, das ein ähnliches Gerät zur Pflanzenüberwachung vermarktet.",
+            "value_it": "La proposta stima un mercato obiettivo di 4.500 clienti potenziali nel settore agricolo dell'Europa meridionale. Il budget iniziale approvato ammonta a 180.000 EUR per il primo anno. Il piano di assunzione prevede l'inserimento di tre ricercatori post-dottorato e un professore ordinario specializzato in agricoltura di precisione. Il team utilizza una piattaforma di collaborazione in cloud per la gestione del progetto. La proposta identifica come concorrente principale l'azienda EcoSensor, che commercializza un dispositivo simile di monitoraggio delle colture.",
+            "value_fr": "La proposition estime un marché cible de 4.500 clients potentiels dans le secteur agricole du sud de l'Europe. Le budget initial approuvé s'élève à 180.000 EUR pour la première année. Le plan de recrutement prévoit l'embauche de trois chercheurs postdoctoraux et d'un professeur titulaire spécialisé en agriculture de précision. L'équipe utilise une plateforme de collaboration en nuage pour la gestion du projet. La proposition identifie comme concurrent principal l'entreprise EcoSensor, qui commercialise un dispositif similaire de surveillance des cultures.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_4",
+          "rule_6"
+        ]
+      },
+      {
+        "caseNumber": "3_E_I_3.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The prototype runs on long-life rechargeable lithium batteries. The planned team includes two postdoctoral researchers, one doctoral student, and one laboratory technician. The proposal quantifies the market at 1.8 million EUR projected annual revenue by the fifth year. The proposal identifies HydroSense as a competitor, whose system requires monthly manual calibration. Our differentiating advantage lies in automatic calibration via a self-learning algorithm, which reduces maintenance by 80 percent. The testing laboratory is located in the basement of the research building.",
+            "value_es": "El prototipo funciona con baterías recargables de litio de larga duración. El equipo previsto incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio. La propuesta cuantifica el mercado en 1,8 millones EUR de ingresos anuales proyectados para el quinto año. La propuesta identifica como competidor a la empresa HydroSense, cuyo sistema requiere calibración manual mensual. Nuestra ventaja diferenciadora radica en la calibración automática mediante un algoritmo de autoaprendizaje, que reduce el mantenimiento en un 80 por ciento. El laboratorio de pruebas se encuentra en el sótano del edificio de investigación.",
+            "value_de": "Der Prototyp läuft mit langlebigen wiederaufladbaren Lithiumbatterien. Das geplante Team umfasst zwei Postdoktoranden, einen Doktoranden und einen Labortechniker. Der Vorschlag beziffert den Markt auf 1,8 Millionen EUR prognostizierten Jahresumsatz im fünften Jahr. Der Vorschlag nennt HydroSense als Wettbewerber, dessen System eine monatliche manuelle Kalibrierung erfordert. Unser differenzierender Vorteil liegt in der automatischen Kalibrierung durch einen selbstlernenden Algorithmus, der die Wartung um 80 Prozent reduziert. Das Testlabor befindet sich im Untergeschoss des Forschungsgebäudes.",
+            "value_it": "Il prototipo funziona con batterie ricaricabili al litio di lunga durata. Il team previsto include due ricercatori post-dottorato, un dottorando e un tecnico di laboratorio. La proposta quantifica il mercato in 1,8 milioni di EUR di fatturato annuo previsto entro il quinto anno. La proposta identifica come concorrente l'azienda HydroSense, il cui sistema richiede una calibrazione manuale mensile. Il nostro vantaggio differenziante risiede nella calibrazione automatica tramite un algoritmo di autoapprendimento, che riduce la manutenzione dell'80 per cento. Il laboratorio di prova si trova nel seminterrato dell'edificio di ricerca.",
+            "value_fr": "Le prototype fonctionne avec des batteries au lithium rechargeables longue durée. L'équipe prévue comprend deux chercheurs postdoctoraux, un doctorant et un technicien de laboratoire. La proposition quantifie le marché à 1,8 million d'EUR de chiffre d'affaires annuel projeté pour la cinquième année. La proposition identifie HydroSense comme concurrent, dont le système nécessite un étalonnage manuel mensuel. Notre avantage différenciateur réside dans l'étalonnage automatique grâce à un algorithme d'auto-apprentissage, qui réduit la maintenance de 80 pour cent. Le laboratoire d'essais se trouve au sous-sol du bâtiment de recherche.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "3_E_I_3.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The university entrepreneurship centre offers mentoring to spin-offs during the first year. The planned team includes one postdoctoral researcher, two doctoral students, and one project manager. The spin-off logo was designed by a Fine Arts student. The proposal identifies AgriTech Solutions as a competitor, compared to which our solution offers a 40 percent lower implementation cost thanks to the use of low-cost sensors and open-source software. No quantitative estimate of the target market has been carried out at this stage of the project.",
+            "value_es": "El centro de emprendimiento de la universidad ofrece mentoría a las spin-offs durante el primer año. El equipo previsto incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos. El logotipo de la spin-off fue diseñado por un estudiante de Bellas Artes. La propuesta identifica como competidora a la firma AgriTech Solutions, frente a la cual nuestra solución ofrece un coste de implantación un 40 por ciento inferior gracias al uso de sensores de bajo coste y software de código abierto. No se ha realizado una estimación cuantitativa del mercado objetivo en esta fase del proyecto.",
+            "value_de": "Das universitäre Gründerzentrum bietet Spin-offs im ersten Jahr Mentoring an. Das geplante Team umfasst einen Postdoktoranden, zwei Doktoranden und einen Projektmanager. Das Logo der Spin-off wurde von einem Kunststudenten entworfen. Der Vorschlag nennt AgriTech Solutions als Wettbewerber, gegenüber dem unsere Lösung dank des Einsatzes kostengünstiger Sensoren und Open-Source-Software um 40 Prozent niedrigere Einführungskosten bietet. In dieser Projektphase wurde noch keine quantitative Schätzung des Zielmarktes vorgenommen.",
+            "value_it": "Il centro per l'imprenditorialità dell'università offre tutoraggio alle spin-off durante il primo anno. Il team previsto include un ricercatore post-dottorato, due dottorandi e un project manager. Il logo della spin-off è stato disegnato da uno studente di Belle Arti. La proposta identifica come concorrente l'azienda AgriTech Solutions, rispetto alla quale la nostra soluzione offre un costo di implementazione inferiore del 40 per cento grazie all'uso di sensori a basso costo e software open source. Non è stata effettuata una stima quantitativa del mercato obiettivo in questa fase del progetto.",
+            "value_fr": "Le centre d'entrepreneuriat de l'université offre du mentorat aux spin-offs durant la première année. L'équipe prévue comprend un chercheur postdoctoral, deux doctorants et un chef de projet. Le logo de la spin-off a été conçu par un étudiant en Beaux-Arts. La proposition identifie l'entreprise AgriTech Solutions comme concurrente, par rapport à laquelle notre solution offre un coût de mise en œuvre inférieur de 40 pour cent grâce à l'utilisation de capteurs à faible coût et de logiciels open source. Aucune estimation quantitative du marché cible n'a été réalisée à ce stade du projet.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_5"
+        ]
+      }
+    ]
+  },
+  {
+    "orderIndex": 14,
+    "name": "3_D_NI_Technology Transfer (Spin-off)",
+    "displayName": "Exp 44-Teal SpinOff",
+    "description": "Review technology transfer and spin-off proposals.",
+    "description_es": "Evaluar propuestas de transferencia tecnológica y spin-off.",
+    "description_de": "Prüfung von Technologietransfer- und Spin-off-Vorschlägen.",
+    "description_it": "Valutare proposte di trasferimento tecnologico e spin-off.",
+    "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
+    "rules": [
+      {
+        "id": "rule_3",
+        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
+        "text_es": "El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad.",
+        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
+        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
+        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université."
+      },
+      {
+        "id": "rule_5",
+        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
+        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
+        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
+        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
+        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels."
+      },
+      {
+        "id": "rule_1",
+        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
+        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
+        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
+        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
+        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires."
+      },
+      {
+        "id": "rule_6",
+        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
+        "text_es": "El plan de contratación debe incluir al menos un perfil júnior (nivel predoctoral o inferior).",
+        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
+        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
+        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur)."
+      },
+      {
+        "id": "rule_2",
+        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
+        "text_es": "La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software.",
+        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
+        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
+        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel."
+      },
+      {
+        "id": "rule_4",
+        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
+        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
+        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
+        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
+        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur."
+      }
+    ],
+    "cases": [
+      {
+        "caseNumber": "3_D_NI_3.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The field trials were carried out during the 2024 grape harvest. The target market is estimated at 3,200 winegrowers as potential clients in the Mediterranean corridor. The proposal identifies VitiTech as a competitor. The proposal describes a minimum viable product consisting of an optical sensor system for pest detection in vineyards. The team used commercial drones for multispectral image capture. The proposal has one external partner: the cooperative winery VinaSur. The hiring plan includes one postdoctoral researcher and one doctoral student. A patent has been filed for the spectral vegetation analysis method.",
+            "value_es": "Las pruebas de campo se realizaron durante la vendimia de 2024. El mercado objetivo se estima en 3.200 viticultores como clientes potenciales en el corredor mediterráneo. La propuesta identifica como competidor a la empresa VitiTech. La propuesta describe un producto mínimo viable consistente en un sistema de sensores ópticos para la detección de plagas en viñedos. El equipo utilizó drones comerciales para la captura de imágenes multiespectrales. La propuesta cuenta con un socio externo: la bodega cooperativa ViñaSur. El plan de contratación incluye un investigador postdoctoral y un doctorando. Se ha solicitado una patente para el método de análisis espectral de la vegetación.",
+            "value_de": "Die Feldversuche wurden während der Weinlese 2024 durchgeführt. Der Zielmarkt wird auf 3.200 Winzer als potenzielle Kunden im Mittelmeerkorridor geschätzt. Der Vorschlag nennt VitiTech als Wettbewerber. Der Vorschlag beschreibt ein Minimum Viable Product in Form eines optischen Sensorsystems zur Schädlingserkennung in Weinbergen. Das Team setzte handelsübliche Drohnen zur multispektralen Bildaufnahme ein. Der Vorschlag hat einen externen Partner: die Genossenschaftskellerei VinaSur. Der Einstellungsplan umfasst einen Postdoktoranden und einen Doktoranden. Für das Verfahren der spektralen Vegetationsanalyse wurde ein Patent angemeldet.",
+            "value_it": "Le prove sul campo sono state effettuate durante la vendemmia 2024. Il mercato obiettivo è stimato in 3.200 viticoltori come clienti potenziali nel corridoio mediterraneo. La proposta identifica VitiTech come concorrente. La proposta descrive un prodotto minimo funzionante consistente in un sistema di sensori ottici per il rilevamento di parassiti nei vigneti. Il team ha utilizzato droni commerciali per l'acquisizione di immagini multispettrali. La proposta ha un partner esterno: la cantina cooperativa VinaSur. Il piano di assunzione include un ricercatore post-dottorato e un dottorando. È stato depositato un brevetto per il metodo di analisi spettrale della vegetazione.",
+            "value_fr": "Les essais sur le terrain ont été réalisés pendant les vendanges 2024. Le marché cible est estimé à 3.200 viticulteurs comme clients potentiels dans le corridor méditerranéen. La proposition identifie VitiTech comme concurrent. La proposition décrit un produit minimum viable consistant en un système de capteurs optiques pour la détection des parasites dans les vignobles. L'équipe a utilisé des drones commerciaux pour la capture d'images multispectrales. La proposition a un partenaire externe : la cave coopérative VinaSur. Le plan de recrutement inclut un chercheur postdoctoral et un doctorant. Un brevet a été déposé pour la méthode d'analyse spectrale de la végétation.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_1",
+          "rule_3",
+          "rule_4"
+        ]
+      },
+      {
+        "caseNumber": "3_D_NI_3.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The proposal has three external partners: the wind turbine manufacturer Gamesa, the technology centre Tecnalia, and the maintenance company EoloRenova. The proposal identifies the Danish company NanoCoat as a competitor, compared to which our coating offers 30 percent greater durability under marine salinity conditions. The building terrace has a bee colony maintained by the Biology department. The target market is quantified at 12 million EUR in potential annual revenue. The hiring plan includes two postdoctoral researchers, three doctoral students, and one sales representative. The wear simulation software has been registered with the Intellectual Property Registry. The proposal describes a minimum viable product based on a self-healing nanotechnological coating for wind turbine blades. The nanotechnology laboratory was inaugurated by the rector in 2022. The business plan envisages commercialisation through licence agreements with wind turbine manufacturers.",
+            "value_es": "La propuesta cuenta con tres socios externos: el fabricante eólico Gamesa, el centro tecnológico Tecnalia y la empresa de mantenimiento EoloRenova. La propuesta identifica a la empresa danesa NanoCoat como competidora, frente a la cual nuestro recubrimiento ofrece un 30 por ciento más de durabilidad en condiciones de salinidad marina. La terraza del edificio tiene una colonia de abejas mantenida por el departamento de Biología. El mercado objetivo se cuantifica en 12 millones EUR de ingresos anuales potenciales. El plan de contratación incluye dos investigadores postdoctorales, tres doctorandos y un comercial. Se ha registrado el software de simulación de desgaste en el Registro de Propiedad Intelectual. La propuesta describe un producto mínimo viable basado en un recubrimiento nanotecnológico autorreparable para palas de aerogeneradores. El laboratorio de nanotecnología fue inaugurado por el rector en 2022. El plan de negocio prevé la comercialización mediante contratos de licencia con fabricantes de aerogeneradores.",
+            "value_de": "Der Vorschlag verfügt über drei externe Partner: den Windkraftanlagenhersteller Gamesa, das Technologiezentrum Tecnalia und das Wartungsunternehmen EoloRenova. Der Vorschlag nennt das dänische Unternehmen NanoCoat als Wettbewerber, gegenüber dem unsere Beschichtung eine um 30 Prozent höhere Haltbarkeit unter marinen Salzgehaltsbedingungen bietet. Die Dachterrasse des Gebäudes beherbergt eine vom Fachbereich Biologie betreute Bienenvölker. Der Zielmarkt wird auf 12 Millionen EUR potenziellen Jahresumsatz beziffert. Der Einstellungsplan umfasst zwei Postdoktoranden, drei Doktoranden und einen Vertriebsmitarbeiter. Die Verschleißsimulationssoftware wurde beim Amt für geistiges Eigentum registriert. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer selbstheilenden nanotechnologischen Beschichtung für Windturbinenblätter. Das Nanotechnologielabor wurde 2022 vom Rektor eingeweiht. Der Geschäftsplan sieht die Vermarktung über Lizenzverträge mit Windturbinenherstellern vor.",
+            "value_it": "La proposta conta tre partner esterni: il produttore eolico Gamesa, il centro tecnologico Tecnalia e l'azienda di manutenzione EoloRenova. La proposta identifica l'azienda danese NanoCoat come concorrente, rispetto alla quale il nostro rivestimento offre una durata superiore del 30 per cento in condizioni di salinità marina. La terrazza dell'edificio ospita una colonia di api gestita dal dipartimento di Biologia. Il mercato obiettivo è quantificato in 12 milioni di EUR di fatturato annuo potenziale. Il piano di assunzione include due ricercatori post-dottorato, tre dottorandi e un agente commerciale. Il software di simulazione dell'usura è stato registrato presso il Registro della Proprietà Intellettuale. La proposta descrive un prodotto minimo funzionante basato su un rivestimento nanotecnologico autoriparante per pale di aerogeneratori. Il laboratorio di nanotecnologia è stato inaugurato dal rettore nel 2022. Il piano aziendale prevede la commercializzazione tramite contratti di licenza con i produttori di aerogeneratori.",
+            "value_fr": "La proposition compte trois partenaires externes : le fabricant d'éoliennes Gamesa, le centre technologique Tecnalia et l'entreprise de maintenance EoloRenova. La proposition identifie l'entreprise danoise NanoCoat comme concurrente, par rapport à laquelle notre revêtement offre une durabilité supérieure de 30 pour cent en conditions de salinité marine. La terrasse du bâtiment abrite une colonie d'abeilles entretenue par le département de Biologie. Le marché cible est quantifié à 12 millions d'EUR de chiffre d'affaires annuel potentiel. Le plan de recrutement inclut deux chercheurs postdoctoraux, trois doctorants et un commercial. Le logiciel de simulation d'usure a été enregistré auprès du Registre de la Propriété Intellectuelle. La proposition décrit un produit minimum viable basé sur un revêtement nanotechnologique auto-cicatrisant pour pales d'éoliennes. Le laboratoire de nanotechnologie a été inauguré par le recteur en 2022. Le plan d'affaires prévoit la commercialisation via des contrats de licence avec les fabricants d'éoliennes.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": []
+      },
+      {
+        "caseNumber": "3_D_NI_3.3",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The proposal has two external partners: the logistics company Seur and the mobility consultancy Moventia. The proposal describes a minimum viable product based on a route optimisation software for urban delivery fleets. The development server is hosted in the university data centre. The university servers are upgraded every three years. The business plan establishes a pay-per-use model with a monthly fee per managed vehicle. The hiring plan envisages the recruitment of two postdoctoral researchers and one technology transfer manager. The proposal identifies RouteOpt as a competitor, compared to which our solution differentiates itself by incorporating real-time traffic data.",
+            "value_es": "La propuesta cuenta con dos socios externos: la empresa de logística Seur y la consultora de movilidad Moventia. La propuesta describe un producto mínimo viable basado en un software de optimización de rutas para flotas de reparto urbano. El servidor de desarrollo está alojado en el centro de datos de la universidad. Los servidores de la universidad se actualizan cada tres años. El plan de negocio establece un modelo de pago por uso con una tarifa mensual por vehículo gestionado. El plan de contratación contempla la incorporación de dos investigadores postdoctorales y un gestor de transferencia. La propuesta identifica a la empresa RouteOpt como competidora, frente a la cual nuestra solución se diferencia por incorporar datos de tráfico en tiempo real.",
+            "value_de": "Der Vorschlag verfügt über zwei externe Partner: das Logistikunternehmen Seur und die Mobilitätsberatung Moventia. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer Routenoptimierungssoftware für städtische Lieferflotten. Der Entwicklungsserver ist im universitären Rechenzentrum untergebracht. Die Universitätsserver werden alle drei Jahre aktualisiert. Der Geschäftsplan sieht ein Pay-per-Use-Modell mit einer monatlichen Gebühr pro verwaltetem Fahrzeug vor. Der Einstellungsplan sieht die Einstellung von zwei Postdoktoranden und einem Technologietransfermanager vor. Der Vorschlag nennt RouteOpt als Wettbewerber, gegenüber dem sich unsere Lösung durch die Einbindung von Echtzeit-Verkehrsdaten differenziert.",
+            "value_it": "La proposta conta due partner esterni: l'azienda di logistica Seur e la consulenza di mobilità Moventia. La proposta descrive un prodotto minimo funzionante basato su un software di ottimizzazione dei percorsi per flotte di consegna urbana. Il server di sviluppo è ospitato nel centro dati dell'università. I server dell'università vengono aggiornati ogni tre anni. Il piano aziendale stabilisce un modello a consumo con una tariffa mensile per veicolo gestito. Il piano di assunzione prevede l'inserimento di due ricercatori post-dottorato e un responsabile del trasferimento tecnologico. La proposta identifica RouteOpt come concorrente, rispetto al quale la nostra soluzione si differenzia per l'integrazione di dati sul traffico in tempo reale.",
+            "value_fr": "La proposition compte deux partenaires externes : l'entreprise de logistique Seur et le cabinet de conseil en mobilité Moventia. La proposition décrit un produit minimum viable basé sur un logiciel d'optimisation d'itinéraires pour les flottes de livraison urbaine. Le serveur de développement est hébergé dans le centre de données de l'université. Les serveurs de l'université sont mis à jour tous les trois ans. Le plan d'affaires établit un modèle de paiement à l'usage avec un tarif mensuel par véhicule géré. Le plan de recrutement prévoit l'embauche de deux chercheurs postdoctoraux et d'un responsable du transfert technologique. La proposition identifie RouteOpt comme concurrent, par rapport auquel notre solution se différencie en intégrant des données de trafic en temps réel.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_5",
+          "rule_6"
         ]
       }
     ]

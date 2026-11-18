@@ -21,6 +21,18 @@ npx prisma db seed
 
 If you change the Prisma schema, run `npx prisma db push` again and restart the app.
 
+If the dossiers change (for example their code names, their order in the dropdown or
+their cases in `prisma/seed/seed_data/dossiers.json`), seed the database again:
+
+```bash
+npx prisma db seed
+```
+
+Seeding deletes every dossier, case, session, case response and NASA-TLX before it loads
+the new ones, so export the data of any participant first. Participants themselves
+(and their version) are kept; their rule marks and events are kept too, but they point
+to dossiers and cases that no longer exist.
+
 To execute pdf script and obtain all the pdfs for the corresponding dossiers:
 
 ```bash

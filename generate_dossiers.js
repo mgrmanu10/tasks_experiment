@@ -1730,30 +1730,30 @@ function generateAll() {
   const c1easy = rulesC1.slice(0, 3);
   const c1hard = rulesC1;
 
-  result.push(buildDossier(3, "1_E_NI_International Mobility (Ph.D.)", "Exp 24-001 IntPhD", null, c1easy, c1["1_E_NI_International Mobility (Ph.D.)"]));
-  result.push(buildDossier(4, "1_D_NI_International Mobility (Ph.D.)", "Exp 24-002 IntPhD", null, c1hard, c1["1_D_NI_International Mobility (Ph.D.)"]));
-  result.push(buildDossier(5, "1_E_I_International Mobility (Ph.D.)", "Exp 24-003 IntPhD", null, c1easy, c1["1_E_I_International Mobility (Ph.D.)"]));
-  result.push(buildDossier(6, "1_D_I_International Mobility (Ph.D.)", "Exp 24-004 IntPhD", null, c1hard, c1["1_D_I_International Mobility (Ph.D.)"]));
+  result.push(buildDossier(5, "1_E_NI_International Mobility (Ph.D.)", "Exp 24-Marten IntPhD", null, c1easy, c1["1_E_NI_International Mobility (Ph.D.)"]));
+  result.push(buildDossier(4, "1_D_NI_International Mobility (Ph.D.)", "Exp 24-Lynx IntPhD", null, c1hard, c1["1_D_NI_International Mobility (Ph.D.)"]));
+  result.push(buildDossier(6, "1_E_I_International Mobility (Ph.D.)", "Exp 24-Otter IntPhD", null, c1easy, c1["1_E_I_International Mobility (Ph.D.)"]));
+  result.push(buildDossier(3, "1_D_I_International Mobility (Ph.D.)", "Exp 24-Badger IntPhD", null, c1hard, c1["1_D_I_International Mobility (Ph.D.)"]));
 
   // ---- Conv 2 dossiers ----
   const c2 = c2Cases();
   const c2easy = rulesC2.slice(0, 3);
   const c2hard = rulesC2;
 
-  result.push(buildDossier(7, "2_E_NI_Assistant Professor Contract", "Exp 34-001 Prof", null, c2easy, c2["2_E_NI_Assistant Professor Contract"]));
-  result.push(buildDossier(8, "2_D_NI_Assistant Professor Contract", "Exp 34-002 Prof", null, c2hard, c2["2_D_NI_Assistant Professor Contract"]));
-  result.push(buildDossier(9, "2_E_I_Assistant Professor Contract", "Exp 34-003 Prof", null, c2easy, c2["2_E_I_Assistant Professor Contract"]));
-  result.push(buildDossier(10, "2_D_I_Assistant Professor Contract", "Exp 34-004 Prof", null, c2hard, c2["2_D_I_Assistant Professor Contract"]));
+  result.push(buildDossier(10, "2_E_NI_Assistant Professor Contract", "Exp 34-Willow Prof", null, c2easy, c2["2_E_NI_Assistant Professor Contract"]));
+  result.push(buildDossier(8, "2_D_NI_Assistant Professor Contract", "Exp 34-Cedar Prof", null, c2hard, c2["2_D_NI_Assistant Professor Contract"]));
+  result.push(buildDossier(7, "2_E_I_Assistant Professor Contract", "Exp 34-Birch Prof", null, c2easy, c2["2_E_I_Assistant Professor Contract"]));
+  result.push(buildDossier(9, "2_D_I_Assistant Professor Contract", "Exp 34-Maple Prof", null, c2hard, c2["2_D_I_Assistant Professor Contract"]));
 
   // ---- Conv 3 dossiers ----
   const c3 = c3Cases();
   const c3easy = rulesC3.slice(0, 3);
   const c3hard = rulesC3;
 
-  result.push(buildDossier(11, "3_E_NI_Technology Transfer (Spin-off)", "Exp 44-001 SpinOff", null, c3easy, c3["3_E_NI_Technology Transfer (Spin-off)"]));
-  result.push(buildDossier(12, "3_D_NI_Technology Transfer (Spin-off)", "Exp 44-002 SpinOff", null, c3hard, c3["3_D_NI_Technology Transfer (Spin-off)"]));
-  result.push(buildDossier(13, "3_E_I_Technology Transfer (Spin-off)", "Exp 44-003 SpinOff", null, c3easy, c3["3_E_I_Technology Transfer (Spin-off)"]));
-  result.push(buildDossier(14, "3_D_I_Technology Transfer (Spin-off)", "Exp 44-004 SpinOff", null, c3hard, c3["3_D_I_Technology Transfer (Spin-off)"]));
+  result.push(buildDossier(11, "3_E_NI_Technology Transfer (Spin-off)", "Exp 44-Amber SpinOff", null, c3easy, c3["3_E_NI_Technology Transfer (Spin-off)"]));
+  result.push(buildDossier(14, "3_D_NI_Technology Transfer (Spin-off)", "Exp 44-Teal SpinOff", null, c3hard, c3["3_D_NI_Technology Transfer (Spin-off)"]));
+  result.push(buildDossier(13, "3_E_I_Technology Transfer (Spin-off)", "Exp 44-Indigo SpinOff", null, c3easy, c3["3_E_I_Technology Transfer (Spin-off)"]));
+  result.push(buildDossier(12, "3_D_I_Technology Transfer (Spin-off)", "Exp 44-Coral SpinOff", null, c3hard, c3["3_D_I_Technology Transfer (Spin-off)"]));
 
   return JSON.stringify(result, null, 2);
 }

@@ -72,7 +72,7 @@ tener que cruzarlo con otro.
 | `Participant_ID` | texto | Clave de unión entre ficheros |
 | `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
 | `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el juego de casos (`NI` = juego 1, `I` = juego 2). El segmento `NI`/`I` **no** da la interrupción |
-| `Dossier_Name` | texto | Etiqueta que vio el participante, `Exp 24-001 IntPhD` |
+| `Dossier_Name` | texto | Nombre en clave que vio el participante, `Exp 24-Otter IntPhD`. Indica la convocatoria, nunca la condición (ADR 0002) |
 | `Phase` | `WARMUP` \| `BASELINE` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
@@ -474,7 +474,7 @@ corrió el participante.
 2. **How metrics are calculated** — glosario con las fórmulas y sus advertencias.
 3. **Baseline questionnaire**.
 4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
-   real**, encabezadas `3. Exp 24-002 IntPhD — Difficult / Not interleaved`. Por cada
+   real**, encabezadas `3. Exp 24-Lynx IntPhD — Difficult / Not interleaved`. Por cada
    una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
    casos interrumpidos; luego caso por caso con el detalle regla a regla en verde o
    rojo, la **línea de tiempo** del expediente y su NASA-TLX.
