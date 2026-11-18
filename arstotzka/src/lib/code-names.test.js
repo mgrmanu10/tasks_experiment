@@ -100,8 +100,7 @@ test('the warmup and the baseline keep their codes and come first', () => {
     .sort((a, b) => a[0] - b[0])
   assert.deepEqual(others, [
     [0, 'W_T_1', 'Exp 10-001 LibExt'],
-    [1, 'W_T_2', 'Exp 10-002 ConfFund'],
-    [2, 'B_T_Identities', 'Exp 20-001 Identities']
+    [1, 'W_T_2', 'Exp 10-002 ConfFund']
   ])
 })
 

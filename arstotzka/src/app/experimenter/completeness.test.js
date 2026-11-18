@@ -23,7 +23,7 @@ const dossierOf = (d, overrides = {}) => ({
 })
 
 /** The warmup and the 12 experimental dossiers of a participant who did everything. */
-const completeParticipant = () => seed.filter(d => d.name !== 'B_T_Identities').map(d => dossierOf(d))
+const completeParticipant = () => seed.map(d => dossierOf(d))
 
 const byKey = (dossiers, key) => dossiers.find(d => d.dossierKey === key)
 

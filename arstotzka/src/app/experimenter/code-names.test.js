@@ -50,7 +50,7 @@ test('the table follows the data: renaming a dossier or changing its key changes
   assert.deepEqual([row.caseSet, row.interruptedIn], [1, 'B'])
 })
 
-test('the warmup and the baseline are not in the table', () => {
+test('the warmup is not in the table', () => {
   const keys = buildCodeNameTable(seed).map(r => r.dossierKey)
-  assert.ok(!keys.some(k => k.startsWith('W_T_') || k === 'B_T_Identities'))
+  assert.ok(!keys.some(k => k.startsWith('W_T_')))
 })

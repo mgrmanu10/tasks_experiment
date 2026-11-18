@@ -11,12 +11,15 @@ function loadAllDossiers () {
 }
 
 function experimentalDossiers () {
-  return loadAllDossiers().filter(d => !d.name.startsWith('W_T_') && d.name !== 'B_T_Identities')
+  return loadAllDossiers().filter(d => !d.name.startsWith('W_T_'))
 }
 
-test('there are exactly 15 dossiers total (3 training/baseline + 12 experimental)', () => {
-  const dossiers = loadAllDossiers()
-  assert.equal(dossiers.length, 15)
+// The baseline identity task (B_T_Identities) is not part of the experiment: the
+// material holds the two warm-up dossiers and the 12 experimental ones, nothing else.
+test('there are exactly 14 dossiers: the 2 warm-up dossiers and the 12 experimental ones', () => {
+  const names = loadAllDossiers().map(d => d.name)
+  assert.equal(names.length, 14)
+  assert.deepEqual(names.filter(n => !/^[123]_[ED]_(NI|I)_/.test(n)), ['W_T_1', 'W_T_2'])
 })
 
 test('exactly 12 experimental dossiers', () => {

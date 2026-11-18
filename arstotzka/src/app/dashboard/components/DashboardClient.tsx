@@ -206,8 +206,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const remainingTime = reading.dossier?.remainingSecs ?? 0
   const currentLap = reading.case?.lapNumber ?? 1
 
-  const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
-
   /** The NASA-TLX of a dossier: it rates that dossier, after its last case. */
   const nasaTlxTargetFor = (dossierId: string): NasaTlxTarget | null => {
     const dossier = dossiers.find(d => d.id === dossierId)
@@ -667,21 +665,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
     if (stampDecision) return  // already animating, ignore double-clicks
     if (!selectedDossier || sessionRef.current.phase !== 'working' || showExperimentCompleteModal) return
-    if (!isBaselineTask) {
-      if (decision === 'APPROVE' && !canApprove) return
-      if (decision === 'REJECT' && !canReject) return
-    }
+    if (decision === 'APPROVE' && !canApprove) return
+    if (decision === 'REJECT' && !canReject) return
 
     const clickedAt = Date.now()
     const { dossier: dossierClock, case: caseInProgress } = readSession(sessionRef.current, clickedAt)
     const verdictCase = caseInProgress ? selectedDossier.cases[caseInProgress.index] : undefined
     if (!currentSession || !verdictCase || !caseInProgress || !dossierClock) return
 
-    // For baseline task, auto-derive ruleMarks from the decision
-    const marks: Record<string, 'PASS' | 'DENIED'> = isBaselineTask
-      ? { rule_1: decision === 'APPROVE' ? 'PASS' : 'DENIED' }
-      : ruleMarks
-    const verdictMarks = selectedDossier.rules.map(r => ({ ruleId: r.id, mark: marks[r.id] }))
+    const verdictMarks = selectedDossier.rules.map(r => ({ ruleId: r.id, mark: ruleMarks[r.id] }))
     if (verdictMarks.some(m => !m.mark)) return // the buttons are only enabled with every rule marked
 
     // The three clocks pause at the click: the rating is not work on the case, and the
@@ -707,7 +699,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       remainingTime: dossierClock.remainingSecs,
       elapsedTime: dossierClock.elapsedSecs
     })
-    if (isBaselineTask) setRuleMarks(marks)
     setStampDecision(decision)
 
     stampTimeoutRef.current = setTimeout(() => {
@@ -1101,41 +1092,24 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
               {currentCase.attachments.length > 0 && (
                 <div className="md:col-span-2">
-                  {isBaselineTask ? (
-                    <div className="rounded border border-slate-300 bg-white p-2 shadow-sm">
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
-                      <div className="flex justify-center overflow-hidden rounded">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentCase.attachments[0].filePath}
-                          alt={currentCase.attachments[0].label}
-                          className="w-full h-auto max-h-[560px] object-contain rounded shadow-md border border-slate-200"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {currentCase.attachments.map(attachment => (
-                          <a
-                            key={attachment.id}
-                            href={attachment.filePath}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
-                          >
-                            <span>{attachment.label}</span>
-                            <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
-                          </a>
-                        ))}
-                      </div>
-                    </>
-                  )}
+                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {currentCase.attachments.map(attachment => (
+                      <a
+                        key={attachment.id}
+                        href={attachment.filePath}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                      >
+                        <span>{attachment.label}</span>
+                        <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {!isBaselineTask && (
               <div className="md:col-span-2 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
@@ -1184,7 +1158,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                   )}
                 </div>
               </div>
-              )}
             </div>
           )}
         </div>
@@ -1234,14 +1207,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           <div className="flex flex-col gap-4">
     <button
               onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isWorking || (!isBaselineTask && !canApprove) || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isWorking || !canApprove || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
               onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isWorking || (!isBaselineTask && !canReject) || showExperimentCompleteModal}
+              disabled={!selectedDossier || !isWorking || !canReject || showExperimentCompleteModal}
               className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}

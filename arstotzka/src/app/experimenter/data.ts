@@ -19,7 +19,7 @@ export type ParticipantRow = {
 }
 
 export async function loadExperimenterPanel(): Promise<{ participants: ParticipantRow[]; codeNames: CodeNameRow[] }> {
-  const [users, allDossiers] = await Promise.all([
+  const [users, dossiers] = await Promise.all([
     prisma.user.findMany({
       orderBy: { createdAt: 'asc' },
       select: {
@@ -36,7 +36,6 @@ export async function loadExperimenterPanel(): Promise<{ participants: Participa
       include: { cases: { orderBy: { orderIndex: 'asc' } } }
     })
   ])
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
   const participants: ParticipantRow[] = []
   for (const user of users) {

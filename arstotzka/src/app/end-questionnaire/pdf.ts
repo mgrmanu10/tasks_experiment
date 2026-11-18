@@ -940,19 +940,18 @@ export async function buildFullExperimentPdf(input: {
   }
 
   // --- Generate charts (before PDF construction so images are ready) ---
-  const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
 
   const factorsOf = (d: DossierSnapshot) => parseExperimentFactors(d.dossierKey || d.dossierName, input.version)
 
   // The supervisor hands the tasks out in a shuffled sequence, so orderIndex says
   // nothing about what the participant experienced. Rank by actual start time.
   const startOrder = new Map<number, number>()
-  filteredDossiers
+  input.dossiers
     .filter(d => d.startedAt)
     .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
     .forEach((d, i) => startOrder.set(d.orderIndex, i + 1))
 
-  const dossiersInOrder = [...filteredDossiers].sort((a, b) => {
+  const dossiersInOrder = [...input.dossiers].sort((a, b) => {
     const ra = startOrder.get(a.orderIndex) ?? Number.MAX_SAFE_INTEGER
     const rb = startOrder.get(b.orderIndex) ?? Number.MAX_SAFE_INTEGER
     return ra - rb
@@ -960,7 +959,7 @@ export async function buildFullExperimentPdf(input: {
 
   const drawConditionSummary = () => {
     const cells = new Map<string, DossierSnapshot[]>()
-    for (const d of filteredDossiers) {
+    for (const d of input.dossiers) {
       const key = factorsOf(d).condition
       if (!key) continue
       cells.set(key, [...(cells.get(key) ?? []), d])
@@ -1047,7 +1046,7 @@ export async function buildFullExperimentPdf(input: {
   }
 
 
-  const chartData: DossierChartData[] = filteredDossiers.map(d => ({
+  const chartData: DossierChartData[] = input.dossiers.map(d => ({
     name: d.dossierName,
     accuracy: d.dossierAccuracy,
     performance: d.dossierPerformance,

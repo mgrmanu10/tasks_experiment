@@ -159,19 +159,17 @@ export function buildFullExperimentCsvData(input: {
     input.baselineQuestionnaire.timeSinceStress
   ]
 
-  const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
-
   const globalMaxLaps = Math.max(
-    ...filteredDossiers.flatMap(d => d.cases.map(c => c.laps.length)),
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.laps.length)),
     0
   )
 
   const globalMaxRules = Math.max(
-    ...filteredDossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
     0
   )
 
-  filteredDossiers.forEach((dossier) => {
+  input.dossiers.forEach((dossier) => {
     headers.push(
       `Dossier_${dossier.orderIndex}_Name`,
       `Dossier_${dossier.orderIndex}_Session_Status`,

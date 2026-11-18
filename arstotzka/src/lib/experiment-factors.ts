@@ -15,7 +15,7 @@
  * real columns.
  */
 
-export type Phase = 'WARMUP' | 'BASELINE' | 'EXPERIMENTAL'
+export type Phase = 'WARMUP' | 'EXPERIMENTAL'
 export type Difficulty = 'E' | 'D' | ''
 export type Interruption = 'NI' | 'I'
 /** Counterbalancing group of a participant (ADR 0003). */
@@ -109,7 +109,6 @@ export function parseExperimentFactors(internalName: string | null | undefined, 
   }
 
   if (/^W_T_|^W\d/.test(name)) return { ...empty, phase: 'WARMUP' }
-  if (/^B_T_|^B\d/.test(name)) return { ...empty, phase: 'BASELINE' }
 
   const match = EXPERIMENTAL_KEY.exec(name)
   if (!match) return empty

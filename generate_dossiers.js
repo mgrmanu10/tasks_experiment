@@ -1727,8 +1727,9 @@ function generateAll() {
     "utf8"
   ));
 
-  // Keep dossiers 0-2 (W_T_1, W_T_2, B_T_Identities)
-  const result = existing.slice(0, 3);
+  // Keep the two warm-up dossiers, by name: the material has no other dossier
+  // outside the 12 experimental ones.
+  const result = existing.filter(d => d.name.startsWith("W_T_"));
 
   // ---- Conv 1 dossiers ----
   const c1 = c1Cases();

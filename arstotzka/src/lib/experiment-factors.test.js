@@ -57,8 +57,8 @@ test('a case number gives the same factors as its dossier key', () => {
   }
 })
 
-test('warmup and baseline dossiers carry the version but no case set nor condition', () => {
-  for (const name of ['W_T_1', 'W1.1', 'B_T_Identities']) {
+test('warmup dossiers carry the version but no case set nor condition', () => {
+  for (const name of ['W_T_1', 'W1.1']) {
     const f = parseExperimentFactors(name, 'B')
     assert.deepEqual([f.version, f.caseSet, f.interruption, f.condition], ['B', '', '', ''])
   }

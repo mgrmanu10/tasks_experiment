@@ -142,11 +142,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       return
     }
 
-    const allDossiers = await prisma.dossier.findMany({
+    const dossiers = await prisma.dossier.findMany({
       orderBy: { orderIndex: 'asc' },
       include: { cases: { orderBy: { orderIndex: 'asc' } } }
     })
-    const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
     const sessions = await prisma.taskSession.findMany({
       where: { userId: authUserId, taskType: 'DOSSIER' }
@@ -309,7 +308,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
       baselineQuestionnaire: baselineInput,
       dossiers: dossierData,
-      events: await loadEventsForExport(prisma, authUserId, allDossiers),
+      events: await loadEventsForExport(prisma, authUserId, dossiers),
       endQuestionnaire: endInput
     }
 
@@ -398,11 +397,10 @@ export async function getFullExperimentDownload() {
     return { csvContent: '', csvFileName: '' }
   }
 
-  const allDossiersDownload = await prisma.dossier.findMany({
+  const dossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     include: { cases: { orderBy: { orderIndex: 'asc' } } }
   })
-  const dossiers = allDossiersDownload.filter(d => d.name !== 'B_T_Identities')
   const sessions = await prisma.taskSession.findMany({
     where: { userId: authUserId, taskType: 'DOSSIER' }
   })
@@ -539,7 +537,7 @@ export async function getFullExperimentDownload() {
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
     dossiers: dossierData,
-    events: await loadEventsForExport(prisma, authUserId, allDossiersDownload),
+    events: await loadEventsForExport(prisma, authUserId, dossiers),
     endQuestionnaire: {
       date: user.endQuestionnaire.date,
       time: user.endQuestionnaire.time,

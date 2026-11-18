@@ -184,10 +184,6 @@ function ruleIdList(value: string | string[] | null | undefined): string {
   return parts.map(p => p.trim()).filter(Boolean).join(';')
 }
 
-function experimentalDossiers(input: FullExperimentInput): DossierExport[] {
-  return input.dossiers.filter(d => d.dossierName !== 'B_T_Identities' && d.dossierKey !== 'B_T_Identities')
-}
-
 function factorsOf(d: DossierExport, version: Version): ExperimentFactors {
   return parseExperimentFactors(d.dossierKey || d.dossierName, version)
 }
@@ -331,7 +327,7 @@ export function buildBaselineCsv(input: FullExperimentInput): string {
 }
 
 export function buildDossiersCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
@@ -362,7 +358,7 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
 }
 
 export function buildCasesCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const trials = trialNumbers(filtered, order)
   const headers = [
@@ -403,7 +399,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
 }
 
 export function buildCaseRulesCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
@@ -427,7 +423,7 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
 }
 
 export function buildCaseLapsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
@@ -462,7 +458,7 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
  * participant took to act again after coming back to the case.
  */
 export function buildRuleEventsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const trials = trialNumbers(filtered, order)
   const headers = [
@@ -503,7 +499,7 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
  * outside any dossier keeps its row with those columns empty.
  */
 export function buildEventsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const byOrderIndex = new Map(filtered.map(d => [d.orderIndex, d]))
   const headers = [
@@ -527,7 +523,7 @@ export function buildEventsCsv(input: FullExperimentInput): string {
 }
 
 export function buildNasaTlxCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
@@ -587,7 +583,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
  * design is actually about, so the export ships it ready-made.
  */
 export function buildConditionsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input).filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
+  const filtered = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const headers = [
     'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Version', 'Case_Set', 'Rules_Count',
     'N_Dossiers', 'N_Cases',
@@ -643,7 +639,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
 }
 
 export function buildGlobalCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input).filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
+  const filtered = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const perDossierRuleAccuracy = filtered.map(d => {
     const values = d.cases.map(c => c.caseAccuracy ?? 0)
     return values.length ? values.reduce((s, v) => s + v, 0) / values.length : 0

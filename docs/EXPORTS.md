@@ -73,7 +73,7 @@ tener que cruzarlo con otro.
 | `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
 | `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el juego de casos (`NI` = juego 1, `I` = juego 2). El segmento `NI`/`I` **no** da la interrupción |
 | `Dossier_Name` | texto | Nombre en clave que vio el participante, `Exp 24-Otter IntPhD`. Indica la convocatoria, nunca la condición (ADR 0002) |
-| `Phase` | `WARMUP` \| `BASELINE` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
+| `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
 | `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |

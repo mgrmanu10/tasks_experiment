@@ -53,7 +53,6 @@ async function loadActiveDossierProgress(userId: string) {
 async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
   const [dossiers, responses, submissions] = await Promise.all([
     prisma.dossier.findMany({
-      where: { name: { not: 'B_T_Identities' } },
       select: { id: true, cases: { select: { id: true } } }
     }),
     prisma.dossierCaseResponse.findMany({
@@ -78,9 +77,9 @@ async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
 /** Every dossier of the experiment is closed: all cases answered and NASA-TLX stored. */
 async function areAllDossiersCompleted(userId: string): Promise<boolean> {
   const [dossierCount, completedCount] = await Promise.all([
-    prisma.dossier.count({ where: { name: { not: 'B_T_Identities' } } }),
+    prisma.dossier.count(),
     prisma.taskSession.count({
-      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED', dossier: { name: { not: 'B_T_Identities' } } }
+      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED' }
     })
   ])
   return dossierCount > 0 && completedCount >= dossierCount
@@ -110,7 +109,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  const allDossiers = await prisma.dossier.findMany({
+  const dossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     select: {
       id: true,
@@ -141,8 +140,6 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
       }
     }
   })
-
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
   const normalizedDossiers = dossiers.map(dossier => ({
     ...dossier,
@@ -627,11 +624,6 @@ export async function submitNasaTlx(data: {
     }
 
     // ---- CSV GENERATION & EMAIL SENDING ---- //
-    if (targetDossier.name === 'B_T_Identities') {
-      revalidatePath('/dashboard')
-      return { success: true, csvContent: '', fileName: '', ...progress }
-    }
-
     let generatedCsv = ''
     let generatedFileName = ''
 

@@ -275,11 +275,10 @@ export async function buildParticipantExport(userId: string): Promise<Participan
   if (!user || !user.baselineQuestionnaire) return null
   const baseline = user.baselineQuestionnaire
 
-  const allDossiers = await prisma.dossier.findMany({
+  const dossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     include: { cases: { orderBy: { orderIndex: 'asc' } } }
   })
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
   const { dossiers: dossierData, userScore } = await loadDossierExports(userId, dossiers)
   const partial = !user.experimentFinishedAt
@@ -311,7 +310,7 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
     baselineQuestionnaire: { ...baselineQuestionnaire, motherLanguage: baseline.motherLanguage },
     dossiers: dossierData,
-    events: await loadEventsForExport(prisma, userId, allDossiers),
+    events: await loadEventsForExport(prisma, userId, dossiers),
     appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
     // Fingerprint of the material actually served. Rule wording and case texts change
     // between pilot rounds; without this a dataset cannot be traced to its version.

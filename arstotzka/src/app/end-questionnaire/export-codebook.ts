@@ -35,7 +35,7 @@ const SHARED: Entry[] = [
   [ALL_FILES, 'Dossier_OrderIndex', 'integer', 'Seed order of the dossier. NOT the order the participant worked in — use Presentation_Order for that.'],
   [ALL_FILES, 'Dossier_Key', 'text', 'Internal dossier name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the call, the difficulty and the case set (NI = set 1, I = set 2). The NI/I segment does NOT give the interruption: see Interruption.'],
   [ALL_FILES, 'Dossier_Name', 'text', 'Code name the participant saw, e.g. "Exp 24-Otter IntPhD": the call, never the condition (ADR 0002).'],
-  [ALL_FILES, 'Phase', 'WARMUP | BASELINE | EXPERIMENTAL', 'Warmup dossiers are practice and are excluded from the 2x2 analysis.'],
+  [ALL_FILES, 'Phase', 'WARMUP | EXPERIMENTAL', 'Warmup dossiers are practice and are excluded from the 2x2 analysis.'],
   [ALL_FILES, 'Call', '1 | 2 | 3', 'Call: 1 International Mobility (Ph.D.), 2 Assistant Professor, 3 Technology Transfer (Spin-off).'],
   [ALL_FILES, 'Call_Label', 'IntPhD | Prof | SpinOff', 'Readable form of Call.'],
   [ALL_FILES, 'Difficulty', 'E | D', 'Factor 1. E = Easy (3 rules), D = Difficult (6 rules).'],
