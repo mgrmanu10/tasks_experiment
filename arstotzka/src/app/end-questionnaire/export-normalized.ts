@@ -552,6 +552,11 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
     // Weighted contribution of each subscale to the overall score: rating x weight / 15.
     // Most workload papers report the per-dimension profile, not only the total.
     const weighted = (rating: number, weight: number) => formatDecimal((rating * weight) / 15, 2)
+    // Performance is asked as success, from low to high, the other way round from the
+    // other five subscales: the scores reverse-code it, as the weighted score stored by
+    // the questionnaire already does (NasaTlxModal), so that higher always means more
+    // workload. The raw rating stays as the participant gave it.
+    const performanceAsWorkload = 100 - t.performance
     return [
       ...identity,
       t.mentalDemand, t.physicalDemand, t.temporalDemand, t.performance, t.effort, t.frustration,
@@ -560,7 +565,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       weighted(t.mentalDemand, t.mentalWeight),
       weighted(t.physicalDemand, t.physicalWeight),
       weighted(t.temporalDemand, t.temporalWeight),
-      weighted(t.performance, t.performanceWeight),
+      weighted(performanceAsWorkload, t.performanceWeight),
       weighted(t.effort, t.effortWeight),
       weighted(t.frustration, t.frustrationWeight),
       t.mentalWeight + t.physicalWeight + t.temporalWeight
@@ -570,7 +575,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       // of the workload literature, so having it makes the study directly comparable.
       formatDecimal(
         (t.mentalDemand + t.physicalDemand + t.temporalDemand
-          + t.performance + t.effort + t.frustration) / 6, 2),
+          + performanceAsWorkload + t.effort + t.frustration) / 6, 2),
       boolStr(true)
     ]
   })

@@ -408,10 +408,16 @@ ver un incumplimiento; una `FALSE_ALARM` es desconfiar de algo correcto.
 **NASA-TLX** — 6 subescalas 0–100 y 6 pesos 0–5 obtenidos por comparación de pares,
 que suman 15.
 
+`Performance` se pregunta como éxito, de bajo (0) a alto (100): al revés que las otras
+cinco, en las que más es más carga. Las columnas de puntuación la invierten
+(`100 − Performance`), igual que la puntuación ponderada que calcula el propio
+cuestionario, y la columna `Performance` guarda la respuesta tal cual.
+
 ```
 OverallScore  = Σ(puntuación_i × peso_i) / 15          rango 0–100
-<Dim>Weighted = puntuación_i × peso_i / 15             aportación de cada dimensión
+<Dim>Weighted = puntuación_i × peso_i / 15             aportación de cada dimensión; las seis suman OverallScore
 RTLX          = media simple de las 6 puntuaciones     sin pesos
+                (en las tres, Performance invertida: 100 − Performance)
 ```
 
 `RTLX` se exporta porque buena parte de la literatura de carga mental reporta solo la

@@ -488,12 +488,29 @@ test('dossiers.csv records whether the dossier clock ran out', () => {
   assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Timed_Out, 'FALSE')
 })
 
-test('nasa_tlx.csv reports RTLX alongside the weighted score', () => {
+// The questionnaire asks Performance as success, from low to high (NasaTlxModal), the
+// other way round from the other five subscales: the scores reverse-code it.
+test('nasa_tlx.csv reports RTLX with Performance reverse-coded, alongside the weighted score', () => {
   const files = buildAllNormalizedCsvs(makeInput(), 'p1')
   const row = parseCsv(files.nasaTlx.content)[0]
-  // (70 + 20 + 60 + 40 + 65 + 30) / 6
-  assert.equal(row.RTLX, '47.5')
+  // (70 + 20 + 60 + (100 - 40) + 65 + 30) / 6
+  assert.equal(row.RTLX, '50.83')
+  // The raw rating stays as the participant gave it.
+  assert.equal(row.Performance, '40')
   assert.equal(row.OverallScore, '52.67')
+})
+
+test('nasa_tlx.csv weighted contributions add up to the weighted score, Performance reverse-coded', () => {
+  const input = makeInput()
+  // As the questionnaire computes it: Σ(rating × weight) / 15 with 100 - Performance,
+  // (70×5 + 20×0 + 60×4 + 60×3 + 65×2 + 30×1) / 15 = 62.
+  input.dossiers[0].nasaTlx = { ...input.dossiers[0].nasaTlx, overallScore: 62 }
+  const row = parseCsv(buildAllNormalizedCsvs(input, 'p1').nasaTlx.content)[0]
+
+  assert.equal(row.PerformanceWeighted, '12')
+  const contributions = ['Mental', 'Physical', 'Temporal', 'Performance', 'Effort', 'Frustration']
+    .reduce((sum, dim) => sum + Number(row[`${dim}Weighted`]), 0)
+  assert.ok(Math.abs(contributions - Number(row.OverallScore)) < 0.02, `${contributions} vs ${row.OverallScore}`)
 })
 
 test('Trial_Number runs 1..n in the order the participant met the cases', () => {

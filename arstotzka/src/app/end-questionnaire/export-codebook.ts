@@ -122,12 +122,12 @@ const PER_FILE: Entry[] = [
   ['case_laps.csv', 'Lap_Started_At', 'ISO 8601 UTC', 'Wall-clock time the stretch began (browser clock). Use it to align the lap with physiological recordings. Empty for data recorded before this column existed.'],
   ['case_laps.csv', 'Lap_Ended_At', 'ISO 8601 UTC', 'Wall-clock time the stretch ended: the verdict click, or the moment the case was left for an interruption. Empty for data recorded before this column existed.'],
 
-  ['nasa_tlx.csv', 'MentalDemand .. Frustration', '0..100', 'Raw NASA-TLX subscale ratings.'],
+  ['nasa_tlx.csv', 'MentalDemand .. Frustration', '0..100', 'Raw NASA-TLX subscale ratings, as given. Performance is asked as success, from low (0) to high (100), the other way round from the other five, so every score below reverse-codes it (100 - Performance).'],
   ['nasa_tlx.csv', 'MentalWeight .. FrustrationWeight', '0..5', 'Pairwise-comparison weights. The six always sum to 15.'],
-  ['nasa_tlx.csv', 'MentalWeighted .. FrustrationWeighted', '0..100', 'rating x weight / 15: each dimension\'s contribution to the overall score. Report this profile, not only the total.'],
+  ['nasa_tlx.csv', 'MentalWeighted .. FrustrationWeighted', '0..100', 'rating x weight / 15, with Performance reverse-coded: each dimension\'s contribution to the overall score, so the six add up to OverallScore. Report this profile, not only the total.'],
   ['nasa_tlx.csv', 'Weights_Sum', 'integer', 'Sanity check, must be 15.'],
-  ['nasa_tlx.csv', 'OverallScore', '0..100', 'Weighted workload score: sum of rating x weight / 15.'],
-  ['nasa_tlx.csv', 'RTLX', '0..100', 'Raw TLX: plain mean of the six subscales, no weights. Widely reported in the workload literature and comparable across studies.'],
+  ['nasa_tlx.csv', 'OverallScore', '0..100', 'Weighted workload score: sum of rating x weight / 15, with Performance reverse-coded.'],
+  ['nasa_tlx.csv', 'RTLX', '0..100', 'Raw TLX: plain mean of the six subscales, no weights, with Performance reverse-coded. Widely reported in the workload literature and comparable across studies.'],
   ['nasa_tlx.csv', 'NASA_Submitted', 'TRUE | FALSE', 'FALSE when no questionnaire was stored for the dossier. Every value of the row is then empty: treat it as missing, never as 0. A real NASA-TLX always has weights summing to 15.'],
 
   ['rule_events.csv', '(row per mark)', '-', 'Every rule mark the participant made, in order, with its timing. This is what makes the resumption lag computable.'],
