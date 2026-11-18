@@ -854,7 +854,7 @@
                 ]
               },
               {
-                "text": "El grupo de investigación de destino está formado por un equipo de investigadores francés.",
+                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones francesas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -986,10 +986,17 @@
                 "role": "NOISE"
               },
               {
-                "text": "El grupo de investigación de destino está formado por un equipo de investigadores italiano.",
+                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones italianas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
+                ]
+              },
+              {
+                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
                 ]
               },
               {
@@ -1155,6 +1162,13 @@
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
+                ]
+              },
+              {
+                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
                 ]
               },
               {
@@ -1337,7 +1351,7 @@
                 "role": "NOISE"
               },
               {
-                "text": "El grupo de investigación de destino está compuesto por un equipo de investigadores español.",
+                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones españolas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -1468,13 +1482,59 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 30 June 2026. The institute offices are numbered according to the year each researcher joined. The building canteen offers a special menu on Thursdays. In 2024 I published an article in the journal Bioinformatics together with Dr Meier, principal investigator of the host group. The stay will begin on 1 March 2026. As a deliverable of the stay, a dataset will be produced with the results of the simulations carried out. My doctoral thesis focuses on the simulation of molecular dynamics for drug design. The host institution has a high-performance computing laboratory with 512 nodes.",
+            "value": "The stay will begin on 15 September 2026. As a result of the stay, a labelled dataset of microscopy images of composite materials will be published. The visitor residence building was built in 2015. The host institution houses a scanning electron microscope with sub-nanometric resolution, a piece of equipment that is not available at my home university. The work plan establishes that the stay will end on 15 March 2027. The institute seminar room has capacity for sixty attendees. I have not previously collaborated on any publication with the researchers of the host group.",
             "sentences_es": [
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 30 de junio de 2026.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
+                "text": "Como resultado de la estancia se publicará un conjunto de datos etiquetado de imágenes de microscopía de materiales compuestos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
               },
+              {
+                "text": "El edificio de la residencia de visitantes fue construido en 2015.",
+                "role": "NOISE"
+              },
+              {
+                "text": "La institución de destino alberga un microscopio electrónico de barrido con resolución subnanométrica, un equipo que no está disponible en mi universidad de origen.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La sala de seminarios del instituto tiene capacidad para sesenta asistentes.",
+                "role": "NOISE"
+              },
+              {
+                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              }
+            ],
+            "value_de": "Der Aufenthalt beginnt am 15. September 2026. Als Ergebnis des Aufenthalts wird ein gelabelter Datensatz mit Mikroskopiebildern von Verbundwerkstoffen veröffentlicht. Das Gästehaus wurde im Jahr 2015 erbaut. Die Gasteinrichtung beherbergt ein Rasterelektronenmikroskop mit subnanometrischer Auflösung, ein Gerät, das an meiner Heimathochschule nicht verfügbar ist. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. März 2027 endet. Der Seminarraum des Instituts bietet Platz für sechzig Teilnehmende. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet.",
+            "value_it": "Il soggiorno inizierà il 15 settembre 2026. Come risultato del soggiorno sarà pubblicato un insieme di dati etichettato di immagini di microscopia di materiali compositi. L'edificio della residenza per visitatori è stato costruito nel 2015. L'istituzione ospitante dispone di un microscopio elettronico a scansione con risoluzione subnanometrica, un'apparecchiatura non disponibile presso la mia università di origine. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 marzo 2027. La sala seminari dell'istituto ha una capienza di sessanta partecipanti. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante.",
+            "value_fr": "Le séjour débutera le 15 septembre 2026. Comme résultat du séjour, un jeu de données étiqueté d'images de microscopie de matériaux composites sera publié. Le bâtiment de la résidence des visiteurs a été construit en 2015. L'institution d'accueil abrite un microscope électronique à balayage à résolution sub-nanométrique, un équipement qui n'est pas disponible dans mon université d'origine. Le plan de travail établit que le séjour se terminera le 15 mars 2027. La salle de séminaires de l'institut a une capacité de soixante participants. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": [],
+        "breachTypes": {}
+      },
+      {
+        "caseNumber": "1_E_I_1.2",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "The work plan establishes that the stay will end on 30 June 2026. The institute offices are numbered according to the year each researcher joined. The building canteen offers a special menu on Thursdays. In 2024 I published an article in the journal Bioinformatics together with Dr Meier, principal investigator of the host group. The stay will begin on 1 March 2026. As a deliverable of the stay, a dataset will be produced with the results of the simulations carried out. My doctoral thesis focuses on the simulation of molecular dynamics for drug design. The host institution has a high-performance computing laboratory with 512 nodes.",
+            "sentences_es": [
               {
                 "text": "Los despachos del instituto están numerados según el año de incorporación del investigador.",
                 "role": "NOISE"
@@ -1491,21 +1551,11 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 1 de marzo de 2026.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
-              },
-              {
                 "text": "Como entregable de la estancia se elaborará un conjunto de datos con los resultados de las simulaciones realizadas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
-              },
-              {
-                "text": "Mi tesis doctoral se centra en la simulación de dinámicas moleculares para el diseño de fármacos.",
-                "role": "NOISE",
-                "inactiveRule": "rule_2"
               },
               {
                 "text": "La institución de destino dispone de un laboratorio de computación de alto rendimiento con 512 nodos.",
@@ -1530,67 +1580,6 @@
           "rule_4": "OMISSION",
           "rule_6": "CONTRADICTION"
         }
-      },
-      {
-        "caseNumber": "1_E_I_1.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The stay will begin on 15 September 2026. As a result of the stay, a labelled dataset of microscopy images of composite materials will be published. The visitor residence building was built in 2015. The host institution houses a scanning electron microscope with sub-nanometric resolution, a piece of equipment that is not available at my home university. The work plan establishes that the stay will end on 15 March 2027. The institute seminar room has capacity for sixty attendees. I have not previously collaborated on any publication with the researchers of the host group.",
-            "sentences_es": [
-              {
-                "text": "La estancia comenzará el 15 de septiembre de 2026.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
-              },
-              {
-                "text": "Como resultado de la estancia se publicará un conjunto de datos etiquetado de imágenes de microscopía de materiales compuestos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "El edificio de la residencia de visitantes fue construido en 2015.",
-                "role": "NOISE"
-              },
-              {
-                "text": "La institución de destino alberga un microscopio electrónico de barrido con resolución subnanométrica, un equipo que no está disponible en mi universidad de origen.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "El plan de trabajo establece que la estancia finalizará el 15 de marzo de 2027.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
-              },
-              {
-                "text": "La sala de seminarios del instituto tiene capacidad para sesenta asistentes.",
-                "role": "NOISE"
-              },
-              {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              }
-            ],
-            "value_de": "Der Aufenthalt beginnt am 15. September 2026. Als Ergebnis des Aufenthalts wird ein gelabelter Datensatz mit Mikroskopiebildern von Verbundwerkstoffen veröffentlicht. Das Gästehaus wurde im Jahr 2015 erbaut. Die Gasteinrichtung beherbergt ein Rasterelektronenmikroskop mit subnanometrischer Auflösung, ein Gerät, das an meiner Heimathochschule nicht verfügbar ist. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. März 2027 endet. Der Seminarraum des Instituts bietet Platz für sechzig Teilnehmende. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet.",
-            "value_it": "Il soggiorno inizierà il 15 settembre 2026. Come risultato del soggiorno sarà pubblicato un insieme di dati etichettato di immagini di microscopia di materiali compositi. L'edificio della residenza per visitatori è stato costruito nel 2015. L'istituzione ospitante dispone di un microscopio elettronico a scansione con risoluzione subnanometrica, un'apparecchiatura non disponibile presso la mia università di origine. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 marzo 2027. La sala seminari dell'istituto ha una capienza di sessanta partecipanti. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante.",
-            "value_fr": "Le séjour débutera le 15 septembre 2026. Comme résultat du séjour, un jeu de données étiqueté d'images de microscopie de matériaux composites sera publié. Le bâtiment de la résidence des visiteurs a été construit en 2015. L'institution d'accueil abrite un microscope électronique à balayage à résolution sub-nanométrique, un équipement qui n'est pas disponible dans mon université d'origine. Le plan de travail établit que le séjour se terminera le 15 mars 2027. La salle de séminaires de l'institut a une capacité de soixante participants. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": [],
-        "breachTypes": {}
       },
       {
         "caseNumber": "1_E_I_1.3",
@@ -1618,11 +1607,6 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 1 de octubre de 2026.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
-              },
-              {
                 "text": "No me comprometo a producir ningún entregable concreto durante el período de estancia.",
                 "role": "EVIDENCE",
                 "rules": [
@@ -1636,11 +1620,6 @@
               {
                 "text": "Los pasillos del ala de investigación están decorados con carteles de congresos pasados.",
                 "role": "NOISE"
-              },
-              {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2027.",
-                "role": "NOISE",
-                "inactiveRule": "rule_1"
               }
             ],
             "value_de": "Die Gasteinrichtung verfügt über ein GPU-Cluster für das Training neuronaler Netze, eine Ressource, die es an meinem Heimatzentrum nicht gibt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Aufenthalt beginnt am 1. Oktober 2026. Ich verpflichte mich nicht, während des Aufenthaltszeitraums ein konkretes Ergebnis zu liefern. Der Verkaufsautomat am Eingang akzeptiert internationale Kreditkarten. Die Flure des Forschungsflügels sind mit Postern vergangener Konferenzen dekoriert. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet.",
@@ -1672,7 +1651,7 @@
       {
         "id": "rule_5",
         "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
+        "text_es": "El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados.",
         "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
         "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
         "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
@@ -1700,6 +1679,64 @@
     "cases": [
       {
         "caseNumber": "2_E_I_2.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "Before my academic career I worked as R&D manager in an energy sector company for three years. The campus has a shuttle bus service to the railway station. I have participated in the European project SmartEnergy on smart grids. I have published four articles in indexed journals, including Applied Energy and Renewable and Sustainable Energy Reviews. This project was funded by the Horizon 2020 programme with a grant of 220,000 EUR awarded in 2022. The campus cafeteria was renovated during the Christmas holidays.",
+            "sentences_es": [
+              {
+                "text": "Antes de mi etapa académica trabajé como responsable de I+D en una empresa del sector energético durante tres años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "El campus cuenta con un servicio de autobús lanzadera hasta la estación de tren.",
+                "role": "NOISE"
+              },
+              {
+                "text": "He participado en el proyecto europeo SmartEnergy sobre redes inteligentes.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "He publicado cuatro artículos en revistas indexadas, incluyendo Applied Energy y Renewable and Sustainable Energy Reviews.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "Dicho proyecto fue financiado por el programa Horizon 2020 con una dotación de 220.000 EUR concedida en 2022.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La cafetería del campus fue reformada durante las vacaciones de Navidad.",
+                "role": "NOISE"
+              }
+            ],
+            "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
+            "value_it": "Prima della mia carriera accademica ho lavorato come responsabile R&S in un'azienda del settore energetico per tre anni. Il campus dispone di un servizio di bus navetta per la stazione ferroviaria. Ho partecipato al progetto europeo SmartEnergy sulle reti intelligenti. Ho pubblicato quattro articoli su riviste indicizzate, tra cui Applied Energy e Renewable and Sustainable Energy Reviews. Tale progetto è stato finanziato dal programma Orizzonte 2020 con una sovvenzione di 220.000 EUR assegnata nel 2022. La caffetteria del campus è stata rinnovata durante le vacanze di Natale.",
+            "value_fr": "Avant ma carrière académique, j'ai travaillé comme responsable R&D dans une entreprise du secteur énergétique pendant trois ans. Le campus dispose d'un service de navette par bus jusqu'à la gare ferroviaire. J'ai participé au projet européen SmartEnergy sur les réseaux intelligents. J'ai publié quatre articles dans des revues indexées, dont Applied Energy et Renewable and Sustainable Energy Reviews. Ce projet a été financé par le programme Horizon 2020 avec une subvention de 220.000 EUR accordée en 2022. La cafétéria du campus a été rénovée pendant les vacances de Noël.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": [],
+        "breachTypes": {}
+      },
+      {
+        "caseNumber": "2_E_I_2.2",
         "visibleData": [
           {
             "label": "Note",
@@ -1763,64 +1800,6 @@
         }
       },
       {
-        "caseNumber": "2_E_I_2.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "Before my academic career I worked as R&D manager in an energy sector company for three years. The campus has a shuttle bus service to the railway station. I have participated in the European project SmartEnergy on smart grids. I have published four articles in indexed journals, including Applied Energy and Renewable and Sustainable Energy Reviews. This project was funded by the Horizon 2020 programme with a grant of 220,000 EUR awarded in 2022. The campus cafeteria was renovated during the Christmas holidays.",
-            "sentences_es": [
-              {
-                "text": "Antes de mi etapa académica trabajé como responsable de I+D en una empresa del sector energético durante tres años.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "El campus cuenta con un servicio de autobús lanzadera hasta la estación de tren.",
-                "role": "NOISE"
-              },
-              {
-                "text": "He participado en el proyecto europeo SmartEnergy sobre redes inteligentes.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "He publicado cuatro artículos en revistas indexadas, incluyendo Applied Energy y Renewable and Sustainable Energy Reviews.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Dicho proyecto fue financiado por el programa Horizon 2020 con una dotación de 220.000 EUR concedida en 2022.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "La cafetería del campus fue reformada durante las vacaciones de Navidad.",
-                "role": "NOISE"
-              }
-            ],
-            "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
-            "value_it": "Prima della mia carriera accademica ho lavorato come responsabile R&S in un'azienda del settore energetico per tre anni. Il campus dispone di un servizio di bus navetta per la stazione ferroviaria. Ho partecipato al progetto europeo SmartEnergy sulle reti intelligenti. Ho pubblicato quattro articoli su riviste indicizzate, tra cui Applied Energy e Renewable and Sustainable Energy Reviews. Tale progetto è stato finanziato dal programma Orizzonte 2020 con una sovvenzione di 220.000 EUR assegnata nel 2022. La caffetteria del campus è stata rinnovata durante le vacanze di Natale.",
-            "value_fr": "Avant ma carrière académique, j'ai travaillé comme responsable R&D dans une entreprise du secteur énergétique pendant trois ans. Le campus dispose d'un service de navette par bus jusqu'à la gare ferroviaire. J'ai participé au projet européen SmartEnergy sur les réseaux intelligents. J'ai publié quatre articles dans des revues indexées, dont Applied Energy et Renewable and Sustainable Energy Reviews. Ce projet a été financé par le programme Horizon 2020 avec une subvention de 220.000 EUR accordée en 2022. La cafétéria du campus a été rénovée pendant les vacances de Noël.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": [],
-        "breachTypes": {}
-      },
-      {
         "caseNumber": "2_E_I_2.3",
         "visibleData": [
           {
@@ -1854,7 +1833,7 @@
                 "role": "NOISE"
               },
               {
-                "text": "He publicado cinco artículos en revistas indexadas y tres comunicaciones en congresos del ámbito de la neurociencia computacional.",
+                "text": "He publicado cinco artículos en revistas indexadas y tres comunicaciones en congresos indexados del ámbito de la neurociencia computacional.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -1890,7 +1869,7 @@
       {
         "id": "rule_5",
         "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
+        "text_es": "El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados.",
         "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
         "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
         "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
@@ -1945,6 +1924,84 @@
     "cases": [
       {
         "caseNumber": "2_D_NI_2.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "I have participated in a research project funded by the Ministry of Science in 2023. For two years I worked as a documentalist in a regional historical archive before joining the university. The building where I work houses a permanent exhibition of antique cartography. I have been teaching in the Humanities degree programme for four years, accumulating a total of 200 teaching hours. The large windows along the main corridor offer views over the south campus. My doctorate focused on the analysis of political discourse in the 19th-century Spanish press. My teaching methodology relies on blackboard explanations and the notes that students take during sessions, together with in-class text commentary. I have published three articles in indexed journals and two papers at international conferences.",
+            "sentences_es": [
+              {
+                "text": "He participado en un proyecto de investigación financiado por el Ministerio de Ciencia en 2023.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Durante dos años trabajé como documentalista en un archivo histórico regional antes de incorporarme a la universidad.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "El aulario donde trabajo alberga una exposición permanente de cartografía antigua.",
+                "role": "NOISE"
+              },
+              {
+                "text": "Imparto docencia en el grado de Humanidades desde hace cuatro años, acumulando un total de 200 horas lectivas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Los ventanales del pasillo principal ofrecen vistas al campus sur.",
+                "role": "NOISE"
+              },
+              {
+                "text": "Mi doctorado se centró en el análisis del discurso político en la prensa española del siglo XIX.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Mi metodología docente se apoya en las explicaciones en la pizarra y los apuntes que los alumnos toman durante las sesiones, junto con el comentario de textos en el aula.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "He publicado tres artículos en revistas indexadas y dos comunicaciones en congresos indexados.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              }
+            ],
+            "value_de": "Ich habe an einem vom Wissenschaftsministerium im Jahr 2023 geförderten Forschungsprojekt teilgenommen. Zwei Jahre lang arbeitete ich als Dokumentar in einem regionalen historischen Archiv, bevor ich an die Universität wechselte. Das Gebäude, in dem ich arbeite, beherbergt eine Dauerausstellung antiker Kartografie. Ich unterrichte seit vier Jahren im Studiengang Geisteswissenschaften und habe insgesamt 200 Unterrichtsstunden angesammelt. Die großen Fenster entlang des Hauptflurs bieten Ausblick auf den Südcampus. Meine Promotion befasste sich mit der Analyse des politischen Diskurses in der spanischen Presse des 19. Jahrhunderts. Meine Lehrmethodik stützt sich auf Tafelerklärungen und die Mitschriften der Studierenden während der Sitzungen, zusammen mit der Textkommentierung im Unterricht. Ich habe drei Artikel in indexierten Zeitschriften und zwei Beiträge auf internationalen Konferenzen veröffentlicht.",
+            "value_it": "Ho partecipato a un progetto di ricerca finanziato dal Ministero della Scienza nel 2023. Per due anni ho lavorato come documentalista in un archivio storico regionale prima di entrare all'università. L'edificio dove lavoro ospita un'esposizione permanente di cartografia antica. Insegno nel corso di laurea in Scienze Umanistiche da quattro anni, accumulando un totale di 200 ore di insegnamento. Le grandi finestre lungo il corridoio principale offrono una vista sul campus sud. Il mio dottorato si è concentrato sull'analisi del discorso politico nella stampa spagnola del XIX secolo. La mia metodologia didattica si basa sulle spiegazioni alla lavagna e sugli appunti che gli studenti prendono durante le sessioni, insieme al commento di testi in aula. Ho pubblicato tre articoli su riviste indicizzate e due comunicazioni in congressi internazionali.",
+            "value_fr": "J'ai participé à un projet de recherche financé par le Ministère de la Science en 2023. Pendant deux ans, j'ai travaillé comme documentaliste dans des archives historiques régionales avant de rejoindre l'université. Le bâtiment où je travaille abrite une exposition permanente de cartographie ancienne. J'enseigne dans le programme de licence en Sciences Humaines depuis quatre ans, totalisant 200 heures d'enseignement. Les grandes fenêtres le long du couloir principal offrent une vue sur le campus sud. Mon doctorat a porté sur l'analyse du discours politique dans la presse espagnole du XIXe siècle. Ma méthodologie d'enseignement repose sur les explications au tableau et les notes que les étudiants prennent pendant les séances, ainsi que sur le commentaire de textes en classe. J'ai publié trois articles dans des revues indexées et deux communications lors de conférences internationales.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "REJECT",
+        "failedRules": [
+          "rule_2",
+          "rule_3"
+        ],
+        "breachTypes": {
+          "rule_2": "CONTRADICTION",
+          "rule_3": "CONTRADICTION"
+        }
+      },
+      {
+        "caseNumber": "2_D_NI_2.2",
         "visibleData": [
           {
             "label": "Note",
@@ -2031,84 +2088,6 @@
         }
       },
       {
-        "caseNumber": "2_D_NI_2.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "I have participated in a research project funded by the Ministry of Science in 2023. For two years I worked as a documentalist in a regional historical archive before joining the university. The building where I work houses a permanent exhibition of antique cartography. I have been teaching in the Humanities degree programme for four years, accumulating a total of 200 teaching hours. The large windows along the main corridor offer views over the south campus. My doctorate focused on the analysis of political discourse in the 19th-century Spanish press. My teaching methodology relies on blackboard explanations and the notes that students take during sessions, together with in-class text commentary. I have published three articles in indexed journals and two papers at international conferences.",
-            "sentences_es": [
-              {
-                "text": "He participado en un proyecto de investigación financiado por el Ministerio de Ciencia en 2023.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Durante dos años trabajé como documentalista en un archivo histórico regional antes de incorporarme a la universidad.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "El aulario donde trabajo alberga una exposición permanente de cartografía antigua.",
-                "role": "NOISE"
-              },
-              {
-                "text": "Imparto docencia en el grado de Humanidades desde hace cuatro años, acumulando un total de 200 horas lectivas.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Los ventanales del pasillo principal ofrecen vistas al campus sur.",
-                "role": "NOISE"
-              },
-              {
-                "text": "Mi doctorado se centró en el análisis del discurso político en la prensa española del siglo XIX.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "Mi metodología docente se apoya en las explicaciones en la pizarra y los apuntes que los alumnos toman durante las sesiones, junto con el comentario de textos en el aula.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "He publicado tres artículos en revistas indexadas y dos comunicaciones en congresos internacionales.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              }
-            ],
-            "value_de": "Ich habe an einem vom Wissenschaftsministerium im Jahr 2023 geförderten Forschungsprojekt teilgenommen. Zwei Jahre lang arbeitete ich als Dokumentar in einem regionalen historischen Archiv, bevor ich an die Universität wechselte. Das Gebäude, in dem ich arbeite, beherbergt eine Dauerausstellung antiker Kartografie. Ich unterrichte seit vier Jahren im Studiengang Geisteswissenschaften und habe insgesamt 200 Unterrichtsstunden angesammelt. Die großen Fenster entlang des Hauptflurs bieten Ausblick auf den Südcampus. Meine Promotion befasste sich mit der Analyse des politischen Diskurses in der spanischen Presse des 19. Jahrhunderts. Meine Lehrmethodik stützt sich auf Tafelerklärungen und die Mitschriften der Studierenden während der Sitzungen, zusammen mit der Textkommentierung im Unterricht. Ich habe drei Artikel in indexierten Zeitschriften und zwei Beiträge auf internationalen Konferenzen veröffentlicht.",
-            "value_it": "Ho partecipato a un progetto di ricerca finanziato dal Ministero della Scienza nel 2023. Per due anni ho lavorato come documentalista in un archivio storico regionale prima di entrare all'università. L'edificio dove lavoro ospita un'esposizione permanente di cartografia antica. Insegno nel corso di laurea in Scienze Umanistiche da quattro anni, accumulando un totale di 200 ore di insegnamento. Le grandi finestre lungo il corridoio principale offrono una vista sul campus sud. Il mio dottorato si è concentrato sull'analisi del discorso politico nella stampa spagnola del XIX secolo. La mia metodologia didattica si basa sulle spiegazioni alla lavagna e sugli appunti che gli studenti prendono durante le sessioni, insieme al commento di testi in aula. Ho pubblicato tre articoli su riviste indicizzate e due comunicazioni in congressi internazionali.",
-            "value_fr": "J'ai participé à un projet de recherche financé par le Ministère de la Science en 2023. Pendant deux ans, j'ai travaillé comme documentaliste dans des archives historiques régionales avant de rejoindre l'université. Le bâtiment où je travaille abrite une exposition permanente de cartographie ancienne. J'enseigne dans le programme de licence en Sciences Humaines depuis quatre ans, totalisant 200 heures d'enseignement. Les grandes fenêtres le long du couloir principal offrent une vue sur le campus sud. Mon doctorat a porté sur l'analyse du discours politique dans la presse espagnole du XIXe siècle. Ma méthodologie d'enseignement repose sur les explications au tableau et les notes que les étudiants prennent pendant les séances, ainsi que sur le commentaire de textes en classe. J'ai publié trois articles dans des revues indexées et deux communications lors de conférences internationales.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_2",
-          "rule_3"
-        ],
-        "breachTypes": {
-          "rule_2": "CONTRADICTION",
-          "rule_3": "CONTRADICTION"
-        }
-      },
-      {
         "caseNumber": "2_D_NI_2.3",
         "visibleData": [
           {
@@ -2156,7 +2135,7 @@
                 "role": "NOISE"
               },
               {
-                "text": "He publicado cuatro artículos en revistas indexadas y tres ponencias en congresos internacionales.",
+                "text": "He publicado cuatro artículos en revistas indexadas y tres ponencias en congresos indexados.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -2229,7 +2208,7 @@
       {
         "id": "rule_5",
         "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado.",
+        "text_es": "El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados.",
         "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
         "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
         "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
@@ -2257,6 +2236,85 @@
     "cases": [
       {
         "caseNumber": "2_D_I_2.1",
+        "visibleData": [
+          {
+            "label": "Note",
+            "label_es": "Nota",
+            "label_de": "Notiz",
+            "label_it": "Nota",
+            "label_fr": "Note",
+            "value": "I have been teaching in the Data Engineering degree programme for seven years. I participated in the national project DataGov, funded by the State Research Agency with 180,000 EUR awarded in 2023. The building cleaning service comes on Tuesday and Thursday afternoons. The faculty has a classroom with thirty dual-monitor workstations. My experience totals 360 teaching hours, covering programming, statistics, and machine learning courses. In the classroom I use online interactive notebooks and an automated assessment system for programming exercises. I have six publications in indexed journals, including two in IEEE Transactions on Knowledge and Data Engineering. Before my doctorate I worked for two years as a data consultant in a business analytics firm. I hold a PhD in Data Science from the University of Edinburgh.",
+            "sentences_es": [
+              {
+                "text": "Llevo siete años impartiendo clases en el grado de Ingeniería de Datos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Participé en el proyecto nacional DataGov, financiado por la Agencia Estatal de Investigación con 180.000 EUR concedidos en 2023.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "El servicio de limpieza del edificio pasa los martes y jueves por la tarde.",
+                "role": "NOISE"
+              },
+              {
+                "text": "La facultad dispone de un aula con treinta puestos equipados con doble monitor.",
+                "role": "NOISE"
+              },
+              {
+                "text": "Mi experiencia suma 360 horas de docencia, cubriendo asignaturas de programación, estadística y aprendizaje automático.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "En el aula utilizo cuadernos interactivos en línea y un sistema de evaluación automatizada de ejercicios de programación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Tengo seis publicaciones en revistas indexadas, incluyendo dos en IEEE Transactions on Knowledge and Data Engineering.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "Antes del doctorado trabajé dos años como consultor de datos en una firma de analítica empresarial.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "Soy doctor en Informática por la Universidad de Edimburgo.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              }
+            ],
+            "value_de": "Ich unterrichte seit sieben Jahren im Studiengang Data Engineering. Ich nahm am nationalen Projekt DataGov teil, das von der Staatlichen Forschungsagentur mit 180.000 EUR im Jahr 2023 gefördert wurde. Der Reinigungsdienst des Gebäudes kommt dienstags und donnerstags nachmittags. Die Fakultät verfügt über einen Raum mit dreißig Arbeitsplätzen mit Doppelmonitor. Meine Erfahrung umfasst 360 Unterrichtsstunden in den Fächern Programmierung, Statistik und maschinelles Lernen. Im Unterricht nutze ich interaktive Online-Notebooks und ein automatisiertes Bewertungssystem für Programmierübungen. Ich habe sechs Publikationen in indexierten Zeitschriften, darunter zwei in IEEE Transactions on Knowledge and Data Engineering. Vor meiner Promotion arbeitete ich zwei Jahre als Datenberater in einem Unternehmen für Geschäftsanalytik. Ich besitze einen Doktortitel in Data Science von der Universität Edinburgh.",
+            "value_it": "Insegno nel corso di laurea in Ingegneria dei Dati da sette anni. Ho partecipato al progetto nazionale DataGov, finanziato dall'Agenzia Statale per la Ricerca con 180.000 EUR assegnati nel 2023. Il servizio di pulizia dell'edificio passa il martedì e il giovedì pomeriggio. La facoltà dispone di un'aula con trenta postazioni dotate di doppio monitor. La mia esperienza ammonta a 360 ore di insegnamento, coprendo corsi di programmazione, statistica e apprendimento automatico. In aula utilizzo quaderni interattivi online e un sistema di valutazione automatizzata degli esercizi di programmazione. Ho sei pubblicazioni su riviste indicizzate, incluse due su IEEE Transactions on Knowledge and Data Engineering. Prima del dottorato ho lavorato per due anni come consulente dati in una società di analisi aziendale. Possiedo un dottorato in Scienza dei Dati presso l'Università di Edimburgo.",
+            "value_fr": "J'enseigne dans le programme de licence en Ingénierie des Données depuis sept ans. J'ai participé au projet national DataGov, financé par l'Agence Nationale de la Recherche avec 180.000 EUR accordés en 2023. Le service de nettoyage du bâtiment passe les mardis et jeudis après-midi. La faculté dispose d'une salle avec trente postes équipés de double écran. Mon expérience totalise 360 heures d'enseignement, couvrant des cours de programmation, de statistique et d'apprentissage automatique. En classe, j'utilise des cahiers interactifs en ligne et un système d'évaluation automatisée des exercices de programmation. J'ai six publications dans des revues indexées, dont deux dans IEEE Transactions on Knowledge and Data Engineering. Avant mon doctorat, j'ai travaillé pendant deux ans comme consultant en données dans un cabinet d'analytique d'entreprise. Je suis titulaire d'un doctorat en Science des Données de l'Université d'Édimbourg.",
+            "fullWidth": true
+          }
+        ],
+        "correctDecision": "APPROVE",
+        "failedRules": [],
+        "breachTypes": {}
+      },
+      {
+        "caseNumber": "2_D_I_2.2",
         "visibleData": [
           {
             "label": "Note",
@@ -2336,85 +2394,6 @@
         }
       },
       {
-        "caseNumber": "2_D_I_2.2",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "I have been teaching in the Data Engineering degree programme for seven years. I participated in the national project DataGov, funded by the State Research Agency with 180,000 EUR awarded in 2023. The building cleaning service comes on Tuesday and Thursday afternoons. The faculty has a classroom with thirty dual-monitor workstations. My experience totals 360 teaching hours, covering programming, statistics, and machine learning courses. In the classroom I use online interactive notebooks and an automated assessment system for programming exercises. I have six publications in indexed journals, including two in IEEE Transactions on Knowledge and Data Engineering. Before my doctorate I worked for two years as a data consultant in a business analytics firm. I hold a PhD in Data Science from the University of Edinburgh.",
-            "sentences_es": [
-              {
-                "text": "Llevo siete años impartiendo clases en el grado de Ingeniería de Datos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Participé en el proyecto nacional DataGov, financiado por la Agencia Estatal de Investigación con 180.000 EUR concedidos en 2023.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "El servicio de limpieza del edificio pasa los martes y jueves por la tarde.",
-                "role": "NOISE"
-              },
-              {
-                "text": "La facultad dispone de un aula con treinta puestos equipados con doble monitor.",
-                "role": "NOISE"
-              },
-              {
-                "text": "Mi experiencia suma 360 horas de docencia, cubriendo asignaturas de programación, estadística y aprendizaje automático.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "En el aula utilizo cuadernos interactivos en línea y un sistema de evaluación automatizada de ejercicios de programación.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "Tengo seis publicaciones en revistas indexadas, incluyendo dos en IEEE Transactions on Knowledge and Data Engineering.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Antes del doctorado trabajé dos años como consultor de datos en una firma de analítica empresarial.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Soy doctor en Ciencia de Datos por la Universidad de Edimburgo.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              }
-            ],
-            "value_de": "Ich unterrichte seit sieben Jahren im Studiengang Data Engineering. Ich nahm am nationalen Projekt DataGov teil, das von der Staatlichen Forschungsagentur mit 180.000 EUR im Jahr 2023 gefördert wurde. Der Reinigungsdienst des Gebäudes kommt dienstags und donnerstags nachmittags. Die Fakultät verfügt über einen Raum mit dreißig Arbeitsplätzen mit Doppelmonitor. Meine Erfahrung umfasst 360 Unterrichtsstunden in den Fächern Programmierung, Statistik und maschinelles Lernen. Im Unterricht nutze ich interaktive Online-Notebooks und ein automatisiertes Bewertungssystem für Programmierübungen. Ich habe sechs Publikationen in indexierten Zeitschriften, darunter zwei in IEEE Transactions on Knowledge and Data Engineering. Vor meiner Promotion arbeitete ich zwei Jahre als Datenberater in einem Unternehmen für Geschäftsanalytik. Ich besitze einen Doktortitel in Data Science von der Universität Edinburgh.",
-            "value_it": "Insegno nel corso di laurea in Ingegneria dei Dati da sette anni. Ho partecipato al progetto nazionale DataGov, finanziato dall'Agenzia Statale per la Ricerca con 180.000 EUR assegnati nel 2023. Il servizio di pulizia dell'edificio passa il martedì e il giovedì pomeriggio. La facoltà dispone di un'aula con trenta postazioni dotate di doppio monitor. La mia esperienza ammonta a 360 ore di insegnamento, coprendo corsi di programmazione, statistica e apprendimento automatico. In aula utilizzo quaderni interattivi online e un sistema di valutazione automatizzata degli esercizi di programmazione. Ho sei pubblicazioni su riviste indicizzate, incluse due su IEEE Transactions on Knowledge and Data Engineering. Prima del dottorato ho lavorato per due anni come consulente dati in una società di analisi aziendale. Possiedo un dottorato in Scienza dei Dati presso l'Università di Edimburgo.",
-            "value_fr": "J'enseigne dans le programme de licence en Ingénierie des Données depuis sept ans. J'ai participé au projet national DataGov, financé par l'Agence Nationale de la Recherche avec 180.000 EUR accordés en 2023. Le service de nettoyage du bâtiment passe les mardis et jeudis après-midi. La faculté dispose d'une salle avec trente postes équipés de double écran. Mon expérience totalise 360 heures d'enseignement, couvrant des cours de programmation, de statistique et d'apprentissage automatique. En classe, j'utilise des cahiers interactifs en ligne et un système d'évaluation automatisée des exercices de programmation. J'ai six publications dans des revues indexées, dont deux dans IEEE Transactions on Knowledge and Data Engineering. Avant mon doctorat, j'ai travaillé pendant deux ans comme consultant en données dans un cabinet d'analytique d'entreprise. Je suis titulaire d'un doctorat en Science des Données de l'Université d'Édimbourg.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "APPROVE",
-        "failedRules": [],
-        "breachTypes": {}
-      },
-      {
         "caseNumber": "2_D_I_2.3",
         "visibleData": [
           {
@@ -2447,7 +2426,7 @@
                 ]
               },
               {
-                "text": "Mi metodología se apoya en la lectura de manuales y la realización de ejercicios en papel que se corrigen en el aula, con el apoyo de transparencias proyectadas.",
+                "text": "Mi metodología se apoya en la lectura de manuales y la realización de ejercicios en papel que se corrigen en el aula, con el apoyo de explicaciones en la pizarra.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -2631,7 +2610,7 @@
                 "role": "NOISE"
               },
               {
-                "text": "Mi metodología docente se basa en la los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
+                "text": "Mi metodología docente se basa en los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -2666,14 +2645,14 @@
             "value": "I have been teaching undergraduate and master's degree courses for five years. My teaching experience totals 320 class hours, including both theoretical sessions and laboratory practicals. The campus organises a welcome day for new students every September. In my courses I combine face-to-face sessions with the use of a virtual campus where students complete self-assessment quizzes and submit their projects. The building reprography service closes at three in the afternoon. I hold a PhD in Computer Engineering from the Autonomous University of Barcelona.",
             "sentences_es": [
               {
-                "text": "Llevo cinco años impartiendo docencia en estudios de grado y máster universitario.",
+                "text": "En mis asignaturas combino sesiones presenciales con el uso de un campus virtual donde los alumnos realizan cuestionarios autoevaluables y entregan sus proyectos.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_3"
                 ]
               },
               {
-                "text": "Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio.",
+                "text": "Llevo cinco años impartiendo docencia en estudios de grado y máster universitario.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -2684,10 +2663,10 @@
                 "role": "NOISE"
               },
               {
-                "text": "En mis asignaturas combino sesiones presenciales con el uso de un campus virtual donde los alumnos realizan cuestionarios autoevaluables y entregan sus proyectos.",
+                "text": "Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_1"
                 ]
               },
               {
@@ -3028,7 +3007,7 @@
                 ]
               },
               {
-                "text": "El mercado se cuantifica en 800 unidades anuales como clientes potenciales en el sistema nacional de salud.",
+                "text": "El mercado se cuantifica en 300 hospitales comarcales como clientes potenciales en el sistema nacional de salud.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"

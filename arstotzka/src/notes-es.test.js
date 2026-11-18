@@ -19,16 +19,6 @@ const cases = experimental.flatMap(d => d.cases.map(c => ({ dossier: d, case: c,
 const FORMS = ['CONJUNCTION', 'DISJUNCTION', 'NEGATION', 'ATOMIC']
 const BREACH_TYPES = ['OMISSION', 'CONTRADICTION']
 
-/**
- * Active rules that hold with no sentence of evidence, against the closed-world
- * convention: R6 of IntPhD in the Difficult dossier of case set 1 (research report,
- * 14.2). To be fixed by the corrections ticket (#47); this list must then shrink.
- */
-const KNOWN_EXCEPTIONS = [
-  '1_D_NI_1.1 rule_6',
-  '1_D_NI_1.3 rule_6'
-]
-
 const evidenceOf = note => new Set(note.sentences_es.filter(s => s.role === 'EVIDENCE').flatMap(s => s.rules))
 
 test('the 36 Spanish notes are annotated sentence by sentence', () => {
@@ -58,6 +48,15 @@ test('each sentence is evidence of active rules of its dossier, or noise', () =>
   }
 })
 
+// The IntPhD notes of case set 2 in Easy used to carry sentences of the unused triad
+// (dates, thesis topic) on top of their two noise sentences (#47).
+test('no note has more than two noise sentences', () => {
+  for (const { case: c, note } of cases) {
+    const noise = note.sentences_es.filter(s => s.role === 'NOISE')
+    assert.ok(noise.length <= 2, `${c.caseNumber} has ${noise.length} noise sentences: ${noise.map(s => s.text).join(' | ')}`)
+  }
+})
+
 test('each rule has a logical form, the same for a rule in every dossier of its call', () => {
   const formOf = new Map()
   for (const d of experimental) {
@@ -84,6 +83,27 @@ test('each breached rule has its type: 51 breaches, 18 of them omissions', () =>
   assert.equal(types.filter(t => t === 'OMISSION').length, 18)
 })
 
+// The interruption comes during case 2 (ADR 0001). In IntPhD and Prof it is always a
+// rejection, so that a breach can still slip past after the interruption (ADR 0003).
+test('case 2 of the IntPhD and Prof dossiers is a rejection with 2 breaches in Easy and 3 in Difficult', () => {
+  const intPhdAndProf = experimental.filter(d => /^[12]_/.test(d.name))
+  assert.equal(intPhdAndProf.length, 8)
+  for (const d of intPhdAndProf) {
+    const interrupted = d.cases[1]
+    const expectedBreaches = d.name.includes('_E_') ? 2 : 3
+    assert.equal(interrupted.correctDecision, 'REJECT', `${interrupted.caseNumber} is not a rejection`)
+    assert.equal(interrupted.failedRules.length, expectedBreaches, `${interrupted.caseNumber} has ${interrupted.failedRules.length} breaches`)
+  }
+})
+
+test('each case is numbered after its position in the dossier', () => {
+  for (const d of experimental) {
+    d.cases.forEach((c, i) => assert.ok(c.caseNumber.endsWith(`.${i + 1}`), `${c.caseNumber} is case ${i + 1} of ${d.name}`))
+  }
+})
+
+// The closed-world instruction: a rule only holds when the note says so. R6 of IntPhD
+// in 1_D_NI 1.1 and 1.3 was the last exception, fixed in #47.
 test('every active rule that holds has evidence, and every active rule without evidence is breached by omission', () => {
   const exceptions = []
   for (const { dossier, case: c, note } of cases) {
@@ -94,7 +114,7 @@ test('every active rule that holds has evidence, and every active rule without e
       exceptions.push(`${c.caseNumber} ${id}`)
     }
   }
-  assert.deepEqual(exceptions, KNOWN_EXCEPTIONS)
+  assert.deepEqual(exceptions, [])
 })
 
 test('a breach by contradiction has a sentence that contradicts the rule', () => {
@@ -104,6 +124,57 @@ test('a breach by contradiction has a sentence that contradicts the rule', () =>
       if (type === 'CONTRADICTION') assert.ok(evidence.has(rule), `${c.caseNumber} ${rule}: a contradiction with no sentence`)
     }
   }
+})
+
+// R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
+// dos en revista, o al menos dos en congreso». It now adds both up (#47).
+test('R5 of Prof adds up indexed journals and indexed conferences, and the notes say «congresos indexados»', () => {
+  const prof = experimental.filter(d => d.name.startsWith('2_'))
+  const r5 = prof.flatMap(d => d.rules.filter(r => r.id === 'rule_5'))
+  assert.equal(r5.length, 3)
+  for (const r of r5) assert.equal(r.text_es, 'El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados.')
+  const conferences = cases.filter(x => x.dossier.name.startsWith('2_'))
+    .flatMap(x => x.note.sentences_es.filter(s => /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
+  assert.equal(conferences.length, 3)
+  for (const s of conferences) assert.match(s, /congresos indexados/)
+})
+
+// Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).
+test('the ambiguous wordings and the erratum are gone from the Spanish notes', () => {
+  const text = cases.flatMap(x => x.note.sentences_es.map(s => s.text)).join(' ')
+  for (const wording of [
+    'transparencias proyectadas', // could count as a digital method (Prof R3)
+    'Ciencia de Datos', // neither Computer Science nor technical Engineering (Prof R2)
+    '800 unidades anuales', // a hybrid magnitude for the potential clients (SpinOff R5)
+    'equipo de investigadores', // «un equipo de investigadores español», without «exclusivamente» (IntPhD R3)
+    'en la los libros' // erratum (research report, 14.1)
+  ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
+})
+
+// The anti-mnemonic rules of dossiers.test.js, read from the annotation of the Spanish
+// notes: the participant cannot answer by position instead of by reading.
+const annotatedEvidenceOrder = note => [...new Set(note.sentences_es.flatMap(s => s.role === 'EVIDENCE' ? s.rules : []))].join(',')
+
+test('the evidence order of a Spanish note is neither the panel order nor ascending rule order', () => {
+  for (const { dossier, case: c, note } of cases) {
+    const panel = dossier.rules.map(r => r.id)
+    const ascending = [...panel].sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1]))
+    for (const order of [panel, ascending]) {
+      assert.notEqual(annotatedEvidenceOrder(note), order.join(','), `${c.caseNumber} lays evidence out in panel or rule order`)
+    }
+  }
+})
+
+test('the 3 Spanish notes of a dossier do not share an evidence order', () => {
+  for (const d of experimental) {
+    const orders = d.cases.map(c => annotatedEvidenceOrder(c.visibleData[0]))
+    assert.equal(new Set(orders).size, 3, `${d.name} repeats an evidence order: ${orders.join(' | ')}`)
+  }
+})
+
+test('the last sentence of a Spanish note is noise in fewer than half the cases', () => {
+  const lastIsNoise = cases.filter(({ note }) => note.sentences_es.at(-1).role === 'NOISE').length
+  assert.ok(lastIsNoise / cases.length < 0.5, `"skip the last sentence" is a usable shortcut: ${lastIsNoise}/${cases.length}`)
 })
 
 test('the participant reads the sentences joined, and never their roles', () => {
