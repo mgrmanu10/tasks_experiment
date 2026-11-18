@@ -14,6 +14,11 @@ model User {
   id                    String                 @id @default(cuid())
   username              String                 @unique
   language              String                 @default("en")
+  /// Counterbalancing version, "A" or "B" (ADR 0003): set when the participant signs
+  /// up, alternating by order of signup, and never changed. With the case set of a
+  /// dossier it gives the interruption condition. The default only fills the rows
+  /// created before the version existed: they all had the fixed assignment, version A.
+  version               String                 @default("A")
   createdAt             DateTime               @default(now())
   experimentTotalTimeMs Int?
   experimentFinishedAt  DateTime?

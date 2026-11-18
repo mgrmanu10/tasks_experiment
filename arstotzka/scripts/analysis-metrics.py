@@ -169,6 +169,9 @@ def main():
             "Condition": condition,
             "Difficulty": rows[0].get("Difficulty", ""),
             "Interruption": rows[0].get("Interruption", ""),
+            # Counterbalancing factor (ADR 0003): every case of a cell shares it, and the case set.
+            "Version": rows[0].get("Version", ""),
+            "Case_Set": rows[0].get("Case_Set", ""),
             "N_Cases": len(rows),
             "Hits": hits, "Misses": misses,
             "False_Alarms": false_alarms, "Correct_Rejections": correct_rejections,

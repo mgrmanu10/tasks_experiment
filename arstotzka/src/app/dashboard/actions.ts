@@ -1,6 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
+import { toVersion } from '@/lib/experiment-factors'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
@@ -977,6 +978,7 @@ export async function getExperimentResults() {
 
   const fullInput = {
     participantId: user.username,
+    version: toVersion(user.version),
     globalAccuracy: userScore?.globalAccuracy,
     globalPerformance: userScore?.globalPerformance,
     totalTimeSecs: userScore?.totalTimeSeconds,
@@ -1051,6 +1053,7 @@ export async function getExperimentResults() {
     const pdfBuffer = await buildFullExperimentPdf({
       participantNumber: user.username,
       participantId: user.username,
+      version: fullInput.version,
       baselineQuestionnaire: {
         age: user.baselineQuestionnaire.age,
         gender: user.baselineQuestionnaire.gender,

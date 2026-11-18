@@ -71,17 +71,19 @@ tener que cruzarlo con otro.
 |---|---|---|
 | `Participant_ID` | texto | Clave de unión entre ficheros |
 | `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
-| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen los factores |
+| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el juego de casos (`NI` = juego 1, `I` = juego 2). El segmento `NI`/`I` **no** da la interrupción |
 | `Dossier_Name` | texto | Etiqueta que vio el participante, `Exp 24-001 IntPhD` |
 | `Phase` | `WARMUP` \| `BASELINE` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
 | `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
-| `Interruption` | `NI` \| `I` | **Factor 2**: sin interrupciones / con interrupciones |
-| `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 |
+| `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
+| `Case_Set` | `1` \| `2` | Juego de casos del expediente. En Fácil, el juego 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el juego 1 sin interrupciones y el 2 con ellas; la B, al revés |
+| `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
 | `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
-| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número |
+| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el juego de casos, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
 | `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
 
@@ -102,7 +104,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 `Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
 
-### `dossiers.csv` — 23 columnas, 1 fila por convocatoria
+### `dossiers.csv` — 25 columnas, 1 fila por convocatoria
 
 | Columna | Unidad | Qué es |
 |---|---|---|
@@ -120,7 +122,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 41 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 43 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -161,7 +163,7 @@ veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó e
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 19 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 21 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -176,7 +178,7 @@ caso)** con una semilla determinista, para que no se pueda aprender ningún ataj
 posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
 (b) demostrar en el artículo que la aleatorización funcionó.
 
-### `case_laps.csv` — 19 columnas, 1 fila por tramo continuo
+### `case_laps.csv` — 21 columnas, 1 fila por tramo continuo
 
 | Columna | Unidad | Qué es |
 |---|---|---|
@@ -191,7 +193,7 @@ caso es su `TimeSpent_Ms`.
 **Para sincronizar con las señales fisiológicas** usa `Lap_Started_At` y `Lap_Ended_At`.
 Cada tramo es un periodo de trabajo continuo sobre un caso.
 
-### `rule_events.csv` — 23 columnas, 1 fila por clic de marca
+### `rule_events.csv` — 25 columnas, 1 fila por clic de marca
 
 **Es el fichero que hace calculable el resumption lag.**
 
@@ -222,7 +224,7 @@ Esta consulta no ve los tramos reanudados sin ninguna marca nueva: los de un par
 que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag_Ms`, en
 `cases.csv`, sí los incluye (ver §4).
 
-### `events.csv` — 18 columnas, 1 fila por evento
+### `events.csv` — 20 columnas, 1 fila por evento
 
 **Es el registro de la sesión del participante**: lo que ocurre en el panel y cuándo, para
 reconstruirla y alinearla con el UI log, el ECG y la mirada. Cada evento se sitúa
@@ -269,7 +271,7 @@ Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada un
 identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los
 duplica.
 
-### `nasa_tlx.csv` — 34 columnas, 1 fila por convocatoria
+### `nasa_tlx.csv` — 36 columnas, 1 fila por convocatoria
 
 | Grupo | Columnas | Rango |
 |---|---|---|
@@ -289,9 +291,11 @@ cuestionarios que faltaban. Se detectan fácilmente: un NASA-TLX real siempre ti
 `Weights_Sum = 15`, así que **cualquier fila con `Weights_Sum = 0` es un cuestionario
 perdido**, no una respuesta. Trátala como dato ausente.
 
-### `conditions.csv` — 18 columnas, 1 fila por celda del 2×2
+### `conditions.csv` — 20 columnas, 1 fila por celda del 2×2
 
-Agregado sobre las tres convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
+Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` de sus
+expedientes (los tres de una celda comparten juego). Agregado sobre las tres
+convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
 `Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
 `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
 `Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
@@ -300,10 +304,11 @@ cuentan como 0), `Cases_Interrupted`.
 Es la tabla que describe el diseño; útil para una inspección rápida, pero para
 contrastes estadísticos conviene partir de `cases.csv`.
 
-### `global.csv` — 8 columnas, 1 fila
+### `global.csv` — 9 columnas, 1 fila
 
 | Columna | Qué es |
 |---|---|
+| `Version` | Versión de contrabalanceo del participante (§2) |
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
 | `Global_Performance` | Métrica del *leaderboard* |

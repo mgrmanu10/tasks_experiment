@@ -58,9 +58,11 @@ function makeCase (caseNumber, opts = {}) {
   }
 }
 
-function makeInput () {
+/** A participant of `version` with one warmup dossier and two experimental ones: set 2 of IntPhD Easy and set 1 of IntPhD Difficult. */
+function makeInput (version = 'A') {
   return {
     participantId: 'p1',
+    version,
     baselineQuestionnaire: {
       age: 30, gender: 'F', motherLanguage: 'es', study: 'CS', work: 'w', computerUse: 'u',
       dominantHand: 'R', wearGlasses: 'N', drowsiness: '0', hunger: '0', timeSinceSmoke: '',
@@ -210,6 +212,49 @@ test('cases.csv carries the 2x2 factors as real columns', () => {
   const warmup = rows.find(r => r.Case_Number === 'W1.1')
   assert.equal(warmup.Phase, 'WARMUP')
   assert.equal(warmup.Condition, '')
+})
+
+test('the same dossier is lived without interruptions in one version and with them in the other', () => {
+  const caseIn = version => parseCsv(buildCasesCsv(makeInput(version))).find(r => r.Case_Number === '1_E_I_1.1')
+  const a = caseIn('A')
+  const b = caseIn('B')
+  assert.equal(a.Case_Set, '2')
+  assert.equal(b.Case_Set, '2')
+  assert.deepEqual([a.Version, a.Interruption, a.Condition], ['A', 'I', 'E_I'])
+  assert.deepEqual([b.Version, b.Interruption, b.Condition], ['B', 'NI', 'E_NI'])
+})
+
+test('conditions.csv groups the dossiers by the condition the participant lived', () => {
+  const cells = version => parseCsv(buildConditionsCsv(makeInput(version)))
+    .map(r => [r.Condition, r.Interruption, r.Version, r.Case_Set])
+    .sort()
+  assert.deepEqual(cells('A'), [['D_NI', 'NI', 'A', '1'], ['E_I', 'I', 'A', '2']])
+  assert.deepEqual(cells('B'), [['D_I', 'I', 'B', '1'], ['E_NI', 'NI', 'B', '2']])
+})
+
+test('every file that carries the factors carries the version and the case set, and global.csv the version', () => {
+  const files = Object.values(buildAllNormalizedCsvs(makeInput('B'), 'p1'))
+  const withFactors = files.filter(f => csvHeaders(f.content).includes('Condition'))
+  assert.deepEqual(withFactors.map(f => f.name.replace(/^p1_/, '')).sort(), [
+    'case_laps.csv', 'case_rules.csv', 'cases.csv', 'conditions.csv', 'dossiers.csv',
+    'events.csv', 'nasa_tlx.csv', 'rule_events.csv'
+  ])
+  for (const file of withFactors) {
+    assert.ok(csvHeaders(file.content).includes('Version'), `${file.name} has no Version`)
+    assert.ok(csvHeaders(file.content).includes('Case_Set'), `${file.name} has no Case_Set`)
+  }
+  const global = files.find(f => f.name.endsWith('global.csv'))
+  assert.equal(parseCsv(global.content)[0].Version, 'B')
+})
+
+test('the warmup carries the version but no case set', () => {
+  const warmup = parseCsv(buildCasesCsv(makeInput('B'))).find(r => r.Case_Number === 'W1.1')
+  assert.deepEqual([warmup.Version, warmup.Case_Set, warmup.Interruption], ['B', '', ''])
+})
+
+test('the code name of a dossier does not change with the version', () => {
+  const names = version => parseCsv(buildDossiersCsv(makeInput(version))).map(r => [r.Dossier_Key, r.Dossier_Name])
+  assert.deepEqual(names('A'), names('B'))
 })
 
 test('Presentation_Order reflects when the participant actually started, not orderIndex', () => {

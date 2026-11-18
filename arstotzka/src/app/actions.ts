@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isReadyConfirmation } from '@/app/questionnaire/validation'
 import { normalizeLanguage } from '@/lib/i18n'
+import { nextVersion } from '@/lib/experiment-factors'
 import { participantEvent, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 export async function loginUser(formData: FormData) {
@@ -21,10 +22,11 @@ export async function loginUser(formData: FormData) {
   })
 
   if (!user) {
-    user = await prisma.user.create({
-      data: { username, language },
+    // Count and create in one transaction, so two signups at once can't take the same turn.
+    user = await prisma.$transaction(async tx => tx.user.create({
+      data: { username, language, version: nextVersion(await tx.user.count()) },
       include: { baselineQuestionnaire: true }
-    })
+    }))
   } else {
     // Update language on every login so the selector on the landing page is honoured
     user = await prisma.user.update({

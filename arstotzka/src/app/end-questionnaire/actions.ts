@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
+import { toVersion } from '@/lib/experiment-factors'
 import {
   EXPERTISE_OPTIONS,
   WILLINGNESS_OPTIONS,
@@ -295,6 +296,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
     const fullInput = {
       participantId: user.username,
+      version: toVersion(user.version),
       globalAccuracy: userScore?.globalAccuracy,
       globalPerformance: userScore?.globalPerformance,
       totalTimeSecs: userScore?.totalTimeSeconds,
@@ -327,6 +329,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       pdfBuffer = await buildFullExperimentPdf({
         participantNumber: participantNumber || user.username,
         participantId: user.username,
+        version: fullInput.version,
         baselineQuestionnaire: baselineInput,
         dossiers: dossierData,
         endQuestionnaire: endInput,
@@ -502,6 +505,7 @@ export async function getFullExperimentDownload() {
 
   const fullInput = {
     participantId: user.username,
+    version: toVersion(user.version),
     globalAccuracy: userScore?.globalAccuracy,
     globalPerformance: userScore?.globalPerformance,
     totalTimeSecs: userScore?.totalTimeSeconds,

@@ -17,6 +17,8 @@ Quick reference of every table, every column, and how they relate. Generated 202
 |---|---|---|
 | `id` | `String` (cuid) | Primary key |
 | `username` | `String` unique | e.g. `participant-013` |
+| `language` | `String` | UI language of the participant, default `en` |
+| `version` | `String` | Counterbalancing version, `A` or `B` (ADR 0003). Set at signup alternating by order of signup, never changed. Default `A` for rows created before the field existed, which all had the fixed assignment |
 | `createdAt` | `DateTime` | auto |
 | `experimentTotalTimeMs` | `Int?` | total experiment time, ms |
 | `experimentFinishedAt` | `DateTime?` | timestamp when experiment was completed |

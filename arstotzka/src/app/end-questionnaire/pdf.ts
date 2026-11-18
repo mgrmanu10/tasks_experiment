@@ -6,7 +6,7 @@ import {
   generateGlobalSummaryCard,
   type DossierChartData
 } from './charts'
-import { parseExperimentFactors } from '../../lib/experiment-factors'
+import { parseExperimentFactors, type Version } from '../../lib/experiment-factors'
 import type { ParticipantEventType } from '../../lib/participant-events'
 import type { EventExport } from './export-normalized'
 import { buildDossierTimelines, type TimelineEntry } from './timeline'
@@ -515,7 +515,8 @@ type BaselineSnapshot = {
 
 type DossierSnapshot = {
   orderIndex: number
-  /** Internal name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the factors. */
+  /** Internal name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the call, the
+   *  difficulty and the case set; the interruption also needs the participant's version. */
   dossierKey?: string
   dossierName: string
   sessionStatus: string
@@ -624,6 +625,8 @@ const RED_HEX = '#dc2626'
 export async function buildFullExperimentPdf(input: {
   participantNumber: string
   participantId: string
+  /** Counterbalancing version: with each dossier's case set, it gives the interruption. */
+  version: Version
   baselineQuestionnaire: BaselineSnapshot
   dossiers: DossierSnapshot[]
   endQuestionnaire?: EndSnapshot | null
@@ -937,7 +940,7 @@ export async function buildFullExperimentPdf(input: {
   // --- Generate charts (before PDF construction so images are ready) ---
   const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
 
-  const factorsOf = (d: DossierSnapshot) => parseExperimentFactors(d.dossierKey || d.dossierName)
+  const factorsOf = (d: DossierSnapshot) => parseExperimentFactors(d.dossierKey || d.dossierName, input.version)
 
   // The supervisor hands the tasks out in a shuffled sequence, so orderIndex says
   // nothing about what the participant experienced. Rank by actual start time.
@@ -967,7 +970,8 @@ export async function buildFullExperimentPdf(input: {
 
     const cols = [
       { label: 'Condition', width: 96 },
-      { label: 'Rules', width: 44 },
+      { label: 'Set', width: 30 },
+      { label: 'Rules', width: 36 },
       { label: 'Cases', width: 44 },
       { label: 'Rule acc.', width: 62 },
       { label: 'Mean time', width: 68 },
@@ -1022,6 +1026,7 @@ export async function buildFullExperimentPdf(input: {
         : '-'
       drawRow([
         `${f.difficultyLabel} / ${f.interruption}`,
+        String(f.caseSet),
         String(f.rulesCount),
         String(allCases.length),
         formatPct(meanAccuracy),
@@ -1033,7 +1038,8 @@ export async function buildFullExperimentPdf(input: {
     }
     doc.moveDown(0.6)
     doc.font('Helvetica').fontSize(8).fillColor('#64748b')
-      .text('Rule acc. = mean fraction of rules judged correctly. Misses = breached rules left as PASS; False al. = rules that hold but were flagged. * = NASA-TLX missing for some dossier of the cell; the mean leaves it out.',
+      .text(`Version ${input.version}: each cell is the condition the participant lived; Set = case set of its dossiers. `
+        + 'Rule acc. = mean fraction of rules judged correctly. Misses = breached rules left as PASS; False al. = rules that hold but were flagged. * = NASA-TLX missing for some dossier of the cell; the mean leaves it out.',
         doc.page.margins.left, doc.y, { width: doc.page.width - doc.page.margins.left - doc.page.margins.right })
     doc.fillColor('#0f172a').fontSize(10)
   }
@@ -1078,6 +1084,7 @@ export async function buildFullExperimentPdf(input: {
   doc.moveDown(0.3)
   doc.font('Helvetica').fontSize(10).fillColor('#475569')
     .text(`${PL.participant}: ${input.participantNumber} (${input.participantId})`)
+  doc.text(`Version: ${input.version} (interrupted case set: ${input.version === 'A' ? 2 : 1})`)
   doc.text(`${PL.generatedOn}: ${new Date().toISOString()}`)
 
   doc.moveDown(1)
@@ -1123,12 +1130,11 @@ export async function buildFullExperimentPdf(input: {
   dossiersInOrder.forEach((dossier, di) => {
     doc.addPage()
     const seq = startOrder.get(dossier.orderIndex)
-    const tag = parseExperimentFactors(dossier.dossierKey || dossier.dossierName)
+    const f = factorsOf(dossier)
     const dossierOutline = `${seq ? `${seq}. ` : ''}${dossier.dossierName}`
-      + (tag.condition ? ` - ${tag.difficultyLabel} / ${tag.interruptionLabel}` : ` - ${tag.phase}`)
+      + (f.condition ? ` - ${f.difficultyLabel} / ${f.interruptionLabel}` : ` - ${f.phase}`)
     drawSectionTitle(dossierOutline, dossierOutline)
 
-    const f = factorsOf(dossier)
     const interruptedCases = dossier.cases.filter(c => c.interruptionFlag).length
     const ruleAccuracies = dossier.cases
       .map(c => c.caseAccuracy)
@@ -1140,6 +1146,7 @@ export async function buildFullExperimentPdf(input: {
     drawKeyValueTable([
       { label: 'Worked on', value: startOrder.get(dossier.orderIndex) ? `#${startOrder.get(dossier.orderIndex)} of ${startOrder.size}` : '-' },
       { label: 'Condition', value: f.condition ? `${f.difficultyLabel} / ${f.interruptionLabel} (${f.rulesCount} rules)` : f.phase },
+      { label: 'Case set', value: f.caseSet ? `${f.caseSet} (interrupted in version ${f.caseSet === 1 ? 'B' : 'A'})` : '-' },
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: PL.totalElapsed, value: String(dossier.elapsedTimeSecs) },
       { label: PL.remaining, value: String(dossier.remainingTime) },

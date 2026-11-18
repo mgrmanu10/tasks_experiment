@@ -29,7 +29,7 @@ const dossiers = Array.from({ length: 12 }, (_, i) => {
 })
 
 const pdfInput = {
-  participantNumber: 'P01', participantId: 'test-participant', language: 'en',
+  participantNumber: 'P01', participantId: 'test-participant', version: 'A', language: 'en',
   baselineQuestionnaire: { age: 30, gender: 'F', study: 'PhD', work: 'Research', computerUse: 'Daily',
     dominantHand: 'Right', wearGlasses: 'No', drowsiness: 'Low', hunger: 'Low', timeSinceSmoke: 'Never',
     timeSinceCaffeine: '2h', timeSinceAlcohol: '1d', timeSinceActivity: '3h', timeSinceStress: '1d' },
