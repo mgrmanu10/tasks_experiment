@@ -311,6 +311,39 @@ test('case_rules.csv records the panel slot and the signal-detection outcome', (
   assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_1').Outcome, 'CORRECT_REJECTION')
 })
 
+// #49: the properties of each item, for the analysis by logical form and by breach type.
+test('case_rules.csv gives the logical form of each rule, and the breach type only when the rule is breached', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, logicalForm: 'CONJUNCTION' },
+    { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true, logicalForm: 'DISJUNCTION', breachType: 'CONTRADICTION' },
+    { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'DENIED', isCorrect: false, logicalForm: 'NEGATION', breachType: 'OMISSION' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  const byRule = Object.fromEntries(rows.map(r => [r.Rule_ID, [r.Logical_Form, r.Breach_Type]]))
+  assert.deepEqual(byRule, {
+    rule_1: ['CONJUNCTION', ''],
+    rule_2: ['DISJUNCTION', 'CONTRADICTION'],
+    rule_3: ['NEGATION', 'OMISSION']
+  })
+})
+
+// So that false alarms can be traced to the akin noise of the note (#48).
+test('cases.csv names the rule the akin noise sentence points to, and its logical form', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.akinRuleId = 'rule_3'
+  c.akinRuleLogicalForm = 'NEGATION'
+  const rows = parseCsv(buildCasesCsv(input))
+  const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  assert.equal(row.Akin_Rule_ID, 'rule_3')
+  assert.equal(row.Akin_Rule_Logical_Form, 'NEGATION')
+  // A case without akin noise (older material, the baseline) leaves both empty.
+  const other = rows.find(r => r.Case_Number !== '1_E_I_1.1')
+  assert.deepEqual([other.Akin_Rule_ID, other.Akin_Rule_Logical_Form], ['', ''])
+})
+
 test('conditions.csv gives one ready-made row per cell of the design', () => {
   const rows = parseCsv(buildConditionsCsv(makeInput()))
   const conditions = rows.map(r => r.Condition).sort()

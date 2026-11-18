@@ -81,6 +81,8 @@ const PER_FILE: Entry[] = [
   ['cases.csv', 'Correct_Decision', 'APPROVE | REJECT', 'Ground truth verdict.'],
   ['cases.csv', 'Breached_Rule_IDs', '";"-separated', 'Rules the participant marked DENIED.'],
   ['cases.csv', 'Failed_Rule_IDs', '";"-separated', 'Ground truth: rules the case actually breaches.'],
+  ['cases.csv', 'Akin_Rule_ID', 'rule_1..rule_6', 'Rule the akin noise sentence of the note points to. Every note has two noise sentences: an ambient one (about the surroundings) and one akin to a rule, which looks like its evidence without being it and never changes the verdict. The rule it points to always holds in the case, so a False_Alarm on it may come from the akin sentence. Empty when the case has no akin noise.'],
+  ['cases.csv', 'Akin_Rule_Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION', 'Logical form of Akin_Rule_ID (see Logical_Form in case_rules.csv). Across the material, akin sentences point to 12 rules of each form.'],
   ['cases.csv', 'TimeSpent_Ms', 'milliseconds', 'Sum of the case laps. PREFERRED time measure: cases run 2-40 s, so whole seconds lose a large share of the signal.'],
   ['cases.csv', 'TimeSpent_Secs', 'seconds', 'Legacy whole-second time as stored in the database. Kept for continuity.'],
   ['cases.csv', 'Likert_Case_10', '0..10', 'Self-reported difficulty of this case, asked right after the verdict.'],
@@ -105,9 +107,11 @@ const PER_FILE: Entry[] = [
   ['cases.csv', 'Attachments', 'text', 'Legacy column, always empty: the export does not read the attachments of the cases, and no dossier of the experiment has any.'],
 
   ['case_rules.csv', 'Rule_ID', 'rule_1..rule_6', 'Rule identifier within the dossier.'],
+  ['case_rules.csv', 'Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION | ATOMIC', 'Logical form of the rule. Each triad is a conjunction (rule_1, rule_4), a disjunction (rule_2, rule_5) and a negation (rule_3, rule_6), in every call; ATOMIC is kept for older material. Use it to analyse accuracy by form.'],
   ['case_rules.csv', 'Panel_Position', 'integer 1..n', 'Slot the rule occupied in the on-screen panel. The panel is reshuffled for every (participant, case) so no positional shortcut can be learned; this column lets you check for position effects.'],
   ['case_rules.csv', 'UserMark', 'PASS | DENIED', 'What the participant marked.'],
   ['case_rules.csv', 'CorrectMark', 'PASS | DENIED', 'Ground truth for this rule in this case.'],
+  ['case_rules.csv', 'Breach_Type', 'OMISSION | CONTRADICTION', 'How the case breaches the rule: the note says nothing that makes it hold (OMISSION), or it says something against it (CONTRADICTION). The two are signals of different strength. Empty when the rule holds (CorrectMark PASS).'],
   ['case_rules.csv', 'IsCorrect', 'TRUE | FALSE', 'UserMark matches CorrectMark.'],
   ['case_rules.csv', 'Outcome', 'HIT | MISS | FALSE_ALARM | CORRECT_REJECTION', 'Signal-detection classification of UserMark against CorrectMark.'],
 

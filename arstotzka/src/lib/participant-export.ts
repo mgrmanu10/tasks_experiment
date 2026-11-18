@@ -6,6 +6,7 @@ import type { DossierExport } from '@/app/end-questionnaire/export-normalized'
 import { buildFullExperimentCsvData } from '@/app/end-questionnaire/export'
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
+import { caseItemProperties } from '@/lib/item-properties'
 import { exportFileNames, exportFolderName, writeExportFolder, type ExportFile } from '@/lib/export-folder'
 import path from 'node:path'
 
@@ -29,6 +30,8 @@ export type DossierWithCases = {
     visibleData: string
     correctDecision: string | null
     failedRule: string | null
+    /** Null in a database seeded before #49: the export then leaves Breach_Type empty. */
+    breachTypes: string | null
   }[]
 }
 
@@ -136,6 +139,7 @@ export async function loadDossierExports(
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
         const panelPositions = panelPositionFor(c.id)
         const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
+        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
         const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -159,6 +163,8 @@ export async function loadDossierExports(
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
+          akinRuleId: items.akinRuleId,
+          akinRuleLogicalForm: items.akinRuleLogicalForm,
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
@@ -176,7 +182,9 @@ export async function loadDossierExports(
             userMark: rr.userMark,
             correctMark: rr.correctMark,
             isCorrect: rr.isCorrect,
-            panelPosition: panelPositions.get(rr.ruleId)
+            panelPosition: panelPositions.get(rr.ruleId),
+            logicalForm: items.logicalForms[rr.ruleId],
+            breachType: items.breachTypes[rr.ruleId]
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList

@@ -122,7 +122,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 43 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 45 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -133,6 +133,20 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Breached_Rule_IDs` | Reglas que el participante marcó DENIED (`;`) |
 | `Failed_Rule_IDs` | Reglas que el caso incumple de verdad (`;`) |
 | `DecisionCorrect` / `RulesCorrect` / `IsCorrect` | Decisión correcta / todas las reglas correctas / ambas |
+
+**Ruido afín de la nota**
+
+| Columna | Qué es |
+|---|---|
+| `Akin_Rule_ID` | Regla a la que apunta la oración de ruido afín de la nota |
+| `Akin_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+
+Cada nota tiene dos oraciones de ruido: una ambiental, que habla del entorno, y una afín
+a una regla, que se parece a su evidencia sin serlo y nunca cambia el veredicto. La
+regla a la que apunta siempre se cumple en el caso, así que una `False_Alarm` en ella
+puede venir de la oración afín: cruza `Akin_Rule_ID` con `case_rules.csv` para
+comprobarlo. En el conjunto del material, las oraciones afines apuntan a 12 reglas de
+cada forma. Las dos columnas van vacías en un caso sin ruido afín.
 
 **Tiempo**
 
@@ -163,15 +177,23 @@ veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó e
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 21 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 23 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
 | `Rule_ID` | `rule_1` … `rule_6` |
+| `Logical_Form` | `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` (`ATOMIC` solo en material antiguo) |
 | `Panel_Position` | Hueco 1..n que ocupó la regla **en pantalla** |
 | `UserMark` / `CorrectMark` | `PASS` \| `DENIED` |
+| `Breach_Type` | `OMISSION` \| `CONTRADICTION`. Vacío cuando la regla se cumple |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+
+`Logical_Form` permite analizar la precisión por forma lógica. Cada tríada es una
+conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una negación
+(`rule_3`, `rule_6`), en las tres convocatorias. `Breach_Type` separa las dos clases de
+incumplimiento, que no son igual de fáciles de detectar: por **omisión**, la nota no
+dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra.
 
 `Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
 caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
@@ -533,6 +555,12 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
    el del conjunto de reglas, que no son de complejidad equivalente. La comparación
    `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.
+10. **`Logical_Form`, `Breach_Type`, `Akin_Rule_ID` y `Akin_Rule_Logical_Form` salen
+    del material guardado en la base de datos.** El tipo de incumplimiento necesita la
+    columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
+    para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
+    (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
+    recoger datos.
 
 ---
 
@@ -544,6 +572,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Diccionario de datos, README y guía «How to read this report» del PDF | `src/app/end-questionnaire/export-codebook.ts` |
 | Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
+| Propiedades de cada ítem (forma lógica, tipo de incumplimiento, ruido afín) | `src/lib/item-properties.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
 | CSV ancho heredado | `src/app/end-questionnaire/export.ts` |

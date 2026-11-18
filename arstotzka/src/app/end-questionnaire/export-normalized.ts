@@ -6,6 +6,7 @@ import {
   type Version
 } from '../../lib/experiment-factors'
 import { inTimeOrder } from '../../lib/participant-events'
+import type { BreachType, LogicalForm } from '../../lib/item-properties'
 
 type BaselineQuestionnaire = {
   age: number
@@ -32,6 +33,9 @@ type RuleResult = {
   isCorrect: boolean
   /** 1-based slot the rule occupied in the panel for this participant and case. */
   panelPosition?: number
+  logicalForm?: LogicalForm
+  /** Only when the case breaches the rule. */
+  breachType?: BreachType
 }
 
 type RuleMarkEvent = {
@@ -60,6 +64,9 @@ type DossierCase = {
   likertScaleCase10: number | string
   correctDecision: string
   failedRule: string
+  /** The rule the akin noise sentence of the note points to, and its logical form. */
+  akinRuleId?: string
+  akinRuleLogicalForm?: LogicalForm
   correctRulesCount?: number
   totalRulesCount?: number
   caseAccuracy?: number
@@ -362,6 +369,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index', 'Trial_Number',
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs', 'Correct_Decision', 'Failed_Rule_IDs',
+    'Akin_Rule_ID', 'Akin_Rule_Logical_Form',
     'TimeSpent_Ms', 'TimeSpent_Secs', 'Likert_Case_10',
     'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
@@ -379,6 +387,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
         c.decision, c.verdictMode, ruleIdList(c.breachedRuleIds),
         c.correctDecision, ruleIdList(c.failedRule),
+        c.akinRuleId ?? '', c.akinRuleLogicalForm ?? '',
         caseTimeMs(c), c.timeSpentSecs, String(c.likertScaleCase10 ?? ''),
         c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
         formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
@@ -399,7 +408,7 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
-    'Rule_ID', 'Panel_Position', 'UserMark', 'CorrectMark', 'IsCorrect', 'Outcome'
+    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'IsCorrect', 'Outcome'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -408,8 +417,8 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
         rows.push([
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
           ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
-          rr.ruleId, rr.panelPosition ?? '', rr.userMark, rr.correctMark,
-          boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
+          rr.ruleId, rr.logicalForm ?? '', rr.panelPosition ?? '', rr.userMark, rr.correctMark,
+          rr.breachType ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
         ])
       }
     }

@@ -36,7 +36,8 @@ async function main() {
           correctDecision: caseData.correctDecision,
           failedRule: Array.isArray(caseData.failedRules)
             ? (caseData.failedRules.length > 0 ? caseData.failedRules.join(', ') : null)
-            : caseData.failedRule ?? null
+            : caseData.failedRule ?? null,
+          breachTypes: caseData.breachTypes ? JSON.stringify(caseData.breachTypes) : null
         }
       })
 

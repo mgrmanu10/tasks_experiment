@@ -55,6 +55,8 @@ model DossierCase {
   visibleData     String
   correctDecision String // "APPROVE" or "REJECT"
   failedRule      String?
+  /// Breach type of each breached rule, as JSON: {"rule_4": "OMISSION", "rule_5": "CONTRADICTION"}.
+  breachTypes     String?
 
   decisions   DossierCaseResponse[]
   attachments Attachment[]
