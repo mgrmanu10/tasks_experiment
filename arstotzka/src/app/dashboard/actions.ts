@@ -7,7 +7,7 @@ import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
 import { buildParticipantExport, writeParticipantExport } from '@/lib/participant-export'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
-import { recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
+import { findExperimentFinish, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -427,19 +427,34 @@ export async function saveInterruption(input: InterruptionInput) {
   await recordInterruption(authUserId, input)
 }
 
-export async function saveExperimentSummary(totalTimeMs: number, events?: OutgoingParticipantEvent[]) {
+export async function saveExperimentSummary(
+  totalTimeMs: number,
+  events?: OutgoingParticipantEvent[],
+  /** The browser's clock when it sent this call (epoch ms). */
+  sentAt?: number
+) {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
+  const receivedAt = Date.now()
   await prisma.$transaction(async tx => {
+    await recordParticipantEvents(tx, authUserId, events)
+    // The end is when the participant finished, not when this save got through: a
+    // failed save is tried again, even after a reload (#58). EXPERIMENT_FINISHED, sent
+    // along or stored before, has that moment by the browser clock; the gap between the
+    // two clocks, measured on this call, moves it onto the server clock this field keeps.
+    const finishedInBrowser = await findExperimentFinish(tx, authUserId)
+    const clockGapMs = typeof sentAt === 'number' && Number.isFinite(sentAt) ? receivedAt - sentAt : null
+    const finishedAt = finishedInBrowser && clockGapMs !== null
+      ? Math.min(finishedInBrowser.getTime() + clockGapMs, receivedAt)
+      : receivedAt
     await tx.user.update({
       where: { id: authUserId },
       data: {
         experimentTotalTimeMs: totalTimeMs,
-        experimentFinishedAt: new Date()
+        experimentFinishedAt: new Date(finishedAt)
       }
     })
-    await recordParticipantEvents(tx, authUserId, events)
   })
 
   revalidatePath('/dashboard')

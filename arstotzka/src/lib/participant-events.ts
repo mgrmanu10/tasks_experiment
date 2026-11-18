@@ -107,6 +107,19 @@ export type OutgoingParticipantEvent = ParticipantEvent & { id: string }
 
 type Db = PrismaClient | Prisma.TransactionClient
 
+/**
+ * When the participant finished the experiment, by the browser clock: the first
+ * EXPERIMENT_FINISHED stored. Null while none is stored.
+ */
+export async function findExperimentFinish(db: Db, userId: string): Promise<Date | null> {
+  const finished = await db.participantEvent.findFirst({
+    where: { userId, type: 'EXPERIMENT_FINISHED' },
+    orderBy: { occurredAt: 'asc' },
+    select: { occurredAt: true }
+  })
+  return finished?.occurredAt ?? null
+}
+
 /** An event as it is stored. */
 type EventRow = Omit<OutgoingParticipantEvent, 'occurredAt'> & { occurredAt: Date }
 

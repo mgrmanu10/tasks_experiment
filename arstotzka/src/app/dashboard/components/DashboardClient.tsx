@@ -15,6 +15,7 @@ import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { playAlertSound, primeAlertSound } from '@/lib/alert-sound'
+import { retryUntilDone } from '@/lib/retry'
 import type { InterruptionInput } from '@/lib/interruption'
 
 // An interruption recorded on page unload, kept until the reloaded page has re-sent
@@ -137,9 +138,14 @@ type DashboardClientProps = {
   language: Language
   authUserId: string
   showBaselineVideo: boolean
+  /** The end of the experiment (finish time and total time) is stored on the server. */
+  experimentEndSaved: boolean
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo }: DashboardClientProps) {
+/** Waits between attempts to save the end of the experiment, until it is stored (#58). */
+const SAVE_END_RETRY_DELAYS_MS: [number, ...number[]] = [2_000, 5_000, 10_000, 30_000]
+
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, experimentEndSaved }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -165,6 +171,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
   const [experimentScores, setExperimentScores] = useState<UserScore | null>(null)
   const [isLoadingResults, setIsLoadingResults] = useState(false)
+  // Saving the end of the experiment has failed at least once and is being retried.
+  const [endSaveFailing, setEndSaveFailing] = useState(false)
+  // The end of the experiment is handled once per page, even when React runs effects twice.
+  const experimentEndHandledRef = useRef(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
   // Every mark made on the case in progress, across all its laps. Persisted when the
   // case is left unfinished and restored when the participant comes back to it.
@@ -455,11 +465,18 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const allDossierIds = dossiers.map(d => d.id)
     const allCompleted = allDossierIds.length > 0 &&
       allDossierIds.every(id => initialSessions.some(s => s.dossierId === id && s.status === 'COMPLETED'))
-    if (!allCompleted) return
+    if (!allCompleted || experimentEndHandledRef.current) return
+    experimentEndHandledRef.current = true
     // A reload after the end shows the final window again: its button is the only way
-    // on to the closing page. The total time is already saved and is not sent again.
-    if (sessionRef.current.phase === 'finished') {
+    // on to the closing page. An end already stored is never sent again, so a reload
+    // that lost the experiment clock cannot overwrite it; one not stored yet is (#58).
+    if (experimentEndSaved) {
       void showExperimentResults()
+    } else if (sessionRef.current.phase === 'finished') {
+      void (async () => {
+        await saveExperimentEnd(readSession(sessionRef.current, Date.now()).experimentMs)
+        await showExperimentResults()
+      })()
     } else {
       void finalizeExperiment()
     }
@@ -765,14 +782,36 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const finishedAt = Date.now()
     const { state: finished } = apply({ type: 'finishExperiment' }, finishedAt)
     const totalMs = readSession(finished, finishedAt).experimentMs
-    await outbox.sendWith(events => saveExperimentSummary(totalMs, events))
+    await saveExperimentEnd(totalMs)
     await showExperimentResults()
   }
 
-  const showExperimentResults = async () => {
+  /**
+   * Stores the end of the experiment, trying again until it is stored (#58): without it
+   * the export comes out partial although the participant finished. Meanwhile the final
+   * window shows, still loading, so its button cannot take the participant on.
+   */
+  const saveExperimentEnd = async (totalMs: number) => {
+    openFinalWindow()
+    await retryUntilDone(() => outbox.sendWith(events => saveExperimentSummary(totalMs, events, Date.now())), {
+      delaysMs: SAVE_END_RETRY_DELAYS_MS,
+      onFailure: err => {
+        console.error('Could not save the end of the experiment; trying again:', err)
+        setEndSaveFailing(true)
+      }
+    })
+    setEndSaveFailing(false)
+  }
+
+  /** The final window, loading until the results are in. */
+  const openFinalWindow = () => {
     setShowCompletionModal(false)
     setShowExperimentCompleteModal(true)
     setIsLoadingResults(true)
+  }
+
+  const showExperimentResults = async () => {
+    openFinalWindow()
 
     try {
       const results = await getExperimentResults()
@@ -1263,6 +1302,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
                 <span className="ml-3 text-sm text-slate-500">{language === 'es' ? 'Generando informe...' : 'Generating report...'}</span>
               </div>
+            )}
+
+            {endSaveFailing && (
+              <p className="mb-4 text-sm text-amber-700 text-center">
+                {language === 'es'
+                  ? 'Aún no se ha podido guardar el final del experimento; se sigue intentando. No cierres esta página y avisa a quien dirige el experimento.'
+                  : 'The end of the experiment could not be saved yet; still trying. Please keep this page open and tell the experimenter.'}
+              </p>
             )}
 
             {experimentScores && (

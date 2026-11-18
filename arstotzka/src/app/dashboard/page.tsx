@@ -72,6 +72,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         language={language}
         authUserId={authUserId}
         showBaselineVideo={showBaselineVideo}
+        experimentEndSaved={user.experimentFinishedAt !== null}
       />
       
     </div>
