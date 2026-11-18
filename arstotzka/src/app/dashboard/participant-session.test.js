@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { applySessionAction, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
+const { applySessionAction, canChooseDossier, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
 
 // Wall-clock origin of every scenario; times are given in seconds after it.
 const T0 = Date.UTC(2026, 10, 15, 10, 0, 0)
@@ -344,6 +344,32 @@ test('finishing the experiment stops its clock for good, also after a reload', (
   const reloaded = loadSession({ experiment: state.experiment, finished: true, awaitingNasaTlx: false }, at(500))
   assert.equal(reloaded.phase, 'finished')
   assert.equal(readSession(reloaded, at(600)).experimentMs, 40_000)
+})
+
+// #56: the drop-down is under no overlay during the 0.5 s stamp, and a change chosen
+// there was confirmed later with nothing to suspend. The stamp and the open rating are
+// one phase: the verdict has been given and no case is in progress.
+test('another dossier can be chosen only while working on a case or with no dossier open', () => {
+  const working = [[0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }]]
+  const rating = [...working, [30, { type: 'giveVerdict', decision: 'APPROVE' }]]
+  const nasaTlx = [...rating, [35, { type: 'confirmRating', rating: 4 }], [36, { type: 'verdictStored' }]]
+  const finished = [...nasaTlx, [50, { type: 'finishExperiment' }]]
+
+  assert.equal(canChooseDossier(play([])), true)
+  assert.equal(canChooseDossier(play(working)), true)
+  for (const steps of [rating, nasaTlx, finished]) {
+    const state = play(steps)
+    assert.equal(canChooseDossier(state), false, state.phase)
+    // Nor does choosing there leave a change to confirm later, or record anything.
+    const chosen = applySessionAction(state, chooseOther, at(60))
+    assert.equal(chosen.state.choice, null)
+    assert.deepEqual(chosen.events, [])
+  }
+})
+
+test('no other dossier can be chosen while a change waits for its confirmation', () => {
+  assert.equal(canChooseDossier(play([[0, { type: 'openDossier', dossier: dossier() }], [30, chooseOther]])), false)
+  assert.equal(canChooseDossier(play([[30, chooseOther]])), false)
 })
 
 test('a clock is running in every phase except the rating, the NASA-TLX and the finished experiment', () => {

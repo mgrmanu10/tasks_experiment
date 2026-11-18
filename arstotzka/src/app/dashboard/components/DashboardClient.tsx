@@ -8,7 +8,7 @@ import TutorialModal from './TutorialModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
+import { canChooseDossier, readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -148,6 +148,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
   // A confirmation in flight: a second click must not open the dossier twice.
   const confirmingDossierRef = useRef(false)
+  // A dossier is being opened: resumed after a reload, or started after a confirmed
+  // change. Another one cannot be chosen meanwhile: opening it would drop that choice,
+  // and its confirmation would then switch dossier without suspending this one (#56).
+  const [openingDossier, setOpeningDossier] = useState(false)
   // The dossier in progress when the page loaded has been reopened.
   const reopenedActiveDossierRef = useRef(false)
   const [showLikertModal, setShowLikertModal] = useState(false)
@@ -295,6 +299,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (!activeDossier) return
     let cancelled = false
     setSelectedDossier(activeDossier)
+    setOpeningDossier(true)
 
     const resumeActiveDossier = async () => {
       let state = {
@@ -322,9 +327,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           console.error('Could not restore the interruption saved before the reload:', err)
         }
       }
+      if (cancelled) return
+      setOpeningDossier(false)
       // React runs this effect twice in development: the dossier is reopened, and its
       // resumption recorded, only once.
-      if (cancelled || reopenedActiveDossierRef.current) return
+      if (reopenedActiveDossierRef.current) return
       reopenedActiveDossierRef.current = true
 
       showCaseMarks(state.markEvents)
@@ -493,7 +500,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }, [])
 
   const handleSelectDossier = (dossierId: string) => {
-    if (showExperimentCompleteModal) return
+    // Not while the verdict is stamped or rated, a dossier is opening, or another change
+    // waits for its confirmation: there is no case in progress to pause and suspend (#56).
+    if (showExperimentCompleteModal || openingDossier || !canChooseDossier(sessionRef.current)) return
 
     const chosen = dossiers.find(d => d.id === dossierId)
     if (!chosen) return
@@ -517,6 +526,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const handleConfirmDossier = async () => {
     if (!pendingDossierId || confirmingDossierRef.current) return
     confirmingDossierRef.current = true
+    setOpeningDossier(true)
     // This click is the user gesture that lets the time-up warning play later on.
     primeAlertSound()
 
@@ -524,6 +534,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const dossier = dossiers.find(d => d.id === pendingDossierId)
     if (!dossier) {
       confirmingDossierRef.current = false
+      setOpeningDossier(false)
       return
     }
 
@@ -543,6 +554,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         console.error('Could not suspend the dossier in progress:', err)
         handleCancelDossierChange()
         confirmingDossierRef.current = false
+        setOpeningDossier(false)
         return
       }
       applyStep(confirmation, { stored: true })
@@ -582,6 +594,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     })
     setPendingDossierId(null)
     confirmingDossierRef.current = false
+    setOpeningDossier(false)
   }
 
   const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
@@ -891,6 +904,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <select
               className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm font-medium"
               value={selectedDossier?.id || ''}
+              disabled={openingDossier || !canChooseDossier(session)}
               onChange={(e) => handleSelectDossier(e.target.value)}
             >
               <option value="" disabled>{t.dashboardNoDossier}</option>

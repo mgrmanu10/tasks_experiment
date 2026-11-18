@@ -344,7 +344,7 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
     }
 
     case 'chooseDossier': {
-      if (state.choice !== null) return unchanged(state)
+      if (!canChooseDossier(state)) return unchanged(state)
       const choice = action.choice
       // With a dossier in progress its clocks pause; with none, only the choice is kept.
       if (state.phase === 'working' && state.dossier) {
@@ -400,6 +400,16 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
       })
     }
   }
+}
+
+/**
+ * Whether another dossier can be chosen now: while working on a case, which it pauses,
+ * or with no dossier open, and only with no other change waiting for its confirmation.
+ * Once the verdict is given the case is no longer in progress, so there is nothing to
+ * pause or suspend, until the next case opens (#56).
+ */
+export function canChooseDossier(state: ParticipantSession): boolean {
+  return state.choice === null && (state.phase === 'working' || state.phase === 'noDossier')
 }
 
 /** Whether any of the three clocks is running, that is, whether the screen has something to repaint. */
