@@ -5,9 +5,8 @@ import { toVersion } from '@/lib/experiment-factors'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
-import { computeUserScore } from '@/lib/scoring'
 import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
-import { hashSeed, seededShuffle } from '@/lib/shuffle'
+import { loadDossierExports } from '@/lib/participant-export'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
 import { loadEventsForExport, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
@@ -772,14 +771,6 @@ export async function submitNasaTlx(data: {
   }
 }
 
-type CaseLapRecord = {
-  caseId: string
-  lapNumber: number
-  sessionTimeMs: number
-  startedAt: Date | null
-  endedAt: Date | null
-}
-
 /**
  * Short, stable fingerprint of the dossier material a participant was served.
  * Rule wording and case texts get revised between pilot rounds; recording this
@@ -800,24 +791,6 @@ function fingerprintDossiers(dossiers: { name: string; rules: string }[]): strin
   return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
 }
 
-function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
-  const caseLaps = allLaps.filter(l => l.caseId === caseId)
-  return {
-    lapsCount: caseLaps.length,
-    // Milliseconds are what the laps actually store. Cases run 2-40s, so rounding to
-    // whole seconds throws away a fifth of the signal in the fast ones; both are
-    // exported and analyses should prefer the ms figure.
-    timeSpentMs: caseLaps.reduce((sum, l) => sum + l.sessionTimeMs, 0),
-    laps: caseLaps.map(l => ({
-      lapNumber: l.lapNumber,
-      sessionTimeMs: l.sessionTimeMs,
-      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000),
-      startedAt: l.startedAt?.toISOString() ?? '',
-      endedAt: l.endedAt?.toISOString() ?? ''
-    }))
-  }
-}
-
 export async function getExperimentResults() {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
@@ -834,147 +807,8 @@ export async function getExperimentResults() {
   })
   const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
-  const sessions = await prisma.taskSession.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const decisions = await prisma.dossierCaseResponse.findMany({
-    where: { userId: authUserId },
-    include: { breachedRules: true }
-  })
-  const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const allLaps = await prisma.caseTimeLap.findMany({
-    where: { userId: authUserId },
-    orderBy: { lapNumber: 'asc' }
-  })
-  const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
-    where: { response: { userId: authUserId } }
-  })
-  const allMarkEvents = await prisma.caseRuleMarkEvent.findMany({
-    where: { userId: authUserId },
-    orderBy: [{ caseId: 'asc' }, { sequence: 'asc' }]
-  })
-
-  const userScore = await computeUserScore(authUserId)
-  const perDossierScore = new Map(
-    (userScore?.perDossier ?? []).map(d => [d.dossierId, d])
-  )
-
-  const dossierData = dossiers.map(dossier => {
-    const session = sessions.find(s => s.dossierId === dossier.id)
-    const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
-    const dScore = perDossierScore.get(dossier.id)
-
-    // Panel order is reshuffled per (participant, case), so the slot a rule occupied
-    // is not stored anywhere: recompute it from the same deterministic seed the UI
-    // uses, otherwise position effects are unanalysable after the fact.
-    const dossierRuleIds: string[] = (() => {
-      try {
-        return (JSON.parse(dossier.rules) as { id: string }[]).map(r => r.id)
-      } catch {
-        return []
-      }
-    })()
-    const panelPositionFor = (caseId: string) => {
-      const shuffled = seededShuffle(dossierRuleIds, hashSeed(`${authUserId}:${caseId}`))
-      return new Map(shuffled.map((ruleId, index) => [ruleId, index + 1]))
-    }
-
-    return {
-      orderIndex: dossier.orderIndex,
-      dossierKey: dossier.name,
-      dossierName: dossier.displayName || dossier.name,
-      sessionStatus: session?.status || 'NOT_STARTED',
-      elapsedTimeSecs: session?.elapsedTime || 0,
-      startedAt: session?.startedAt?.toISOString() ?? '',
-      finishedAt: session?.finishedAt?.toISOString() ?? '',
-      remainingTime: session?.remainingTime ?? 0,
-      timedOut: session?.timedOut ?? false,
-      dossierAccuracy: dScore?.dossierAccuracy,
-      dossierPerformance: dScore?.dossierPerformance,
-      cases: dossier.cases.map(c => {
-        const decision = decisions.find(d => d.caseId === c.id)
-        const verdictColumns = formatVerdictExportColumns({
-          decision: decision?.decision === 'APPROVE' || decision?.decision === 'REJECT' ? decision.decision : null,
-          verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
-          breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
-        })
-        const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
-        const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const panelPositions = panelPositionFor(c.id)
-        const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
-        const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
-        const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
-          ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
-        return {
-          caseNumber: c.caseNumber,
-          decision: verdictColumns[0],
-          verdictMode: verdictColumns[1],
-          breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
-          timeSpentSecs: decision?.timeSpent || 0,
-          timeSpentMs,
-          markEvents: markEvents.map(e => ({
-            ruleId: e.ruleId,
-            mark: e.mark,
-            sequence: e.sequence,
-            elapsedMs: e.elapsedMs,
-            sinceResumeMs: e.sinceResumeMs,
-            lapNumber: e.lapNumber,
-            isRevision: e.isRevision,
-            occurredAt: e.occurredAt?.toISOString() ?? ''
-          })),
-          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
-          correctDecision: c.correctDecision || '',
-          failedRule: c.failedRule || '',
-          correctRulesCount: decision?.correctRulesCount,
-          totalRulesCount: decision?.totalRulesCount,
-          caseAccuracy: decision?.caseAccuracy,
-          casePerformance: decision?.casePerformance,
-          lapsCount,
-          laps,
-          decisionCorrect: decision?.decisionCorrect ?? false,
-          rulesCorrect: decision?.rulesCorrect ?? false,
-          isCorrect: decision?.isCorrect ?? false,
-          interruptionFlag: decision?.interruptionFlag ?? false,
-          remainingTime: session?.remainingTime ?? 0,
-          createdAt: decision?.createdAt?.toISOString() ?? '',
-          ruleResults: caseRuleResponses.map(rr => ({
-            ruleId: rr.ruleId,
-            userMark: rr.userMark,
-            correctMark: rr.correctMark,
-            isCorrect: rr.isCorrect,
-            panelPosition: panelPositions.get(rr.ruleId)
-          })),
-          visibleData: parsedVisibleData,
-          attachments: attachmentList
-        }
-      }),
-      // A missing questionnaire stays missing. Filling it with zeros made it look like a
-      // real answer (0 = lowest workload) and hid lost NASA-TLX for months.
-      nasaTlx: (() => {
-        if (!tlx) {
-          console.warn(`[getExperimentResults] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
-          return null
-        }
-        return {
-          mentalDemand: tlx.mentalDemand,
-          physicalDemand: tlx.physicalDemand,
-          temporalDemand: tlx.temporalDemand,
-          performance: tlx.performance,
-          effort: tlx.effort,
-          frustration: tlx.frustration,
-          mentalWeight: tlx.mentalWeight,
-          physicalWeight: tlx.physicalWeight,
-          temporalWeight: tlx.temporalWeight,
-          performanceWeight: tlx.performanceWeight,
-          effortWeight: tlx.effortWeight,
-          frustrationWeight: tlx.frustrationWeight,
-          overallScore: tlx.overallWorkloadScore
-        }
-      })()
-    }
-  })
+  // The same per-dossier data as every other reader of the export (experimenter panel).
+  const { dossiers: dossierData, userScore } = await loadDossierExports(authUserId, dossiers)
 
   const fullInput = {
     participantId: user.username,

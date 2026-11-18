@@ -48,6 +48,21 @@ npm run dev
 
 Checkout packages.json to see more commands
 
+## Experimenter panel
+
+The panel at `/experimenter` (linked from the home page) lists every participant with
+their version, status and the completeness of their data (NASA-TLX 12/12, ratings
+36/36, verdicts 36/36, naming each missing dossier or case), and the table that
+translates each code name into its dossier. It is closed until a password is set in
+`arstotzka/.env`, which git ignores:
+
+```bash
+EXPERIMENTER_PASSWORD="choose-a-password"
+```
+
+Restart the app after setting it. A session lasts 12 hours; changing the password
+closes every open session.
+
 ## Supervisor messages
 
 `messages.py` prints the supervisor messages of a session, one at a time, to paste

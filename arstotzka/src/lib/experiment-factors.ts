@@ -80,6 +80,13 @@ export function toVersion(value: string | null | undefined): Version {
   throw new Error(`Invalid participant version: ${JSON.stringify(value)}`)
 }
 
+const EXPERIMENTAL_KEY = /^([123])_([ED])_(NI|I)_/
+
+/** Whether an internal dossier name or case number belongs to one of the 12 experimental dossiers. */
+export function isExperimentalDossier(internalName: string | null | undefined): boolean {
+  return EXPERIMENTAL_KEY.test((internalName ?? '').trim())
+}
+
 /**
  * Parses the call, the difficulty and the case set out of an internal dossier name or
  * case number, and computes the interruption with the participant's `version`.
@@ -104,7 +111,7 @@ export function parseExperimentFactors(internalName: string | null | undefined, 
   if (/^W_T_|^W\d/.test(name)) return { ...empty, phase: 'WARMUP' }
   if (/^B_T_|^B\d/.test(name)) return { ...empty, phase: 'BASELINE' }
 
-  const match = /^([123])_([ED])_(NI|I)_/.exec(name)
+  const match = EXPERIMENTAL_KEY.exec(name)
   if (!match) return empty
 
   const [, call, difficulty, setSegment] = match
