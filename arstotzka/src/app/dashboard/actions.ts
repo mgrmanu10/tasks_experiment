@@ -1,15 +1,13 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { toVersion } from '@/lib/experiment-factors'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
-import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
-import { loadDossierExports } from '@/lib/participant-export'
+import { buildParticipantExport, writeParticipantExport } from '@/lib/participant-export'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
-import { loadEventsForExport, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
+import { recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -771,193 +769,27 @@ export async function submitNasaTlx(data: {
   }
 }
 
-/**
- * Short, stable fingerprint of the dossier material a participant was served.
- * Rule wording and case texts get revised between pilot rounds; recording this
- * lets a dataset be matched to the exact content it was collected with.
- */
-function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
-  const payload = dossiers
-    .map(d => `${d.name}|${d.rules}`)
-    .sort()
-    .join('\n')
-  let h1 = 0x811c9dc5
-  let h2 = 0x01000193
-  for (let i = 0; i < payload.length; i++) {
-    const c = payload.charCodeAt(i)
-    h1 = Math.imul(h1 ^ c, 16777619) >>> 0
-    h2 = Math.imul(h2 + c, 2246822519) >>> 0
-  }
-  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
-}
-
 export async function getExperimentResults() {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  const user = await prisma.user.findUnique({
-    where: { id: authUserId },
-    include: { baselineQuestionnaire: true }
-  })
-  if (!user || !user.baselineQuestionnaire) throw new Error('Missing data')
-
-  const allDossiers = await prisma.dossier.findMany({
-    orderBy: { orderIndex: 'asc' },
-    include: { cases: { orderBy: { orderIndex: 'asc' } } }
-  })
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
-
-  // The same per-dossier data as every other reader of the export (experimenter panel).
-  const { dossiers: dossierData, userScore } = await loadDossierExports(authUserId, dossiers)
-
-  const fullInput = {
-    participantId: user.username,
-    version: toVersion(user.version),
-    globalAccuracy: userScore?.globalAccuracy,
-    globalPerformance: userScore?.globalPerformance,
-    totalTimeSecs: userScore?.totalTimeSeconds,
-    experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
-    baselineQuestionnaire: {
-      age: user.baselineQuestionnaire.age,
-      gender: user.baselineQuestionnaire.gender,
-      motherLanguage: user.baselineQuestionnaire.motherLanguage,
-      study: user.baselineQuestionnaire.study,
-      work: user.baselineQuestionnaire.work,
-      computerUse: user.baselineQuestionnaire.computerUse,
-      dominantHand: user.baselineQuestionnaire.dominantHand,
-      wearGlasses: user.baselineQuestionnaire.wearGlasses,
-      drowsiness: user.baselineQuestionnaire.drowsiness,
-      hunger: user.baselineQuestionnaire.hunger,
-      timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
-      timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
-      timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
-      timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-      timeSinceStress: user.baselineQuestionnaire.timeSinceStress
-    },
-    dossiers: dossierData,
-    events: await loadEventsForExport(prisma, authUserId, allDossiers),
-    appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
-    // Fingerprint of the material actually served. Rule wording and case texts change
-    // between pilot rounds; without this a dataset cannot be traced to its version.
-    dossiersVersion: fingerprintDossiers(dossiers)
+  // The same export the experimenter panel downloads: regenerated from the database
+  // and written as the participant's current folder.
+  const result = await buildParticipantExport(authUserId)
+  if (!result) throw new Error('Missing data')
+  try {
+    await writeParticipantExport(result)
+  } catch (err) {
+    console.error('❌ Could not write the export folder of', result.username, err)
   }
 
-  const csvData = buildFullExperimentCsvData(fullInput)
-
-  const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
-  // Anchored on when the experiment finished, not on "now": this function runs again
-  // on every visit to the results view, and a fresh timestamp each time produced a
-  // new near-identical folder per visit (participant-006 accumulated six).
-  const exportPaths = buildFullExperimentExportPaths(
-    user.username,
-    user.experimentFinishedAt ?? new Date()
-  )
-
-  const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
-  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
-
-  const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
-  const companionFiles = [
-    { name: `${exportPaths.folderName}_codebook.csv`, content: buildCodebookCsv() },
-    { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString()) }
-  ]
-
-  // Build in-memory ZIP
-  let zipBase64 = ''
-  try {
-    const { createZip } = await import('@/lib/zip')
-    const files = [
-      { name: exportPaths.csvFileName, content: csvData.csvContent }
-    ]
-    for (const csv of Object.values(normalizedCsvs)) {
-      files.push({ name: csv.name, content: csv.content })
-    }
-    for (const companion of companionFiles) {
-      files.push({ name: companion.name, content: companion.content })
-    }
-    const zipBuffer = await createZip(files)
-    zipBase64 = zipBuffer.toString('base64')
-  } catch (err) {
-    console.error('❌ Could not create ZIP for experiment results:', err)
-  }
-
-  try {
-    const { buildFullExperimentPdf } = await import('@/app/end-questionnaire/pdf')
-
-    const pdfBuffer = await buildFullExperimentPdf({
-      participantNumber: user.username,
-      participantId: user.username,
-      version: fullInput.version,
-      baselineQuestionnaire: {
-        age: user.baselineQuestionnaire.age,
-        gender: user.baselineQuestionnaire.gender,
-        study: user.baselineQuestionnaire.study,
-        work: user.baselineQuestionnaire.work,
-        computerUse: user.baselineQuestionnaire.computerUse,
-        dominantHand: user.baselineQuestionnaire.dominantHand,
-        wearGlasses: user.baselineQuestionnaire.wearGlasses,
-        drowsiness: user.baselineQuestionnaire.drowsiness,
-        hunger: user.baselineQuestionnaire.hunger,
-        timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
-        timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
-        timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
-        timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-        timeSinceStress: user.baselineQuestionnaire.timeSinceStress
-      },
-      dossiers: dossierData,
-      language,
-      globalAccuracy: userScore?.globalAccuracy,
-      globalPerformance: userScore?.globalPerformance,
-      totalTimeSecs: userScore?.totalTimeSeconds,
-      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
-      events: fullInput.events
-    })
-
-    const fs = await import('fs/promises')
-    const path = await import('path')
-    const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
-    await fs.mkdir(exportFolder, { recursive: true })
-
-    const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
-    await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
-
-    // Write normalized CSVs, the codebook and the README to disk
-    for (const csv of Object.values(normalizedCsvs)) {
-      await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
-    }
-    for (const companion of companionFiles) {
-      await fs.writeFile(path.join(exportFolder, companion.name), companion.content, 'utf-8')
-    }
-
-    // Write ZIP to disk. The name carries the same timestamp as the rest of the
-    // folder, otherwise re-exports produce indistinguishable archives.
-    if (zipBase64) {
-      const zipFilePath = path.join(exportFolder, `${exportPaths.folderName}_full_experiment.zip`)
-      await fs.writeFile(zipFilePath, Buffer.from(zipBase64, 'base64'))
-    }
-
-    const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
-    await fs.writeFile(pdfFilePath, pdfBuffer)
-
-    return {
-      scores: userScore,
-      csvContent: csvData.csvContent,
-      csvFileName: exportPaths.csvFileName,
-      pdfBase64: pdfBuffer.toString('base64'),
-      pdfFileName: exportPaths.pdfFileName,
-      zipBase64,
-      zipFileName: `${exportPaths.folderName}_full_experiment.zip`
-    }
-  } catch (err) {
-    console.error('Error generating experiment exports:', err)
-    return {
-      scores: userScore,
-      csvContent: csvData.csvContent,
-      csvFileName: '',
-      pdfBase64: '',
-      pdfFileName: '',
-      zipBase64: '',
-      zipFileName: ''
-    }
+  return {
+    scores: result.scores,
+    csvContent: String(result.csv.content),
+    csvFileName: result.csv.name,
+    pdfBase64: result.pdf ? Buffer.from(result.pdf.content).toString('base64') : '',
+    pdfFileName: result.pdf?.name ?? '',
+    zipBase64: result.zip ? Buffer.from(result.zip.content).toString('base64') : '',
+    zipFileName: result.zip?.name ?? ''
   }
 }

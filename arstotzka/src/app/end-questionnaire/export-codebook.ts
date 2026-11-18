@@ -211,10 +211,13 @@ export function buildReportGuide(): ReportGuide {
   return { times: entries.filter(isTime), fields }
 }
 
-export function buildReadme(participantId: string, generatedAt: string): string {
+export function buildReadme(participantId: string, generatedAt: string, partial = false): string {
   return [
     `Experiment export - ${participantId}`,
     `Generated: ${generatedAt}`,
+    ...(partial
+      ? ['PARTIAL: the participant had not finished the experiment when this export was generated.']
+      : []),
     '',
     'FILES',
     '  baseline.csv     one row: demographics and pre-task state',

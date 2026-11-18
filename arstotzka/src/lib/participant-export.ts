@@ -3,6 +3,11 @@ import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore, type UserScore } from '@/lib/scoring'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import type { DossierExport } from '@/app/end-questionnaire/export-normalized'
+import { buildFullExperimentCsvData } from '@/app/end-questionnaire/export'
+import { toVersion, type Version } from '@/lib/experiment-factors'
+import { loadEventsForExport } from '@/lib/participant-events'
+import { exportFileNames, exportFolderName, writeExportFolder, type ExportFile } from '@/lib/export-folder'
+import path from 'node:path'
 
 /**
  * Per-dossier data of one participant, as the export writes it: sessions, verdicts,
@@ -204,4 +209,170 @@ export async function loadDossierExports(
   })
 
   return { dossiers: dossierData, userScore }
+}
+
+
+/**
+ * Short, stable fingerprint of the dossier material a participant was served.
+ * Rule wording and case texts get revised between pilot rounds; recording this
+ * lets a dataset be matched to the exact content it was collected with.
+ */
+function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
+  const payload = dossiers
+    .map(d => `${d.name}|${d.rules}`)
+    .sort()
+    .join('\n')
+  let h1 = 0x811c9dc5
+  let h2 = 0x01000193
+  for (let i = 0; i < payload.length; i++) {
+    const c = payload.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0
+    h2 = Math.imul(h2 + c, 2246822519) >>> 0
+  }
+  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
+}
+
+/** Where every participant's export folder lives. */
+export const EXPORTS_DIR = path.join(process.cwd(), 'media', 'FullExperiment')
+
+export type ParticipantExport = {
+  username: string
+  /** When the participant finished; null for a partial export. */
+  finishedAt: Date | null
+  partial: boolean
+  version: Version
+  scores: UserScore | null
+  /** The wide CSV (full_experiment.csv). */
+  csv: ExportFile
+  /** Null when the PDF could not be built. */
+  pdf: ExportFile | null
+  /** Every CSV, the codebook and the README; null when the archive could not be built. */
+  zip: ExportFile | null
+  /** Everything the participant's folder holds. */
+  files: ExportFile[]
+}
+
+/**
+ * Builds the whole export of a participant from the database: the wide CSV, the
+ * normalised CSVs, the codebook, the README, the ZIP and the PDF. A participant who
+ * has not finished is exported all the same, marked as partial. Null when there is
+ * nothing to export yet: an unknown participant, or one without a baseline
+ * questionnaire, which comes before any dossier.
+ */
+export async function buildParticipantExport(userId: string): Promise<ParticipantExport | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { baselineQuestionnaire: true }
+  })
+  if (!user || !user.baselineQuestionnaire) return null
+  const baseline = user.baselineQuestionnaire
+
+  const allDossiers = await prisma.dossier.findMany({
+    orderBy: { orderIndex: 'asc' },
+    include: { cases: { orderBy: { orderIndex: 'asc' } } }
+  })
+  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
+
+  const { dossiers: dossierData, userScore } = await loadDossierExports(userId, dossiers)
+  const partial = !user.experimentFinishedAt
+  const version = toVersion(user.version)
+
+  const baselineQuestionnaire = {
+    age: baseline.age,
+    gender: baseline.gender,
+    study: baseline.study,
+    work: baseline.work,
+    computerUse: baseline.computerUse,
+    dominantHand: baseline.dominantHand,
+    wearGlasses: baseline.wearGlasses,
+    drowsiness: baseline.drowsiness,
+    hunger: baseline.hunger,
+    timeSinceSmoke: baseline.timeSinceSmoke,
+    timeSinceCaffeine: baseline.timeSinceCaffeine,
+    timeSinceAlcohol: baseline.timeSinceAlcohol,
+    timeSinceActivity: baseline.timeSinceActivity,
+    timeSinceStress: baseline.timeSinceStress
+  }
+
+  const fullInput = {
+    participantId: user.username,
+    version,
+    globalAccuracy: userScore?.globalAccuracy,
+    globalPerformance: userScore?.globalPerformance,
+    totalTimeSecs: userScore?.totalTimeSeconds,
+    experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+    baselineQuestionnaire: { ...baselineQuestionnaire, motherLanguage: baseline.motherLanguage },
+    dossiers: dossierData,
+    events: await loadEventsForExport(prisma, userId, allDossiers),
+    appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
+    // Fingerprint of the material actually served. Rule wording and case texts change
+    // between pilot rounds; without this a dataset cannot be traced to its version.
+    dossiersVersion: fingerprintDossiers(dossiers)
+  }
+
+  // Anchored on when the experiment finished, not on "now": exporting again rewrites
+  // the same folder instead of adding a near-identical one per export.
+  const folderName = exportFolderName(user.username, user.experimentFinishedAt)
+  const names = exportFileNames(folderName)
+
+  const csv: ExportFile = { name: names.csv, content: buildFullExperimentCsvData(fullInput).csvContent }
+
+  const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
+  const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
+  const archived: ExportFile[] = [
+    csv,
+    ...Object.values(buildAllNormalizedCsvs(fullInput, folderName)),
+    { name: names.codebook, content: buildCodebookCsv() },
+    { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString(), partial) }
+  ]
+
+  let zip: ExportFile | null = null
+  try {
+    const { createZip } = await import('@/lib/zip')
+    zip = { name: names.zip, content: await createZip(archived) }
+  } catch (err) {
+    console.error('❌ Could not create the ZIP of', user.username, err)
+  }
+
+  let pdf: ExportFile | null = null
+  try {
+    const { buildFullExperimentPdf } = await import('@/app/end-questionnaire/pdf')
+    const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
+    pdf = {
+      name: names.pdf,
+      content: await buildFullExperimentPdf({
+        participantNumber: user.username,
+        participantId: user.username,
+        version,
+        baselineQuestionnaire,
+        dossiers: dossierData,
+        language,
+        globalAccuracy: userScore?.globalAccuracy,
+        globalPerformance: userScore?.globalPerformance,
+        totalTimeSecs: userScore?.totalTimeSeconds,
+        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+        events: fullInput.events,
+        partial
+      })
+    }
+  } catch (err) {
+    console.error('❌ Could not create the PDF of', user.username, err)
+  }
+
+  return {
+    username: user.username,
+    finishedAt: user.experimentFinishedAt,
+    partial,
+    version,
+    scores: userScore,
+    csv,
+    pdf,
+    zip,
+    files: [...archived, ...(zip ? [zip] : []), ...(pdf ? [pdf] : [])]
+  }
+}
+
+/** Writes the export as the participant's current folder (see export-folder.ts). */
+export function writeParticipantExport(result: ParticipantExport, baseDir = EXPORTS_DIR): Promise<string> {
+  return writeExportFolder(baseDir, result.username, result.finishedAt, result.files)
 }

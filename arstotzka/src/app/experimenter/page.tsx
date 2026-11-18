@@ -56,6 +56,7 @@ export default async function ExperimenterPage({ searchParams }: { searchParams:
                       <th className="px-4 py-2">Ratings</th>
                       <th className="px-4 py-2">Verdicts</th>
                       <th className="px-4 py-2">Missing</th>
+                      <th className="px-4 py-2">Export</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -206,6 +207,35 @@ function ParticipantLine({ participant: p }: { participant: ParticipantRow }) {
             </details>
           )}
       </td>
+      <td className="px-4 py-2 whitespace-nowrap">
+        <Downloads participant={p} />
+      </td>
     </tr>
+  )
+}
+
+/**
+ * CSV, PDF and ZIP of a participant. Each download regenerates the export from the
+ * database and rewrites the participant's folder; an unfinished participant's goes to
+ * a separate partial folder.
+ */
+function Downloads({ participant: p }: { participant: ParticipantRow }) {
+  if (!p.hasBaseline) return <span className="text-slate-400">nothing yet</span>
+  const href = (file: 'csv' | 'pdf' | 'zip') =>
+    `/experimenter/download?participant=${encodeURIComponent(p.username)}&file=${file}`
+  return (
+    <div className="flex items-center gap-2">
+      {(['csv', 'pdf', 'zip'] as const).map(file => (
+        <a
+          key={file}
+          href={href(file)}
+          download
+          className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium uppercase hover:bg-slate-100"
+        >
+          {file}
+        </a>
+      ))}
+      {!p.finishedAt && <span className="text-xs text-amber-700">partial</span>}
+    </div>
   )
 }

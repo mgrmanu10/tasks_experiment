@@ -637,6 +637,8 @@ export async function buildFullExperimentPdf(input: {
   experimentFinishedAt?: string
   /** Event log of the participant session: each dossier's timeline is drawn from it. */
   events?: EventExport[]
+  /** The participant had not finished the experiment: the report says so on its first page. */
+  partial?: boolean
 }): Promise<Buffer> {
   // The report is a researcher-facing artefact: keep it in one language for every
   // participant instead of following the participant's UI language, which used to
@@ -1085,6 +1087,11 @@ export async function buildFullExperimentPdf(input: {
   doc.font('Helvetica').fontSize(10).fillColor('#475569')
     .text(`${PL.participant}: ${input.participantNumber} (${input.participantId})`)
   doc.text(`Version: ${input.version} (interrupted case set: ${input.version === 'A' ? 2 : 1})`)
+  if (input.partial) {
+    doc.font('Helvetica-Bold').fillColor('#b45309')
+      .text('PARTIAL EXPORT: the participant had not finished the experiment.')
+    doc.font('Helvetica').fillColor('#475569')
+  }
   doc.text(`${PL.generatedOn}: ${new Date().toISOString()}`)
 
   doc.moveDown(1)
