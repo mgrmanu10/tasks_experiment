@@ -41,3 +41,6 @@ arstotzka/public/attachments/cases/es
 arstotzka/media
 arstotzka/dev.db
 /logs
+# Python bytecode
+__pycache__/
+*.pyc
