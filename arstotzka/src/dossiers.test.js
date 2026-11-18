@@ -100,13 +100,16 @@ test('every rule across the full dataset is breached at least once', () => {
   }
 })
 
-test('all visibleData has full 5-language support (value, value_es, value_de, value_it, value_fr)', () => {
+/** The Spanish text of a note: its annotated sentences joined (value_es before they existed). */
+const spanishText = vd => (vd.sentences_es ? vd.sentences_es.map(s => s.text).join(' ') : vd.value_es)
+
+test('all visibleData has full 5-language support (value, Spanish sentences, value_de, value_it, value_fr)', () => {
   const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     for (const c of d.cases) {
       for (const vd of c.visibleData) {
         assert.ok(typeof vd.value === 'string' && vd.value.length > 0, `${d.name} ${c.caseNumber} missing value`)
-        assert.ok(typeof vd.value_es === 'string' && vd.value_es.length > 0, `${d.name} ${c.caseNumber} missing value_es`)
+        assert.ok(typeof spanishText(vd) === 'string' && spanishText(vd).length > 0, `${d.name} ${c.caseNumber} missing the Spanish text`)
         assert.ok(typeof vd.value_de === 'string' && vd.value_de.length > 0, `${d.name} ${c.caseNumber} missing value_de`)
         assert.ok(typeof vd.value_it === 'string' && vd.value_it.length > 0, `${d.name} ${c.caseNumber} missing value_it`)
         assert.ok(typeof vd.value_fr === 'string' && vd.value_fr.length > 0, `${d.name} ${c.caseNumber} missing value_fr`)
@@ -246,13 +249,14 @@ test('the last sentence is a distractor in fewer than half the cases', () => {
     `"skip the last sentence" is a usable shortcut: ${lastIsDistractor}/${total}`)
 })
 
-test('every case splits into the same number of sentences in all 5 languages', () => {
+// Spanish is the current version and the only one revised for now (#43): the other
+// four languages no longer have to match it sentence by sentence.
+test('every Spanish note splits into exactly its annotated sentences', () => {
   for (const d of experimentalDossiers()) {
     for (const c of d.cases) {
       const vd = c.visibleData[0]
-      const counts = ['value', 'value_es', 'value_de', 'value_it', 'value_fr'].map(k => splitSentences(vd[k]).length)
-      assert.equal(new Set(counts).size, 1,
-        `${c.caseNumber} languages are misaligned: ${counts.join(',')}`)
+      assert.deepEqual(splitSentences(spanishText(vd)), vd.sentences_es.map(s => s.text),
+        `${c.caseNumber}: the annotation does not cut the note at its sentences`)
     }
   }
 })

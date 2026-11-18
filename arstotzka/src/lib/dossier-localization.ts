@@ -14,8 +14,26 @@ export type RawVisibleField = {
   value_de?: string
   value_it?: string
   value_fr?: string
+  /**
+   * The Spanish note, sentence by sentence, each with its role: evidence of one or
+   * more rules, or noise. The Spanish text is these sentences joined; the roles never
+   * leave the server.
+   */
+  sentences_es?: NoteSentence[]
   fullWidth?: boolean
 }
+
+export type NoteSentence = {
+  text: string
+  role: 'EVIDENCE' | 'NOISE'
+  /** For evidence: the active rules it serves to judge. */
+  rules?: string[]
+  /** For noise that talks about a rule not active in the dossier. */
+  inactiveRule?: string
+}
+
+/** The Spanish text of a note: its sentences joined by a space. */
+export const joinSentences = (sentences: NoteSentence[]): string => sentences.map(s => s.text).join(' ')
 
 // ── Localized shapes (consumed by UI) ────────────────────────────────────────
 export type LocalizedRule = { id: string; text: string }
@@ -39,7 +57,7 @@ export function localizeVisibleData(
 ): LocalizedVisibleField[] {
   return fields.map(f => ({
     label: pick(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
-    value: pick(f.value, f.value_es, f.value_de, f.value_it, f.value_fr, lang),
+    value: pick(f.value, f.sentences_es ? joinSentences(f.sentences_es) : f.value_es, f.value_de, f.value_it, f.value_fr, lang),
     fullWidth: f.fullWidth
   }))
 }

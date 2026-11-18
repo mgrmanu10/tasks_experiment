@@ -1,4 +1,8 @@
 // Generates redesigned dossiers.json following paper methodology
+//
+// WARNING: dossiers.json now holds data this script does not produce: the Spanish
+// notes annotated sentence by sentence (sentences_es), each rule's logical form and
+// each breach's type (#46). Running it would overwrite them; port them first.
 // Rules are self-contained, specific, verifiable; evidence randomized within texts
 
 const fs = require("fs");
