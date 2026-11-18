@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { applySessionAction, canChooseDossier, canLogOut, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
+const { applySessionAction, canChooseDossier, canLogOut, hasRunningClock, loadSession, readSession, suspensionAt, isTimeUpWarningDue } = require('./participant-session')
 
 // Wall-clock origin of every scenario; times are given in seconds after it.
 const T0 = Date.UTC(2026, 10, 15, 10, 0, 0)
@@ -637,6 +637,48 @@ test('a dossier that ran out of time before it was left is not recorded as runni
   ])
 
   assert.deepEqual(events.map(e => e.type), ['DOSSIER_RESUMED', 'DOSSIER_CHOSEN'])
+})
+
+// #57: the alarm and the warning are stimuli while ECG and gaze are recorded, so they
+// come once per dossier, not on every return to it.
+test('the time-up warning is due once the countdown reaches 0 on a case, and only until it is given', () => {
+  const opened = play([[0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 170 }) }]])
+  assert.equal(isTimeUpWarningDue(opened, at(9.9)), false)
+  assert.equal(isTimeUpWarningDue(opened, at(10)), true)
+
+  const warned = applySessionAction(opened, { type: 'timeUp' }, at(10.2)).state
+  assert.equal(isTimeUpWarningDue(warned, at(11)), false)
+  assert.equal(isTimeUpWarningDue(applySessionAction(warned, { type: 'timeUp' }, at(12)).state, at(13)), false)
+})
+
+test('a dossier that ran out of time before it was left gives no new warning when it opens again', () => {
+  // Coming back from another dossier and reloading both reopen it as the server has it.
+  assert.equal(isTimeUpWarningDue(play([[0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 200, resumed: true }) }]]), at(5)), false)
+  assert.equal(isTimeUpWarningDue(play([[0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 180, resumed: true }) }]]), at(5)), false)
+})
+
+test('a time-up recorded by another action is still warned once the participant is back on a case', () => {
+  const steps = [
+    [0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 175 }) }],
+    // The verdict comes before the screen notices the countdown at 0.
+    [5.1, { type: 'giveVerdict', decision: 'REJECT' }]
+  ]
+  assert.equal(isTimeUpWarningDue(play(steps), at(6)), false)
+
+  const nextCase = play([...steps, [6, { type: 'confirmRating', rating: 3 }], [7, { type: 'verdictStored' }]])
+  assert.equal(isTimeUpWarningDue(nextCase, at(7)), true)
+  const { state, events } = applySessionAction(nextCase, { type: 'timeUp' }, at(7.2))
+  assert.deepEqual(events, [])
+  assert.equal(isTimeUpWarningDue(state, at(8)), false)
+})
+
+test('no time-up warning off a case: rating, choosing another dossier or the NASA-TLX', () => {
+  // The countdown reaches 0 at 5 s, just before each of these, and is not warned yet.
+  const lastCase = [[0, { type: 'openDossier', dossier: dossier({ elapsedSecs: 175, caseIndex: 2 }) }]]
+  const rating = [...lastCase, [5.1, { type: 'giveVerdict', decision: 'APPROVE' }]]
+  assert.equal(isTimeUpWarningDue(play(rating), at(6)), false)
+  assert.equal(isTimeUpWarningDue(play([...lastCase, [5.1, chooseOther]]), at(6)), false)
+  assert.equal(isTimeUpWarningDue(play([...rating, [6, { type: 'confirmRating', rating: 2 }], [7, { type: 'verdictStored' }]]), at(8)), false)
 })
 
 test('a reload with a dossier in progress is recorded, and so is the resumption after it, so the gap can be measured', () => {

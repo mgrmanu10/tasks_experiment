@@ -10,7 +10,7 @@ import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { canChooseDossier, canLogOut, readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
+import { canChooseDossier, canLogOut, readSession, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -166,7 +166,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [experimentScores, setExperimentScores] = useState<UserScore | null>(null)
   const [isLoadingResults, setIsLoadingResults] = useState(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
-  const timerExpiredFiredRef = useRef(false)
   // Every mark made on the case in progress, across all its laps. Persisted when the
   // case is left unfinished and restored when the participant comes back to it.
   const ruleMarkEventsRef = useRef<RuleMarkEventInput[]>([])
@@ -355,11 +354,13 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSession, dossiers])
 
-  // The countdown has reached 0 s while working on the dossier: warn once.
-  const dossierTimeUp = isWorking && reading.dossier?.remainingSecs === 0
+  // The countdown has reached 0 s while working on the dossier: warn once per dossier,
+  // not again on coming back to it or after a reload (#57).
+  const timeUpWarningDue = isTimeUpWarningDue(session, Date.now())
   useEffect(() => {
-    if (!dossierTimeUp || timerExpiredFiredRef.current) return
-    timerExpiredFiredRef.current = true
+    // The session, not this render, says whether the warning is still due: React runs
+    // effects twice in development.
+    if (!timeUpWarningDue || !isTimeUpWarningDue(sessionRef.current, Date.now())) return
     setShowTimerExpiredToast(true)
     playAlertSound()
     // The event carries the instant the countdown reached 0, whenever this notices it.
@@ -367,7 +368,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     apply({ type: 'timeUp' })
     outbox.flush()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dossierTimeUp, currentSession])
+  }, [timeUpWarningDue])
 
   // Each NASA-TLX that shows is recorded once, even when React runs effects twice.
   const nasaTlxShownRef = useRef<string | null>(null)
@@ -389,11 +390,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const id = setTimeout(() => setShowTimerExpiredToast(false), 6000)
     return () => clearTimeout(id)
   }, [showTimerExpiredToast])
-
-  // Reset the fired flag when a new dossier session starts
-  useEffect(() => {
-    timerExpiredFiredRef.current = false
-  }, [currentSession?.id])
 
   useEffect(() => {
     const handleBeforeUnload = () => {

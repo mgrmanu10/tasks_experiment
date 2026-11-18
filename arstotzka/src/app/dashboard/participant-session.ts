@@ -60,6 +60,11 @@ type OpenDossier = {
   timeLimitSecs: number
   /** The countdown has reached 0 s and that is recorded, now or before the dossier was last left. */
   timeUpRecorded: boolean
+  /**
+   * The participant has been warned, by the alarm and the notice, that the countdown is
+   * at 0 s. Apart from the record: a verdict or a change of dossier can record it first.
+   */
+  timeUpWarned: boolean
   /** Time spent on the dossier: the 180 s countdown counts down from its limit. */
   clock: Clock
   case: CaseInProgress
@@ -130,7 +135,10 @@ export type SessionAction =
    * paused, its lap ended at the choice, until the chosen dossier opens.
    */
   | { type: 'confirmDossierChange' }
-  /** The screen notices that the countdown has reached 0 s. */
+  /**
+   * The screen notices that the countdown has reached 0 s; working on a case, it warns
+   * the participant too.
+   */
   | { type: 'timeUp' }
   /** The page is about to be reloaded or closed. */
   | { type: 'reloadPage' }
@@ -273,6 +281,8 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
           timeLimitSecs: toOpen.timeLimitSecs,
           // A dossier opened with no time left ran out before it was last left.
           timeUpRecorded: toOpen.elapsedSecs >= toOpen.timeLimitSecs,
+          // Nor warned again: the warning came when it ran out (#57).
+          timeUpWarned: toOpen.elapsedSecs >= toOpen.timeLimitSecs,
           clock: { accumulatedMs: toOpen.elapsedSecs * 1000, runningSince: at },
           case: startLap(toOpen.caseIndex, toOpen.previousLapsMs, toOpen.previousLapCount, at)
         },
@@ -385,8 +395,12 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
       return { state: { ...state, choice: null }, events }
     }
 
-    case 'timeUp':
-      return noteTimeUp(state, at)
+    case 'timeUp': {
+      const step = noteTimeUp(state, at)
+      const open = step.state.dossier
+      if (!open || !isTimeUpWarningDue(step.state, at)) return step
+      return { state: { ...step.state, dossier: { ...open, timeUpWarned: true } }, events: step.events }
+    }
 
     case 'reloadPage': {
       // Leaving the page once the experiment is over is not a reload.
@@ -445,6 +459,17 @@ export function canChooseDossier(state: ParticipantSession): boolean {
  */
 export function canLogOut(state: ParticipantSession): boolean {
   return state.phase !== 'rating' && state.phase !== 'choosing' && state.phase !== 'leaving'
+}
+
+/**
+ * Whether the participant is due the time-up warning: working on a case, the countdown
+ * is at 0 s and the dossier has not warned yet. Once per dossier, also across changes of
+ * dossier and reloads: the alarm is a stimulus while ECG and gaze are recorded (#57).
+ */
+export function isTimeUpWarningDue(state: ParticipantSession, at: number): boolean {
+  const open = state.dossier
+  if (state.phase !== 'working' || !open || open.timeUpWarned) return false
+  return readSession(state, at).dossier?.remainingSecs === 0
 }
 
 /** Whether any of the three clocks is running, that is, whether the screen has something to repaint. */
