@@ -43,23 +43,67 @@ test('each sentence is evidence of active rules of its dossier, or noise', () =>
       if (s.role === 'EVIDENCE') {
         assert.ok(Array.isArray(s.rules) && s.rules.length > 0, `${c.caseNumber}: evidence of no rule: "${s.text}"`)
         for (const rule of s.rules) assert.ok(active.has(rule), `${c.caseNumber}: evidence of ${rule}, not active in ${dossier.name}`)
-        assert.equal(s.inactiveRule, undefined)
+        assert.equal(s.noiseType, undefined, `${c.caseNumber}: evidence with a noise type`)
       } else {
         assert.equal(s.role, 'NOISE', `${c.caseNumber}: unknown role ${s.role}`)
         assert.equal(s.rules, undefined, `${c.caseNumber}: noise that serves a rule: "${s.text}"`)
-        // Sentences about a rule the dossier does not have are noise, and say which rule.
-        if (s.inactiveRule) assert.ok(!active.has(s.inactiveRule), `${c.caseNumber}: ${s.inactiveRule} is active`)
       }
     }
   }
 })
 
-// The IntPhD notes of case set 2 in Easy used to carry sentences of the unused triad
-// (dates, thesis topic) on top of their two noise sentences (#47).
-test('no note has more than two noise sentences', () => {
-  for (const { case: c, note } of cases) {
+// Every note has the same composition (#48): one ambient noise sentence, which talks
+// about the surroundings, and one akin to a rule, which looks like its evidence without
+// being it. The IntPhD notes of case set 2 in Easy used to carry sentences of the unused
+// triad on top of their two noise sentences (#47).
+test('each note has exactly two noise sentences: one ambient and one akin to an active rule', () => {
+  for (const { dossier, case: c, note } of cases) {
+    const active = new Set(dossier.rules.map(r => r.id))
     const noise = note.sentences_es.filter(s => s.role === 'NOISE')
-    assert.ok(noise.length <= 2, `${c.caseNumber} has ${noise.length} noise sentences: ${noise.map(s => s.text).join(' | ')}`)
+    assert.deepEqual(noise.map(s => s.noiseType).sort(), ['AKIN', 'AMBIENT'],
+      `${c.caseNumber}: ${noise.map(s => `${s.noiseType} «${s.text}»`).join(' | ')}`)
+    for (const s of noise) {
+      if (s.noiseType === 'AMBIENT') assert.equal(s.akinRule, undefined, `${c.caseNumber}: ambient noise akin to a rule`)
+      else assert.ok(active.has(s.akinRule), `${c.caseNumber}: akin to ${s.akinRule}, not active in ${dossier.name}`)
+    }
+  }
+})
+
+const akinOf = ({ dossier, case: c, note }) => {
+  const sentence = note.sentences_es.find(s => s.noiseType === 'AKIN')
+  assert.ok(sentence, `${c.caseNumber} has no akin noise sentence`)
+  return { sentence, rule: dossier.rules.find(r => r.id === sentence.akinRule) }
+}
+
+// So that the akin noise does not lure more towards one logical form than another.
+test('the akin noise sentences point to 12 conjunctions, 12 disjunctions and 12 negations', () => {
+  const byForm = {}
+  for (const x of cases) {
+    const { rule } = akinOf(x)
+    byForm[rule.logicalForm] = (byForm[rule.logicalForm] ?? 0) + 1
+  }
+  assert.deepEqual(byForm, { CONJUNCTION: 12, DISJUNCTION: 12, NEGATION: 12 })
+})
+
+// An akin sentence must never change the verdict. It points to a rule that holds on its
+// own evidence in the same note, never to a breached one: next to an omission it could
+// pass for the missing evidence. Whether it reads as evidence is for the researcher to
+// judge; this is what a test can check.
+test('the rule an akin noise sentence points to holds in its case', () => {
+  for (const x of cases) {
+    const { sentence, rule } = akinOf(x)
+    assert.ok(!x.case.failedRules.includes(rule.id), `${x.case.caseNumber}: «${sentence.text}» is akin to ${rule.id}, which is breached`)
+    assert.ok(evidenceOf(x.note).has(rule.id), `${x.case.caseNumber}: ${rule.id} has no evidence of its own`)
+  }
+})
+
+// Two noise sentences gave a budget in EUR, which reads like evidence of an amount (the
+// market of SpinOff R5, the funding of Prof R4). They were reviewed in #48.
+test('no noise sentence gives an amount in EUR', () => {
+  for (const { case: c, note } of cases) {
+    for (const s of note.sentences_es) {
+      if (s.role === 'NOISE') assert.doesNotMatch(s.text, /\bEUR\b|€|\beuros?\b|presupuesto/i, `${c.caseNumber}: «${s.text}»`)
+    }
   }
 })
 

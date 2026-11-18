@@ -28,8 +28,13 @@ export type NoteSentence = {
   role: 'EVIDENCE' | 'NOISE'
   /** For evidence: the active rules it serves to judge. */
   rules?: string[]
-  /** For noise that talks about a rule not active in the dossier. */
-  inactiveRule?: string
+  /**
+   * For noise: ambient (it talks about the surroundings) or akin to a rule (it looks
+   * like the evidence of an active rule without being it, and never changes the verdict).
+   */
+  noiseType?: 'AMBIENT' | 'AKIN'
+  /** For akin noise: the active rule it looks like evidence of. */
+  akinRule?: string
 }
 
 /** The Spanish text of a note: its sentences joined by a space. */
