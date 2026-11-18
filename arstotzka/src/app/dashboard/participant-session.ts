@@ -33,8 +33,11 @@ export type Clock = {
   runningSince: number | null
 }
 
-/** What the participant is doing, which decides which clocks run. */
-export type SessionPhase = 'noDossier' | 'working' | 'rating' | 'choosing' | 'nasaTlx' | 'finished'
+/**
+ * What the participant is doing, which decides which clocks run. While 'leaving', the
+ * participant has logged out mid-case and the suspension is being stored (#55).
+ */
+export type SessionPhase = 'noDossier' | 'working' | 'rating' | 'choosing' | 'nasaTlx' | 'finished' | 'leaving'
 
 type CaseInProgress = {
   /** 0-based position of the case in its dossier. */
@@ -131,6 +134,14 @@ export type SessionAction =
   | { type: 'timeUp' }
   /** The page is about to be reloaded or closed. */
   | { type: 'reloadPage' }
+  /**
+   * The participant logs out: the case in progress, if any, is suspended, its lap ended
+   * here. Logging out leaves the page without unloading it, so it is not a reload (#55).
+   * The case stays paused, and nothing else can be done on it, while that is stored.
+   */
+  | { type: 'logOut' }
+  /** The logout could not be stored: the participant stays, and the same lap goes on. */
+  | { type: 'cancelLogOut' }
   /** Every dossier is done. */
   | { type: 'finishExperiment' }
 
@@ -383,6 +394,21 @@ export function applySessionAction(state: ParticipantSession, action: SessionAct
       return afterTimeUp(state, at, session => ({ state: session, events: [eventIn(session, 'PAGE_RELOADED', at)] }))
     }
 
+    case 'logOut': {
+      // With no case in progress there is nothing to suspend: the participant just goes.
+      if (state.phase !== 'working' || !state.dossier) return unchanged(state)
+      return afterTimeUp(state, at, session => ({
+        state: { ...session, phase: 'leaving', dossier: session.dossier && pauseCaseWork(session.dossier, at) },
+        // Its detail tells it apart from the suspension of a confirmed change of dossier.
+        events: [eventIn(session, 'DOSSIER_SUSPENDED', at, 'LOGOUT')]
+      }))
+    }
+
+    case 'cancelLogOut': {
+      if (state.phase !== 'leaving' || !state.dossier) return unchanged(state)
+      return { state: { ...state, phase: 'working', dossier: resumeCaseWork(state.dossier, at) }, events: [] }
+    }
+
     case 'finishExperiment': {
       if (state.phase === 'finished') return unchanged(state)
       return afterTimeUp(state, at, session => {
@@ -412,6 +438,15 @@ export function canChooseDossier(state: ParticipantSession): boolean {
   return state.choice === null && (state.phase === 'working' || state.phase === 'noDossier')
 }
 
+/**
+ * Whether the participant can log out now. Not while the verdict is stamped or rated,
+ * nor while another dossier waits for its confirmation: the case is between two states
+ * there, and the windows cover the button anyway, all but the 0.5 s stamp. Nor twice.
+ */
+export function canLogOut(state: ParticipantSession): boolean {
+  return state.phase !== 'rating' && state.phase !== 'choosing' && state.phase !== 'leaving'
+}
+
 /** Whether any of the three clocks is running, that is, whether the screen has something to repaint. */
 export function hasRunningClock(state: ParticipantSession): boolean {
   return state.experiment.runningSince !== null || (state.dossier !== null && state.dossier.clock.runningSince !== null)
@@ -433,12 +468,14 @@ export type Suspension = {
  * when no lap is in progress. With another dossier chosen, the lap already ended at the
  * choice and its clocks have not moved since, so the confirmation is not counted.
  *
+ * While logging out, the lap already ended at the logout (#55).
+ *
  * With the rating open the verdict is not stored yet, so the case is still in progress:
  * its lap ended at the verdict, and the time on the rating is not counted either (#54).
  * If the verdict does reach the server, the server keeps it and ignores the suspension.
  */
 export function suspensionAt(state: ParticipantSession, at: number): Suspension | null {
-  if (state.phase !== 'working' && state.phase !== 'choosing' && state.phase !== 'rating') return null
+  if (state.phase !== 'working' && state.phase !== 'choosing' && state.phase !== 'rating' && state.phase !== 'leaving') return null
   const { dossier, case: caseInProgress } = readSession(state, at)
   if (!dossier || !caseInProgress) return null
   return {

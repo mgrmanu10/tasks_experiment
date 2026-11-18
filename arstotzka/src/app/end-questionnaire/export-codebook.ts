@@ -147,7 +147,7 @@ const PER_FILE: Entry[] = [
   ['events.csv', 'Occurred_At', 'ISO 8601 UTC', 'Wall-clock time of the event, from the browser clock, the same clock as Lap_Started_At and the Occurred_At of rule_events.csv. EXPERIMENT_STARTED alone is taken by the server. Events at the same instant are listed in the order they happen.'],
   ['events.csv', 'Case_Number', 'text', 'Case in progress when the event happened. Empty outside any dossier.'],
   ['events.csv', 'Lap_Number', 'integer', 'Lap in progress on that case, as in case_laps.csv. Empty outside any dossier.'],
-  ['events.csv', 'Detail', 'text', 'DOSSIER_CHOSEN, DOSSIER_CHANGE_CANCELLED, DOSSIER_CHANGE_CONFIRMED: Dossier_Key of the dossier picked. VERDICT: APPROVE | REJECT. RATING_CONFIRMED: the rating, 0-10. Empty otherwise.'],
+  ['events.csv', 'Detail', 'text', 'DOSSIER_CHOSEN, DOSSIER_CHANGE_CANCELLED, DOSSIER_CHANGE_CONFIRMED: Dossier_Key of the dossier picked. VERDICT: APPROVE | REJECT. RATING_CONFIRMED: the rating, 0-10. DOSSIER_SUSPENDED: LOGOUT when the participant logged out mid-case. Empty otherwise.'],
 
   ['conditions.csv', '(row per cell)', '-', 'One row per cell of the 2x2 the participant lived, averaged over the three calls. The table the design is about. Every dossier of a cell has the same Case_Set.'],
   ['conditions.csv', 'N_Dossiers', 'integer', 'Dossiers in the cell, one per call: 3.'],

@@ -261,7 +261,7 @@ experimento no están en ningún expediente y dejan esas columnas vacías.
 | `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Solo `EXPERIMENT_STARTED` la toma el servidor. Los eventos del mismo instante salen en el orden en que ocurren |
 | `Case_Number` / `Case_Index` | | Caso en curso |
 | `Lap_Number` | entero | Tramo en curso de ese caso, como en `case_laps.csv` |
-| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (0–10) |
+| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (0–10); en la suspensión por cerrar sesión, `LOGOUT` |
 
 Además lleva las columnas comunes (§2): participante, expediente y factores.
 
@@ -271,7 +271,7 @@ Además lleva las columnas comunes (§2): participante, expediente y factores.
 | `DOSSIER_CHOSEN` | Se elige otro expediente en el desplegable y se abre la confirmación. Los relojes del expediente y del caso se pausan aquí |
 | `DOSSIER_CHANGE_CANCELLED` | Se cancela la confirmación: un **cambio cancelado**. Sigue el mismo tramo y no hay suspensión |
 | `DOSSIER_CHANGE_CONFIRMED` | Se confirma el cambio |
-| `DOSSIER_SUSPENDED` | El expediente en curso queda suspendido por la confirmación. Su tramo terminó en el `DOSSIER_CHOSEN` anterior |
+| `DOSSIER_SUSPENDED` | El expediente en curso queda suspendido por la confirmación. Su tramo terminó en el `DOSSIER_CHOSEN` anterior. Con `Detail` = `LOGOUT`, queda suspendido porque el participante cierra sesión con un caso en curso: su tramo termina aquí y no le precede ningún cambio de expediente |
 | `DOSSIER_RESUMED` | Se vuelve a abrir un expediente que se dejó sin terminar, en un tramo nuevo |
 | `DOSSIER_TIME_UP` | La cuenta atrás de 180 s llega a 0, en ese instante de tiempo real del expediente, aunque la pantalla lo note después. Una vez por expediente, y marca `Timed_Out` en `dossiers.csv`. Tras cada suspensión o recarga la cuenta atrás sigue desde segundos enteros, así que cada una puede desplazar este instante menos de un segundo |
 | `VERDICT` | Clic en Aprobar o Rechazar; el tramo termina aquí. «Volver» y decidir de nuevo deja otro `VERDICT` |
@@ -287,7 +287,9 @@ Además lleva las columnas comunes (§2): participante, expediente y factores.
 Un cambio cancelado aparece siempre como `DOSSIER_CHOSEN` + `DOSSIER_CHANGE_CANCELLED`, nunca como
 suspensión, y la diferencia entre sus dos horas es lo que duró la pausa. Del mismo modo,
 el hueco de una recarga es la diferencia entre `PAGE_RELOADED` y el `DOSSIER_RESUMED`
-que la sigue.
+que la sigue, y el de un cierre de sesión, la diferencia entre el `DOSSIER_SUSPENDED` con
+`LOGOUT` y ese `DOSSIER_RESUMED`. Para contar los cambios de expediente, cuente
+`DOSSIER_CHANGE_CONFIRMED`, no `DOSSIER_SUSPENDED`.
 
 Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada uno un
 identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los

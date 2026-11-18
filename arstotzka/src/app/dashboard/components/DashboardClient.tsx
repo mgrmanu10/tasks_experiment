@@ -5,10 +5,12 @@ import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, sav
 import type { UserScore } from '@/lib/scoring'
 import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
+import { logoutUser } from '@/app/actions'
+import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { canChooseDossier, readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
+import { canChooseDossier, canLogOut, readSession, suspensionAt, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -253,7 +255,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
     const at = Date.now()
     const caseInProgress = readSession(sessionRef.current, at).case
-    if (!caseInProgress) return
+    // While logging out the marks are being stored with the suspension (#55).
+    if (!caseInProgress || sessionRef.current.phase === 'leaving') return
     const previous = ruleMarks[ruleId]
     ruleMarkEventsRef.current.push({
       ruleId,
@@ -492,6 +495,57 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.history.replaceState({}, '', '/dashboard')
     }
   }, [baselinePhase])
+
+  /**
+   * Logging out navigates inside the app: no unload, so nothing would store the case in
+   * progress (#55). The click ends its lap and pauses it at once, which also locks the
+   * case while the suspension is stored; only once it is stored does the participant
+   * log out. If it cannot be stored, the participant stays, in the same lap.
+   */
+  const handleLogout = async () => {
+    // A dossier still opening would start a lap that nothing then suspends.
+    if (openingDossier || !canLogOut(sessionRef.current)) return
+    const loggedOutAt = Date.now()
+    const logoutStep = prepare({ type: 'logOut' }, loggedOutAt)
+    if (logoutStep.events.some(e => e.type === 'DOSSIER_SUSPENDED')) {
+      // Applied before it is stored: its events go along with the call below, or with
+      // nothing if it fails, since then the suspension did not happen.
+      applyStep(logoutStep, { stored: true })
+      const suspension = interruptionAt(loggedOutAt)
+      try {
+        if (!suspension) throw new Error('No case in progress to suspend')
+        await outbox.sendWith(events => saveInterruption({ ...suspension, events }), logoutStep.events)
+      } catch (err) {
+        console.error('Could not suspend the dossier in progress; not logging out:', err)
+        // A time-up the logout noticed did happen: it is recorded all the same.
+        outbox.queue(logoutStep.events.filter(e => e.type !== 'DOSSIER_SUSPENDED'))
+        apply({ type: 'cancelLogOut' })
+        return
+      }
+    } else {
+      outbox.flush()
+    }
+    try {
+      await logoutUser()
+    } catch (err) {
+      // The dossier left behind is already suspended: reloading resumes from what the
+      // server has, as after any reload.
+      console.error('Could not log out:', err)
+      window.location.reload()
+    }
+  }
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      event.preventDefault()
+      void handleLogout()
+    }
+    window.addEventListener(LOGOUT_REQUEST_EVENT, handler)
+    return () => window.removeEventListener(LOGOUT_REQUEST_EVENT, handler)
+    // As on unload: the clocks are read from the session ref at the click; only the
+    // dossier in progress, and whether one is opening, have to be current here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSession, selectedDossier, openingDossier])
 
   useEffect(() => {
     const handler = () => setShowTutorial(true)

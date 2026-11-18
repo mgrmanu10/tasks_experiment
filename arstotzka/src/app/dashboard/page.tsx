@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation'
 import Image from 'next/image'
 import logoImg from '@/assets/logo.png'
 import prisma from '@/lib/prisma'
-import { logoutUser } from '@/app/actions'
 import DashboardClient from './components/DashboardClient'
+import LogoutButton from './components/LogoutButton'
 import TutorialButton from './components/TutorialButton'
 import { getExperimentData } from './actions'
 import { TRANSLATIONS, normalizeLanguage } from '@/lib/i18n'
@@ -55,11 +55,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           
           <div className="flex items-center gap-4 border-l border-slate-200 pl-6">
             <span className="text-sm font-medium text-slate-600">{t.dashboardUser}: <span className="text-slate-900">{user.username}</span></span>
-            <form action={logoutUser}>
-              <button type="submit" className="text-sm text-slate-500 hover:text-red-600 transition-colors font-medium">
-                {t.dashboardLogout}
-              </button>
-            </form>
+            <LogoutButton label={t.dashboardLogout} />
           </div>
         </div>
       </header>

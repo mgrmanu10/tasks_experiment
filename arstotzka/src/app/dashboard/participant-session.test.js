@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { applySessionAction, canChooseDossier, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
+const { applySessionAction, canChooseDossier, canLogOut, hasRunningClock, loadSession, readSession, suspensionAt } = require('./participant-session')
 
 // Wall-clock origin of every scenario; times are given in seconds after it.
 const T0 = Date.UTC(2026, 10, 15, 10, 0, 0)
@@ -437,6 +437,68 @@ test('confirming the change records it, and the suspension of the dossier left b
   // with its lap ended at the choice; and there is nothing left to cancel.
   assert.equal(suspensionAt(state, at(50)).lapEndedAt, at(30))
   assert.deepEqual(applySessionAction(state, { type: 'cancelDossierChange' }, at(50)).events, [])
+})
+
+// #55: logging out navigates inside the app, so neither beforeunload nor pagehide fire:
+// the dashboard stores the suspension itself before it logs out.
+const loggedOutMidCase = [
+  [0, { type: 'openDossier', dossier: dossier({ caseIndex: 1, elapsedSecs: 50, previousLapsMs: 20_000, previousLapCount: 1 }) }],
+  [40, { type: 'logOut' }]
+]
+
+test('logging out mid-case suspends it, with its lap ended at the logout, and records the suspension', () => {
+  const { state, events } = playSteps(loggedOutMidCase)
+
+  assert.deepEqual(events, [
+    { type: 'DOSSIER_SUSPENDED', occurredAt: at(40), dossierId: 'dossier-1', caseId: 'case-2', lapNumber: 2, detail: 'LOGOUT' }
+  ])
+  // The suspension is stored after the click: the time it takes is not work on the case.
+  assert.deepEqual(suspensionAt(state, at(41)), {
+    caseIndex: 1,
+    remainingSecs: 90,
+    elapsedSecs: 90,
+    lapMs: 40_000,
+    lapStartedAt: at(0),
+    lapEndedAt: at(40)
+  })
+})
+
+test('while the logout is being stored nothing else can be done on the case', () => {
+  const leaving = play(loggedOutMidCase)
+
+  assert.equal(canChooseDossier(leaving), false)
+  assert.equal(canLogOut(leaving), false)
+  for (const action of [{ type: 'giveVerdict', decision: 'REJECT' }, chooseOther, { type: 'logOut' }, { type: 'timeUp' }]) {
+    assert.deepEqual(applySessionAction(leaving, action, at(41)), { state: leaving, events: [] }, action.type)
+  }
+})
+
+test('a logout that cannot be stored goes on in the same lap; the time it took does not count', () => {
+  const state = play([...loggedOutMidCase, [43, { type: 'cancelLogOut' }]])
+
+  const reading = readSession(state, at(50))
+  assert.equal(reading.dossier.remainingSecs, 83)
+  assert.equal(reading.case.lapNumber, 2)
+  assert.equal(reading.case.lapMs, 47_000)
+  assert.equal(canLogOut(state), true)
+})
+
+test('logging out with no case in progress neither suspends nor records anything', () => {
+  const lastCase = [[0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }]]
+  const nasaTlx = [...lastCase, [30, { type: 'giveVerdict', decision: 'APPROVE' }], [35, { type: 'confirmRating', rating: 4 }], [36, { type: 'verdictStored' }]]
+  for (const steps of [[], nasaTlx, [...nasaTlx, [50, { type: 'finishExperiment' }]]]) {
+    const before = play(steps)
+    assert.equal(canLogOut(before), true, before.phase)
+    assert.deepEqual(applySessionAction(before, { type: 'logOut' }, at(60)), { state: before, events: [] }, before.phase)
+  }
+})
+
+// The 0.5 s stamp of the verdict leaves the header within reach; the rating window and
+// the confirmation of another dossier cover it.
+test('no logout while the verdict is stamped or rated, or another dossier waits for its confirmation', () => {
+  const working = [[0, { type: 'openDossier', dossier: dossier() }]]
+  assert.equal(canLogOut(play([...working, [30, { type: 'giveVerdict', decision: 'REJECT' }]])), false)
+  assert.equal(canLogOut(play([...working, [30, chooseOther]])), false)
 })
 
 test('confirming with no dossier in progress records the confirmation alone', () => {
