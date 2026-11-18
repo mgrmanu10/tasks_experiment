@@ -609,6 +609,15 @@ const YES_NO = (b: boolean, lang: 'en' | 'es' | 'de' | 'it' | 'fr'): string => {
   return 'No'
 }
 
+/** Width and height in pixels of a PNG, read from its IHDR chunk. */
+export const pngSize = (png: Buffer): { width: number; height: number } => {
+  const signature = '89504e470d0a1a0a'
+  if (png.length < 24 || png.subarray(0, 8).toString('hex') !== signature || png.toString('ascii', 12, 16) !== 'IHDR') {
+    throw new Error('pngSize: not a PNG image')
+  }
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+}
+
 const GREEN_HEX = '#16a34a'
 const RED_HEX = '#dc2626'
 
@@ -704,6 +713,37 @@ export async function buildFullExperimentPdf(input: {
     if (doc.y + height <= doc.page.height - doc.page.margins.bottom - 24) return false
     doc.addPage()
     return true
+  }
+
+  /**
+   * Draws a PNG across the printable width, under its `title` if given, and leaves the
+   * cursor under the image. pdfkit only moves the cursor after `doc.image` when it gets
+   * no `y`, so the image is placed at an explicit `y` and the cursor is moved here. When
+   * the title and the image don't fit in what is left of the page, both go to the next one.
+   */
+  const drawImage = (png: Buffer, title?: string) => {
+    const left = doc.page.margins.left
+    const printableWidth = doc.page.width - left - doc.page.margins.right
+    const { width: pxWidth, height: pxHeight } = pngSize(png)
+    const titleOf = () => doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a')
+    const titleHeight = title
+      ? titleOf().heightOfString(title, { width: printableWidth }) + doc.currentLineHeight(true) * 0.2
+      : 0
+    // An image taller than a whole page is scaled down to fit one, title included.
+    const pageRoom = doc.page.height - doc.page.margins.top - doc.page.margins.bottom - 24 - titleHeight
+    const width = Math.min(printableWidth, pageRoom * pxWidth / pxHeight)
+    const height = width * pxHeight / pxWidth
+
+    ensureRoom(titleHeight + height)
+    doc.x = left
+    if (title) {
+      titleOf().text(title, left, doc.y, { width: printableWidth })
+      doc.moveDown(0.2)
+    }
+    const y = doc.y
+    doc.image(png, left, y, { width })
+    doc.x = left
+    doc.y = y + height
   }
 
   const drawKeyValueTable = (rows: { label: string; value: string }[], options?: {
@@ -1213,28 +1253,19 @@ export async function buildFullExperimentPdf(input: {
   doc.addPage()
   drawSectionTitle(PL.chartsSection, PL.chartsSection)
 
-  const chartPageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right
-  const chartX = doc.page.margins.left
-
   if (accuracyChartPng) {
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.accuracyChart)
-    doc.moveDown(0.2)
-    doc.image(accuracyChartPng, chartX, doc.y, { width: chartPageWidth })
+    drawImage(accuracyChartPng, PL.accuracyChart)
     doc.moveDown(0.5)
   }
 
   if (performanceChartPng) {
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.performanceChart)
-    doc.moveDown(0.2)
-    doc.image(performanceChartPng, chartX, doc.y, { width: chartPageWidth })
+    drawImage(performanceChartPng, PL.performanceChart)
     doc.moveDown(0.5)
   }
 
   if (nasaTlxChartPng) {
     doc.addPage()
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlxChart)
-    doc.moveDown(0.2)
-    doc.image(nasaTlxChartPng, chartX, doc.y, { width: chartPageWidth })
+    drawImage(nasaTlxChartPng, PL.nasaTlxChart)
   }
 
   // --- End questionnaire ---
@@ -1285,7 +1316,7 @@ export async function buildFullExperimentPdf(input: {
   drawSectionTitle(PL.globalSummarySection, PL.globalSummarySection)
 
   if (globalCardPng) {
-    doc.image(globalCardPng, chartX, doc.y, { width: chartPageWidth })
+    drawImage(globalCardPng)
     doc.moveDown(0.5)
   }
 
