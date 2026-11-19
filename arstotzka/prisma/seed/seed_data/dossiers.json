@@ -408,7 +408,7 @@
             "value": "I do not commit to any concrete deliverable during the stay period. The corridors of the research building are decorated with historical photographs of the university. The host institution has an electron beam fusion 3D printer for experimentation with titanium alloys. The work plan establishes that the stay will end on 30 September 2026. My doctoral thesis focuses on the design of predictive control systems for additive manufacturing processes in the aerospace industry. The stay will begin on 1 April 2026. The department canteen has a terrace overlooking the lake. The host research group includes researchers from institutions in Sweden, Denmark, and Norway. At the ICRA 2025 conference I presented a paper co-authored with Dr Svensson, a member of the host group.",
             "sentences_es": [
               {
-                "text": "No me comprometo a ningún entregable concreto durante el período de estancia.",
+                "text": "La estancia tendrá como único resultado una memoria de actividades para la comisión académica del doctorado.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -769,7 +769,7 @@
                 ]
               },
               {
-                "text": "No me comprometo a ningún entregable concreto durante el período de estancia.",
+                "text": "Como único resultado, la estancia se cerrará con una presentación oral ante el grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -1317,7 +1317,7 @@
                 ]
               },
               {
-                "text": "No me comprometo a producir ningún entregable concreto durante el período de estancia.",
+                "text": "El único resultado previsto de la estancia es un informe interno para mi director de tesis.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -3161,7 +3161,7 @@
                 ]
               },
               {
-                "text": "No se ha realizado una estimación cuantitativa del mercado objetivo en esta fase del proyecto.",
+                "text": "La propuesta aplaza la cuantificación del mercado objetivo a una segunda fase del proyecto.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"

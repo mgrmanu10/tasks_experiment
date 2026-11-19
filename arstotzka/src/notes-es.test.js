@@ -189,6 +189,23 @@ test('a breach by contradiction has a sentence that contradicts the rule', () =>
   }
 })
 
+// A breach of an affirmative rule is told by what the application does, not by a negated
+// sentence no applicant would write («No me comprometo a ningún entregable…»), which gave
+// the breach away (#60). The evidence of R4 and R6 of IntPhD is negative by nature: the
+// resource is not available at the home university, there are no joint publications.
+const NEGATED = /\b(no|nunca|jamás|ningún|ninguna|ninguno|nada|nadie|tampoco)\b/i
+const NOT_A_NEGATION = ['no tripulados'] // part of a term (IntPhD R2)
+
+test('only the evidence of R4 and R6 of IntPhD is a negated sentence', () => {
+  for (const { dossier, case: c, note } of cases) {
+    for (const s of note.sentences_es.filter(s => s.role === 'EVIDENCE')) {
+      const text = NOT_A_NEGATION.reduce((t, term) => t.replaceAll(term, ''), s.text)
+      if (!NEGATED.test(text)) continue
+      assert.ok(dossier.name.startsWith('1_') && s.rules.every(r => r === 'rule_4' || r === 'rule_6'), `${c.caseNumber}: «${s.text}»`)
+    }
+  }
+})
+
 // R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
 // dos en revista, o al menos dos en congreso». It added both up (#47), and «sumando
 // revistas indexadas y congresos indexados» then read as «both kinds are needed», with
