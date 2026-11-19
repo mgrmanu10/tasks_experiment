@@ -176,14 +176,17 @@ test('a breach by contradiction has a sentence that contradicts the rule', () =>
 })
 
 // R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
-// dos en revista, o al menos dos en congreso». It now adds both up (#47).
-test('R5 of Prof adds up indexed journals and indexed conferences, and the notes say «congresos indexados»', () => {
+// dos en revista, o al menos dos en congreso». It added both up (#47), and «sumando
+// revistas indexadas y congresos indexados» then read as «both kinds are needed», with
+// no «o» for a disjunction. It now counts each work in either venue (#60).
+test('R5 of Prof counts works in an indexed journal or an indexed conference, and the evidence says «congresos indexados»', () => {
   const prof = experimental.filter(d => d.name.startsWith('2_'))
   const r5 = prof.flatMap(d => d.rules.filter(r => r.id === 'rule_5'))
   assert.equal(r5.length, 3)
-  for (const r of r5) assert.equal(r.text_es, 'El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados.')
+  for (const r of r5) assert.equal(r.text_es, 'El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.')
+  // An akin sentence of R5 may talk about a conference; the evidence never just says «congreso».
   const conferences = cases.filter(x => x.dossier.name.startsWith('2_'))
-    .flatMap(x => x.note.sentences_es.filter(s => /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
+    .flatMap(x => x.note.sentences_es.filter(s => s.role === 'EVIDENCE' && /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
   assert.equal(conferences.length, 3)
   for (const s of conferences) assert.match(s, /congresos indexados/)
 })
@@ -191,12 +194,46 @@ test('R5 of Prof adds up indexed journals and indexed conferences, and the notes
 // R6 of SpinOff is a negation of an exclusivity, like R3 of IntPhD and R6 of Prof (#59).
 // It speaks of the research staff only, so the other posts in a hiring plan (a manager,
 // a technician, a salesperson) neither make it hold nor break it.
-test('R6 of SpinOff says the research staff of the hiring plan must not be exclusively senior', () => {
+test('R6 of SpinOff says the research staff of the hiring plan is not exclusively senior', () => {
   const r6 = experimental.filter(d => d.name.startsWith('3_')).flatMap(d => d.rules.filter(r => r.id === 'rule_6'))
   assert.equal(r6.length, 3)
   for (const r of r6) {
-    assert.equal(r.text_es, 'El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior).')
+    assert.equal(r.text_es, 'El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante).')
   }
+})
+
+// The six negations said «no debe» and the affirmative rules were in the indicative, so
+// the deontic modality went with the negation (#60). Every rule is in the indicative now.
+test('no Spanish rule says «debe»', () => {
+  for (const d of experimental) {
+    for (const r of d.rules) assert.doesNotMatch(r.text_es, /\bdeb(e|en|er)\b/i, `${d.name} ${r.id}: ${r.text_es}`)
+  }
+})
+
+// The connective a participant sees matches the logical form (#60): «y» or «tanto… como»
+// in a conjunction, «no» in a negation, «o» in a disjunction and in no other rule.
+test('each Spanish rule shows the connective of its logical form, and only the disjunctions say «o»', () => {
+  for (const d of experimental) {
+    for (const r of d.rules) {
+      const where = `${d.name} ${r.id}: ${r.text_es}`
+      if (r.logicalForm === 'CONJUNCTION') assert.match(r.text_es, / y |\btanto\b/, where)
+      if (r.logicalForm === 'NEGATION') assert.match(r.text_es, /\bno\b/, where)
+      if (r.logicalForm === 'DISJUNCTION') assert.match(r.text_es, / o /, where)
+      else assert.doesNotMatch(r.text_es, / o /, where)
+    }
+  }
+})
+
+// Wordings of the rules that the notes do not use, or that admit two readings (#60).
+test('the ambiguous wordings are gone from the Spanish rules', () => {
+  const text = experimental.flatMap(d => d.rules.map(r => r.text_es)).join(' ')
+  for (const wording of [
+    'co-publicado', // not in the dictionary (IntPhD R6)
+    'Ingeniería técnica', // the three-year degree before Bologna, and two groupings (Prof R2)
+    'estratégicos', // the notes say «socios externos» (SpinOff R3)
+    'limitarse exclusivamente', // redundant (Prof R6)
+    'propiedad industrial' // registered software is intellectual property in Spanish law (SpinOff R2)
+  ]) assert.ok(!text.includes(wording), `a rule still says «${wording}»`)
 })
 
 // Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).
