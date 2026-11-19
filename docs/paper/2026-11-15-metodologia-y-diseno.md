@@ -31,7 +31,7 @@ Fuentes de este documento: `docs/paper/research_method.tex` (método ya redactad
 | Tiempo | 180 s por expediente, compartidos por sus tres casos, iguales en todas las condiciones. Límite blando: al agotarse suena un aviso y el expediente se termina igualmente | Hecho |
 | Orden de los bloques | Aleatorio por participante, con semilla registrada | Hecho |
 | Orden dentro de un bloque NI | Aleatorio | Hecho |
-| Contrabalanceo | Cada participante tiene una versión, A o B, asignada alternando por orden de alta. La versión determina en qué juego de expedientes de cada dificultad se le interrumpe. Así ninguna tríada ni ningún juego de casos va siempre con la misma condición de interrupción | Decidido |
+| Contrabalanceo | Cada participante tiene una versión, A o B, asignada alternando por orden de alta. La versión determina en qué set de expedientes de cada dificultad se le interrumpe. Así ninguna tríada ni ningún set va siempre con la misma condición de interrupción | Decidido |
 
 **Por qué el contrabalanceo.** Antes, Fácil sin interrupciones usaba siempre la tríada R1–R3 y Fácil con interrupciones, siempre la R4–R6. Cualquier diferencia de dificultad entre tríadas se sumaba al efecto de la interrupción en Fácil. Contrabalancear no exige textos nuevos, porque la interrupción no está en el expediente sino en cómo se administra el bloque. Consecuencia: la condición de interrupción de un expediente ya no se deduce de su nombre interno; se calcula con la versión del participante.
 
@@ -66,9 +66,9 @@ Hay tres convocatorias: movilidad doctoral (IntPhD), contrato de profesorado (Pr
 
 ### 3.3 Expedientes y casos
 
-- Un **expediente** son tres casos de una convocatoria. Hay 12 expedientes experimentales (3 convocatorias × 2 dificultades × 2 juegos de casos) y 36 casos. Ningún caso se repite. **[Hecho]**
+- Un **expediente** son tres casos de una convocatoria. Hay 12 expedientes experimentales (3 convocatorias × 2 dificultades × 2 sets) y 36 casos. Ningún caso se repite. **[Hecho]**
 - Cada expediente tiene un caso que se aprueba y dos que se rechazan. Los rechazos incumplen 1 o 2 reglas en Fácil y 2 o 3 en Difícil. En total hay 51 incumplimientos en 24 casos de rechazo. **[Hecho]**
-- **El caso interrumpido es siempre un rechazo**: el caso 2 de los expedientes de IntPhD y de Prof, con 2 incumplimientos en Fácil y 3 en Difícil. Así se puede medir tanto el tiempo de reanudación como los fallos que se escapan tras la interrupción. Tiene la misma composición en los dos juegos de cada convocatoria y dificultad: en Fácil, una conjunción incumplida por omisión y una negación por contradicción; en Difícil, en IntPhD una conjunción por omisión y una disyunción y una negación por contradicción, y en Prof las tres por contradicción (#60). **[Hecho]**
+- **El caso interrumpido es siempre un rechazo**: el caso 2 de los expedientes de IntPhD y de Prof, con 2 incumplimientos en Fácil y 3 en Difícil. Así se puede medir tanto el tiempo de reanudación como los fallos que se escapan tras la interrupción. Tiene la misma composición en los dos sets de cada convocatoria y dificultad: en Fácil, una conjunción incumplida por omisión y una negación por contradicción; en Difícil, en IntPhD una conjunción por omisión y una disyunción y una negación por contradicción, y en Prof las tres por contradicción (#60). **[Hecho]**
 - **Nombres en clave.** El participante ve cada expediente con un código que indica la convocatoria pero no la condición: un mamífero en IntPhD, una planta en Prof y un color en SpinOff, en inglés y asignados sin regla (ADR 0002). En el desplegable van agrupados por convocatoria y, dentro de cada grupo, en orden alfabético. **[Decidido]**
 
 ### 3.4 Estructura de las notas
@@ -86,7 +86,7 @@ Cada nota mezcla oraciones de evidencia y oraciones de ruido, en orden desordena
 - **Oración de ruido**: no sirve para juzgar ninguna regla activa. **Dos por nota en todas las condiciones**, de modo que lo único que distingue una nota Difícil de una Fácil es la evidencia de la segunda tríada. **[Hecho]**
 - **Tipo de ruido: dos oraciones afines por nota, una de cada sentido.** Una afín se parece a la evidencia de una regla activa sin serlo y nunca cambia el veredicto. Una sugiere que su regla se incumple, y provoca una falsa alarma si el participante la toma por la evidencia; la otra sugiere que se cumple, y la provoca solo si el participante la toma por la evidencia, la descarta y deja de buscar. Apuntan a reglas distintas. Ejemplos de IntPhD: «Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero» (sugiere que R1 se incumple) y «Nunca he coincidido en un congreso con los miembros del grupo de destino» (sugiere que R6 se cumple). No hay ruido ambiental: no se parecía a la evidencia de ninguna regla (#60). **[Hecho]**
 - **Reparto de las afines**: en cada convocatoria, regla y dificultad, exactamente una afín de cada sentido, así que cada forma lógica tiene 24 afines, 12 de cada sentido, y cada expediente tres de cada sentido. Cada afín apunta a una regla que se cumple con su propia evidencia, salvo en los 6 casos Fácil en los que solo se cumple una regla: allí la que sugiere incumplimiento apunta a la regla que la nota contradice, una negación en los seis. **[Hecho]**
-- **R6 de IntPhD**: los nueve casos tienen evidencia, también los dos que no decían nada (1.1 y 1.3 del expediente Difícil del primer juego). Cuando se cumple, la evidencia rota entre tres paráfrasis, dos veces cada una, y ninguna oración de evidencia aparece idéntica en más de dos notas (#47, #60). **[Hecho]**
+- **R6 de IntPhD**: los nueve casos tienen evidencia, también los dos que no decían nada (1.1 y 1.3 del expediente Difícil del set 1). Cuando se cumple, la evidencia rota entre tres paráfrasis, dos veces cada una, y ninguna oración de evidencia aparece idéntica en más de dos notas (#47, #60). **[Hecho]**
 - **Fechas**: las estancias de IntPhD son de 2028, después del final previsto de la recogida de datos, y la financiación que hace cumplir R4 de Prof es de 2024 o 2025 (#60). **[Hecho]**
 - **Idioma**: la versión española es la vigente y la única que se revisa por ahora. Los otros cuatro idiomas (inglés, alemán, italiano, francés) se actualizarán después. **[Decidido]**
 - Se asume reescribir las 36 notas para dejarlas conformes con todo lo anterior. **[Decidido]**
@@ -213,7 +213,8 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Tríada | Tres reglas de una convocatoria: una conjunción, una disyunción y una negación | Triad |
 | Oración de evidencia | Oración de la nota que sirve para juzgar una regla activa | Evidence sentence |
 | Oración de ruido | Oración de la nota que no sirve para juzgar ninguna regla activa; siempre afín a una regla, con un sentido: sugiere que se incumple o que se cumple | Noise sentence |
-| Versión | Grupo de contrabalanceo (A o B) que determina en qué juego de expedientes se interrumpe al participante | Counterbalancing version |
+| Versión | Grupo de contrabalanceo (A o B) que determina en qué set de expedientes se interrumpe al participante | Counterbalancing version |
+| Set | Cada uno de los dos conjuntos de expedientes de una convocatoria y dificultad (set 1 y set 2; `NI` e `I` en los nombres internos) | Case set |
 | Jefe | Papel que asigna cada expediente y envía las interrupciones por Teams | Supervisor |
 | Interrupción | Mensaje urgente del jefe que ordena dejar el caso en curso y pasar a otro expediente | Interruption |
 | Suspensión | Dejar un expediente sin terminar al confirmar otro | Suspension |

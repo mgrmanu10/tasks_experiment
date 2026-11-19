@@ -10,6 +10,10 @@ Plataforma del experimento de laboratorio en el que cada participante, en el pap
 Cada una de las tres convocatorias del experimento (IntPhD, Prof, SpinOff), con sus propias reglas.
 _Evitar_: call, topic, tema
 
+**Dificultad**:
+Fácil (una tríada, tres reglas activas) o Difícil (dos tríadas, seis reglas activas).
+_Evitar_: carga, complejidad
+
 **Condición**:
 Combinación de dificultad (Fácil o Difícil) e interrupción (sin interrupciones, NI, o con interrupciones, I): E_NI, E_I, D_NI o D_I.
 
@@ -17,44 +21,136 @@ Combinación de dificultad (Fácil o Difícil) e interrupción (sin interrupcion
 Tres casos de una convocatoria bajo una condición, con un presupuesto de 180 s compartido entre ellos.
 _Evitar_: dossier, sesión
 
+**Set**:
+Cada uno de los dos conjuntos de expedientes de una convocatoria y dificultad: set 1 y set 2. Su condición de interrupción depende de la versión (ADR 0003). En los nombres internos aparecen como `NI` (set 1) e `I` (set 2), por razones históricas.
+_Evitar_: juego, juego de casos, material set, `NI`/`I` como nombre del set
+
+**Nombre interno**:
+Prefijo del nombre de un expediente en el material (`1_E_NI` en `name` de `dossiers.json`). Codifica la convocatoria (1 IntPhD, 2 Prof, 3 SpinOff), la dificultad (`E` Fácil, `D` Difícil) y el set (`NI` set 1, `I` set 2), pero no la condición de interrupción, que depende de la versión del participante. Los casos se numeran con él y con su posición: `1_E_NI_1.2` es el caso 2 de `1_E_NI`.
+
 **Nombre en clave**:
-Código con el que el participante ve un expediente: «Exp», el número de la convocatoria, un nombre en inglés (un mamífero en IntPhD, una planta en Prof, un color en SpinOff) y la convocatoria. Indica la convocatoria, pero nunca la condición: el nombre se asigna sin ninguna regla, y solo el experimentador tiene la tabla que lo traduce.
+Código con el que el participante ve un expediente: «Exp», el número de la convocatoria (24, 34, 44), un nombre en inglés (un mamífero en IntPhD, una planta en Prof, un color en SpinOff) y la convocatoria. Indica la convocatoria, pero nunca la condición: el nombre se asigna sin ninguna regla (ADR 0002), y solo el experimentador tiene la tabla que lo traduce.
 _Evitar_: nombre visible
+
+Correspondencia de los expedientes y su condición en cada versión:
+
+| Nombre en clave | Nombre interno | Convocatoria | Dificultad | Set | Versión A | Versión B |
+|---|---|---|---|---|---|---|
+| Exp 10-001 LibExt | `W_T_1` | Calentamiento (1 regla) | — | — | — | — |
+| Exp 10-002 ConfFund | `W_T_2` | Calentamiento (8 reglas) | — | — | — | — |
+| Exp 24-Marten IntPhD | `1_E_NI` | IntPhD | Fácil (R1–R3) | 1 | E_NI | E_I |
+| Exp 24-Otter IntPhD | `1_E_I` | IntPhD | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 24-Lynx IntPhD | `1_D_NI` | IntPhD | Difícil (R1–R6) | 1 | D_NI | D_I |
+| Exp 24-Badger IntPhD | `1_D_I` | IntPhD | Difícil (R1–R6) | 2 | D_I | D_NI |
+| Exp 34-Willow Prof | `2_E_NI` | Prof | Fácil (R1–R3) | 1 | E_NI | E_I |
+| Exp 34-Birch Prof | `2_E_I` | Prof | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 34-Cedar Prof | `2_D_NI` | Prof | Difícil (R1–R6) | 1 | D_NI | D_I |
+| Exp 34-Maple Prof | `2_D_I` | Prof | Difícil (R1–R6) | 2 | D_I | D_NI |
+| Exp 44-Amber SpinOff | `3_E_NI` | SpinOff | Fácil (R1–R3) | 1 | E_NI | E_I |
+| Exp 44-Indigo SpinOff | `3_E_I` | SpinOff | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 44-Teal SpinOff | `3_D_NI` | SpinOff | Difícil (R1–R6) | 1 | D_NI | D_I |
+| Exp 44-Coral SpinOff | `3_D_I` | SpinOff | Difícil (R1–R6) | 2 | D_I | D_NI |
 
 **Caso**:
 Una solicitud que el participante aprueba o rechaza tras juzgar cada regla.
+
+**Caso interrumpido**:
+El caso 2 de los expedientes de IntPhD y de Prof en un bloque con interrupciones. Siempre es un rechazo, con 2 incumplimientos en Fácil y 3 en Difícil, y tiene la misma composición en los dos sets.
 
 **Bloque**:
 Los tres expedientes de una misma condición, uno por convocatoria.
 _Evitar_: sesión
 
-**Tríada**:
-Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
-_Evitar_: subconjunto de reglas
-
-**Oración de evidencia**:
-Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
-
-**Oración de ruido**:
-Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Es siempre afín a una regla: se parece a su evidencia sin serlo y nunca cambia el veredicto. Cada nota tiene dos, una de cada sentido, que apuntan a reglas distintas.
-_Evitar_: relleno, humo, basura, señuelo
-
-**Sentido de una oración de ruido**:
-Lo que la oración de ruido sugiere de su regla: que se incumple o que se cumple. La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
-_Evitar_: dirección, polaridad
-
 **Versión**:
-Grupo de contrabalanceo de un participante (A o B), que determina en qué juego de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
+Grupo de contrabalanceo de un participante (A o B), que determina en qué set de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
+
+**Calentamiento**:
+Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales. No cuentan en la puntuación.
+_Evitar_: warmup
+
+**Línea base**:
+Los minutos de reposo, con el vídeo del acuario, antes de empezar las tareas.
+_Evitar_: baseline
+
+**Experimentador**:
+Quien dirige la sesión, envía los mensajes del jefe y usa el panel del experimentador.
+_Evitar_: investigador (para este papel), supervisor
 
 **Jefe**:
 Papel que asigna cada expediente y envía las interrupciones por Microsoft Teams.
 _Evitar_: supervisor
 
+**Mensaje secuencial**:
+Mensaje del jefe que asigna un expediente sin prisa, en los bloques sin interrupciones.
+
 **Interrupción**:
 Mensaje urgente del jefe, en un bloque I, que ordena dejar el caso en curso y pasar a otro expediente. Provoca una suspensión.
 _Evitar_: interleave (para el mensaje; Interleaving es el nombre de la condición)
 
+**Semilla**:
+Número que registra `messages.py` para fijar el orden de los bloques y de los mensajes de un participante. Con la misma semilla, las dos versiones tienen el mismo orden de bloques.
+
+### Material
+
+**Regla**:
+Exigencia de una convocatoria que el participante juzga en cada caso. Cada convocatoria tiene seis, R1–R6. Esos identificadores son internos: el panel de reglas las numera por la posición que ocupan en pantalla.
+_Evitar_: requisito, criterio
+
+**Regla activa**:
+Regla de la tríada o de las tríadas que usa un expediente: tres en Fácil y seis en Difícil.
+
+**Forma lógica**:
+Conjunción, disyunción o negación de una regla (`logicalForm`). R1 y R4 son conjunciones; R2 y R5, disyunciones; R3 y R6, negaciones.
+_Evitar_: tipo de regla
+
+**Tríada**:
+Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
+_Evitar_: subconjunto de reglas
+
+**Nota**:
+Texto libre de un caso en el que el participante busca la evidencia de cada regla.
+_Evitar_: solicitud (para el texto), value
+
+**Oración de evidencia**:
+Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
+
+**Oración de ruido**:
+Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Es siempre afín a una regla: se parece a su evidencia sin serlo y nunca cambia el veredicto. Cada nota tiene dos, una de cada sentido, que apuntan a reglas distintas. En documentos y exportaciones se abrevia «afín» (`Akin_*`).
+_Evitar_: relleno, humo, basura, señuelo
+
+**Sentido de una oración de ruido**:
+Lo que la oración de ruido sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
+_Evitar_: dirección, polaridad
+
+**Incumplimiento**:
+Regla que un caso no cumple. Es por omisión cuando la nota no da el dato que la regla exige, y por contradicción cuando dice algo en contra (`breachTypes`).
+_Evitar_: fallo, violación
+
+**Convención de mundo cerrado**:
+Una regla falla tanto si la nota la contradice como si no aporta el dato que la regla exige. Se enseña en el tutorial y se recuerda en pantalla.
+
 ### Trabajo sobre los expedientes
+
+**Panel de reglas**:
+Columna de la pantalla con las reglas activas, barajadas por participante y caso. La posición de cada regla queda en `Panel_Position`.
+
+**Marca**:
+Juicio del participante sobre una regla en un caso: apta o fallida (`PASS` o `DENIED`).
+_Evitar_: check, voto
+
+**Revisión de marca**:
+Cambiar una marca ya puesta por otro valor antes de enviar el veredicto (`Mark_Revisions`).
+
+**Veredicto**:
+Aprobar o rechazar el caso. Se deriva de las marcas: solo se aprueba si todas las reglas son aptas.
+_Evitar_: decisión (en textos para el participante)
+
+**Presupuesto de tiempo**:
+Los 180 s de un expediente, compartidos entre sus tres casos.
+_Evitar_: tiempo límite, cuenta atrás
+
+**Tiempo agotado**:
+El presupuesto de un expediente llega a cero: suena una alarma, una sola vez, y el participante termina el expediente igualmente (`Timed_Out`).
 
 **Suspensión**:
 Dejar un expediente sin terminar al confirmar otro. El expediente conserva su caso en curso, sus marcas y su tiempo, y se reanuda más tarde en ese mismo punto.
@@ -72,16 +168,32 @@ _Evitar_: lap, vuelta
 Lo que el participante está haciendo en el panel en cada momento (trabajar en un caso, dar la valoración 0–10, elegir otro expediente, responder el NASA-TLX) y los tres relojes que dependen de ello: el del experimento, el del expediente y el del caso. Los relojes miden hora real.
 _Evitar_: «sesión» a secas, que no nombra ni un expediente ni un bloque
 
-### Medidas
+### Medidas y datos
 
 **Valoración 0–10**:
 Carga cognitiva que el participante declara al terminar cada caso, de 0 (ninguna) a 10 (extrema).
 _Evitar_: likert, puntuación
 
+**NASA-TLX**:
+Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración 0–10, que es de cada caso.
+
 **Precisión**:
 Proporción de reglas, o de casos, juzgados correctamente.
 _Evitar_: puntuación
 
+**Resultado de una marca**:
+Clasificación de cada marca frente a la verdad de referencia (`Outcome`): acierto (regla incumplida marcada fallida, `HIT`), incumplimiento no detectado (marcada apta, `MISS`), falsa alarma (regla cumplida marcada fallida, `FALSE_ALARM`) o rechazo correcto (marcada apta, `CORRECT_REJECTION`).
+_Evitar_: omisión (para `MISS`: se reserva para el incumplimiento por omisión), error de comisión
+
+**Primera acción**:
+Primera marca de un tramo o, si todas las reglas ya estaban marcadas, el veredicto que lo cierra. Marca el final del tiempo de reanudación.
+
 **Tiempo de reanudación**:
 Tiempo desde el inicio de un tramo posterior a una suspensión hasta la primera acción en el caso. Es la medida principal del coste de una interrupción.
 _Evitar_: resumption lag (en textos en español)
+
+**Exportación normalizada**:
+Conjunto de CSV de un participante (`cases.csv`, `case_rules.csv` y los demás de `docs/EXPORTS.md`), frente al CSV ancho heredado (`full_experiment.csv`).
+
+**Huella del material**:
+Identificador de los nombres de los expedientes y del enunciado de sus reglas en una sesión (`Dossiers_Version`). Separa datos recogidos con reglas distintas; un cambio solo en el texto de las notas no la altera.
