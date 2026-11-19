@@ -1469,7 +1469,7 @@
                 "akinRule": "rule_6"
               },
               {
-                "text": "Cuento con una publicación en la revista indexada Energy and Buildings de Elsevier.",
+                "text": "He publicado dos artículos en revistas indexadas, uno de ellos en Energy and Buildings, y dos comunicaciones en congresos indexados.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -1483,14 +1483,7 @@
                 ]
               },
               {
-                "text": "Dicho proyecto no recibió financiación externa y se desarrolló con recursos propios de la universidad.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Antes de incorporarme a la universidad trabajé durante cinco años como ingeniero de proyectos en una consultora de sostenibilidad.",
+                "text": "Desde que terminé la carrera he trabajado siempre en la universidad.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -1511,11 +1504,11 @@
         "correctDecision": "REJECT",
         "failedRules": [
           "rule_4",
-          "rule_5"
+          "rule_6"
         ],
         "breachTypes": {
-          "rule_4": "CONTRADICTION",
-          "rule_5": "CONTRADICTION"
+          "rule_4": "OMISSION",
+          "rule_6": "CONTRADICTION"
         }
       },
       {
@@ -1542,20 +1535,20 @@
                 ]
               },
               {
-                "text": "Mi trayectoria profesional se ha desarrollado íntegramente en el entorno universitario.",
+                "text": "Durante tres años trabajé como ingeniero de datos en una empresa de tecnología sanitaria.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "He revisado manuscritos para dos revistas indexadas del área.",
+                "text": "Colaboro con una asociación de antiguos alumnos que organiza visitas a empresas tecnológicas.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_6"
               },
               {
-                "text": "He publicado cinco artículos en revistas indexadas y tres comunicaciones en congresos indexados del ámbito de la neurociencia computacional.",
+                "text": "He publicado un artículo en una revista indexada del ámbito de la neurociencia computacional.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -1570,10 +1563,10 @@
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_6"
+          "rule_5"
         ],
         "breachTypes": {
-          "rule_6": "CONTRADICTION"
+          "rule_5": "CONTRADICTION"
         }
       }
     ]
@@ -1744,7 +1737,7 @@
                 ]
               },
               {
-                "text": "He participado en el proyecto europeo SmartDev sobre metodologías ágiles.",
+                "text": "He participado en el proyecto SmartDev sobre metodologías ágiles, financiado íntegramente con fondos propios de la universidad.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -1810,7 +1803,7 @@
           "rule_6"
         ],
         "breachTypes": {
-          "rule_4": "OMISSION",
+          "rule_4": "CONTRADICTION",
           "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
         }
@@ -2059,14 +2052,14 @@
             "value": "My doctorate specialised in the morphosyntactic analysis of medieval Spanish using digitised corpora. I participated in a project on automatic grammatical tagging, although it received no external funding. The central library stays open until midnight during the examination period. I have published one article in the indexed journal Language Resources and Evaluation. For my classes I use online linguistic annotation tools and electronic corpora accessible through the virtual campus. I have been teaching at university level for ten years, accumulating over 500 class hours in computational linguistics courses. The main building's assembly hall is named after a former rector. Before joining the university I worked as a technical translator in a publishing house for four years.",
             "sentences_es": [
               {
-                "text": "Mi doctorado se especializó en el análisis morfosintáctico del español medieval mediante corpus digitalizados.",
+                "text": "Soy doctor en Informática con una tesis sobre análisis sintáctico automático del español.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Participé en un proyecto sobre etiquetado gramatical automático, aunque no contó con financiación externa.",
+                "text": "Participé en un proyecto sobre etiquetado gramatical automático, financiado con fondos propios de mi departamento.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -2105,7 +2098,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "Antes de dedicarme a la universidad trabajé como traductor técnico en una editorial durante cuatro años.",
+                "text": "Mi carrera profesional se ha desarrollado íntegramente en la universidad.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -2120,14 +2113,14 @@
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_2",
           "rule_4",
-          "rule_5"
+          "rule_5",
+          "rule_6"
         ],
         "breachTypes": {
-          "rule_2": "CONTRADICTION",
           "rule_4": "CONTRADICTION",
-          "rule_5": "CONTRADICTION"
+          "rule_5": "CONTRADICTION",
+          "rule_6": "CONTRADICTION"
         }
       },
       {
@@ -2149,14 +2142,14 @@
                 ]
               },
               {
-                "text": "Mi doctorado es en Ingeniería Eléctrica por la Universidad de Zaragoza.",
+                "text": "Soy doctor en Filología Hispánica por la Universidad de Zaragoza.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Participé en el proyecto RedesInteligentes, financiado por el programa estatal de I+D en 2024.",
+                "text": "Participé en el proyecto CorpusHispano, financiado por el programa estatal de I+D en 2024.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -2170,20 +2163,20 @@
                 ]
               },
               {
-                "text": "Toda mi carrera profesional se ha desarrollado en la universidad.",
+                "text": "Antes de dedicarme a la universidad trabajé como traductor técnico en una editorial durante cuatro años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "Codirijo una tesis doctoral en Historia Económica junto con un colega de otra facultad.",
+                "text": "He revisado manuscritos para dos revistas indexadas del área.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_5"
               },
               {
-                "text": "He publicado tres artículos en revistas indexadas del ámbito de la ingeniería eléctrica.",
+                "text": "He publicado tres artículos en revistas indexadas del ámbito de la lingüística hispánica.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -2204,13 +2197,13 @@
         "correctDecision": "REJECT",
         "failedRules": [
           "rule_1",
-          "rule_3",
-          "rule_6"
+          "rule_2",
+          "rule_3"
         ],
         "breachTypes": {
           "rule_1": "OMISSION",
-          "rule_3": "CONTRADICTION",
-          "rule_6": "CONTRADICTION"
+          "rule_2": "CONTRADICTION",
+          "rule_3": "CONTRADICTION"
         }
       }
     ]

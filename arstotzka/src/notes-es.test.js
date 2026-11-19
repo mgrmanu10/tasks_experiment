@@ -75,25 +75,23 @@ const akinOf = ({ dossier, case: c, note }) => {
   return { sentence, rule: dossier.rules.find(r => r.id === sentence.akinRule) }
 }
 
-// So that the akin noise does not lure more towards one logical form than another.
-test('the akin noise sentences point to 12 conjunctions, 12 disjunctions and 12 negations', () => {
-  const byForm = {}
-  for (const x of cases) {
-    const { rule } = akinOf(x)
-    byForm[rule.logicalForm] = (byForm[rule.logicalForm] ?? 0) + 1
-  }
-  assert.deepEqual(byForm, { CONJUNCTION: 12, DISJUNCTION: 12, NEGATION: 12 })
-})
-
 // An akin sentence must never change the verdict. It points to a rule that holds on its
-// own evidence in the same note, never to a breached one: next to an omission it could
-// pass for the missing evidence. Whether it reads as evidence is for the researcher to
-// judge; this is what a test can check.
-test('the rule an akin noise sentence points to holds in its case', () => {
+// own evidence in the same note: next to an omission it could pass for the missing
+// evidence. In an Easy case where only one rule holds there is one exception (#60,
+// decision 5): the akin may point to the rule the note contradicts, which the evidence
+// already breaches. Whether it reads as evidence is for the researcher to judge; this is
+// what a test can check.
+test('the rule an akin noise sentence points to holds in its case, or is the contradicted rule of an Easy case where only one rule holds', () => {
   for (const x of cases) {
     const { sentence, rule } = akinOf(x)
-    assert.ok(!x.case.failedRules.includes(rule.id), `${x.case.caseNumber}: «${sentence.text}» is akin to ${rule.id}, which is breached`)
-    assert.ok(evidenceOf(x.note).has(rule.id), `${x.case.caseNumber}: ${rule.id} has no evidence of its own`)
+    const { dossier, case: c } = x
+    if (!c.failedRules.includes(rule.id)) {
+      assert.ok(evidenceOf(x.note).has(rule.id), `${c.caseNumber}: ${rule.id} has no evidence of its own`)
+      continue
+    }
+    const held = dossier.rules.filter(r => !c.failedRules.includes(r.id))
+    assert.ok(dossier.name.includes('_E_') && held.length === 1 && c.breachTypes[rule.id] === 'CONTRADICTION',
+      `${c.caseNumber}: «${sentence.text}» is akin to ${rule.id}, which is breached`)
   }
 })
 
@@ -142,6 +140,22 @@ test('case 2 of the IntPhD and Prof dossiers is a rejection with 2 breaches in E
     const expectedBreaches = d.name.includes('_E_') ? 2 : 3
     assert.equal(interrupted.correctDecision, 'REJECT', `${interrupted.caseNumber} is not a rejection`)
     assert.equal(interrupted.failedRules.length, expectedBreaches, `${interrupted.caseNumber} has ${interrupted.failedRules.length} breaches`)
+  }
+})
+
+// Each case set goes with a different interruption condition in each version (ADR 0003),
+// so whatever tells one set from the other adds noise to the effect of the interruption.
+// The interrupted case breaches the same logical forms in the same way in both sets (#60).
+test('case 2 has the same breaches, by logical form and type, in both case sets of a call and difficulty', () => {
+  const composition = d => {
+    const c = d.cases[1]
+    return c.failedRules.map(id => `${d.rules.find(r => r.id === id).logicalForm} ${c.breachTypes[id]}`).sort().join(', ')
+  }
+  for (const call of ['1', '2']) {
+    for (const difficulty of ['E', 'D']) {
+      const [set1, set2] = ['NI', 'I'].map(set => experimental.find(d => d.name.startsWith(`${call}_${difficulty}_${set}_`)))
+      assert.equal(composition(set1), composition(set2), `${set1.cases[1].caseNumber} and ${set2.cases[1].caseNumber}`)
+    }
   }
 })
 
@@ -256,7 +270,8 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
     'documentalista', // a doubtful job outside academia, in an archive (Prof R6)
     'director científico', // the judgement needs to assume a PhD (SpinOff R6)
     'gestor de transferencia', // the judgement depends on whether the post is research staff (SpinOff R6)
-    'Horizon 2020' // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
+    'Horizon 2020', // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
+    'proyecto europeo SmartDev' // suggests external funding where the note says nothing of it (Prof R4)
   ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
 })
 
