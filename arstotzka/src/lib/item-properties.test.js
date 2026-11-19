@@ -24,16 +24,39 @@ function stored (caseNumber) {
   }
 }
 
-test('a stored case gives the logical form of each rule, the breach types and the rule of its akin noise', () => {
+test('a stored case gives the logical form of each rule, the breach types and the rules of its two akin sentences', () => {
   const p = caseItemProperties(stored('1_D_I_1.2'))
   assert.deepEqual(p.logicalForms, {
     rule_1: 'CONJUNCTION', rule_2: 'DISJUNCTION', rule_3: 'NEGATION',
     rule_4: 'CONJUNCTION', rule_5: 'DISJUNCTION', rule_6: 'NEGATION'
   })
   assert.deepEqual(p.breachTypes, { rule_4: 'OMISSION', rule_5: 'CONTRADICTION', rule_6: 'CONTRADICTION' })
-  // «Antes de empezar el doctorado cursé un grado en Filosofía.» is akin to R2.
-  assert.equal(p.akinRuleId, 'rule_2')
-  assert.equal(p.akinRuleLogicalForm, 'DISJUNCTION')
+  // «Antes de empezar el doctorado cursé un grado en Filosofía.» suggests that R2 is
+  // breached; «Ya he reservado los vuelos de ida y vuelta para la estancia.», that R1 holds.
+  assert.deepEqual(p.akinLures, { rule_2: 'BREACH', rule_1: 'COMPLIANCE' })
+  assert.equal(p.akinBreachRuleId, 'rule_2')
+  assert.equal(p.akinBreachRuleLogicalForm, 'DISJUNCTION')
+  assert.equal(p.akinComplianceRuleId, 'rule_1')
+  assert.equal(p.akinComplianceRuleLogicalForm, 'CONJUNCTION')
+})
+
+// Material seeded before #60: one ambient and one akin sentence, with no sense.
+test('an akin sentence stored without its sense gives no akin rule', () => {
+  const p = caseItemProperties({
+    rules: JSON.stringify([{ id: 'rule_1', logicalForm: 'CONJUNCTION' }]),
+    visibleData: JSON.stringify([{
+      label: 'Nota',
+      value: 'Some note.',
+      sentences_es: [
+        { text: 'La cafetería abre a las ocho.', role: 'NOISE', noiseType: 'AMBIENT' },
+        { text: 'Comencé mi doctorado en octubre de 2023.', role: 'NOISE', noiseType: 'AKIN', akinRule: 'rule_1' }
+      ]
+    }]),
+    breachTypes: '{}'
+  })
+  assert.deepEqual(p.akinLures, {})
+  assert.equal(p.akinBreachRuleId, undefined)
+  assert.equal(p.akinComplianceRuleId, undefined)
 })
 
 test('a case that is approved has no breach types', () => {
@@ -48,8 +71,15 @@ test('a case stored without the annotation gives no properties, and does not fai
     visibleData: JSON.stringify([{ label: 'Note', value: 'Some note.' }]),
     breachTypes: null
   })
-  assert.deepEqual(p, { logicalForms: {}, breachTypes: {}, akinRuleId: undefined, akinRuleLogicalForm: undefined })
-  assert.deepEqual(
-    caseItemProperties({ rules: 'not json', visibleData: 'not json', breachTypes: 'not json' }),
-    { logicalForms: {}, breachTypes: {}, akinRuleId: undefined, akinRuleLogicalForm: undefined })
+  const none = {
+    logicalForms: {},
+    breachTypes: {},
+    akinLures: {},
+    akinBreachRuleId: undefined,
+    akinBreachRuleLogicalForm: undefined,
+    akinComplianceRuleId: undefined,
+    akinComplianceRuleLogicalForm: undefined
+  }
+  assert.deepEqual(p, none)
+  assert.deepEqual(caseItemProperties({ rules: 'not json', visibleData: 'not json', breachTypes: 'not json' }), none)
 })

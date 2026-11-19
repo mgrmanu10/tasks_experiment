@@ -122,7 +122,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 45 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 47 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -138,15 +138,29 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 | Columna | Qué es |
 |---|---|
-| `Akin_Rule_ID` | Regla a la que apunta la oración de ruido afín de la nota |
-| `Akin_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+| `Akin_Breach_Rule_ID` | Regla a la que apunta la oración afín que sugiere incumplimiento |
+| `Akin_Breach_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+| `Akin_Compliance_Rule_ID` | Regla a la que apunta la oración afín que sugiere cumplimiento |
+| `Akin_Compliance_Rule_Logical_Form` | Su forma lógica |
 
-Cada nota tiene dos oraciones de ruido: una ambiental, que habla del entorno, y una afín
-a una regla, que se parece a su evidencia sin serlo y nunca cambia el veredicto. La
-regla a la que apunta siempre se cumple en el caso, así que una `False_Alarm` en ella
-puede venir de la oración afín: cruza `Akin_Rule_ID` con `case_rules.csv` para
-comprobarlo. En el conjunto del material, las oraciones afines apuntan a 12 reglas de
-cada forma. Las dos columnas van vacías en un caso sin ruido afín.
+Cada nota tiene dos oraciones de ruido, las dos afines a una regla del expediente: se
+parecen a su evidencia sin serlo y nunca cambian el veredicto. Una sugiere que su regla
+se incumple y la otra que se cumple, y apuntan a reglas distintas. Las dos engañan de
+forma distinta:
+
+- La que **sugiere incumplimiento** provoca una falsa alarma si el participante la toma
+  por la evidencia de su regla. Esa regla se cumple en el caso, así que una
+  `False_Alarm` en ella puede venir de la oración afín. La excepción son los 6 casos
+  Fácil en los que solo se cumple una regla: allí apunta a la regla que la nota
+  contradice, y no cambia el juicio.
+- La que **sugiere cumplimiento** apunta siempre a una regla que se cumple, y solo
+  provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
+  deja de buscar.
+
+En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
+lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
+`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
+en un caso sin ruido afín con sentido (material sembrado antes de #60).
 
 **Tiempo**
 
@@ -177,7 +191,7 @@ veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó e
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 23 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -186,6 +200,7 @@ veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 | `Panel_Position` | Hueco 1..n que ocupó la regla **en pantalla** |
 | `UserMark` / `CorrectMark` | `PASS` \| `DENIED` |
 | `Breach_Type` | `OMISSION` \| `CONTRADICTION`. Vacío cuando la regla se cumple |
+| `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
 
@@ -194,6 +209,8 @@ conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una neg
 (`rule_3`, `rule_6`), en las tres convocatorias. `Breach_Type` separa las dos clases de
 incumplimiento, que no son igual de fáciles de detectar: por **omisión**, la nota no
 dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra.
+`Akin_Lure` dice si la nota tiende un señuelo sobre esa regla y en qué sentido (ver
+«Ruido afín de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
 `Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
 caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
@@ -563,8 +580,8 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
    el del conjunto de reglas, que no son de complejidad equivalente. La comparación
    `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.
-10. **`Logical_Form`, `Breach_Type`, `Akin_Rule_ID` y `Akin_Rule_Logical_Form` salen
-    del material guardado en la base de datos.** El tipo de incumplimiento necesita la
+10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
+    salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de

@@ -329,19 +329,43 @@ test('case_rules.csv gives the logical form of each rule, and the breach type on
   })
 })
 
-// So that false alarms can be traced to the akin noise of the note (#48).
-test('cases.csv names the rule the akin noise sentence points to, and its logical form', () => {
+// So that false alarms can be traced to the akin noise of the note (#48), by the sense in
+// which each akin lures (#60).
+test('cases.csv names the rules the two akin sentences point to, the breach one and the compliance one, with their logical forms', () => {
   const input = makeInput()
   const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
-  c.akinRuleId = 'rule_3'
-  c.akinRuleLogicalForm = 'NEGATION'
+  c.akinBreachRuleId = 'rule_3'
+  c.akinBreachRuleLogicalForm = 'NEGATION'
+  c.akinComplianceRuleId = 'rule_1'
+  c.akinComplianceRuleLogicalForm = 'CONJUNCTION'
   const rows = parseCsv(buildCasesCsv(input))
   const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
-  assert.equal(row.Akin_Rule_ID, 'rule_3')
-  assert.equal(row.Akin_Rule_Logical_Form, 'NEGATION')
-  // A case without akin noise (older material, the baseline) leaves both empty.
+  assert.deepEqual(
+    [row.Akin_Breach_Rule_ID, row.Akin_Breach_Rule_Logical_Form, row.Akin_Compliance_Rule_ID, row.Akin_Compliance_Rule_Logical_Form],
+    ['rule_3', 'NEGATION', 'rule_1', 'CONJUNCTION'])
+  // A case without akin sentences that have a sense (older material, the baseline) leaves them empty.
   const other = rows.find(r => r.Case_Number !== '1_E_I_1.1')
-  assert.deepEqual([other.Akin_Rule_ID, other.Akin_Rule_Logical_Form], ['', ''])
+  assert.deepEqual(
+    [other.Akin_Breach_Rule_ID, other.Akin_Breach_Rule_Logical_Form, other.Akin_Compliance_Rule_ID, other.Akin_Compliance_Rule_Logical_Form],
+    ['', '', '', ''])
+})
+
+// Each rule judgement carries the lure of the note on that rule, without joining tables (#60).
+test('case_rules.csv gives the sense of the akin sentence that points to the rule, and nothing for the other rules', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, akinLure: 'COMPLIANCE' },
+    { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true },
+    { ruleId: 'rule_3', userMark: 'DENIED', correctMark: 'PASS', isCorrect: false, akinLure: 'BREACH' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.deepEqual(Object.fromEntries(rows.map(r => [r.Rule_ID, r.Akin_Lure])), {
+    rule_1: 'COMPLIANCE',
+    rule_2: '',
+    rule_3: 'BREACH'
+  })
+  assert.equal(rows.find(r => r.Rule_ID === 'rule_3').Outcome, 'FALSE_ALARM')
 })
 
 test('conditions.csv gives one ready-made row per cell of the design', () => {

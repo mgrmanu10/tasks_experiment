@@ -208,8 +208,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             likertScaleCase10: decision?.likert_scale_case_10 ?? '',
             correctDecision: c.correctDecision || '',
             failedRule: c.failedRule || '',
-            akinRuleId: items.akinRuleId,
-            akinRuleLogicalForm: items.akinRuleLogicalForm,
+            akinBreachRuleId: items.akinBreachRuleId,
+            akinBreachRuleLogicalForm: items.akinBreachRuleLogicalForm,
+            akinComplianceRuleId: items.akinComplianceRuleId,
+            akinComplianceRuleLogicalForm: items.akinComplianceRuleLogicalForm,
             correctRulesCount: decision?.correctRulesCount,
             totalRulesCount: decision?.totalRulesCount,
             caseAccuracy: decision?.caseAccuracy,
@@ -228,7 +230,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
               correctMark: rr.correctMark,
               isCorrect: rr.isCorrect,
               logicalForm: items.logicalForms[rr.ruleId],
-              breachType: items.breachTypes[rr.ruleId]
+              breachType: items.breachTypes[rr.ruleId],
+              akinLure: items.akinLures[rr.ruleId]
             })),
             visibleData: parsedVisibleData,
             attachments: attachmentList
@@ -462,8 +465,10 @@ export async function getFullExperimentDownload() {
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
-            akinRuleId: items.akinRuleId,
-            akinRuleLogicalForm: items.akinRuleLogicalForm,
+            akinBreachRuleId: items.akinBreachRuleId,
+            akinBreachRuleLogicalForm: items.akinBreachRuleLogicalForm,
+            akinComplianceRuleId: items.akinComplianceRuleId,
+            akinComplianceRuleLogicalForm: items.akinComplianceRuleLogicalForm,
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
@@ -482,7 +487,8 @@ export async function getFullExperimentDownload() {
             correctMark: rr.correctMark,
             isCorrect: rr.isCorrect,
             logicalForm: items.logicalForms[rr.ruleId],
-            breachType: items.breachTypes[rr.ruleId]
+            breachType: items.breachTypes[rr.ruleId],
+            akinLure: items.akinLures[rr.ruleId]
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList

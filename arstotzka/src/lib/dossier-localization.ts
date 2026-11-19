@@ -29,12 +29,16 @@ export type NoteSentence = {
   /** For evidence: the active rules it serves to judge. */
   rules?: string[]
   /**
-   * For noise: ambient (it talks about the surroundings) or akin to a rule (it looks
-   * like the evidence of an active rule without being it, and never changes the verdict).
+   * For noise: akin to a rule (it looks like the evidence of an active rule without
+   * being it, and never changes the verdict). Every noise sentence of the material is
+   * akin since #60; ambient noise (about the surroundings) is left in material stored
+   * before.
    */
   noiseType?: 'AMBIENT' | 'AKIN'
   /** For akin noise: the active rule it looks like evidence of. */
   akinRule?: string
+  /** For akin noise: the sense in which it lures (see AkinLure in item-properties). */
+  akinLure?: 'BREACH' | 'COMPLIANCE'
 }
 
 /** The Spanish text of a note: its sentences joined by a space. */
