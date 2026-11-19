@@ -379,7 +379,7 @@
                 ]
               },
               {
-                "text": "Como resultado de la estancia se elaborará una publicación conjunta sobre optimización de redes inteligentes.",
+                "text": "Como resultado de la estancia se elaborará una publicación sobre optimización de redes inteligentes.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
@@ -1303,7 +1303,7 @@
             "value": "The host institution has a GPU cluster for neural network training, a resource that does not exist at my home centre. I have not previously collaborated on any publication with the researchers of the host group. The stay will begin on 1 October 2026. I do not commit to producing any concrete deliverable during the stay period. The vending machine at the entrance accepts international credit cards. The corridors of the research wing are decorated with posters from past conferences. The work plan establishes that the stay will end on 31 January 2027.",
             "sentences_es": [
               {
-                "text": "La institución de destino cuenta con un clúster de GPUs para entrenamiento de redes neuronales, un recurso que no existe en mi centro de origen.",
+                "text": "La institución de destino cuenta con un clúster de GPUs para entrenamiento de redes neuronales, un recurso que no existe en mi universidad de origen.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -1663,7 +1663,7 @@
                 ]
               },
               {
-                "text": "Durante dos años trabajé como documentalista en un archivo histórico regional antes de incorporarme a la universidad.",
+                "text": "Durante dos años trabajé como periodista en un diario regional antes de incorporarme a la universidad.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -1688,7 +1688,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "Mi doctorado se centró en el análisis del discurso político en la prensa española del siglo XIX.",
+                "text": "Soy doctor en Historia con una tesis sobre el discurso político en la prensa española del siglo XIX.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
@@ -2286,7 +2286,7 @@
                 ]
               },
               {
-                "text": "Mi doctorado se centró en el estudio de la biodiversidad de anfibios en ecosistemas mediterráneos.",
+                "text": "Soy doctor en Biología con una tesis sobre la biodiversidad de anfibios en ecosistemas mediterráneos.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
@@ -2493,7 +2493,7 @@
             "value": "The proposal has two external partners: the electricity distribution company Iberdrola and the CIRCE technology centre. The campus technology transfer office is located in the rectorate building. A patent has been filed for the electrical consumption disaggregation algorithm. The proposal describes a minimum viable product consisting of a mobile application that monitors household appliance energy consumption using wireless sensors. The promoting team is composed of three researchers from the Electrical Engineering department.",
             "sentences_es": [
               {
-                "text": "La propuesta cuenta con dos socios externos: la empresa de distribución eléctrica Iberdrola y el centro tecnológico CIRCE.",
+                "text": "La propuesta cuenta con dos socios externos: la empresa de distribución eléctrica Iberdrola y el centro tecnológico EnerLab.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -2622,7 +2622,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "Se ha registrado el código fuente del firmware del dispositivo en el Registro de Propiedad Intelectual.",
+                "text": "Se ha registrado el código fuente del firmware del dispositivo en el Registro de la Propiedad Intelectual.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
@@ -2753,7 +2753,7 @@
                 "akinRule": "rule_3"
               },
               {
-                "text": "La propuesta cuenta con dos socios externos: el hospital universitario La Paz y la fundación RenalCare.",
+                "text": "La propuesta cuenta con dos socios externos: la red de clínicas NefroSalud y la fundación RenalCare.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
@@ -2774,7 +2774,7 @@
                 ]
               },
               {
-                "text": "El plan de contratación prevé la incorporación de tres investigadores postdoctorales y un director científico.",
+                "text": "El plan de contratación prevé la incorporación de tres investigadores postdoctorales y un catedrático de Nefrología.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -2869,7 +2869,7 @@
                 ]
               },
               {
-                "text": "Se ha registrado el software de seguimiento de ejercicios en el Registro de Propiedad Intelectual.",
+                "text": "Se ha registrado el software de seguimiento de ejercicios en el Registro de la Propiedad Intelectual.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
@@ -3088,7 +3088,7 @@
                 "akinRule": "rule_6"
               },
               {
-                "text": "El equipo previsto incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio.",
+                "text": "El plan de contratación incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -3148,7 +3148,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "El equipo previsto incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos.",
+                "text": "El plan de contratación incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -3385,7 +3385,7 @@
                 ]
               },
               {
-                "text": "Se ha registrado el software de simulación de desgaste en el Registro de Propiedad Intelectual.",
+                "text": "Se ha registrado el software de simulación de desgaste en el Registro de la Propiedad Intelectual.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
@@ -3466,7 +3466,7 @@
                 ]
               },
               {
-                "text": "El plan de contratación contempla la incorporación de dos investigadores postdoctorales y un gestor de transferencia.",
+                "text": "El plan de contratación contempla la incorporación de dos investigadores postdoctorales y una investigadora sénior en optimización logística.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"

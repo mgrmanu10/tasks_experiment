@@ -237,6 +237,8 @@ test('the ambiguous wordings are gone from the Spanish rules', () => {
 })
 
 // Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).
+// Then the terms that were not the ones of the rule, and the lures inside the evidence
+// that no annotation recorded (#60).
 test('the ambiguous wordings and the erratum are gone from the Spanish notes', () => {
   const text = cases.flatMap(x => x.note.sentences_es.map(s => s.text)).join(' ')
   for (const wording of [
@@ -244,7 +246,16 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
     'Ciencia de Datos', // neither Computer Science nor technical Engineering (Prof R2)
     '800 unidades anuales', // a hybrid magnitude for the potential clients (SpinOff R5)
     'equipo de investigadores', // «un equipo de investigadores español», without «exclusivamente» (IntPhD R3)
-    'en la los libros' // erratum (research report, 14.1)
+    'en la los libros', // erratum (research report, 14.1)
+    'centro de origen', // the rule says «universidad de origen» (IntPhD R4)
+    'equipo previsto', // the rule says «plan de contratación» (SpinOff R6)
+    'publicación conjunta', // reads as a co-authorship with the host group in a case that is approved (IntPhD R6)
+    'hospital universitario', // a partner that may belong to a university (SpinOff R3)
+    'Registro de Propiedad', // the register is «de la Propiedad Intelectual» (SpinOff R2)
+    'CIRCE', // a technology centre tied to the University of Zaragoza (SpinOff R3)
+    'documentalista', // a doubtful job outside academia, in an archive (Prof R6)
+    'director científico', // the judgement needs to assume a PhD (SpinOff R6)
+    'gestor de transferencia' // the judgement depends on whether the post is research staff (SpinOff R6)
   ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
 })
 
