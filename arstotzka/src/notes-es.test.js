@@ -206,6 +206,29 @@ test('only the evidence of R4 and R6 of IntPhD is a negated sentence', () => {
   }
 })
 
+// A sentence that comes back word for word teaches the participant to recognise it rather
+// than read it (#60): the R6 evidence of IntPhD was the same in six notes and the dates
+// of R1 followed two templates. A formula can come back once; an akin, never.
+test('no evidence sentence is the same in more than two notes, and no noise sentence in more than one', () => {
+  const notesOf = new Map()
+  for (const { case: c, note } of cases) {
+    for (const s of note.sentences_es) {
+      const key = `${s.role}: «${s.text}»`
+      notesOf.set(key, [...(notesOf.get(key) ?? []), c.caseNumber])
+    }
+  }
+  for (const [key, notes] of notesOf) {
+    assert.ok(notes.length <= (key.startsWith('EVIDENCE') ? 2 : 1), `${key} is in ${notes.join(', ')}`)
+  }
+})
+
+test('the dates of a stay vary their wording: no note says «El plan de trabajo» twice', () => {
+  for (const { case: c, note } of cases) {
+    const planned = note.sentences_es.filter(s => s.text.includes('El plan de trabajo'))
+    assert.ok(planned.length <= 1, `${c.caseNumber}: ${planned.map(s => `«${s.text}»`).join(' ')}`)
+  }
+})
+
 // R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
 // dos en revista, o al menos dos en congreso». It added both up (#47), and «sumando
 // revistas indexadas y congresos indexados» then read as «both kinds are needed», with

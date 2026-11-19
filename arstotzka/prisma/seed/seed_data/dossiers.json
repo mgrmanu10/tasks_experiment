@@ -358,7 +358,7 @@
                 ]
               },
               {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "text": "Hasta la fecha no he firmado ningún trabajo con miembros del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -454,14 +454,14 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Suecia, Dinamarca y Noruega.",
+                "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Austria, Hungría y Chequia.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Durante el congreso ICRA 2025 presenté un trabajo en coautoría con el Dr. Svensson, miembro del grupo de destino.",
+                "text": "Durante el congreso ICRA 2025 presenté un trabajo en coautoría con el Dr. Horváth, miembro del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -532,7 +532,7 @@
                 ]
               },
               {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "text": "Ninguna de mis publicaciones tiene como coautor a un miembro del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -681,7 +681,7 @@
                 ]
               },
               {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "text": "Ninguna de mis publicaciones tiene como coautor a un miembro del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
@@ -1310,7 +1310,7 @@
                 ]
               },
               {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "text": "Hasta la fecha no he firmado ningún trabajo con miembros del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
