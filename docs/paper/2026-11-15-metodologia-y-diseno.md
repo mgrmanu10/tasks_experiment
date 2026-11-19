@@ -73,18 +73,18 @@ Hay tres convocatorias: movilidad doctoral (IntPhD), contrato de profesorado (Pr
 
 ### 3.4 Estructura de las notas
 
-Cada nota mezcla oraciones de evidencia y oraciones de ruido, en orden desordenado.
+Cada nota mezcla oraciones de evidencia y oraciones afines, en orden desordenado.
 
 | | Fácil | Difícil |
 |---|---|---|
 | Tríadas con evidencia en la nota | 1 | 2 |
 | Oraciones por nota | 5–6 | 7–10 |
-| Oraciones de ruido | 2 | 2 |
+| Oraciones afines | 2 | 2 |
 | Palabras por nota (español) | 67–102 | 103–160 |
 
 - **Oración de evidencia**: sirve para juzgar una regla activa. Una conjunción ocupa una o dos oraciones; una regla que se incumple por omisión no tiene ninguna. **[Hecho]**
-- **Oración de ruido**: no sirve para juzgar ninguna regla activa. **Dos por nota en todas las condiciones**, de modo que lo único que distingue una nota Difícil de una Fácil es la evidencia de la segunda tríada. **[Hecho]**
-- **Tipo de ruido: dos oraciones afines por nota, una de cada sentido.** Una afín se parece a la evidencia de una regla activa sin serlo y nunca cambia el veredicto. Una sugiere que su regla se incumple, y provoca una falsa alarma si el participante la toma por la evidencia; la otra sugiere que se cumple, y la provoca solo si el participante la toma por la evidencia, la descarta y deja de buscar. Apuntan a reglas distintas. Ejemplos de IntPhD: «Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero» (sugiere que R1 se incumple) y «Nunca he coincidido en un congreso con los miembros del grupo de destino» (sugiere que R6 se cumple). No hay ruido ambiental: no se parecía a la evidencia de ninguna regla (#60). **[Hecho]**
+- **Oración afín**: se parece a la evidencia de una regla activa sin serlo, así que no sirve para juzgar ninguna regla. **Dos por nota en todas las condiciones**, de modo que lo único que distingue una nota Difícil de una Fácil es la evidencia de la segunda tríada. **[Hecho]**
+- **Sentido: una oración afín de cada sentido por nota.** Una afín nunca cambia el veredicto. Una sugiere que su regla se incumple, y provoca una falsa alarma si el participante la toma por la evidencia; la otra sugiere que se cumple, y la provoca solo si el participante la toma por la evidencia, la descarta y deja de buscar. Apuntan a reglas distintas. Ejemplos de IntPhD: «Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero» (sugiere que R1 se incumple) y «Nunca he coincidido en un congreso con los miembros del grupo de destino» (sugiere que R6 se cumple). Antes, una de las dos oraciones hablaba del entorno (la cafetería, el edificio) y no se parecía a la evidencia de ninguna regla (#60). **[Hecho]**
 - **Reparto de las afines**: en cada convocatoria, regla y dificultad, exactamente una afín de cada sentido, así que cada forma lógica tiene 24 afines, 12 de cada sentido, y cada expediente tres de cada sentido. Cada afín apunta a una regla que se cumple con su propia evidencia, salvo en los 6 casos Fácil en los que solo se cumple una regla: allí la que sugiere incumplimiento apunta a la regla que la nota contradice, una negación en los seis. **[Hecho]**
 - **R6 de IntPhD**: los nueve casos tienen evidencia, también los dos que no decían nada (1.1 y 1.3 del expediente Difícil del set 1). Cuando se cumple, la evidencia rota entre tres paráfrasis, dos veces cada una, y ninguna oración de evidencia aparece idéntica en más de dos notas (#47, #60). **[Hecho]**
 - **Fechas**: las estancias de IntPhD son de 2028, después del final previsto de la recogida de datos, y la financiación que hace cumplir R4 de Prof es de 2024 o 2025 (#60). **[Hecho]**
@@ -150,7 +150,7 @@ Hay tres relojes: el del experimento, el del expediente (cuenta atrás de 180 s)
 | Tiempo de reanudación | Desde que se vuelve a un caso suspendido hasta la primera acción | Tramo | Hecho |
 | Latencia de la primera acción | Desde el inicio de un caso no interrumpido hasta su primera marca; referencia para el anterior | Caso | Hecho |
 | Revisiones de marca | Marcas que cambian el valor dado antes a una regla | Caso | Hecho |
-| Valoración 0–10 | Carga cognitiva declarada tras cada caso | Caso | Hecho |
+| Valoración 0–10 | Esfuerzo mental declarado tras cada caso («¿Cuánto esfuerzo mental le ha exigido el caso N de [expediente]?») | Caso | Hecho |
 | NASA-TLX | Seis subescalas y 15 comparaciones por pares; se informa también del Raw TLX | Expediente | Hecho |
 | Calibración metacognitiva | Correlación entre la valoración 0–10 y la precisión | Participante × condición | Hecho |
 | Tiempo agotado | El expediente superó los 180 s | Expediente | Hecho |
@@ -180,8 +180,8 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | El caso interrumpido no tiene nada que detectar al volver | El caso interrumpido es siempre un rechazo | Decidido |
 | La cuenta atrás se retrasa con el navegador en segundo plano | Los tres relojes miden hora real | Decidido |
 | Un cambio de expediente cancelado cuenta como suspensión | El cambio cancelado no suspende | Decidido |
-| El ruido se descarta sin esfuerzo | Las dos oraciones de ruido de cada nota son afines, una de cada sentido | Hecho |
-| Difícil no es solo más reglas: notas más largas, más incumplimientos por caso, menos tiempo por regla | Se asume como parte de la manipulación; el ruido se mantiene fijo en 2 para no añadir más diferencias | Decidido en parte |
+| Lo que no es evidencia se descarta sin esfuerzo | Las dos oraciones que no son evidencia son afines, una de cada sentido | Hecho |
+| Difícil no es solo más reglas: notas más largas, más incumplimientos por caso, menos tiempo por regla | Se asume como parte de la manipulación; las oraciones afines se mantienen fijas en 2 para no añadir más diferencias | Decidido en parte |
 | Las tríadas no están emparejadas en carga de negación | El contrabalanceo evita que sesgue el efecto de la interrupción; la redacción de las negaciones se mantiene | Decidido |
 | Tipo de incumplimiento ligado a la forma lógica | No se reequilibra; se exporta como propiedad de cada regla y entra en el análisis | Decidido |
 | Aprendizaje y fatiga | Orden de bloques aleatorio; orden y posición como covariables | Hecho |
@@ -212,7 +212,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Bloque | Los tres expedientes de una condición, uno por convocatoria | Block |
 | Tríada | Tres reglas de una convocatoria: una conjunción, una disyunción y una negación | Triad |
 | Oración de evidencia | Oración de la nota que sirve para juzgar una regla activa | Evidence sentence |
-| Oración de ruido | Oración de la nota que no sirve para juzgar ninguna regla activa; siempre afín a una regla, con un sentido: sugiere que se incumple o que se cumple | Noise sentence |
+| Oración afín | Oración de la nota que se parece a la evidencia de una regla activa sin serlo, con un sentido: sugiere que la regla se incumple o que se cumple | Akin sentence |
 | Versión | Grupo de contrabalanceo (A o B) que determina en qué set de expedientes se interrumpe al participante | Counterbalancing version |
 | Set | Cada uno de los dos conjuntos de expedientes de una convocatoria y dificultad (set 1 y set 2; `NI` e `I` en los nombres internos) | Case set |
 | Jefe | Papel que asigna cada expediente y envía las interrupciones por Teams | Supervisor |
@@ -220,7 +220,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Suspensión | Dejar un expediente sin terminar al confirmar otro | Suspension |
 | Cambio cancelado | Elegir otro expediente y cancelar la confirmación; no es una suspensión | Cancelled switch |
 | Tramo | Periodo continuo de trabajo sobre un caso | Lap |
-| Valoración 0–10 | Carga cognitiva declarada tras cada caso | Per-case cognitive-load rating |
+| Valoración 0–10 | Esfuerzo mental declarado tras cada caso | Per-case mental-effort rating |
 | Precisión | Proporción de reglas, o de casos, juzgados correctamente | Accuracy |
 | Tiempo de reanudación | Tiempo desde el inicio de un tramo posterior a una suspensión hasta la primera acción | Resumption lag |
 
@@ -240,7 +240,7 @@ Convención: [V] el resumen oficial o el texto se ha leído y respalda lo que se
 | Lectura exclusiva de «o» | Los adultos leen «or» y «either… or» como exclusivo con facilidad | Newstead, Griggs & Chrostowski (1984) [V]; Chevallier et al. (2008) [V]; Tieu et al. (2017) [V]; Spector (2014) [V] |
 | Negaciones y cuantificadores | Los cuantificadores decrecientes («menos de») cuestan más que los crecientes | Geurts & van der Slik (2005) [V]; Deschamps et al. (2015) [V]; Geurts et al. (2010) [V] |
 | Omisión frente a contradicción | La ausencia de información es más difícil de usar que su presencia | Newman, Wolff & Hearst (1980) [V]; Cherubini et al. (2013) [V]; Sanbonmatsu et al. (2003) [V]; Treisman & Souther (1985) [V] |
-| Oraciones de ruido | El lector busca los fragmentos relevantes para su objetivo; la información irrelevante perjudica el rendimiento | McCrudden & Schraw (2007) [V]; Sundararajan & Adesope (2020) [B]; Rey (2012) [B] |
+| Oraciones afines | El lector busca los fragmentos relevantes para su objetivo; la información irrelevante perjudica el rendimiento | McCrudden & Schraw (2007) [V]; Sundararajan & Adesope (2020) [B]; Rey (2012) [B] |
 | Contrabalanceo de materiales | Confundir conjunto de ítems con condición sesga los resultados; el factor de contrabalanceo debe entrar en el análisis | Judd, Westfall & Kenny (2012) [V]; Westfall, Kenny & Judd (2014) [V]; Pollatsek & Well (1995) [V] |
 | Coste de reanudar tras una interrupción | Memoria para metas y *problem state*; las interrupciones breves multiplican los errores de secuencia | Altmann & Trafton (2002) [V]; Borst, Taatgen & van Rijn (2010, 2015) [V]; Monk, Trafton & Boehm-Davis (2008) [V]; Altmann, Trafton & Hambrick (2014) [V] |
 | Medidas de carga | Escala de esfuerzo de un ítem; NASA-TLX | Paas (1992) [V]; Hart & Staveland (1988) |
@@ -249,8 +249,8 @@ Convención: [V] el resumen oficial o el texto se ha leído y respalda lo que se
 
 Es aportación propia del diseño, no algo ya validado:
 
-- La combinación de tríadas de formas lógicas con oraciones de ruido en una tarea de verificación de reglas contra texto libre.
-- Cuántas oraciones de ruido convienen, y el efecto de que el ruido se parezca a la evidencia. No se han buscado fuentes específicas sobre esto último.
+- La combinación de tríadas de formas lógicas con oraciones afines en una tarea de verificación de reglas contra texto libre.
+- Cuántas oraciones afines convienen, y el efecto de que se parezcan a la evidencia. No se han buscado fuentes específicas sobre esto último.
 - El efecto de una interrupción según la forma lógica de la regla en curso.
 - Magnitudes de dificultad por forma lógica transferibles a esta tarea.
 

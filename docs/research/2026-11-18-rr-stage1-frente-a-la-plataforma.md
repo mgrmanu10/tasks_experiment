@@ -4,9 +4,11 @@ Nota de investigación. Fuentes primarias locales: el PDF `rr_stage1_bise_v3.pdf
 
 Convención: «PDF p. N, l. M» es la página y el número de línea del margen del PDF. Las rutas que empiezan por `src/` o `prisma/` cuelgan de `arstotzka/`; las demás, de la raíz del repositorio. **[C]** = comprobado en el código, en `dossiers.json`, en las pruebas o en la base (con fichero:línea o con un recuento hecho para esta nota). **[D]** = solo leído en un commit, una incidencia, un ADR o un documento. La aplicación no se ha ejecutado.
 
+> **Estado a 19 de noviembre de 2026.** Esta nota describe la plataforma del 18 de noviembre. Desde entonces: el RTLX invierte el rendimiento (`14a3883`), la tarea de identidades salió del material (`8726ac4`) y la puntuación global deja fuera el calentamiento (`3fc76c8`), así que los puntos 5 y 8 del resumen ya no se aplican. Después vinieron #60 (reglas nuevas y dos oraciones afines por nota) y #62 (glosario: «set» en lugar de «juego», «oración afín» en lugar de «oración de ruido»). Las respuestas del investigador a la sección 9 están al final de esa sección.
+
 ## 1. Resumen ejecutivo
 
-1. **El PDF ya describe casi todo el diseño nuevo, y el código lo confirma.** Es del 16 de noviembre (PDF p. 1) y recoge lo decidido el 15 (ADR 0003, spec #43, tabla de relojes de #31), que `develop` implementó del 16 al 18: contrabalanceo por versión (PDF p. 7, l. 195-200; Tabla A4), caso 2 de IntPhD y Prof como rechazo con 2 o 3 incumplimientos (PDF p. 18, l. 543-546), dos oraciones de ruido por nota, una ambiental y otra afín (PDF p. 17, l. 519-524), la redacción nueva de R5 de Prof (Tabla A2), los tres relojes en hora real y el cambio cancelado (Tabla A1), el registro de eventos (PDF p. 16, l. 504-505) y los nombres en clave (PDF p. 18, l. 547-552) [C, sección 4].
+1. **El PDF ya describe casi todo el diseño nuevo, y el código lo confirma.** Es del 16 de noviembre (PDF p. 1) y recoge lo decidido el 15 (ADR 0003, spec #43, tabla de relojes de #31), que `develop` implementó del 16 al 18: contrabalanceo por versión (PDF p. 7, l. 195-200; Tabla A4), caso 2 de IntPhD y Prof como rechazo con 2 o 3 incumplimientos (PDF p. 18, l. 543-546), dos oraciones por nota que no son evidencia, una sobre el entorno y otra afín (PDF p. 17, l. 519-524; desde #60, las dos son afines), la redacción nueva de R5 de Prof (Tabla A2), los tres relojes en hora real y el cambio cancelado (Tabla A1), el registro de eventos (PDF p. 16, l. 504-505) y los nombres en clave (PDF p. 18, l. 547-552) [C, sección 4].
 2. **Lo que los tickets dejaron desactualizado.** R6 de SpinOff es una negación desde #59 (`7256d3e`), y el PDF aún la da por atómica (Tabla A2; PDF p. 21, l. 667); por eso «negations by contradiction in all 15» (PDF p. 17, l. 529) pasa a 18 de 18. Las longitudes de la Tabla A3 son las del 15 de noviembre: con las notas de #47 y #48, Fácil tiene 65–101 palabras y Difícil 103–160, con un método que reproduce exactamente las cifras antiguas [C].
 3. **La valoración 0–10 de la plataforma no es el ítem que registra el PDF.** El PDF pregunta «How much mental effort did this case require?» (PDF p. 8, l. 211-212; p. 20, l. 629-630). La plataforma pide «Califique la carga cognitiva requerida para {caso}» en un campo de texto (`src/lib/i18n.ts:428`; `src/app/dashboard/components/DashboardClient.tsx:1420-1444`), el tutorial habla de «la dificultad que te ha parecido» (`src/lib/i18n.ts:663`) y el diccionario de datos, de «Self-reported difficulty» (`src/app/end-questionnaire/export-codebook.ts:88`) [C]. Es la variable dependiente de H1a.
 4. **Ni el envío ni la hora de los mensajes del jefe están en la plataforma**, aunque el PDF lo afirma (PDF p. 7, l. 193-194; p. 22, l. 696). `messages.py` los muestra para pegarlos a mano en Teams y su log no guarda horas (`messages.py:336-348`, `394-405`); `BOSS_MESSAGE_SENT` está reservado sin uso (`src/lib/participant-events.ts:57`); #29 sigue abierta [C]. Nada avisa al experimentador de la primera marca del caso 2 ni de los 60 s tras el NASA-TLX (PDF p. 7, l. 184-188). Afecta a OC3, al criterio de exclusión por cambio tardío y al recorte de tramos.
@@ -37,7 +39,7 @@ Estado: **al día** = el PDF ya dice lo que hace la plataforma; **desactualizado
 | `2d822e5`, `f8c5d01`, `927ceac` | #37, #38, #53 | Informe PDF de cada participante: línea de tiempo, guía «How to read this report», gráficos | — | No aparece (no hace falta) |
 | `9cde132` | #44 | Versión A/B al darse de alta; condición calculada; columnas `Version` y `Case_Set` | p. 7, l. 195-200; A2 (p. 18, l. 536-542); Tabla A4 | Al día, salvo los reemplazos (promete más) |
 | `6fd0f91` | #45 | Mensajes del jefe según la versión | A5 (p. 20, l. 603-621) | Al día en calentamiento y bloques con interrupciones; desactualizado en bloques sin interrupciones |
-| `fe2b7c0` | #41 | Nombres en clave sin regla (ADR 0002) | p. 7, l. 170-171; A2 (p. 18, l. 547-552) | Al día; matiz: la tabla del experimentador da juego y versión, no condición |
+| `fe2b7c0` | #41 | Nombres en clave sin regla (ADR 0002) | p. 7, l. 170-171; A2 (p. 18, l. 547-552) | Al día; matiz: la tabla del experimentador da set y versión, no condición |
 | `80928c9`, `617df0d` | #39, #40 | Panel del experimentador: acceso, completitud, descargas | — | No aparece |
 | `93978ab` | #46 | Notas en español anotadas por oración; `logicalForm` y `breachTypes` | A2 (p. 16-17, l. 516-531) | Al día |
 | `50c5225` | #47 | R6 de IntPhD, R5 de Prof, ambigüedades, errata y caso 2 como rechazo | Tabla A2; p. 16, l. 512-515; p. 18, l. 543-546 | Al día (el PDF ya lo daba por hecho); cifras de la Tabla A3 desactualizadas |
@@ -78,13 +80,13 @@ Estado: **al día** = el PDF ya dice lo que hace la plataforma; **desactualizado
 
 - PDF: un caso que se aprueba y dos que se rechazan; 51 incumplimientos en los 24 rechazos, 33 por contradicción y 18 por omisión; las conjunciones fallan por omisión en 13 de 15; las negaciones, por contradicción en las 15; 33 % y 31 % de juicios incumplidos (PDF p. 7, l. 167-168; p. 17, l. 525-531; Tabla A3).
 - Plataforma [C: recuento sobre `dossiers.json`]: 51 incumplimientos, 33 por contradicción y 18 por omisión. Conjunción: 13 omisiones y 2 contradicciones. Disyunción: 5 y 13. **Negación: 0 y 18.** Fácil: 18 de 54 juicios (33 %); Difícil: 33 de 108 (31 %). Los rechazos incumplen 1 o 2 reglas en Fácil y 2 o 3 en Difícil. Todo coincide salvo «all 15», que ahora es 18 de 18.
-- Caso interrumpido: el caso 2 de los 8 expedientes de IntPhD y Prof es un rechazo con 2 incumplimientos en Fácil y 3 en Difícil, en los dos juegos [C; prueba `src/notes-es.test.js:137`]. El PDF ya lo dice (PDF p. 7, l. 191-192; p. 18, l. 543-546). Al día.
+- Caso interrumpido: el caso 2 de los 8 expedientes de IntPhD y Prof es un rechazo con 2 incumplimientos en Fácil y 3 en Difícil, en los dos sets [C; prueba `src/notes-es.test.js:137`]. El PDF ya lo dice (PDF p. 7, l. 191-192; p. 18, l. 543-546). Al día.
 - El caso que se aprueba ocupa la 1.ª posición en 4 expedientes, la 2.ª en 3 y la 3.ª en 5 [C]. El PDF solo dice que hay uno por expediente (PDF p. 21, l. 670-671).
 
-### 4.5 Notas: oraciones de evidencia y de ruido
+### 4.5 Notas: oraciones de evidencia y oraciones afines
 
-- PDF: dos oraciones de ruido en todas las condiciones, una que describe el entorno y otra que se parece a la evidencia de una regla activa, repartidas por igual entre las tres formas (PDF p. 16-17, l. 516-524). La Tabla A3 avisa de que sus cifras son las del 15 de noviembre.
-- Plataforma [C]: cada nota tiene exactamente dos oraciones de ruido, una `AMBIENT` y una `AKIN` con su `akinRule` (36 de 36); las afines apuntan a 12 conjunciones, 12 disyunciones y 12 negaciones, cuatro de cada forma por convocatoria; ninguna oración de ruido da una cantidad en euros (pruebas `src/notes-es.test.js:59`, `79`, `102`). **La afín siempre apunta a una regla que se cumple y tiene su propia evidencia en la misma nota** (`ba2b789`; prueba `src/notes-es.test.js:92`). El PDF no lo dice, y es lo que acota el análisis exploratorio «by the presence of a rule-related noise sentence» (PDF p. 21, l. 648-649): la oración afín solo puede provocar falsas alarmas, nunca omisiones.
+- PDF: dos oraciones que no son evidencia en todas las condiciones, una que describe el entorno y otra que se parece a la evidencia de una regla activa, repartidas por igual entre las tres formas (PDF p. 16-17, l. 516-524). La Tabla A3 avisa de que sus cifras son las del 15 de noviembre.
+- Plataforma [C], a 18 de noviembre: cada nota tiene exactamente dos oraciones que no son evidencia, una sobre el entorno (`AMBIENT`) y una afín (`AKIN`) con su `akinRule` (36 de 36); las afines apuntan a 12 conjunciones, 12 disyunciones y 12 negaciones, cuatro de cada forma por convocatoria; ninguna de las dos da una cantidad en euros (pruebas `src/notes-es.test.js:59`, `79`, `102`). **La afín siempre apunta a una regla que se cumple y tiene su propia evidencia en la misma nota** (`ba2b789`; prueba `src/notes-es.test.js:92`). El PDF no lo dice, y es lo que acota el análisis exploratorio «by the presence of a rule-related noise sentence» (PDF p. 21, l. 648-649): la oración afín solo puede provocar falsas alarmas, nunca omisiones. Desde #60 las dos son afines, una de cada sentido (propuesta 6.3).
 - El ejemplo del PDF para R6 de IntPhD («The applicant took part in an opinion article published in the local newspaper», PDF p. 17, l. 522-523) corresponde a la oración real «Participé en un artículo de opinión publicado en el diario local de mi ciudad.» (1_E_I 1.3) [C]. Las notas de IntPhD y Prof van en primera persona.
 - Cifras actuales con el mismo método: palabras separadas por espacios sobre la unión de `sentences_es`. Aplicado al material del 15 de noviembre (`a8d424c`), da exactamente las cifras antiguas: 64–98, 68–117, 103–149 y 108–154 [C].
 
@@ -93,12 +95,12 @@ Estado: **al día** = el PDF ya dice lo que hace la plataforma; **desactualizado
 | Tríadas con evidencia en la nota | 1 | 2 |
 | Oraciones por nota | 5–6 | 7–10 |
 | Oraciones de evidencia | 3–4 | 5–8 |
-| Oraciones de ruido | 2 (una ambiental, una afín) | 2 (una ambiental, una afín) |
+| Oraciones que no son evidencia | 2 (una sobre el entorno, una afín) | 2 (una sobre el entorno, una afín); desde #60, 2 afines, una de cada sentido |
 | Palabras por nota | 65–101 (media 84,2) | 103–160 (media 133,9) |
 | Incumplimientos por caso que se rechaza | 1 o 2 | 2 o 3 |
 | Juicios incumplidos | 18 de 54 (33 %) | 33 de 108 (31 %) |
 
-  Los dos juegos de Fácil quedan igualados en longitud (media de 83,8 y 84,7 palabras), cuando antes las notas de E_I eran unas 11 palabras más largas que las de E_NI (informe de investigación, sección 2.3) [C].
+  Los dos sets de Fácil quedan igualados en longitud (media de 83,8 y 84,7 palabras), cuando antes las notas de E_I eran unas 11 palabras más largas que las de E_NI (informe de investigación, sección 2.3) [C].
 
 ### 4.6 Dificultad, presupuesto de 180 s y tiempo agotado
 
@@ -113,7 +115,7 @@ Estado: **al día** = el PDF ya dice lo que hace la plataforma; **desactualizado
 
 - PDF: el jefe asigna cada expediente por Teams (PDF p. 7, l. 182-184); en los bloques sin interrupciones llegan tres encargos, cada uno 60 s después del NASA-TLX anterior (l. 184-185); en los bloques con interrupciones, cinco mensajes, y los dos urgentes llegan cuando el participante hace la primera marca del caso 2 (l. 185-188); los dos últimos, tras el mismo descanso (l. 188-189); la plataforma envía los mensajes por Microsoft Graph y registra cada hora de envío (l. 193-194; p. 22, l. 696).
 - Plataforma [C]:
-  - **Estructura de los bloques: igual.** Tres encargos barajados, cinco mensajes anidados en orden fijo, y la versión elige el juego de casos (`messages.py:125-146`, `234-241`, `285-327`); la semilla y la versión quedan en el log (`messages.py:391-405`).
+  - **Estructura de los bloques: igual.** Tres encargos barajados, cinco mensajes anidados en orden fijo, y la versión elige el set (`messages.py:125-146`, `234-241`, `285-327`); la semilla y la versión quedan en el log (`messages.py:391-405`).
   - **Envío: manual.** `messages.py` muestra cada mensaje para copiarlo en Teams y avanza con Enter (`messages.py:3`, `336-348`); el log no guarda horas de envío; `BOSS_MESSAGE_SENT` está reservado sin uso (`src/lib/participant-events.ts:57`); #29 sigue abierta, con la viabilidad en el tenant por comprobar [D]. ADR 0001 admite los dos caminos.
   - **Momento: depende del experimentador.** La plataforma no avisa de la primera marca del caso 2 (las marcas solo llegan al servidor con la suspensión o el veredicto, como señala #29) ni de los 60 s tras `NASA_TLX_SUBMITTED`. El experimentador tiene que ver la pantalla del participante [C por ausencia; D: #29].
   - **Textos (A5).** Los del calentamiento y los cinco de los bloques con interrupciones coinciden palabra por palabra con `messages.py:127-145` [C]. **Los bloques sin interrupciones usan tres textos, uno por convocatoria, y no uno** (`messages.py:132-136`): «Cuando puedas, échale un vistazo al {IntPhD}. Gracias.», «Hola, necesito que tramites el {Prof} cuando tengas un hueco.» y «Hola, revisa el {SpinOff} cuando puedas, sin prisa.». Cada hueco recibe el nombre en clave completo, por ejemplo «Exp 24-Otter IntPhD». Con esto se cierra el TBD de A5 (PDF p. 20, l. 605-606).
@@ -121,10 +123,10 @@ Estado: **al día** = el PDF ya dice lo que hace la plataforma; **desactualizado
 
 ### 4.8 Contrabalanceo, aleatorización, orden de las reglas y nombres en clave
 
-- Contrabalanceo: en la versión A, el juego 1 va sin interrupciones y el 2 con ellas; en la B, al revés (`src/lib/experiment-factors.ts:68-71`), como en la Tabla A4 (PDF p. 18) [C]. Las exportaciones derivan la condición de la versión (`docs/EXPORTS.md`, §2) [C]. Al día.
+- Contrabalanceo: en la versión A, el set 1 va sin interrupciones y el 2 con ellas; en la B, al revés (`src/lib/experiment-factors.ts:68-71`), como en la Tabla A4 (PDF p. 18) [C]. Las exportaciones derivan la condición de la versión (`docs/EXPORTS.md`, §2) [C]. Al día.
 - Orden de los bloques y de los expedientes de los bloques sin interrupciones: lo fija la semilla de `messages.py`, que queda en `logs/` (PDF p. 7, l. 199-200) [C]. La semilla no queda unida al participante en la plataforma; el orden vivido sí sale en `Presentation_Order`.
 - Orden de las reglas: barajado determinista por participante y caso con la semilla `hashSeed(userId:caseId)` (`DashboardClient.tsx:935`; `src/lib/shuffle.ts:13-34`), igual al reanudar (PDF p. 18, l. 532-535) [C]. `Panel_Position` lo exporta. Al día.
-- Nombres en clave: mamíferos, plantas y colores en inglés, iguales para todos, agrupados por convocatoria y en orden alfabético (`dossiers.json`, `orderIndex` 3–14; `src/lib/code-names.test.js`) [C]. Matiz a «the experimenter holds the table that maps them to the conditions» (PDF p. 18, l. 549-550): con el contrabalanceo, la tabla da convocatoria, dificultad, juego y en qué versión se interrumpe cada expediente (`src/app/experimenter/code-names.ts:20-42`) [C].
+- Nombres en clave: mamíferos, plantas y colores en inglés, iguales para todos, agrupados por convocatoria y en orden alfabético (`dossiers.json`, `orderIndex` 3–14; `src/lib/code-names.test.js`) [C]. Matiz a «the experimenter holds the table that maps them to the conditions» (PDF p. 18, l. 549-550): con el contrabalanceo, la tabla da convocatoria, dificultad, set y en qué versión se interrumpe cada expediente (`src/app/experimenter/code-names.ts:20-42`) [C].
 
 ### 4.9 Procedimiento
 
@@ -164,7 +166,7 @@ La Tabla A1 coincide fila por fila con la sesión del participante (`src/app/das
 - **Valoración 0–10**: resumen, punto 3. El formato, además, es un campo de texto que solo admite enteros de 0 a 10 (`DashboardClient.tsx:1420-1444`), no una escala visual de once puntos.
 - **NASA-TLX**: seis subescalas de 0 a 10 con deslizador de paso 1 (`NasaTlxModal.tsx:208-211`), guardadas ×10 (`src/app/dashboard/actions.ts:564-569`); 15 comparaciones por pares con pesos que suman 15 (`NasaTlxModal.tsx:92-117`); puntuación ponderada con el rendimiento invertido (`NasaTlxModal.tsx:119-133`) [C]. Coincide con A6 (PDF p. 21, l. 632-635) salvo `RTLX` (resumen, punto 5). Además, `PerformanceWeighted` usa el rendimiento sin invertir (`export-normalized.ts:563`), así que las seis aportaciones no suman `OverallScore` cuando el rendimiento tiene peso [C].
 - **Rendimiento y tiempos**: precisión por regla; aciertos, omisiones y falsas alarmas; d′ y C con corrección log-lineal (`docs/EXPORTS.md`, §5) [D]; tiempo por caso (`TimeSpent_Ms`, suma de los tramos), latencia de la primera acción (`First_Action_Ms`), tiempo de reanudación (`Resumption_Lag_Ms`) y revisiones de marca (`Mark_Revisions`) (`export-normalized.ts:262-298`) [C]. Cubren lo que piden PDF p. 8, l. 215-216 y A7 (PDF p. 21, l. 641-646), con la salvedad de 4.12.
-- **Propiedades de cada ítem (#49)**: `Logical_Form` y `Breach_Type` por juicio de regla, y `Akin_Rule_ID` y `Akin_Rule_Logical_Form` por caso (`export-normalized.ts:390`, `420-421`; `src/lib/item-properties.ts:43-62`) [C]. El tipo de ruido no sale oración por oración, pero con dos oraciones fijas por nota la regla afín es toda la información que hace falta (PDF p. 17, l. 530-531).
+- **Propiedades de cada ítem (#49)**: `Logical_Form` y `Breach_Type` por juicio de regla, y `Akin_Rule_ID` y `Akin_Rule_Logical_Form` por caso (`export-normalized.ts:390`, `420-421`; `src/lib/item-properties.ts:43-62`) [C]. El tipo de oración no salía oración por oración, pero con dos oraciones fijas por nota la regla afín era toda la información que hacía falta; desde #60, `cases.csv` lleva las dos afines y `case_rules.csv`, su sentido (PDF p. 17, l. 530-531).
 
 ### 4.12 Procesado, exclusiones y calidad de los datos
 
@@ -179,7 +181,7 @@ La Tabla A1 coincide fila por fila con la sesión del participante (`src/app/das
 ### 4.13 Plan de análisis y potencia
 
 - Las exportaciones tienen todo lo que usa el modelo de H1: `Version`, `Trial_Number` (posición del caso en la sesión), `Call` y `Case_Number` (`docs/EXPORTS.md`, §2) [C]. El modelo del PDF ya incluye la versión y los interceptos por caso (PDF p. 8, l. 232-236), que es lo que pide el comentario de #50. Al día.
-- Lo que el comentario de #50 pide declarar y el PDF no dice con todas las letras: en Fácil la tríada va unida a su juego de textos (R1–R3 solo en el juego 1, R4–R6 solo en el 2), y eso es lo único que queda mezclado [D: #50]. La Tabla A4 lo muestra, pero A8 no lo nombra como límite (propuesta 6.13).
+- Lo que el comentario de #50 pide declarar y el PDF no dice con todas las letras: en Fácil la tríada va unida a su set (R1–R3 solo en el set 1, R4–R6 solo en el 2), y eso es lo único que queda mezclado [D: #50]. La Tabla A4 lo muestra, pero A8 no lo nombra como límite (propuesta 6.13).
 - A3 y A4 no dependen de la plataforma, salvo en que A4 usa las ventanas del calentamiento como referencia (PDF p. 19, l. 589-591); esas ventanas existen, como tramos con `Phase = WARMUP` [C].
 
 ### 4.14 Gestión de datos y exportaciones
@@ -227,7 +229,7 @@ La forma de R6 de SpinOff es «¬», y en el pie de la tabla sobra «*a* atomic 
 **6.2 Forma lógica y evidencia** (p. 16, l. 511-515). Ahora: «the evidence sentences of the notes are affirmative statements, except for R6 of the doctoral mobility call, which passes when the note contains a negated sentence (…)». Propuesta:
 > The logical form is a property of the rule, not of the note. Evidence sentences are affirmative statements, including those that contradict an affirmative rule ("The only expected outcome of the stay is an internal report"). Only the evidence of R4 and R6 of the doctoral mobility call is negated, because these rules require an absence: R6 passes with a negated sentence that no previous publication is co-authored with the host group, present in every case where the rule is active and satisfied, and the second member of R4 states that the resource is not available at the home university. The closed-world convention therefore applies to all rules.
 
-**6.3 Ruido afín** (p. 17, l. 521-524). Desde #60 las dos oraciones de ruido de cada nota son afines, una de cada sentido. Propuesta:
+**6.3 Oraciones afines** (p. 17, l. 521-524). Desde #60 las dos oraciones de cada nota que no son evidencia son afines, una de cada sentido. Propuesta:
 > Both noise sentences of a note are akin to an active rule: each resembles that rule's evidence without being it, so it changes no judgement. One suggests that its rule is breached and invites a false alarm if it is taken for the rule's evidence ("My thesis supervisor has not yet confirmed the dates of his own stay abroad", akin to R1 of the doctoral mobility call); the other suggests that its rule holds and invites a false alarm only if it is taken for the evidence, dismissed and the search stopped ("I have never met the members of the host group at a conference", akin to R6). They point to different rules, which hold in the case and have their own evidence in the same note, except in the six Easy cases where only one rule holds: there the breach-suggesting sentence points to the rule that the note contradicts. In each call and difficulty, each rule has one akin sentence of each kind, so each logical form has 24 of the 72 akin sentences, 12 of each kind, and no noise sentence states a monetary amount.
 
 **6.4 Tabla A3** (p. 17). Pie actual: «Sentence and word counts correspond to the Spanish notes audited on 15 November 2026; the final counts follow the revision of the 36 notes». Propuesta: «Counts over the 36 Spanish notes used in the sessions; words are separated by spaces.» Fila «Words per note»: «67 to 102 (mean 84)» y «103 to 160 (mean 134)», contadas tras #60. Fila nueva opcional: «Evidence sentences per note: 3 to 4 | 5 to 8».
@@ -302,17 +304,17 @@ Por orden de importancia para un Registered Report, donde todo lo que difiera tr
 - `docs/paper/research_method.tex`: ver sección 2.
 - `docs/EXPORTS.md:556-559` sigue diciendo que E_NI usa siempre R1–R3 y E_I siempre R4–R6, lo que dejó de ser cierto con ADR 0003 y #44 [C]. `docs/EXPORTS.md:430` dice que `Global_Performance` es la media de los 36 casos, pero incluye el calentamiento y los ceros de `B_T_Identities` (4.9) [C].
 - Diccionario de datos (`src/app/end-questionnaire/export-codebook.ts`): llama a la valoración «Self-reported difficulty» (`:88`), dice que `Is_Resumption` marca trabajo retomado tras una interrupción (`:121`) y que `Dossiers_Version` cambia con el texto de los casos (`:170`) [C]. Como la guía del PDF de cada participante se genera desde él (`f8c5d01`), los tres errores salen también allí.
-- `docs/paper/2026-11-15-metodologia-y-diseno.md`: muchos «[Decidido]» ya están hechos en `develop` (contrabalanceo, caso 2, nombres en clave, relojes, eventos, panel, R6 de IntPhD, ruido afín, propiedades exportadas) [D].
+- `docs/paper/2026-11-15-metodologia-y-diseno.md`: muchos «[Decidido]» ya están hechos en `develop` (contrabalanceo, caso 2, nombres en clave, relojes, eventos, panel, R6 de IntPhD, oraciones afines, propiedades exportadas) [D].
 - Casillas de #50, frente al PDF v3 y a `research_method.tex`:
 
 | Casilla de #50 | PDF v3 | `research_method.tex` |
 |---|---|---|
 | *Design*: contrabalanceo por versión y versión como covariable; fuera la tríada fija por condición | Hecho (p. 7, l. 195-200; Tabla A4; p. 8, l. 233) | Pendiente (líneas 144-166) |
-| *Case Selection*: tríadas, evidencia, dos tipos de ruido; R5 de Prof nueva | Hecho (p. 16-17; Tabla A2), salvo R6 de SpinOff | Pendiente (R5 antigua, sin ruido) |
+| *Case Selection*: tríadas, evidencia y las oraciones que no son evidencia (entonces, de dos tipos); R5 de Prof nueva | Hecho (p. 16-17; Tabla A2), salvo R6 de SpinOff | Pendiente (R5 antigua, sin esas oraciones) |
 | Caso interrumpido = caso 2, rechazo con 2 o 3 incumplimientos | Hecho (p. 7, l. 191-192; p. 18, l. 543-546) | Parcial: solo el momento (líneas 511-514) |
 | Longitudes recalculadas sobre el español reescrito | Pendiente (Tabla A3; propuesta 6.4) | Pendiente (cifras del inglés) |
 | Referencias nuevas en el `.bib`, solo las verificadas | Pendiente: 13 entradas sin completar (p. 10-14) | — |
-| Comentario: en Fácil, la tríada va unida a su juego de textos | Implícito en la Tabla A4; falta como límite (propuesta 6.13) | Pendiente |
+| Comentario: en Fácil, la tríada va unida a su set | Implícito en la Tabla A4; falta como límite (propuesta 6.13) | Pendiente |
 | Comentario: caso o expediente como efecto aleatorio | Hecho (p. 8, l. 235-236) | — |
 
 ## 9. Preguntas abiertas para el autor
@@ -330,9 +332,31 @@ Por orden de importancia para un Registered Report, donde todo lo que difiera tr
 11. **Ventana de exclusión del tiempo agotado.** ¿Se amplía a 6 s desde `DOSSIER_TIME_UP` (propuesta 6.16), o se registra en la plataforma el instante en que suena la alarma? ¿Se menciona la cuenta atrás roja y parpadeante entre las fuentes de luminancia de A8?
 12. **Qué documento se pone al día con #50.** El PDF del Registered Report (Overleaf) y `research_method.tex` ya divergen. ¿Sigue `research_method.tex` siendo la fuente del método, o pasa a serlo el PDF?
 
+### Respuestas del investigador (19 de noviembre de 2026)
+
+1. **Ítem de la valoración 0–10:** esfuerzo mental. La plataforma pregunta «¿Cuánto esfuerzo mental le ha exigido el caso N de [nombre en clave]?», de 0 (ninguno) a 10 (extremo), tecleado como hasta ahora. El aviso, el paso 6 del tutorial y el diccionario de datos dicen lo mismo, y el aviso ya no muestra el número interno del caso (`c4f0096`).
+2. **Mensajes del jefe:** no se registra la hora de envío. El experimentador no tiene acceso a la plataforma durante la sesión. #29 sigue abierta, para una persona, y el artículo no dice que la plataforma registre los envíos.
+3. **Temporización:** el experimentador sigue la pantalla del participante en un segundo monitor y usa un cronómetro; se mantienen los 60 s.
+4. **Penalización de 60 s:** se sigue anunciando en el aviso, en el tutorial y en los resultados, pero no se aplica, y el artículo no la menciona. La clasificación ya funciona (`8726ac4`, `3fc76c8`).
+5. **Cribado cardiaco y lentillas:** el cribado cardiaco se hace al reclutar y el artículo lo dice así. El cuestionario inicial pregunta por gafas o lentillas (`c4f0096`).
+6. **Idioma:** se deja como está. El experimentador elige el español al empezar cada sesión, y ningún CSV exporta el idioma. Los CSV y el diccionario de datos siguen en inglés, para el artículo.
+7. **`RTLX`:** ya invertía el rendimiento desde `14a3883`; la pregunta partía de un estado anterior.
+8. **Suspensiones técnicas:** `case_laps.csv` dice por qué terminó cada tramo (`Lap_End_Reason`), y las medidas de reanudación solo cuentan los tramos que siguen a un cambio de expediente, no a una recarga ni a un cierre de sesión. «Cerrar sesión» desaparece mientras hay un caso en curso (`c4f0096`). Un cambio que el jefe no pidió no se puede distinguir, porque no se registra la hora de los mensajes.
+9. **Versiones y reemplazos:** el experimentador puede fijar la versión de un participante desde su panel hasta que empieza el primer expediente experimental; así corrige una alta de prueba y da a un reemplazo la versión del excluido (`c4f0096`).
+10. **Línea base:** no se registra en `events.csv`; si hace falta, se sitúa con el UI log o la cámara.
+11. **Ventana del tiempo agotado:** no se descarta ningún dato; el tiempo agotado queda como covariable del expediente (`Timed_Out`). Queda por decidir si A8 menciona la cuenta atrás roja y parpadeante entre las fuentes de luminancia.
+12. **Documento:** `docs/paper/research_method.tex` es la fuente del método, y es lo que pone al día #50.
+
+Además:
+
+- **Limitaciones:** el artículo declara como limitación que el descanso entre expedientes depende de cuándo envía el experimentador el siguiente mensaje. No declara el anidamiento fijo de los bloques con interrupciones, la regularidad de un caso aprobado por expediente ni el incentivo a la velocidad.
+- **Vocabulario:** «set» en lugar de «juego», también en ADR 0003, y «oración afín» en lugar de «oración de ruido» o «ambiental».
+- **Interfaz:** los textos del participante no se alinean con el glosario (siguen «convocatoria» en el selector, «Denegar» y «Reglas 1»).
+- **`docs/paper/diseno_experimental.md`:** el documento de trabajo del 27 de octubre se queda fuera del repositorio.
+
 ## 10. Qué se comprobó y cómo
 
-- **Material**: recuentos con un script sobre `prisma/seed/seed_data/dossiers.json` (formas lógicas, incumplimientos por forma y tipo, oraciones de evidencia y de ruido, reglas afines, caso 2, posición del caso que se aprueba, palabras por nota) y sobre la versión del 15 de noviembre sacada de `a8d424c`, que reproduce las cifras de la Tabla A3 [C].
+- **Material**: recuentos con un script sobre `prisma/seed/seed_data/dossiers.json` (formas lógicas, incumplimientos por forma y tipo, oraciones de evidencia y afines, reglas a las que apuntan las afines, caso 2, posición del caso que se aprueba, palabras por nota) y sobre la versión del 15 de noviembre sacada de `a8d424c`, que reproduce las cifras de la Tabla A3 [C].
 - **Plataforma**: lectura de la sesión del participante, el registro de eventos, la suspensión, los factores, las propiedades de los ítems, la puntuación, el cuestionario, el NASA-TLX, las exportaciones, el panel del experimentador y `messages.py`, con sus pruebas [C]. La base local se abrió solo en lectura para ver que tiene 15 expedientes, entre ellos `B_T_Identities`, y un usuario de prueba [C].
 - **Solo en documentos** [D]: el motivo y el escenario de cada arreglo (#54–#58), lo que falta por comprobar en #29, el estado sin verificar del NASA-TLX (#31, #6) y el razonamiento del comentario de #50.
 - **No ejecutado**: la aplicación. Lo de la clasificación vacía es una inferencia del código (`src/lib/scoring.ts:157-178`) que conviene confirmar en el Testeo Final.

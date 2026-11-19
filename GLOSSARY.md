@@ -114,12 +114,12 @@ _Evitar_: solicitud (para el texto), value
 **Oración de evidencia**:
 Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
 
-**Oración de ruido**:
-Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Es siempre afín a una regla: se parece a su evidencia sin serlo y nunca cambia el veredicto. Cada nota tiene dos, una de cada sentido, que apuntan a reglas distintas. En documentos y exportaciones se abrevia «afín» (`Akin_*`).
-_Evitar_: relleno, humo, basura, señuelo
+**Oración afín**:
+Oración de la nota de un caso que se parece a la evidencia de una regla activa sin serlo: no sirve para juzgar ninguna regla y nunca cambia el veredicto. Cada nota tiene dos, una de cada sentido, que apuntan a reglas distintas. En el material lleva `role: NOISE` y `noiseType: AKIN`; en las exportaciones, `Akin_*`. Se abrevia «afín».
+_Evitar_: oración de ruido, ruido, ruido ambiental, relleno, humo, basura, señuelo
 
-**Sentido de una oración de ruido**:
-Lo que la oración de ruido sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
+**Sentido de una oración afín**:
+Lo que la oración afín sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
 _Evitar_: dirección, polaridad
 
 **Incumplimiento**:
@@ -161,7 +161,7 @@ Elegir otro expediente y cancelar la confirmación. No es una suspensión: el tr
 _Evitar_: suspensión cancelada
 
 **Tramo**:
-Periodo continuo de trabajo sobre un caso. Una suspensión cierra el tramo, y volver al caso abre uno nuevo.
+Periodo continuo de trabajo sobre un caso. Termina con el veredicto, con una suspensión, con una recarga de la página o con un cierre de sesión (`Lap_End_Reason`), y volver al caso abre uno nuevo. Solo el tramo que sigue a una suspensión reanuda el caso.
 _Evitar_: lap, vuelta
 
 **Sesión del participante**:
@@ -171,8 +171,8 @@ _Evitar_: «sesión» a secas, que no nombra ni un expediente ni un bloque
 ### Medidas y datos
 
 **Valoración 0–10**:
-Carga cognitiva que el participante declara al terminar cada caso, de 0 (ninguna) a 10 (extrema).
-_Evitar_: likert, puntuación
+Esfuerzo mental que el participante declara al terminar cada caso, de 0 (ninguno) a 10 (extremo): «¿Cuánto esfuerzo mental le ha exigido el caso N de [nombre en clave]?».
+_Evitar_: likert, puntuación, carga cognitiva, dificultad percibida
 
 **NASA-TLX**:
 Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración 0–10, que es de cada caso.
