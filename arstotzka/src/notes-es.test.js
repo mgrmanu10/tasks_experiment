@@ -52,47 +52,82 @@ test('each sentence is evidence of active rules of its dossier, or noise', () =>
   }
 })
 
-// Every note has the same composition (#48): one ambient noise sentence, which talks
-// about the surroundings, and one akin to a rule, which looks like its evidence without
-// being it. The IntPhD notes of case set 2 in Easy used to carry sentences of the unused
-// triad on top of their two noise sentences (#47).
-test('each note has exactly two noise sentences: one ambient and one akin to an active rule', () => {
+// Every note has the same composition (#48, #60): two noise sentences, both akin to a rule
+// of its dossier: they look like its evidence without being it. An akin lures one of two
+// ways. One that suggests the rule is breached (BREACH) brings a false alarm if the
+// participant takes it for the rule's evidence; one that suggests the rule holds
+// (COMPLIANCE) brings it only if the participant takes it for the evidence, dismisses it
+// and stops looking. Each note has one of each, pointing to two different rules. The
+// ambient noise sentence of each note (the cafeteria, the building) lured no one, and
+// the IntPhD notes of case set 2 in Easy used to carry sentences of the unused triad
+// on top of their two noise sentences (#47).
+const LURES = ['BREACH', 'COMPLIANCE']
+
+const akinsOf = ({ dossier, note }) => note.sentences_es
+  .filter(s => s.noiseType === 'AKIN')
+  .map(sentence => ({ sentence, rule: dossier.rules.find(r => r.id === sentence.akinRule) }))
+
+test('each note has exactly two noise sentences, both akin to active rules: one suggests a breach and the other compliance, of two different rules', () => {
+  let akins = 0
   for (const { dossier, case: c, note } of cases) {
     const active = new Set(dossier.rules.map(r => r.id))
     const noise = note.sentences_es.filter(s => s.role === 'NOISE')
-    assert.deepEqual(noise.map(s => s.noiseType).sort(), ['AKIN', 'AMBIENT'],
-      `${c.caseNumber}: ${noise.map(s => `${s.noiseType} «${s.text}»`).join(' | ')}`)
+    const where = `${c.caseNumber}: ${noise.map(s => `${s.noiseType} ${s.akinRule} ${s.akinLure} «${s.text}»`).join(' | ')}`
+    assert.equal(noise.length, 2, where)
     for (const s of noise) {
-      if (s.noiseType === 'AMBIENT') assert.equal(s.akinRule, undefined, `${c.caseNumber}: ambient noise akin to a rule`)
-      else assert.ok(active.has(s.akinRule), `${c.caseNumber}: akin to ${s.akinRule}, not active in ${dossier.name}`)
+      assert.equal(s.noiseType, 'AKIN', where)
+      assert.ok(active.has(s.akinRule), where)
+      akins++
+    }
+    assert.deepEqual(noise.map(s => s.akinLure).sort(), LURES, where)
+    assert.notEqual(noise[0].akinRule, noise[1].akinRule, where)
+  }
+  assert.equal(akins, 72)
+})
+
+// So that the akin noise lures no more towards a logical form, a rule or a sense than
+// another, in either difficulty (#60, decision 5): in each call, each rule has one akin of
+// each sense in Easy and one of each in Difficult. Each logical form has 24 akins, 12 in
+// each sense, and each dossier three in each sense.
+test('in each call and difficulty, each rule has one akin that suggests a breach and one that suggests compliance', () => {
+  for (const call of ['1', '2', '3']) {
+    for (const difficulty of ['E', 'D']) {
+      const counts = {}
+      for (const x of cases.filter(x => x.dossier.name.startsWith(`${call}_${difficulty}_`))) {
+        for (const { sentence } of akinsOf(x)) {
+          const key = `${sentence.akinRule} ${sentence.akinLure}`
+          counts[key] = (counts[key] ?? 0) + 1
+        }
+      }
+      const once = Object.fromEntries(Object.keys(TRIAD_FORMS).flatMap(id => LURES.map(lure => [`${id} ${lure}`, 1])))
+      assert.deepEqual(counts, once, `${call}_${difficulty}`)
     }
   }
 })
 
-const akinOf = ({ dossier, case: c, note }) => {
-  const sentence = note.sentences_es.find(s => s.noiseType === 'AKIN')
-  assert.ok(sentence, `${c.caseNumber} has no akin noise sentence`)
-  return { sentence, rule: dossier.rules.find(r => r.id === sentence.akinRule) }
-}
-
 // An akin sentence must never change the verdict. It points to a rule that holds on its
 // own evidence in the same note: next to an omission it could pass for the missing
-// evidence. In an Easy case where only one rule holds there is one exception (#60,
-// decision 5): the akin may point to the rule the note contradicts, which the evidence
-// already breaches. Whether it reads as evidence is for the researcher to judge; this is
-// what a test can check.
-test('the rule an akin noise sentence points to holds in its case, or is the contradicted rule of an Easy case where only one rule holds', () => {
+// evidence. The one exception is an Easy case where only one rule holds (#60, decision 5):
+// its compliance akin goes to that rule, and its breach akin to the rule the note
+// contradicts, which the evidence already breaches. Whether an akin reads as evidence is
+// for the researcher to judge; this is what a test can check.
+test('the rule an akin points to holds in its case, except the breach akin of an Easy case where only one rule holds, which points to the contradicted rule', () => {
+  const exceptions = []
   for (const x of cases) {
-    const { sentence, rule } = akinOf(x)
-    const { dossier, case: c } = x
-    if (!c.failedRules.includes(rule.id)) {
-      assert.ok(evidenceOf(x.note).has(rule.id), `${c.caseNumber}: ${rule.id} has no evidence of its own`)
-      continue
+    const { dossier, case: c, note } = x
+    for (const { sentence, rule } of akinsOf(x)) {
+      const where = `${c.caseNumber}: «${sentence.text}» is akin to ${rule.id}`
+      if (!c.failedRules.includes(rule.id)) {
+        assert.ok(evidenceOf(note).has(rule.id), `${where}, which has no evidence of its own`)
+        continue
+      }
+      const held = dossier.rules.filter(r => !c.failedRules.includes(r.id))
+      assert.ok(sentence.akinLure === 'BREACH' && dossier.name.includes('_E_') && held.length === 1, `${where}, which is breached`)
+      assert.equal(c.breachTypes[rule.id], 'CONTRADICTION', `${where}, which is breached by omission`)
+      exceptions.push(c.caseNumber)
     }
-    const held = dossier.rules.filter(r => !c.failedRules.includes(r.id))
-    assert.ok(dossier.name.includes('_E_') && held.length === 1 && c.breachTypes[rule.id] === 'CONTRADICTION',
-      `${c.caseNumber}: «${sentence.text}» is akin to ${rule.id}, which is breached`)
   }
+  assert.deepEqual(exceptions.sort(), ['1_E_I_1.2', '1_E_NI_1.2', '2_E_I_2.2', '2_E_NI_2.2', '3_E_I_3.1', '3_E_NI_3.2'])
 })
 
 // Two noise sentences gave a budget in EUR, which reads like evidence of an amount (the
@@ -311,7 +346,8 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
     'director científico', // the judgement needs to assume a PhD (SpinOff R6)
     'gestor de transferencia', // the judgement depends on whether the post is research staff (SpinOff R6)
     'Horizon 2020', // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
-    'proyecto europeo SmartDev' // suggests external funding where the note says nothing of it (Prof R4)
+    'proyecto europeo SmartDev', // suggests external funding where the note says nothing of it (Prof R4)
+    'artículo de opinión' // an akin that mentions a publication where R5 is breached (IntPhD)
   ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
 })
 
@@ -366,7 +402,7 @@ test('the participant reads the sentences joined, and never their roles', () => 
   const { note } = cases.find(x => x.case.caseNumber === '1_E_NI_1.2')
   const [shown] = localizeVisibleData([note], 'es')
   assert.equal(shown.value, note.sentences_es.map(s => s.text).join(' '))
-  assert.ok(shown.value.startsWith('Para desplazarme al campus utilizo la línea 7 de metro. Mi tesis doctoral'))
+  assert.ok(shown.value.startsWith('El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen. Mi tesis doctoral'))
   assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
   // The other languages keep their own text.
   assert.equal(localizeVisibleData([note], 'en')[0].value, note.value)

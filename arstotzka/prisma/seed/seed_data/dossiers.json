@@ -319,9 +319,11 @@
             "value": "The department seminars are recorded and published openly. The host research group includes researchers from institutions in Portugal, Spain, and Brazil. The host institution has a real-time electrical network simulator with capacity for dynamic modelling. The campus has a botanical garden that houses native species of the region. The stay will begin on 1 February 2026. This simulator is not available at my home university. I have not previously collaborated on any publication with the researchers of the host group. The work plan establishes that the stay will end on 31 May 2026. My doctoral thesis focuses on the development of genetic algorithms for the optimisation of urban electricity distribution networks. As a result of the stay, a joint publication on smart grid optimisation will be produced.",
             "sentences_es": [
               {
-                "text": "La cafetería del instituto abre a las ocho de la mañana.",
+                "text": "La beca de movilidad no exige presentar resultados al final de la estancia.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               },
               {
                 "text": "El grupo de investigación de destino incluye investigadores de instituciones de Portugal, España y Brasil.",
@@ -338,10 +340,11 @@
                 ]
               },
               {
-                "text": "Mi universidad de origen cuenta con un centro de cálculo abierto a todos sus doctorandos.",
+                "text": "La institución de destino ofrece a los investigadores visitantes acceso a su biblioteca digital.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La estancia comenzará el 1 de febrero de 2028.",
@@ -418,7 +421,8 @@
                 "text": "Antes de empezar el doctorado cursé un grado en Filosofía.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La institución de destino dispone de una impresora 3D de fusión por haz de electrones para experimentación con aleaciones de titanio.",
@@ -449,9 +453,11 @@
                 ]
               },
               {
-                "text": "La cantina del departamento tiene una terraza con vistas al lago.",
+                "text": "Ya he reservado los vuelos de ida y vuelta para la estancia.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Austria, Hungría y Chequia.",
@@ -505,10 +511,11 @@
                 ]
               },
               {
-                "text": "Durante el máster asistí a un seminario impartido por la investigadora principal del grupo de destino.",
+                "text": "Nunca he coincidido en un congreso con los miembros del grupo de destino.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La institución de destino dispone de una base de datos de manuscritos medievales digitalizados.",
@@ -546,9 +553,11 @@
                 ]
               },
               {
-                "text": "El edificio de la facultad data de 1905 y está catalogado como patrimonio arquitectónico.",
+                "text": "Mi universidad de origen cuenta con un centro de cálculo abierto a todos sus doctorandos.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La fecha de inicio de la estancia es el 15 de mayo de 2028.",
@@ -671,7 +680,8 @@
                 "text": "Mi director de tesis prepara una monografía sobre el teatro del Renacimiento que se publicará el próximo año.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones italianas.",
@@ -716,9 +726,11 @@
                 ]
               },
               {
-                "text": "El edificio del instituto tiene un patio interior con naranjos.",
+                "text": "El grupo de destino citó mi trabajo en uno de sus artículos recientes.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               }
             ],
             "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Dezember 2026 endet. Die Institutskantine serviert dienstags vegetarische Menüs. Die Gastforschungsgruppe besteht aus einem Team italienischer Forschender. Die Gasteinrichtung verfügt über eine digitalisierte Datenbank literarischer Handschriften des 16. Jahrhunderts, die von meiner Heimathochschule aus nicht zugänglich ist. Der Aufenthalt beginnt am 1. September 2026. Als Ergebnis des Aufenthalts wird ein Datensatz mit der Transkription und Annotation von zweihundert unveröffentlichten literarischen Texten erstellt. Meine Doktorarbeit analysiert die Darstellung der Kaufmannsfigur in der italienischen Literatur der Spätrenaissance anhand eines Korpus von Komödien und moralischen Traktaten der Epoche. Das historische Archiv, in dem ich arbeiten werde, wurde kürzlich mit europäischen Fördermitteln restauriert.",
@@ -749,10 +761,11 @@
             "value": "The campus offers an electric bicycle rental service for visitors. The host institution has a computing cluster with 256 GPUs for model training. The work plan establishes that the stay will end on 15 July 2026. I do not commit to any concrete deliverable during the stay period. The stay will begin on 3 March 2026. My doctoral thesis focuses on the optimisation of convolutional neural networks for medical image processing on low-power devices. The research building has a very quiet centralised air conditioning system. The host research group includes researchers from institutions in Sweden, Denmark, and Finland. At the NeurIPS 2025 conference I presented an article co-authored with Dr Lindström, principal investigator of the host group.",
             "sentences_es": [
               {
-                "text": "Comencé mi doctorado en octubre de 2023.",
+                "text": "Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La institución de destino dispone de un clúster de computación con 256 GPUs para entrenamiento de modelos.",
@@ -790,9 +803,11 @@
                 ]
               },
               {
-                "text": "El edificio de investigación tiene un sistema de climatización centralizada muy silencioso.",
+                "text": "El inglés es la lengua de trabajo habitual en el instituto de destino.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El grupo de investigación de destino incluye investigadores de instituciones de Suecia, Dinamarca y Finlandia.",
@@ -849,7 +864,8 @@
                 "text": "Mi universidad de origen tiene convenios de intercambio exclusivamente con universidades europeas.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi tesis doctoral se centra en el diseño de algoritmos de aprendizaje federado para la detección de intrusiones en redes IoT industriales.",
@@ -880,9 +896,11 @@
                 ]
               },
               {
-                "text": "La residencia de visitantes tiene vistas a un parque natural protegido.",
+                "text": "Imparto prácticas de programación en el grado de Ingeniería Informática.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La fecha de inicio de la estancia es el 1 de abril de 2028.",
@@ -969,10 +987,11 @@
                 ]
               },
               {
-                "text": "La defensa de mi tesis doctoral está prevista para el otoño de 2029.",
+                "text": "La institución de destino aún no ha publicado su calendario académico para 2028.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi tesis doctoral analiza la evolución de las relaciones comerciales entre las repúblicas marítimas italianas y el Imperio bizantino durante los siglos XII y XIII, a partir de registros notariales y fuentes archivísticas primarias.",
@@ -996,9 +1015,11 @@
                 ]
               },
               {
-                "text": "El edificio del instituto fue construido en 1892 y conserva la fachada original.",
+                "text": "Mi programa de doctorado reúne a estudiantes de más de veinte nacionalidades.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Deutschland, Belgien und den Niederlanden. Die Fachbereichsbibliothek schließt im Sommer sonntags. Meine Doktorarbeit analysiert die Entwicklung der Handelsbeziehungen zwischen den italienischen Seerepubliken und dem Byzantinischen Reich im 12. und 13. Jahrhundert anhand notarieller Aufzeichnungen und primärer Archivquellen. Der Aufenthalt beginnt am 15. März 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. Juni 2026 endet. Das Institutsgebäude wurde 1892 erbaut und bewahrt die ursprüngliche Fassade.",
@@ -1027,9 +1048,11 @@
             "value": "To get to the campus I use metro line 7. My doctoral thesis focuses on the design of fault-tolerant control systems for unmanned aerial vehicles. The stay will begin on 5 February 2026. The requested budget amounts to 5,400 EUR for accommodation and subsistence. The host research group is composed of a team of Spanish researchers.",
             "sentences_es": [
               {
-                "text": "Para desplazarme al campus utilizo la línea 7 de metro.",
+                "text": "El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi tesis doctoral se centra en el diseño de sistemas de control tolerantes a fallos para vehículos aéreos no tripulados.",
@@ -1046,10 +1069,11 @@
                 ]
               },
               {
-                "text": "Durante el máster cursé una asignatura optativa de Historia de la Ciencia.",
+                "text": "Antes del doctorado trabajé dos años como ingeniero en una empresa aeronáutica.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones españolas.",
@@ -1094,9 +1118,11 @@
                 ]
               },
               {
-                "text": "La sala de doctorandos del instituto tiene ventanales que dan al jardín botánico.",
+                "text": "Durante el máster cursé una asignatura optativa de Historia de la Ciencia.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La fecha de inicio de la estancia es el 1 de octubre de 2028.",
@@ -1106,10 +1132,11 @@
                 ]
               },
               {
-                "text": "El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen.",
+                "text": "La defensa de mi tesis doctoral está prevista para el otoño de 2029.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El grupo de investigación de destino incluye investigadores de instituciones de Francia, Italia y Portugal.",
@@ -1196,10 +1223,11 @@
                 ]
               },
               {
-                "text": "Mi universidad de origen dispone de un laboratorio de ensayos mecánicos de tracción.",
+                "text": "La ciudad de destino alberga un sincrotrón al que acuden investigadores de toda Europa.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La institución de destino alberga un microscopio electrónico de barrido con resolución subnanométrica, un equipo que no está disponible en mi universidad de origen.",
@@ -1209,9 +1237,11 @@
                 ]
               },
               {
-                "text": "La sala de seminarios del instituto tiene capacidad para sesenta asistentes.",
+                "text": "Un compañero de mi grupo regresó de su estancia sin resultados publicables.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               },
               {
                 "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
@@ -1246,12 +1276,15 @@
                 "text": "Durante la estancia asistiré como oyente a un seminario semanal sobre análisis de datos.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               },
               {
-                "text": "La cantina del edificio ofrece un menú especial los jueves.",
+                "text": "Varios colegas de mi laboratorio han firmado artículos con el grupo de destino.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               },
               {
                 "text": "En 2024 publiqué un artículo en la revista Bioinformatics junto con el Dr. Meier, investigador principal del grupo de destino.",
@@ -1324,15 +1357,18 @@
                 ]
               },
               {
-                "text": "Participé en un artículo de opinión publicado en el diario local de mi ciudad.",
+                "text": "Conocí a la investigadora principal del grupo de destino hace solo unos meses.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
-                "text": "Los pasillos del ala de investigación están decorados con carteles de congresos pasados.",
+                "text": "Mi universidad de origen dispone de un laboratorio de ensayos mecánicos de tracción.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               }
             ],
             "value_de": "Die Gasteinrichtung verfügt über ein GPU-Cluster für das Training neuronaler Netze, eine Ressource, die es an meinem Heimatzentrum nicht gibt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Aufenthalt beginnt am 1. Oktober 2026. Ich verpflichte mich nicht, während des Aufenthaltszeitraums ein konkretes Ergebnis zu liefern. Der Verkaufsautomat am Eingang akzeptiert internationale Kreditkarten. Die Flure des Forschungsflügels sind mit Postern vergangener Konferenzen dekoriert. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet.",
@@ -1409,9 +1445,11 @@
                 ]
               },
               {
-                "text": "El campus cuenta con un servicio de autobús lanzadera hasta la estación de tren.",
+                "text": "El año pasado una revista indexada rechazó uno de mis manuscritos.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               },
               {
                 "text": "He participado en el proyecto europeo SmartEnergy sobre redes inteligentes.",
@@ -1435,10 +1473,11 @@
                 ]
               },
               {
-                "text": "Mi grupo de investigación ha solicitado financiación para un nuevo proyecto que se resolverá el próximo año.",
+                "text": "Mi grupo de investigación firmó en 2025 un contrato de asesoría con una empresa del sector energético.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
@@ -1466,7 +1505,8 @@
                 "text": "Mi director de tesis ha desarrollado toda su carrera en la universidad.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               },
               {
                 "text": "He publicado dos artículos en revistas indexadas, uno de ellos en Energy and Buildings, y dos comunicaciones en congresos indexados.",
@@ -1490,9 +1530,11 @@
                 ]
               },
               {
-                "text": "Los laboratorios del departamento fueron equipados con nuevo mobiliario el semestre pasado.",
+                "text": "Formo parte del comité científico de un congreso indexado del área.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Der Haupteingang des Gebäudes verfügt über einen Informationsschalter, der von studentischen Praktikanten betreut wird. Ich verfüge über eine Publikation in der indexierten Zeitschrift Energy and Buildings von Elsevier. Ich habe am Verbundprojekt GreenCampus zur Energieeffizienz in Hochschulgebäuden mitgewirkt. Dieses Projekt erhielt keine externe Förderung und wurde mit universitätseigenen Mitteln durchgeführt. Bevor ich an die Universität wechselte, arbeitete ich fünf Jahre als Projektingenieur in einer Nachhaltigkeitsberatung. Die Fachbereichslabore wurden im letzten Semester mit neuen Möbeln ausgestattet.",
@@ -1523,9 +1565,11 @@
             "value": "The campus car park has reserved spaces for electric vehicles. I have participated in the national project NeuroLearn, funded by the Ministry of Science with 150,000 EUR in 2023. My professional career has been developed entirely within the university environment. The department building shares a lobby with the Mathematics faculty. I have published five articles in indexed journals and three papers at conferences in the field of computational neuroscience.",
             "sentences_es": [
               {
-                "text": "El aparcamiento del campus tiene plazas reservadas para vehículos eléctricos.",
+                "text": "He solicitado financiación para un nuevo proyecto que se resolverá el próximo año.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               },
               {
                 "text": "He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2024.",
@@ -1545,7 +1589,8 @@
                 "text": "Colaboro con una asociación de antiguos alumnos que organiza visitas a empresas tecnológicas.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "He publicado un artículo en una revista indexada del ámbito de la neurociencia computacional.",
@@ -1666,7 +1711,8 @@
                 "text": "Mi departamento recibió en 2019 una donación privada para ampliar los fondos de su biblioteca.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Imparto docencia en el grado de Humanidades desde hace cuatro años, acumulando un total de 200 horas lectivas.",
@@ -1676,9 +1722,11 @@
                 ]
               },
               {
-                "text": "Los ventanales del pasillo principal ofrecen vistas al campus sur.",
+                "text": "La facultad organiza cada año unas jornadas de empleo con empresas de comunicación.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "Soy doctor en Historia con una tesis sobre el discurso político en la prensa española del siglo XIX.",
@@ -1754,7 +1802,8 @@
                 "text": "Algunos compañeros del departamento imparten sus clases exclusivamente con la pizarra y apuntes en papel.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Toda mi trayectoria profesional se ha desarrollado en el ámbito universitario.",
@@ -1785,9 +1834,11 @@
                 ]
               },
               {
-                "text": "El edificio donde trabajo fue construido en los años setenta.",
+                "text": "Mi trabajo de fin de máster trató sobre pruebas automáticas de software.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Meine Lehrerfahrung umfasst über 250 Unterrichtsstunden in grundständigen und Master-Studiengängen. Ich habe am europäischen Projekt SmartDev zu agilen Methoden teilgenommen. Ich besitze einen Doktortitel in Softwaretechnik von der Universität Sevilla. Der Verkaufsautomat im Foyer bietet fair gehandelten Kaffee an. Meine gesamte berufliche Laufbahn hat sich im universitären Umfeld abgespielt. Ich verfüge über eine Publikation in der indexierten Zeitschrift Journal of Software Engineering. In meinen Lehrveranstaltungen nutze ich digitale Werkzeuge wie Softwareentwicklungssimulatoren und kollaborative Online-Programmierumgebungen. Ich bin seit sechs Jahren Professor an dieser Universität. Das Gebäude, in dem ich arbeite, wurde in den siebziger Jahren erbaut.",
@@ -1848,15 +1899,18 @@
                 ]
               },
               {
-                "text": "Tengo en preparación un artículo que enviaré a una revista indexada el próximo semestre.",
+                "text": "Mi universidad ha obtenido este año varios proyectos financiados por la Comisión Europea.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El aparcamiento de la facultad se llena antes de las nueve de la mañana.",
+                "text": "Mi tesis doctoral todavía no se ha publicado como monografía.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               },
               {
                 "text": "He publicado cuatro artículos en revistas indexadas y tres ponencias en congresos indexados.",
@@ -1984,15 +2038,18 @@
                 ]
               },
               {
-                "text": "El servicio de limpieza del edificio pasa los martes y jueves por la tarde.",
-                "role": "NOISE",
-                "noiseType": "AMBIENT"
-              },
-              {
-                "text": "Varios de mis compañeros de doctorado nunca han trabajado fuera del ámbito universitario.",
+                "text": "Todas las aulas de mi facultad disponen de pizarras digitales.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Una compañera recién incorporada al departamento solo ha impartido un cuatrimestre.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi experiencia suma 360 horas de docencia, cubriendo asignaturas de programación, estadística y aprendizaje automático.",
@@ -2069,7 +2126,8 @@
                 "text": "El año pasado dediqué 150 horas a tareas de gestión como secretario del departamento.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "He publicado un artículo en la revista indexada Language Resources and Evaluation.",
@@ -2093,9 +2151,11 @@
                 ]
               },
               {
-                "text": "El aula magna del edificio principal lleva el nombre de un antiguo rector.",
+                "text": "Codirijo una tesis doctoral en Historia Económica junto con un colega de otra facultad.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi carrera profesional se ha desarrollado íntegramente en la universidad.",
@@ -2173,7 +2233,8 @@
                 "text": "He revisado manuscritos para dos revistas indexadas del área.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "He publicado tres artículos en revistas indexadas del ámbito de la lingüística hispánica.",
@@ -2183,9 +2244,11 @@
                 ]
               },
               {
-                "text": "El vestíbulo del edificio principal alberga una estatua del fundador de la facultad.",
+                "text": "Varios de mis compañeros de doctorado nunca han trabajado fuera del ámbito universitario.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               }
             ],
             "value_de": "Ich bin seit mehreren Jahren Professor an dieser Universität. Ich besitze einen Doktortitel in Elektrotechnik von der Universität Zaragoza. Ich nahm am Projekt SmartGrids teil, das 2022 vom staatlichen FuE-Programm gefördert wurde. Meine Methodik stützt sich auf das Lesen von Handbüchern und papierbasierte Übungen, die im Unterricht korrigiert werden, unterstützt durch projizierte Folien. Meine gesamte berufliche Laufbahn hat sich an der Universität abgespielt. Die Kellerlabore wurden im letzten akademischen Jahr renoviert. Ich habe drei Artikel in indexierten Zeitschriften im Bereich der Elektrotechnik veröffentlicht. Das Foyer des Hauptgebäudes beherbergt eine Statue des Fakultätsgründers.",
@@ -2259,10 +2322,11 @@
             "value": "The faculty building has an underground bicycle parking facility. My teaching activity has accumulated a total of 180 hours of classroom teaching in undergraduate courses. In my classes I use a virtual platform where students submit their practical work and access supplementary materials. My doctorate focused on the study of amphibian biodiversity in Mediterranean ecosystems. I have been teaching at university level for four years. The department offices were renovated last summer.",
             "sentences_es": [
               {
-                "text": "Durante mi propia formación de grado, las clases eran exclusivamente magistrales.",
+                "text": "El departamento ofrece a su profesorado cursos de formación en herramientas digitales.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "Mi actividad docente ha acumulado un total de 180 horas de clase presencial en asignaturas de grado.",
@@ -2293,9 +2357,11 @@
                 ]
               },
               {
-                "text": "Los despachos del departamento se renovaron durante el verano pasado.",
+                "text": "Mi primer curso como profesor se limitó a un seminario de veinte horas.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               }
             ],
             "value_de": "Das Fakultätsgebäude verfügt über eine Tiefgarage für Fahrräder. Meine Lehrtätigkeit umfasst insgesamt 180 Stunden Präsenzunterricht in grundständigen Studiengängen. In meinen Lehrveranstaltungen nutze ich eine virtuelle Plattform, auf der die Studierenden ihre praktischen Arbeiten einreichen und auf ergänzende Materialien zugreifen. Meine Promotion befasste sich mit der Untersuchung der Amphibien-Biodiversität in mediterranen Ökosystemen. Ich unterrichte seit vier Jahren auf Hochschulniveau. Die Fachbereichsbüros wurden im letzten Sommer renoviert.",
@@ -2331,10 +2397,11 @@
                 ]
               },
               {
-                "text": "Antes del doctorado cursé un máster en Gestión Cultural.",
+                "text": "Mi tesis la codirigió un catedrático de Ingeniería Telemática.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "Tengo experiencia impartiendo clases en la universidad desde hace tres cursos académicos.",
@@ -2344,9 +2411,11 @@
                 ]
               },
               {
-                "text": "La biblioteca del campus amplió su horario de apertura el semestre pasado.",
+                "text": "Durante mi propia formación de grado, las clases eran exclusivamente magistrales.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi metodología docente se basa en los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
@@ -2398,9 +2467,11 @@
                 ]
               },
               {
-                "text": "El campus organiza una jornada de bienvenida para los nuevos estudiantes cada septiembre.",
+                "text": "Antes del doctorado cursé un máster en Gestión Cultural.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio.",
@@ -2410,10 +2481,11 @@
                 ]
               },
               {
-                "text": "El año pasado completé un curso de formación en prevención de riesgos laborales de 30 horas.",
+                "text": "Durante cuatro años di clases particulares de matemáticas a alumnos de bachillerato.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "Soy doctor en Ingeniería Informática por la Universidad Autónoma de Barcelona.",
@@ -2493,9 +2565,11 @@
                 ]
               },
               {
-                "text": "La oficina de transferencia del campus está en el edificio de rectorado.",
+                "text": "La empresa que fabrica los sensores inalámbricos no ha patentado su diseño.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Se ha solicitado una patente para el algoritmo de desagregación de consumos eléctricos.",
@@ -2515,7 +2589,8 @@
                 "text": "El equipo promotor está formado por tres investigadores del departamento de Ingeniería Eléctrica.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Der Vorschlag verfügt über zwei externe Partner: den Stromverteiler Iberdrola und das Technologiezentrum CIRCE. Das Technologietransferbüro des Campus befindet sich im Rektoratsgebäude. Für den Algorithmus zur Aufschlüsselung des Stromverbrauchs wurde ein Patent angemeldet. Der Vorschlag beschreibt ein Minimum Viable Product in Form einer mobilen Anwendung, die den Energieverbrauch von Haushaltsgeräten mittels drahtloser Sensoren überwacht. Das Förderteam besteht aus drei Forschenden des Fachbereichs Elektrotechnik.",
@@ -2551,9 +2626,11 @@
                 ]
               },
               {
-                "text": "El edificio del instituto de investigación tiene un túnel de viento para ensayos aerodinámicos.",
+                "text": "El grupo universitario que desarrolló el dron rara vez colabora con empresas.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta cuenta con un socio externo: la empresa de ingeniería civil Acciona.",
@@ -2566,7 +2643,8 @@
                 "text": "Uno de los promotores cursó un máster en Administración de Empresas.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El plan de negocio contempla un modelo de suscripción anual para empresas de mantenimiento.",
@@ -2607,12 +2685,15 @@
                 "text": "El equipo consultó una base de datos de patentes para conocer el estado de la técnica.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El laboratorio donde se desarrolló el prototipo fue financiado con fondos FEDER.",
+                "text": "La oficina de transferencia recomendó al equipo ampliar el apartado económico de la propuesta.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
                 "text": "Se ha registrado el código fuente del firmware del dispositivo en el Registro de la Propiedad Intelectual.",
@@ -2740,10 +2821,11 @@
                 ]
               },
               {
-                "text": "Dos investigadores de la propia universidad colaboran en el diseño del dispositivo.",
+                "text": "Otra empresa del sector rechazó participar como socia en la propuesta.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3"
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta cuenta con dos socios externos: la red de clínicas NefroSalud y la fundación RenalCare.",
@@ -2781,9 +2863,11 @@
                 ]
               },
               {
-                "text": "La planta piloto de fabricación está ubicada en el polígono industrial cercano al campus.",
+                "text": "El equipo presentó un prototipo del dispositivo en una feria de tecnología médica.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
               }
             ],
             "value_de": "Der Vorschlag nennt das schwedische Unternehmen Diaverum als Wettbewerber. An Wochenenden bleibt der Technologiepark-Komplex geschlossen. Der Vorschlag verfügt über zwei externe Partner: das Universitätskrankenhaus La Paz und die RenalCare-Stiftung. Der Geschäftsplan sieht ein Direktvertriebsmodell an Kreiskrankenhäuser vor. Der Markt wird auf 800 Einheiten pro Jahr als potenzielle Kunden im nationalen Gesundheitssystem beziffert. Der Einstellungsplan sieht die Einstellung von drei Postdoktoranden und einem wissenschaftlichen Direktor vor. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis eines tragbaren Hämodialysegeräts für Patienten in ländlichen Gebieten. Die Pilotfertigungsanlage befindet sich im Industriegebiet in Campusnähe.",
@@ -2816,15 +2900,18 @@
             "value": "The research centre lobby features a ceramic mural donated by a local artist. The building lifts were renovated during the past summer. The proposal has two external partners: the Neurovital rehabilitation centre and the medical device company Medtronic. The business plan establishes a monthly subscription model for physiotherapy clinics. The hiring plan includes one postdoctoral researcher, two doctoral students, and one software developer. The proposal describes a minimum viable product based on a tele-rehabilitation platform with motion sensors for patients with neuromuscular injuries. The market is quantified at 6.5 million EUR in projected annual revenue by the third year. The exercise tracking software has been registered with the Intellectual Property Registry. The proposal identifies the German company RehaTech as a competitor, compared to which our platform differentiates itself by offering real-time postural correction through artificial intelligence.",
             "sentences_es": [
               {
-                "text": "El vestíbulo del centro de investigación tiene un mural cerámico donado por un artista local.",
+                "text": "Los dos fundadores son catedráticos con más de veinte años de experiencia.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta destaca que la población europea mayor de 65 años crecerá en las próximas décadas.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La propuesta cuenta con dos socios externos: el centro de rehabilitación Neurovital y la empresa de dispositivos médicos Medtronic.",
@@ -2912,9 +2999,11 @@
                 ]
               },
               {
-                "text": "La cafetería del edificio de ciencias de la salud cierra a las cinco de la tarde.",
+                "text": "El laboratorio de origen del biosensor es titular de otras dos patentes.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La propuesta identifica a la compañía estadounidense DexCom como competidora, frente a la cual nuestro sensor ofrece una vida útil de doce meses frente a los diez días del competidor.",
@@ -2931,10 +3020,11 @@
                 ]
               },
               {
-                "text": "La propuesta incluye una comparación entre los distintos materiales que se probaron para fabricar el sensor.",
+                "text": "La propuesta admite que el sensor de la competencia tiene un precio inferior.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta describe un producto mínimo viable consistente en un biosensor implantable para la monitorización continua de glucosa.",
@@ -3025,7 +3115,8 @@
                 "text": "La propuesta menciona que el sector agrícola del sur de Europa invierte cada vez más en digitalización.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5"
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El plan de contratación contempla la incorporación de tres investigadores postdoctorales y un catedrático especializado en agricultura de precisión.",
@@ -3035,9 +3126,11 @@
                 ]
               },
               {
-                "text": "El equipo utiliza una plataforma de colaboración en la nube para la gestión del proyecto.",
+                "text": "El asesor científico de la spin-off es un catedrático jubilado de la universidad.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta identifica como competidor principal a la empresa EcoSensor, que comercializa un dispositivo similar de monitorización de cultivos.",
@@ -3075,10 +3168,11 @@
             "value": "The prototype runs on long-life rechargeable lithium batteries. The planned team includes two postdoctoral researchers, one doctoral student, and one laboratory technician. The proposal quantifies the market at 1.8 million EUR projected annual revenue by the fifth year. The proposal identifies HydroSense as a competitor, whose system requires monthly manual calibration. Our differentiating advantage lies in automatic calibration via a self-learning algorithm, which reduces maintenance by 80 percent. The testing laboratory is located in the basement of the research building.",
             "sentences_es": [
               {
-                "text": "El asesor científico de la spin-off es un catedrático jubilado de la universidad.",
+                "text": "La propuesta identifica como proveedor a la firma ElectroSur, que suministrará los sensores.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El plan de contratación incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio.",
@@ -3109,9 +3203,11 @@
                 ]
               },
               {
-                "text": "El laboratorio de pruebas se encuentra en el sótano del edificio de investigación.",
+                "text": "La propuesta advierte de que apenas existen datos oficiales sobre el sector.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               }
             ],
             "value_de": "Der Prototyp läuft mit langlebigen wiederaufladbaren Lithiumbatterien. Das geplante Team umfasst zwei Postdoktoranden, einen Doktoranden und einen Labortechniker. Der Vorschlag beziffert den Markt auf 1,8 Millionen EUR prognostizierten Jahresumsatz im fünften Jahr. Der Vorschlag nennt HydroSense als Wettbewerber, dessen System eine monatliche manuelle Kalibrierung erfordert. Unser differenzierender Vorteil liegt in der automatischen Kalibrierung durch einen selbstlernenden Algorithmus, der die Wartung um 80 Prozent reduziert. Das Testlabor befindet sich im Untergeschoss des Forschungsgebäudes.",
@@ -3136,9 +3232,11 @@
             "value": "The university entrepreneurship centre offers mentoring to spin-offs during the first year. The planned team includes one postdoctoral researcher, two doctoral students, and one project manager. The spin-off logo was designed by a Fine Arts student. The proposal identifies AgriTech Solutions as a competitor, compared to which our solution offers a 40 percent lower implementation cost thanks to the use of low-cost sensors and open-source software. No quantitative estimate of the target market has been carried out at this stage of the project.",
             "sentences_es": [
               {
-                "text": "El centro de emprendimiento de la universidad ofrece mentoría a las spin-offs durante el primer año.",
+                "text": "La universidad cede al proyecto un técnico de laboratorio a tiempo parcial.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El plan de contratación incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos.",
@@ -3148,10 +3246,11 @@
                 ]
               },
               {
-                "text": "La propuesta identifica como proveedor a la firma ElectroSur, que suministrará los sensores.",
+                "text": "Un distribuidor consultado por el equipo no conoce productos similares en el mercado.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4"
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
               },
               {
                 "text": "La propuesta identifica como competidora a la firma AgriTech Solutions, frente a la cual nuestra solución ofrece un coste de implantación un 40 por ciento inferior gracias al uso de sensores de bajo coste y software de código abierto.",
@@ -3262,9 +3361,11 @@
             "value": "The field trials were carried out during the 2024 grape harvest. The target market is estimated at 3,200 winegrowers as potential clients in the Mediterranean corridor. The proposal identifies VitiTech as a competitor. The proposal describes a minimum viable product consisting of an optical sensor system for pest detection in vineyards. The team used commercial drones for multispectral image capture. The proposal has one external partner: the cooperative winery VinaSur. The hiring plan includes one postdoctoral researcher and one doctoral student. A patent has been filed for the spectral vegetation analysis method.",
             "sentences_es": [
               {
-                "text": "Las pruebas de campo se realizaron durante la vendimia de 2024.",
+                "text": "Las estadísticas agrarias de la región están desactualizadas desde 2019.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
               },
               {
                 "text": "El mercado objetivo se estima en 3.200 viticultores como clientes potenciales en el corredor mediterráneo.",
@@ -3288,10 +3389,11 @@
                 ]
               },
               {
-                "text": "El proyecto está dirigido por una catedrática del departamento de Agronomía.",
+                "text": "Una estudiante de máster realiza sus prácticas en el laboratorio del proyecto.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6"
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "La propuesta cuenta con un socio externo: la bodega cooperativa ViñaSur.",
@@ -3359,9 +3461,11 @@
                 ]
               },
               {
-                "text": "La terraza del edificio tiene una colonia de abejas mantenida por el departamento de Biología.",
+                "text": "Un fabricante de pinturas industriales ha mostrado interés en el recubrimiento.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El mercado objetivo se cuantifica en 12 millones EUR de ingresos anuales potenciales.",
@@ -3392,10 +3496,11 @@
                 ]
               },
               {
-                "text": "Uno de los promotores es coautor de una patente sobre turbinas hidráulicas de un proyecto anterior.",
+                "text": "La propuesta descarta registrar la marca comercial en esta fase.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2"
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               },
               {
                 "text": "El plan de negocio prevé la comercialización mediante contratos de licencia con fabricantes de aerogeneradores.",
@@ -3441,15 +3546,18 @@
                 ]
               },
               {
-                "text": "La sala de reuniones del parque científico tiene vistas al río.",
+                "text": "Los promotores probaron durante un mes la aplicación de un competidor.",
                 "role": "NOISE",
-                "noiseType": "AMBIENT"
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
               },
               {
                 "text": "El equipo asistió a un taller sobre cómo redactar un plan de negocio organizado por la universidad.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1"
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
                 "text": "El plan de negocio establece un modelo de pago por uso con una tarifa mensual por vehículo gestionado.",
