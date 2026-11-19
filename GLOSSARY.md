@@ -36,8 +36,12 @@ _Evitar_: subconjunto de reglas
 Oración de la nota de un caso que sirve para juzgar una regla activa en ese expediente.
 
 **Oración de ruido**:
-Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Puede ser ambiental (habla del entorno: la cafetería, el edificio) o afín a una regla (se parece a su evidencia sin serlo y nunca cambia el veredicto).
+Oración de la nota de un caso que no sirve para juzgar ninguna regla activa en ese expediente. Es siempre afín a una regla: se parece a su evidencia sin serlo y nunca cambia el veredicto. Cada nota tiene dos, una de cada sentido, que apuntan a reglas distintas.
 _Evitar_: relleno, humo, basura, señuelo
+
+**Sentido de una oración de ruido**:
+Lo que la oración de ruido sugiere de su regla: que se incumple o que se cumple. La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
+_Evitar_: dirección, polaridad
 
 **Versión**:
 Grupo de contrabalanceo de un participante (A o B), que determina en qué juego de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.

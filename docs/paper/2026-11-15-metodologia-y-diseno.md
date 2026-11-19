@@ -49,25 +49,26 @@ Hay tres convocatorias: movilidad doctoral (IntPhD), contrato de profesorado (Pr
 
 | Regla | Forma | IntPhD | Prof | SpinOff |
 |---|---|---|---|---|
-| R1 | Conjunción | El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación. | El solicitante tiene experiencia docente universitaria y esta suma al menos 120 horas. | La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio. |
-| R2 | Disyunción | El tema de investigación propuesto pertenece a Informática o Ingeniería. | El solicitante posee un doctorado en Informática o una Ingeniería técnica. | La propuesta debe incluir al menos una forma de protección de propiedad industrial: una patente o un registro de software. |
-| R3 | Negación | El grupo de investigación de destino no debe estar compuesto exclusivamente por investigadores de un solo país. | La metodología docente del solicitante no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales. | El solicitante no debe presentar la propuesta con menos de dos socios estratégicos externos a la universidad. |
-| R4 | Conjunción | El plan de trabajo identifica un recurso de investigación específico (equipamiento, laboratorio o base de datos) que está disponible en la institución de destino y no está disponible en la universidad de origen del solicitante. | El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos 5 años. | La propuesta identifica al menos un competidor y describe una ventaja diferenciadora. |
-| R5 | Disyunción | Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos. | El solicitante ha publicado al menos dos trabajos en una revista indexada o en un congreso indexado. | La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales. |
-| R6 | Negación | El solicitante no debe haber co-publicado previamente con un miembro del grupo de destino antes de esta solicitud. | La experiencia profesional del solicitante no debe limitarse exclusivamente al entorno académico. | El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior). |
+| R1 | Conjunción | El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación. | El solicitante acredita al menos tres años y al menos 120 horas de docencia universitaria. | La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio. |
+| R2 | Disyunción | La tesis doctoral del solicitante pertenece al ámbito de la Informática o al de la Ingeniería. | El solicitante es doctor en Informática o en alguna rama de la Ingeniería. | La propuesta incluye al menos una forma de protección de la tecnología: una solicitud de patente o un registro de software. |
+| R3 | Negación | El grupo de investigación de destino no está compuesto exclusivamente por investigadores de instituciones de un solo país. | La metodología docente del solicitante no se basa exclusivamente en métodos de enseñanza tradicionales no digitales. | La propuesta no cuenta con menos de dos socios externos a la universidad. |
+| R4 | Conjunción | El plan de trabajo identifica un recurso de investigación disponible en la institución de destino y no disponible en la universidad de origen del solicitante. | El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos cinco años. | La propuesta identifica al menos un competidor y describe una ventaja diferenciadora. |
+| R5 | Disyunción | Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos. | El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado. | La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales. |
+| R6 | Negación | El solicitante no tiene publicaciones previas en coautoría con miembros del grupo de destino. | La experiencia profesional del solicitante no se desarrolla exclusivamente en el entorno académico. | El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante). |
 
 - Tríada 1: R1–R3. Tríada 2: R4–R6. **[Hecho]**
 - Un expediente Fácil usa una tríada; uno Difícil, las dos. **[Hecho]**
-- La forma lógica está en la regla, no en la oración de la nota: las oraciones de evidencia son casi siempre hechos en afirmativo. La excepción es R6 de IntPhD, que solo se cumple con una oración negada. **[Hecho]**
+- La forma lógica está en la regla, no en la oración de la nota: las oraciones de evidencia son hechos en afirmativo, también cuando contradicen una regla afirmativa («El único resultado previsto de la estancia es un informe interno»). Solo la evidencia de R4 y R6 de IntPhD es negada, porque lo es por naturaleza: el recurso no está en la universidad de origen, no hay publicaciones en coautoría. **[Hecho]**
+- Todas las reglas están en indicativo, con los mismos términos que las notas y un conectivo visible que coincide con su forma: «y» o «tanto… como» en las conjunciones, «o» en las disyunciones y en ninguna otra regla, «no» en las negaciones (#60). **[Hecho]**
 - El orden de las reglas en el panel se baraja por participante y caso, con una semilla derivada de sus identificadores, y se mantiene al reanudar un caso. **[Hecho]**
 
-**[Decidido]** R5 de Prof se reescribe para que no admita dos lecturas: «El solicitante ha publicado al menos dos trabajos, sumando revistas indexadas y congresos indexados», y las notas dirán «congresos indexados». Las dobles negaciones de R3 de Prof («no… no digitales») y de R3 de SpinOff («no… con menos de dos») se mantienen: con el contrabalanceo ya no sesgan el efecto de la interrupción.
+**[Hecho]** R5 de Prof no admite dos lecturas: «El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado» cuenta juntos los dos tipos, con la «o» de una disyunción, y las notas dicen «congresos indexados» (#47, #60). Las dobles negaciones de R3 de Prof («no… no digitales») y de R3 de SpinOff («no… con menos de dos») se mantienen: con el contrabalanceo ya no sesgan el efecto de la interrupción.
 
 ### 3.3 Expedientes y casos
 
 - Un **expediente** son tres casos de una convocatoria. Hay 12 expedientes experimentales (3 convocatorias × 2 dificultades × 2 juegos de casos) y 36 casos. Ningún caso se repite. **[Hecho]**
 - Cada expediente tiene un caso que se aprueba y dos que se rechazan. Los rechazos incumplen 1 o 2 reglas en Fácil y 2 o 3 en Difícil. En total hay 51 incumplimientos en 24 casos de rechazo. **[Hecho]**
-- **El caso interrumpido es siempre un rechazo**: el caso 2 de los expedientes de IntPhD y de Prof, con 2 incumplimientos en Fácil y 3 en Difícil. Basta con reordenar los casos de cuatro expedientes. Así se puede medir tanto el tiempo de reanudación como los fallos que se escapan tras la interrupción. **[Decidido]**
+- **El caso interrumpido es siempre un rechazo**: el caso 2 de los expedientes de IntPhD y de Prof, con 2 incumplimientos en Fácil y 3 en Difícil. Así se puede medir tanto el tiempo de reanudación como los fallos que se escapan tras la interrupción. Tiene la misma composición en los dos juegos de cada convocatoria y dificultad: en Fácil, una conjunción incumplida por omisión y una negación por contradicción; en Difícil, en IntPhD una conjunción por omisión y una disyunción y una negación por contradicción, y en Prof las tres por contradicción (#60). **[Hecho]**
 - **Nombres en clave.** El participante ve cada expediente con un código que indica la convocatoria pero no la condición: un mamífero en IntPhD, una planta en Prof y un color en SpinOff, en inglés y asignados sin regla (ADR 0002). En el desplegable van agrupados por convocatoria y, dentro de cada grupo, en orden alfabético. **[Decidido]**
 
 ### 3.4 Estructura de las notas
@@ -79,12 +80,14 @@ Cada nota mezcla oraciones de evidencia y oraciones de ruido, en orden desordena
 | Tríadas con evidencia en la nota | 1 | 2 |
 | Oraciones por nota | 5–6 | 7–10 |
 | Oraciones de ruido | 2 | 2 |
-| Palabras por nota (español) | 64–117 | 103–154 |
+| Palabras por nota (español) | 67–102 | 103–160 |
 
 - **Oración de evidencia**: sirve para juzgar una regla activa. Una conjunción ocupa una o dos oraciones; una regla que se incumple por omisión no tiene ninguna. **[Hecho]**
-- **Oración de ruido**: no sirve para juzgar ninguna regla activa. **Dos por nota en todas las condiciones**, de modo que lo único que distingue una nota Difícil de una Fácil es la evidencia de la segunda tríada. **[Hecho en 33 notas; Decidido quitar las oraciones sobrantes de las tres notas de IntPhD con la tríada 2 en Fácil]**
-- **Tipo de ruido: una oración ambiental y una afín a una regla en cada nota.** La ambiental habla del entorno (la cafetería, el edificio). La afín se parece a la evidencia de una regla activa sin serlo, y nunca cambia el veredicto. Ejemplo para R6 de IntPhD: «El solicitante participó en un artículo de opinión publicado en el diario local». Las oraciones afines se reparten por igual entre conjunciones, disyunciones y negaciones. **[Decidido; hoy el ruido es casi todo ambiental]**
-- **R6 de IntPhD**: se añade «No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino» a los dos casos que no dicen nada (1.1 y 1.3 del expediente Difícil del primer juego), para que la regla se resuelva igual en los nueve casos. **[Decidido]**
+- **Oración de ruido**: no sirve para juzgar ninguna regla activa. **Dos por nota en todas las condiciones**, de modo que lo único que distingue una nota Difícil de una Fácil es la evidencia de la segunda tríada. **[Hecho]**
+- **Tipo de ruido: dos oraciones afines por nota, una de cada sentido.** Una afín se parece a la evidencia de una regla activa sin serlo y nunca cambia el veredicto. Una sugiere que su regla se incumple, y provoca una falsa alarma si el participante la toma por la evidencia; la otra sugiere que se cumple, y la provoca solo si el participante la toma por la evidencia, la descarta y deja de buscar. Apuntan a reglas distintas. Ejemplos de IntPhD: «Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero» (sugiere que R1 se incumple) y «Nunca he coincidido en un congreso con los miembros del grupo de destino» (sugiere que R6 se cumple). No hay ruido ambiental: no se parecía a la evidencia de ninguna regla (#60). **[Hecho]**
+- **Reparto de las afines**: en cada convocatoria, regla y dificultad, exactamente una afín de cada sentido, así que cada forma lógica tiene 24 afines, 12 de cada sentido, y cada expediente tres de cada sentido. Cada afín apunta a una regla que se cumple con su propia evidencia, salvo en los 6 casos Fácil en los que solo se cumple una regla: allí la que sugiere incumplimiento apunta a la regla que la nota contradice, una negación en los seis. **[Hecho]**
+- **R6 de IntPhD**: los nueve casos tienen evidencia, también los dos que no decían nada (1.1 y 1.3 del expediente Difícil del primer juego). Cuando se cumple, la evidencia rota entre tres paráfrasis, dos veces cada una, y ninguna oración de evidencia aparece idéntica en más de dos notas (#47, #60). **[Hecho]**
+- **Fechas**: las estancias de IntPhD son de 2028, después del final previsto de la recogida de datos, y la financiación que hace cumplir R4 de Prof es de 2024 o 2025 (#60). **[Hecho]**
 - **Idioma**: la versión española es la vigente y la única que se revisa por ahora. Los otros cuatro idiomas (inglés, alemán, italiano, francés) se actualizarán después. **[Decidido]**
 - Se asume reescribir las 36 notas para dejarlas conformes con todo lo anterior. **[Decidido]**
 
@@ -157,7 +160,7 @@ Hay tres relojes: el del experimento, el del expediente (cuenta atrás de 180 s)
 
 Las covariables registradas son el orden de los bloques, la posición de cada expediente y de cada caso en la sesión y, con el contrabalanceo, la versión. **[Hecho, salvo la versión: Decidido]**
 
-**[Decidido]** Se exportan como propiedades de cada ítem la forma lógica de la regla, el tipo de incumplimiento (omisión o contradicción) y el tipo de oración de ruido, para poder usarlos en el análisis.
+**[Hecho]** Se exportan como propiedades de cada ítem la forma lógica de la regla, el tipo de incumplimiento (omisión o contradicción) y las dos oraciones afines de la nota, con la regla a la que apunta cada una y su sentido, para poder usarlos en el análisis (`cases.csv` y `Akin_Lure` de `case_rules.csv`).
 
 ## 6. Datos y calidad
 
@@ -177,7 +180,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | El caso interrumpido no tiene nada que detectar al volver | El caso interrumpido es siempre un rechazo | Decidido |
 | La cuenta atrás se retrasa con el navegador en segundo plano | Los tres relojes miden hora real | Decidido |
 | Un cambio de expediente cancelado cuenta como suspensión | El cambio cancelado no suspende | Decidido |
-| El ruido se descarta sin esfuerzo | Una oración de ruido afín a una regla en cada nota | Decidido |
+| El ruido se descarta sin esfuerzo | Las dos oraciones de ruido de cada nota son afines, una de cada sentido | Hecho |
 | Difícil no es solo más reglas: notas más largas, más incumplimientos por caso, menos tiempo por regla | Se asume como parte de la manipulación; el ruido se mantiene fijo en 2 para no añadir más diferencias | Decidido en parte |
 | Las tríadas no están emparejadas en carga de negación | El contrabalanceo evita que sesgue el efecto de la interrupción; la redacción de las negaciones se mantiene | Decidido |
 | Tipo de incumplimiento ligado a la forma lógica | No se reequilibra; se exporta como propiedad de cada regla y entra en el análisis | Decidido |
@@ -209,7 +212,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Bloque | Los tres expedientes de una condición, uno por convocatoria | Block |
 | Tríada | Tres reglas de una convocatoria: una conjunción, una disyunción y una negación | Triad |
 | Oración de evidencia | Oración de la nota que sirve para juzgar una regla activa | Evidence sentence |
-| Oración de ruido | Oración de la nota que no sirve para juzgar ninguna regla activa; ambiental o afín a una regla | Noise sentence |
+| Oración de ruido | Oración de la nota que no sirve para juzgar ninguna regla activa; siempre afín a una regla, con un sentido: sugiere que se incumple o que se cumple | Noise sentence |
 | Versión | Grupo de contrabalanceo (A o B) que determina en qué juego de expedientes se interrumpe al participante | Counterbalancing version |
 | Jefe | Papel que asigna cada expediente y envía las interrupciones por Teams | Supervisor |
 | Interrupción | Mensaje urgente del jefe que ordena dejar el caso en curso y pasar a otro expediente | Interruption |

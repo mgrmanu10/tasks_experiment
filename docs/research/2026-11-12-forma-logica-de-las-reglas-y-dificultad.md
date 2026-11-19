@@ -19,7 +19,7 @@ Convención de verificación de fuentes, usada en todo el texto y en la lista de
 
 ### 2.1 Forma lógica real de cada regla
 
-Leída la redacción inglesa (`text`) de `dossiers.json`. La columna «Forma declarada» es la de la tabla de reglas del artículo; «Forma real» es la que se desprende de la redacción. La fila de SpinOff R6 recoge la redacción española vigente desde #59.
+Leída la redacción inglesa (`text`) de `dossiers.json`. La columna «Forma declarada» es la de la tabla de reglas del artículo; «Forma real» es la que se desprende de la redacción. La fila de SpinOff R6 recoge la redacción española vigente desde #59. La redacción española vigente de las 18 reglas, reescrita en #60, está en la sección 14.3.
 
 | Convocatoria | Regla | Forma declarada | Forma real | Redacción (EN) y observaciones |
 |---|---|---|---|---|
@@ -43,6 +43,8 @@ Leída la redacción inglesa (`text`) de `dossiers.json`. La columna «Forma dec
 | SpinOff | R6 | ¬ | Negación de una exclusividad, limitada al personal investigador («El personal investigador del plan de contratación no debe estar compuesto exclusivamente por perfiles sénior (nivel postdoctoral o superior)»). Hasta #59 era un requisito atómico («at least one junior profile (predoctoral level or below)»), la única regla del material sin forma de tríada. | Exige saber que un doctorando no es sénior y que un investigador postdoctoral, un catedrático o un director científico sí. Los puestos que no son de investigación (gestor de proyectos, de transferencia, comercial, técnico, desarrollador) no cuentan, así que ninguno cambia el veredicto. Incumple por lista exhaustiva de personal investigador sénior, como antes; los veredictos de los 9 casos no cambian. |
 
 ### 2.2 Los 36 casos: incumplimiento por contradicción o por omisión
+
+Estado del material el 12 de noviembre de 2026, leído en inglés. Los cinco casos de Prof que #60 cambia para emparejar el caso interrumpido están en la sección 14.3.
 
 Criterio aplicado al leer la nota inglesa (`value`):
 
@@ -92,7 +94,7 @@ Comprobaciones mecánicas (script sobre `dossiers.json`): 51 incumplimientos en 
 
 ### 2.3 Resumen por condición y por tríada
 
-Número de incumplimientos por forma lógica y por tipo (OMIS = omisión, CONTR = contradicción).
+Número de incumplimientos por forma lógica y por tipo (OMIS = omisión, CONTR = contradicción). Los recuentos por juego de casos tras #60 están en la sección 14.3.
 
 | Condición | Reglas | Casos | Palabras/nota (media, mín–máx) | Frases/nota | ∧ | ∨ | ¬ | Total | OMIS | CONTR |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -132,7 +134,7 @@ Desequilibrios que se desprenden de las tablas:
 
 ### 2.4 Casos sensibles a una lectura exclusiva (XOR) de una disyunción
 
-Un lector que interprete «or» como exclusivo marcaría como incumplida una disyunción cuando la nota satisface las dos alternativas.
+Un lector que interprete «or» como exclusivo marcaría como incumplida una disyunción cuando la nota satisface las dos alternativas. Desde #60, R5 de Prof tiene forma distributiva y la lectura exclusiva ya no cambia ningún veredicto (sección 14.3).
 
 | Caso | Regla | Alternativas satisfechas | Efecto de una lectura XOR |
 |---|---|---|---|
@@ -1315,6 +1317,55 @@ Hallazgos:
 - **Negaciones**: «no debe basarse exclusivamente en métodos de enseñanza tradicionales no digitales» (dos elementos negativos) y «no debe presentar la propuesta con menos de dos socios» (negación más cuantificador decreciente) se conservan en español.
 - **Ambigüedades**: «transparencias proyectadas» (2_D_I 2.3), «doctor en Ciencia de Datos» (2_D_I 2.2), «800 unidades anuales como clientes potenciales» (3_D_I 3.1), «un equipo de investigadores español» sin «exclusivamente» (R3 de IntPhD).
 - Los recuentos de incumplimientos, de omisiones y contradicciones y la posición de los casos que se aprueban no dependen del idioma.
+
+### 14.3 Pulido de reglas y notas (#60, 19 de noviembre de 2026)
+
+Tras #46, #47, #48 y #59, #60 corrige cinco clases de problemas del material español: términos distintos en la regla y en la nota, señuelos sin anotar dentro de la evidencia, redacciones que no coinciden con la forma lógica, pistas y desequilibrios ajenos a la manipulación, y un ruido que solo engañaba a medias. Los demás idiomas siguen con los textos anteriores.
+
+**Reglas.** 13 de las 18 cambian de redacción con tres criterios: indicativo en todas (las seis negaciones decían «no debe»), los mismos términos que las notas y un conectivo visible que coincide con la forma («y» o «tanto… como» en las conjunciones, «o» en las disyunciones y en ninguna otra regla, «no» en las negaciones). Las dobles negaciones de R3 de Prof y de R3 de SpinOff se conservan.
+
+| Convocatoria | Regla | Forma | Redacción española vigente |
+|---|---|---|---|
+| IntPhD | R1 | ∧ | El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación. |
+| IntPhD | R2 | ∨ | La tesis doctoral del solicitante pertenece al ámbito de la Informática o al de la Ingeniería. |
+| IntPhD | R3 | ¬ | El grupo de investigación de destino no está compuesto exclusivamente por investigadores de instituciones de un solo país. |
+| IntPhD | R4 | ∧ | El plan de trabajo identifica un recurso de investigación disponible en la institución de destino y no disponible en la universidad de origen del solicitante. |
+| IntPhD | R5 | ∨ | Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos. |
+| IntPhD | R6 | ¬ | El solicitante no tiene publicaciones previas en coautoría con miembros del grupo de destino. |
+| Prof | R1 | ∧ | El solicitante acredita al menos tres años y al menos 120 horas de docencia universitaria. |
+| Prof | R2 | ∨ | El solicitante es doctor en Informática o en alguna rama de la Ingeniería. |
+| Prof | R3 | ¬ | La metodología docente del solicitante no se basa exclusivamente en métodos de enseñanza tradicionales no digitales. |
+| Prof | R4 | ∧ | El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos cinco años. |
+| Prof | R5 | ∨ | El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado. |
+| Prof | R6 | ¬ | La experiencia profesional del solicitante no se desarrolla exclusivamente en el entorno académico. |
+| SpinOff | R1 | ∧ | La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio. |
+| SpinOff | R2 | ∨ | La propuesta incluye al menos una forma de protección de la tecnología: una solicitud de patente o un registro de software. |
+| SpinOff | R3 | ¬ | La propuesta no cuenta con menos de dos socios externos a la universidad. |
+| SpinOff | R4 | ∧ | La propuesta identifica al menos un competidor y describe una ventaja diferenciadora. |
+| SpinOff | R5 | ∨ | La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales. |
+| SpinOff | R6 | ¬ | El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante). |
+
+**R5 de Prof en forma distributiva.** «Sumando revistas indexadas y congresos indexados» admitía la lectura «hacen falta los dos tipos», con la que R5 se incumpliría en 2_E_I 2.1 y 2_D_I 2.1, que se aprueban y citan solo revistas. «Cada uno en una revista indexada o en un congreso indexado» recupera la «o», cuenta juntos los dos tipos y deja R5 con la misma estructura que R5 de IntPhD y R2 de SpinOff: «al menos N» seguido de una disyunción. Una lectura exclusiva de la «o» se aplica ahora a cada trabajo y no al conjunto, así que una nota con artículos y comunicaciones ya no la incumple: el riesgo de la sección 2.4 desaparece.
+
+**Caso interrumpido de Prof emparejado.** Cada juego va con una condición de interrupción distinta según la versión (ADR 0003), así que el caso 2 tiene ahora la misma composición en los dos juegos, como ya ocurría en IntPhD:
+
+| Caso | Antes | Ahora |
+|---|---|---|
+| 2_E_I 2.2 (interrumpido) | R4 contradicción, R5 contradicción | R4 omisión, R6 contradicción (como 2_E_NI 2.2: ∧ por omisión, ¬ por contradicción) |
+| 2_E_I 2.3 | R6 contradicción | R5 contradicción |
+| 2_D_NI 2.2 (interrumpido) | R4 omisión, R5 contradicción, R6 contradicción | R4, R5 y R6 por contradicción |
+| 2_D_I 2.2 (interrumpido) | R2, R4 y R5 por contradicción | R4, R5 y R6 por contradicción |
+| 2_D_I 2.3 | R1 omisión, R3 contradicción, R6 contradicción | R1 omisión, R2 contradicción, R3 contradicción |
+
+El tipo del incumplimiento de R4 se intercambia entre 2_E_I 2.2 y 2_D_NI 2.2, así que los totales no cambian: 51 incumplimientos, 18 por omisión, y el cruce forma × tipo de la sección 2.3 sigue igual (∧ 13 omisiones y 2 contradicciones, ∨ 5 y 13, ¬ 0 y 18). Por juego de casos, las omisiones quedan 9 y 9 (antes, 10 y 8). Por convocatoria: IntPhD 4 omisiones y 12 contradicciones, Prof 3 y 14, SpinOff 11 y 7.
+
+**Notas.**
+
+1. **Dos afines por nota y ningún ruido ambiental.** Cada nota tiene dos oraciones de ruido, las dos afines a una regla del expediente: una sugiere que su regla se incumple y la otra que se cumple, y apuntan a reglas distintas. En cada convocatoria, regla y dificultad hay exactamente una afín de cada sentido, así que cada forma lógica tiene 24 afines, 12 de cada sentido. Cada afín apunta a una regla que se cumple con su propia evidencia, salvo en los 6 casos Fácil con una sola regla cumplida, donde la afín que sugiere incumplimiento apunta a la regla contradicha (una negación en los seis). El campo `akinLure` de cada oración lo registra.
+2. **Fechas.** Las estancias de IntPhD pasan a 2028 y la financiación que hace cumplir R4 de Prof es de 2024 o 2025.
+3. **Evidencia negada.** Las contradicciones de reglas afirmativas se expresan con lo que la solicitud hace, no con frases negadas: la evidencia negada queda en R4 y R6 de IntPhD (12 oraciones, antes 18).
+4. **Repetición.** Ninguna oración de evidencia aparece idéntica en más de dos notas, ni ninguna afín en más de una. Los casos interrumpidos de IntPhD Difícil ya no son gemelos.
+5. **Longitud.** Con las afines en el lugar de las ambientales, las notas Fácil tienen de 67 a 102 palabras y las Difícil, de 103 a 160.
 
 ## 15. Respaldo bibliográfico del planteamiento
 

@@ -209,7 +209,7 @@ conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una neg
 (`rule_3`, `rule_6`), en las tres convocatorias. `Breach_Type` separa las dos clases de
 incumplimiento, que no son igual de fáciles de detectar: por **omisión**, la nota no
 dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra.
-`Akin_Lure` dice si la nota tiende un señuelo sobre esa regla y en qué sentido (ver
+`Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
 «Ruido afín de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
 `Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
