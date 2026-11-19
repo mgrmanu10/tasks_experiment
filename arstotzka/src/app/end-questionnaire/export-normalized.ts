@@ -6,6 +6,7 @@ import {
   type Version
 } from '../../lib/experiment-factors'
 import { inTimeOrder } from '../../lib/participant-events'
+import { lapsOf, type Laps } from '../../lib/lap-ends'
 import type { AkinLure, BreachType, LogicalForm } from '../../lib/item-properties'
 
 type BaselineQuestionnaire = {
@@ -260,7 +261,7 @@ function caseTimeMs(c: DossierCase): number | '' {
  * time to first action. Leaving such laps out would bias the lag towards the cases in
  * which there was still marking left to do.
  */
-function resumptionTiming(c: DossierCase) {
+function resumptionTiming(c: DossierCase, laps: Laps) {
   const events = c.markEvents ?? []
   if (events.length === 0) return { firstActionMs: '' as number | '', resumptionLagMs: '' as number | '', revisions: '' as number | '' }
   const byLap = new Map<number, RuleMarkEvent[]>()
@@ -285,8 +286,10 @@ function resumptionTiming(c: DossierCase) {
   }
 
   const opening = firstOfLap(1)
+  // Only the laps that resume the case after a change of dossier: the lap after a
+  // reload or a logout has no interruption behind it.
   const lags = [...lapNumbers]
-    .filter(l => l > 1)
+    .filter(l => laps.isResumption(c.caseNumber, l))
     .sort((a, b) => a - b)
     .map(resumedFirstActionMs)
     .filter((v): v is number => typeof v === 'number')
@@ -332,6 +335,7 @@ export function buildBaselineCsv(input: FullExperimentInput): string {
 }
 
 export function buildDossiersCsv(input: FullExperimentInput): string {
+  const laps = lapsOf(input.events)
   const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
@@ -354,7 +358,7 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
       ...factorCells(d, order, input.version),
       d.sessionStatus, d.elapsedTimeSecs, d.startedAt, d.finishedAt, d.remainingTime,
       formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy), formatDecimal(d.dossierPerformance),
-      d.cases.filter(c => c.interruptionFlag).length,
+      d.cases.filter(c => laps.interrupted(c)).length,
       d.cases.reduce((s, c) => s + c.lapsCount, 0),
       boolStr(d.timedOut ?? false)
     ]
@@ -363,6 +367,7 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
 }
 
 export function buildCasesCsv(input: FullExperimentInput): string {
+  const laps = lapsOf(input.events)
   const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const trials = trialNumbers(filtered, order)
@@ -382,7 +387,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
   for (const d of filtered) {
     for (const c of d.cases) {
       const { hits, misses, falseAlarms, correctRejections } = outcomeCounts(c)
-      const timing = resumptionTiming(c)
+      const timing = resumptionTiming(c, laps)
       rows.push([
         input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
         ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
@@ -396,7 +401,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         hits, misses, falseAlarms, correctRejections,
         timing.firstActionMs, timing.resumptionLagMs, timing.revisions,
         c.lapsCount, boolStr(c.decisionCorrect), boolStr(c.rulesCorrect),
-        boolStr(c.isCorrect), boolStr(c.interruptionFlag),
+        boolStr(c.isCorrect), boolStr(laps.interrupted(c)),
         c.remainingTime, c.createdAt, c.attachments
       ])
     }
@@ -429,13 +434,14 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
 }
 
 export function buildCaseLapsCsv(input: FullExperimentInput): string {
+  const laps = lapsOf(input.events)
   const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
     'Lap_Number', 'Session_Time_Ms', 'Session_Time_Secs', 'Is_Resumption',
-    'Lap_Started_At', 'Lap_Ended_At'
+    'Lap_Started_At', 'Lap_Ended_At', 'Lap_End_Reason'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -445,10 +451,12 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
           ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
           lap.lapNumber, lap.sessionTimeMs ?? '', lap.sessionTimeSecs,
-          // Every lap after the first one is work resumed after an interruption:
-          // this is the resumption-lag measure.
-          boolStr(lap.lapNumber > 1),
-          lap.startedAt ?? '', lap.endedAt ?? ''
+          // A lap that follows a change of dossier resumes the case after an
+          // interruption: this is the resumption-lag measure. A reload or a logout
+          // also opens a new lap, with no interruption behind it.
+          boolStr(laps.isResumption(c.caseNumber, lap.lapNumber)),
+          lap.startedAt ?? '', lap.endedAt ?? '',
+          laps.endReason(c.caseNumber, lap.lapNumber) ?? ''
         ])
       }
     }
@@ -589,6 +597,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
  * design is actually about, so the export ships it ready-made.
  */
 export function buildConditionsCsv(input: FullExperimentInput): string {
+  const laps = lapsOf(input.events)
   const filtered = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const headers = [
     'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Version', 'Case_Set', 'Rules_Count',
@@ -638,7 +647,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         formatDecimal(mean(likerts), 2),
         // Mean over the dossiers that have a questionnaire; missing ones are left out.
         formatDecimal(mean(group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))), 2),
-        allCases.filter(c => c.interruptionFlag).length
+        allCases.filter(c => laps.interrupted(c)).length
       ]
     })
   return buildCsv(headers, rows)

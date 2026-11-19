@@ -4,7 +4,7 @@
  */
 import prisma from '@/lib/prisma'
 import { loadDossierExports } from '@/lib/participant-export'
-import { toVersion, type Version } from '@/lib/experiment-factors'
+import { canSetVersion, toVersion, type Version } from '@/lib/experiment-factors'
 import { computeCompleteness, type Completeness } from './completeness'
 import { buildCodeNameTable, type CodeNameRow } from './code-names'
 
@@ -12,6 +12,8 @@ export type ParticipantRow = {
   username: string
   signedUpAt: Date
   version: Version
+  /** Whether the experimenter can still set the version: no experimental dossier started. */
+  versionEditable: boolean
   /** When the participant finished the experiment; null while it is unfinished. */
   finishedAt: Date | null
   hasBaseline: boolean
@@ -44,6 +46,7 @@ export async function loadExperimenterPanel(): Promise<{ participants: Participa
       username: user.username,
       signedUpAt: user.createdAt,
       version: toVersion(user.version),
+      versionEditable: canSetVersion(exported.filter(d => d.sessionStatus !== 'NOT_STARTED').map(d => d.dossierKey ?? d.dossierName)),
       finishedAt: user.experimentFinishedAt,
       hasBaseline: Boolean(user.baselineQuestionnaire),
       completeness: computeCompleteness(exported)

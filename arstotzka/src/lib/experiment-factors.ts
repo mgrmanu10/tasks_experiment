@@ -88,6 +88,18 @@ export function isExperimentalDossier(internalName: string | null | undefined): 
 }
 
 /**
+ * Whether the experimenter can still set a participant's version, given the dossiers
+ * the participant has started: only before the first experimental one. Signups
+ * alternate A and B (nextVersion), so a test signup shifts the alternation, and a
+ * replacement has to take the version of the participant excluded. Once an
+ * experimental dossier is started, the version decides which of its sets was
+ * interrupted, and changing it would rewrite the condition of the dossiers done.
+ */
+export function canSetVersion(startedDossiers: readonly string[]): boolean {
+  return !startedDossiers.some(isExperimentalDossier)
+}
+
+/**
  * Parses the call, the difficulty and the case set out of an internal dossier name or
  * case number, and computes the interruption with the participant's `version`.
  * Accepts "1_E_NI_International Mobility (Ph.D.)", "1_E_NI_1.1", "W_T_1", "W1.1".

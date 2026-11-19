@@ -9,6 +9,7 @@ const {
   buildRuleEventsCsv,
   buildCasesCsv,
   buildCaseRulesCsv,
+  buildCaseLapsCsv,
   buildDossiersCsv,
   buildConditionsCsv,
   buildEventsCsv,
@@ -459,6 +460,29 @@ test('First_Action_Ms only measures the opening lap', () => {
   const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
   assert.equal(row.First_Action_Ms, '')
   assert.equal(row.Resumption_Lag_Ms, '2500')
+})
+
+// A reload or a logout also opens a new lap, but nothing interrupted the case: with the
+// event log, only the lap that follows a change of dossier resumes it.
+test('with the event log, only the lap after a change of dossier is a resumption; the lap after a reload is not', () => {
+  const input = makeInput()
+  const d = input.dossiers[1]
+  const c = d.cases[0]
+  const at = second => `2026-01-01T10:00:${String(second).padStart(2, '0')}.000Z`
+  input.events = [
+    { type: 'PAGE_RELOADED', occurredAt: at(5), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 1, detail: null },
+    { type: 'VERDICT', occurredAt: at(20), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 2, detail: 'REJECT' }
+  ]
+  const reloaded = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(reloaded.map(r => [r.Lap_Number, r.Lap_End_Reason, r.Is_Resumption]), [['1', 'RELOAD', 'FALSE'], ['2', 'VERDICT', 'FALSE']])
+  const notInterrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([notInterrupted.Interrupted, notInterrupted.Resumption_Lag_Ms], ['FALSE', ''])
+
+  input.events[0] = { ...input.events[0], type: 'DOSSIER_SUSPENDED' }
+  const switched = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(switched.map(r => [r.Lap_End_Reason, r.Is_Resumption]), [['SWITCH', 'FALSE'], ['VERDICT', 'TRUE']])
+  const interrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([interrupted.Interrupted, interrupted.Resumption_Lag_Ms], ['TRUE', '3400'])
 })
 
 test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisation', () => {

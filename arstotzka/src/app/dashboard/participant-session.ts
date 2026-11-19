@@ -462,6 +462,16 @@ export function canLogOut(state: ParticipantSession): boolean {
 }
 
 /**
+ * Whether the header shows «Cerrar sesión». Not while a case is in progress: logging
+ * out there ends the lap in progress, and the lap that resumes it would count as a
+ * resumption with no interruption behind it. Between dossiers, during the NASA-TLX or
+ * at the end, the participant can go.
+ */
+export function showsLogOut(state: ParticipantSession): boolean {
+  return state.phase !== 'working' && canLogOut(state)
+}
+
+/**
  * Whether the participant is due the time-up warning: working on a case, the countdown
  * is at 0 s and the dossier has not warned yet. Once per dossier, also across changes of
  * dossier and reloads: the alarm is a stimulus while ECG and gaze are recorded (#57).

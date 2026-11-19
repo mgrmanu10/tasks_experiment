@@ -8,6 +8,7 @@ import {
 } from './charts'
 import { parseExperimentFactors, type Version } from '../../lib/experiment-factors'
 import type { ParticipantEventType } from '../../lib/participant-events'
+import { lapsOf } from '../../lib/lap-ends'
 import type { EventExport } from './export-normalized'
 import { buildDossierTimelines, type TimelineEntry } from './timeline'
 import { ALL_FILES, buildReportGuide } from './export-codebook'
@@ -1121,7 +1122,7 @@ export async function buildFullExperimentPdf(input: {
     { label: 'Current Work', value: input.baselineQuestionnaire.work },
     { label: 'Computer Use', value: input.baselineQuestionnaire.computerUse },
     { label: 'Dominant Hand', value: input.baselineQuestionnaire.dominantHand },
-    { label: 'Wear Glasses', value: input.baselineQuestionnaire.wearGlasses },
+    { label: 'Glasses or contact lenses', value: input.baselineQuestionnaire.wearGlasses },
     { label: 'Drowsiness', value: input.baselineQuestionnaire.drowsiness },
     { label: 'Hunger', value: input.baselineQuestionnaire.hunger },
     { label: 'Time Since Smoke', value: input.baselineQuestionnaire.timeSinceSmoke },
@@ -1133,6 +1134,8 @@ export async function buildFullExperimentPdf(input: {
 
   // --- Dossiers ---
   drawSectionTitle(PL.dossiersSection, PL.dossiersSection)
+  // Interrupted: suspended by a change of dossier and resumed, not just reloaded.
+  const laps = lapsOf(input.events)
   dossiersInOrder.forEach((dossier, di) => {
     doc.addPage()
     const seq = startOrder.get(dossier.orderIndex)
@@ -1141,7 +1144,7 @@ export async function buildFullExperimentPdf(input: {
       + (f.condition ? ` - ${f.difficultyLabel} / ${f.interruptionLabel}` : ` - ${f.phase}`)
     drawSectionTitle(dossierOutline, dossierOutline)
 
-    const interruptedCases = dossier.cases.filter(c => c.interruptionFlag).length
+    const interruptedCases = dossier.cases.filter(c => laps.interrupted(c)).length
     const ruleAccuracies = dossier.cases
       .map(c => c.caseAccuracy)
       .filter((v): v is number => typeof v === 'number')
@@ -1211,7 +1214,7 @@ export async function buildFullExperimentPdf(input: {
       doc.fillColor('#0f172a').text(' | ', { continued: true })
       doc.fillColor(overallColor).text(`${PL.overallCorrect}: ${YES_NO(caseItem.isCorrect, 'en')}`)
 
-      if (caseItem.interruptionFlag) {
+      if (laps.interrupted(caseItem)) {
         doc.fillColor(RED_HEX).text(`  ${PL.interrupted}: ${PL.yes}`)
       }
       doc.fillColor('#0f172a')

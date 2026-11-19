@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { EXPERIMENTER_COOKIE, configuredPassword, isValidSessionToken } from '@/lib/experimenter-auth'
-import { loginExperimenter, logoutExperimenter } from './actions'
+import { loginExperimenter, logoutExperimenter, setParticipantVersion } from './actions'
 import { loadExperimenterPanel, type ParticipantRow } from './data'
 import type { CompletenessGap, Count } from './completeness'
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
  * Experimenter panel: participants, the completeness of their data and the table of
  * code names. Researcher-facing, so in English like the PDF report and the exports.
  */
-export default async function ExperimenterPage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function ExperimenterPage({ searchParams }: { searchParams: { error?: string; versionError?: string } }) {
   const password = configuredPassword()
   const token = cookies().get(EXPERIMENTER_COOKIE)?.value
   if (!isValidSessionToken(token, password, Date.now())) {
@@ -41,6 +41,12 @@ export default async function ExperimenterPage({ searchParams }: { searchParams:
 
         <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <h2 className="border-b border-slate-200 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-slate-700">Participants</h2>
+          <p className="border-b border-slate-200 px-4 py-2 text-xs text-slate-500">
+            Versions alternate A and B by order of signup. Until a participant starts their first experimental
+            dossier, their version can be set here: to undo the shift a test signup leaves, or to give a
+            replacement the version of the participant excluded.
+            {searchParams.versionError === '1' && <span className="ml-1 font-medium text-red-700">That version could not be set: the participant has already started.</span>}
+          </p>
           {participants.length === 0
             ? <p className="px-4 py-6 text-sm text-slate-500">No participant has signed up yet.</p>
             : (
@@ -171,13 +177,30 @@ function groupGaps(gaps: CompletenessGap[]) {
   return [...dossiers.values()]
 }
 
+/** The version, with a form to set it while no experimental dossier is started. */
+function VersionCell({ participant: p }: { participant: ParticipantRow }) {
+  if (!p.versionEditable) return <td className="px-4 py-2">{p.version}</td>
+  return (
+    <td className="px-4 py-2">
+      <form action={setParticipantVersion} className="flex items-center gap-1">
+        <input type="hidden" name="username" value={p.username} />
+        <select name="version" defaultValue={p.version} className="rounded border border-slate-300 px-1 py-0.5 text-sm">
+          <option value="A">A</option>
+          <option value="B">B</option>
+        </select>
+        <button type="submit" className="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium hover:bg-slate-100">Set</button>
+      </form>
+    </td>
+  )
+}
+
 function ParticipantLine({ participant: p }: { participant: ParticipantRow }) {
   const { completeness } = p
   return (
     <tr className="align-top">
       <td className="px-4 py-2 font-medium text-slate-900">{p.username}</td>
       <td className="px-4 py-2 whitespace-nowrap">{formatUtc(p.signedUpAt)}</td>
-      <td className="px-4 py-2">{p.version}</td>
+      <VersionCell participant={p} />
       <td className="px-4 py-2 whitespace-nowrap">
         {p.finishedAt
           ? <span className="text-emerald-700">Finished {formatUtc(p.finishedAt)}</span>
