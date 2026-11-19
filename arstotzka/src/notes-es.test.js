@@ -255,8 +255,30 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
     'CIRCE', // a technology centre tied to the University of Zaragoza (SpinOff R3)
     'documentalista', // a doubtful job outside academia, in an archive (Prof R6)
     'director científico', // the judgement needs to assume a PhD (SpinOff R6)
-    'gestor de transferencia' // the judgement depends on whether the post is research staff (SpinOff R6)
+    'gestor de transferencia', // the judgement depends on whether the post is research staff (SpinOff R6)
+    'Horizon 2020' // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
   ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
+})
+
+// Dates must not give the verdict away while the data are being collected (#60,
+// decisions 2 and 3): no stay of IntPhD starts before the end of the collection, and no
+// funding that makes R4 of Prof hold comes near the limit of the last five years.
+const yearsIn = text => (text.match(/\b(19|20)\d\d\b/g) ?? []).map(Number)
+
+test('the stays of IntPhD are in 2028 or later, and the funding that makes R4 of Prof hold is from 2024 or later', () => {
+  for (const { dossier, case: c, note } of cases) {
+    const evidence = rule => note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule))
+    if (dossier.name.startsWith('1_')) {
+      for (const s of evidence('rule_1')) {
+        const years = yearsIn(s.text)
+        assert.ok(years.length > 0 && years.every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
+      }
+    }
+    if (dossier.name.startsWith('2_') && dossier.rules.some(r => r.id === 'rule_4') && !c.failedRules.includes('rule_4')) {
+      const years = evidence('rule_4').flatMap(s => yearsIn(s.text))
+      assert.ok(years.length > 0 && years.every(y => y >= 2024), `${c.caseNumber}: funding of ${years.join(', ') || 'no year'}`)
+    }
+  }
 })
 
 // The anti-mnemonic rules of dossiers.test.js, read from the annotation of the Spanish

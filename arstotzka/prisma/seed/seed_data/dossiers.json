@@ -344,7 +344,7 @@
                 "akinRule": "rule_4"
               },
               {
-                "text": "La estancia comenzará el 1 de febrero de 2026.",
+                "text": "La estancia comenzará el 1 de febrero de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -365,7 +365,7 @@
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de mayo de 2026.",
+                "text": "El plan de trabajo establece que la estancia finalizará el 31 de mayo de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -428,7 +428,7 @@
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 30 de septiembre de 2026.",
+                "text": "La fecha de finalización de la estancia es el 30 de septiembre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -442,7 +442,7 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 1 de abril de 2026.",
+                "text": "El plan de trabajo fija el inicio de la estancia el 1 de abril de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -551,14 +551,14 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "La estancia comenzará el 15 de mayo de 2026.",
+                "text": "La fecha de inicio de la estancia es el 15 de mayo de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 30 de noviembre de 2026.",
+                "text": "La estancia concluirá el 30 de noviembre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -661,7 +661,7 @@
             "value": "The work plan establishes that the stay will end on 31 December 2026. The institute canteen serves vegetarian menus on Tuesdays. The host research group is formed by a team of Italian researchers. The host institution holds a digitised database of 16th-century literary manuscripts that is not accessible from my home university. The stay will begin on 1 September 2026. As a result of the stay, a dataset will be produced with the transcription and annotation of two hundred unpublished literary texts. My doctoral thesis analyses the representation of the merchant figure in Italian literature of the late Renaissance, drawing on a corpus of comedies and moral treatises of the period. The historical archive where I will work was recently restored with European funding.",
             "sentences_es": [
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de diciembre de 2026.",
+                "text": "La fecha de finalización de la estancia es el 31 de diciembre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -695,7 +695,7 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 1 de septiembre de 2026.",
+                "text": "La estancia comenzará el 1 de septiembre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -762,7 +762,7 @@
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 15 de julio de 2026.",
+                "text": "La fecha de finalización de la estancia es el 15 de julio de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -776,7 +776,7 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 3 de marzo de 2026.",
+                "text": "El plan de trabajo fija el inicio de la estancia el 3 de marzo de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -839,7 +839,7 @@
             "value": "The work plan establishes that the stay will end on 30 September 2026. The researchers in the group organise a chess tournament on Fridays at midday. My doctoral thesis focuses on the design of federated learning algorithms for intrusion detection in industrial IoT networks. The host research group includes researchers from institutions in France, Switzerland, and Canada. As a deliverable of the stay, a labelled dataset of network traffic in industrial environments will be published, with at least ten documented attack types. The visitor residence overlooks a protected natural park. The stay will begin on 1 April 2026. The host institution houses an industrial cybersecurity laboratory with real SCADA system testbeds, a resource that does not exist at my home university.",
             "sentences_es": [
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 30 de septiembre de 2026.",
+                "text": "La estancia concluirá el 30 de septiembre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -885,7 +885,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "La estancia comenzará el 1 de abril de 2026.",
+                "text": "La fecha de inicio de la estancia es el 1 de abril de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -969,7 +969,7 @@
                 ]
               },
               {
-                "text": "La defensa de mi tesis doctoral está prevista para el otoño de 2027.",
+                "text": "La defensa de mi tesis doctoral está prevista para el otoño de 2029.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_1"
@@ -982,14 +982,14 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 15 de marzo de 2026.",
+                "text": "La estancia comenzará el 15 de marzo de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 15 de junio de 2026.",
+                "text": "La estancia concluirá el 15 de junio de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -1039,7 +1039,7 @@
                 ]
               },
               {
-                "text": "La estancia comenzará el 5 de febrero de 2026.",
+                "text": "El plan de trabajo fija el inicio de la estancia el 5 de febrero de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -1087,7 +1087,7 @@
             "value": "The work plan establishes that the stay will end on 31 January 2027. The doctoral students' common room at the institute has large windows overlooking the botanical garden. The stay will begin on 1 October 2026. The research group offices are located on the third floor of the main building. The host research group includes researchers from institutions in France, Italy, and Portugal. My doctoral thesis focuses on the development of deep learning architectures for early fault detection in industrial systems.",
             "sentences_es": [
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2027.",
+                "text": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2029.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -1099,7 +1099,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "La estancia comenzará el 1 de octubre de 2026.",
+                "text": "La fecha de inicio de la estancia es el 1 de octubre de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
@@ -1428,7 +1428,7 @@
                 ]
               },
               {
-                "text": "Dicho proyecto fue financiado por el programa Horizon 2020 con una dotación de 220.000 EUR concedida en 2022.",
+                "text": "Dicho proyecto fue financiado por el programa Horizon Europe con una dotación de 220.000 EUR concedida en 2024.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -1535,7 +1535,7 @@
                 "noiseType": "AMBIENT"
               },
               {
-                "text": "He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2023.",
+                "text": "He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2024.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -1656,7 +1656,7 @@
             "value": "I have participated in a research project funded by the Ministry of Science in 2023. For two years I worked as a documentalist in a regional historical archive before joining the university. The building where I work houses a permanent exhibition of antique cartography. I have been teaching in the Humanities degree programme for four years, accumulating a total of 200 teaching hours. The large windows along the main corridor offer views over the south campus. My doctorate focused on the analysis of political discourse in the 19th-century Spanish press. My teaching methodology relies on blackboard explanations and the notes that students take during sessions, together with in-class text commentary. I have published three articles in indexed journals and two papers at international conferences.",
             "sentences_es": [
               {
-                "text": "He participado en un proyecto de investigación financiado por el Ministerio de Ciencia en 2023.",
+                "text": "He participado en un proyecto de investigación financiado por el Ministerio de Ciencia en 2024.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -1984,7 +1984,7 @@
                 ]
               },
               {
-                "text": "Participé en el proyecto nacional DataGov, financiado por la Agencia Estatal de Investigación con 180.000 EUR concedidos en 2023.",
+                "text": "Participé en el proyecto nacional DataGov, financiado por la Agencia Estatal de Investigación con 180.000 EUR concedidos en 2025.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
@@ -2156,7 +2156,7 @@
                 ]
               },
               {
-                "text": "Participé en el proyecto RedesInteligentes, financiado por el programa estatal de I+D en 2022.",
+                "text": "Participé en el proyecto RedesInteligentes, financiado por el programa estatal de I+D en 2024.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
