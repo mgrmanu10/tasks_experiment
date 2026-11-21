@@ -7,10 +7,12 @@ import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaT
 import TutorialModal from './TutorialModal'
 import { logoutUser } from '@/app/actions'
 import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
+import { setLogOutAvailable } from './logout-availability'
+import { ratingPrompt } from '@/lib/rating-prompt'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
-import { canChooseDossier, canLogOut, readSession, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
+import { canChooseDossier, canLogOut, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
@@ -515,7 +517,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
    */
   const handleLogout = async () => {
     // A dossier still opening would start a lap that nothing then suspends.
-    if (openingDossier || !canLogOut(sessionRef.current)) return
+    if (openingDossier || !canLogOut(sessionRef.current) || !showsLogOut(sessionRef.current)) return
     const loggedOutAt = Date.now()
     const logoutStep = prepare({ type: 'logOut' }, loggedOutAt)
     if (logoutStep.events.some(e => e.type === 'DOSSIER_SUSPENDED')) {
@@ -545,6 +547,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       window.location.reload()
     }
   }
+
+  // The header hides «Cerrar sesión» while a case is in progress or a dossier is opening.
+  const logOutShown = showsLogOut(session) && !openingDossier
+  useEffect(() => { setLogOutAvailable(logOutShown) }, [logOutShown])
+  useEffect(() => () => setLogOutAvailable(true), [])
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -927,6 +934,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }, [selectedDossier?.rules, currentCase, authUserId])
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
+  // The dossier of the verdict being rated, by the code name the participant sees.
+  const ratedDossier = pendingVerdict ? dossiers.find(d => d.id === pendingVerdict.dossierId) : undefined
+  const ratedDossierName = ratedDossier?.displayName || ratedDossier?.name || ''
 
   if (isRedirectingToEnd) {
     return (
@@ -1387,7 +1397,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
             </div>
             <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
-            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', pendingVerdict.caseNumber)}</p>
+            <p className="text-slate-600 text-center mb-6 text-sm">{ratingPrompt(t.dashboardCognitiveLoadPrompt, pendingVerdict.caseIndex, ratedDossierName)}</p>
 
             <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
             <input

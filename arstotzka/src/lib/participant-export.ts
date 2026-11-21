@@ -163,8 +163,10 @@ export async function loadDossierExports(
           likertScaleCase10: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
-          akinRuleId: items.akinRuleId,
-          akinRuleLogicalForm: items.akinRuleLogicalForm,
+          akinBreachRuleId: items.akinBreachRuleId,
+          akinBreachRuleLogicalForm: items.akinBreachRuleLogicalForm,
+          akinComplianceRuleId: items.akinComplianceRuleId,
+          akinComplianceRuleLogicalForm: items.akinComplianceRuleLogicalForm,
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
@@ -184,7 +186,8 @@ export async function loadDossierExports(
             isCorrect: rr.isCorrect,
             panelPosition: panelPositions.get(rr.ruleId),
             logicalForm: items.logicalForms[rr.ruleId],
-            breachType: items.breachTypes[rr.ruleId]
+            breachType: items.breachTypes[rr.ruleId],
+            akinLure: items.akinLures[rr.ruleId]
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList

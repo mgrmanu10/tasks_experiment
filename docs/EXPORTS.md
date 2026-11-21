@@ -71,19 +71,19 @@ tener que cruzarlo con otro.
 |---|---|---|
 | `Participant_ID` | texto | Clave de unión entre ficheros |
 | `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
-| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el juego de casos (`NI` = juego 1, `I` = juego 2). El segmento `NI`/`I` **no** da la interrupción |
+| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el set (`NI` = set 1, `I` = set 2). El segmento `NI`/`I` **no** da la interrupción |
 | `Dossier_Name` | texto | Nombre en clave que vio el participante, `Exp 24-Otter IntPhD`. Indica la convocatoria, nunca la condición (ADR 0002) |
 | `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
 | `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
 | `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
-| `Case_Set` | `1` \| `2` | Juego de casos del expediente. En Fácil, el juego 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
-| `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el juego 1 sin interrupciones y el 2 con ellas; la B, al revés |
+| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, el set 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el set 1 sin interrupciones y el 2 con ellas; la B, al revés |
 | `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
 | `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
-| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el juego de casos, como en `Dossier_Key` |
+| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
 | `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
 
@@ -104,7 +104,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 `Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
 
-### `dossiers.csv` — 25 columnas, 1 fila por convocatoria
+### `dossiers.csv` — 25 columnas, 1 fila por expediente
 
 | Columna | Unidad | Qué es |
 |---|---|---|
@@ -115,14 +115,14 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
 | `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
 | `Dossier_Performance` | acc/s | Media de las 3 `Case_Performance` |
-| `Cases_Interrupted` | 0–3 | Casos abandonados y retomados |
+| `Cases_Interrupted` | 0–3 | Casos suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
 | `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
 | `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
 
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 45 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 47 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -134,19 +134,33 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Failed_Rule_IDs` | Reglas que el caso incumple de verdad (`;`) |
 | `DecisionCorrect` / `RulesCorrect` / `IsCorrect` | Decisión correcta / todas las reglas correctas / ambas |
 
-**Ruido afín de la nota**
+**Oraciones afines de la nota**
 
 | Columna | Qué es |
 |---|---|
-| `Akin_Rule_ID` | Regla a la que apunta la oración de ruido afín de la nota |
-| `Akin_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+| `Akin_Breach_Rule_ID` | Regla a la que apunta la oración afín que sugiere incumplimiento |
+| `Akin_Breach_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+| `Akin_Compliance_Rule_ID` | Regla a la que apunta la oración afín que sugiere cumplimiento |
+| `Akin_Compliance_Rule_Logical_Form` | Su forma lógica |
 
-Cada nota tiene dos oraciones de ruido: una ambiental, que habla del entorno, y una afín
-a una regla, que se parece a su evidencia sin serlo y nunca cambia el veredicto. La
-regla a la que apunta siempre se cumple en el caso, así que una `False_Alarm` en ella
-puede venir de la oración afín: cruza `Akin_Rule_ID` con `case_rules.csv` para
-comprobarlo. En el conjunto del material, las oraciones afines apuntan a 12 reglas de
-cada forma. Las dos columnas van vacías en un caso sin ruido afín.
+Cada nota tiene dos oraciones afines, cada una afín a una regla del expediente: se
+parecen a su evidencia sin serlo y nunca cambian el veredicto. Una sugiere que su regla
+se incumple y la otra que se cumple, y apuntan a reglas distintas. Las dos engañan de
+forma distinta:
+
+- La que **sugiere incumplimiento** provoca una falsa alarma si el participante la toma
+  por la evidencia de su regla. Esa regla se cumple en el caso, así que una
+  `False_Alarm` en ella puede venir de la oración afín. La excepción son los 6 casos
+  Fácil en los que solo se cumple una regla: allí apunta a la regla que la nota
+  contradice, y no cambia el juicio.
+- La que **sugiere cumplimiento** apunta siempre a una regla que se cumple, y solo
+  provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
+  deja de buscar.
+
+En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
+lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
+`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
+en un caso sin oraciones afines con sentido (material sembrado antes de #60).
 
 **Tiempo**
 
@@ -155,8 +169,8 @@ cada forma. Las dos columnas van vacías en un caso sin ruido afín.
 | `TimeSpent_Ms` | ms | Suma de los laps. **Usa esta** |
 | `TimeSpent_Secs` | s | Versión heredada, redondeada a segundos enteros |
 | `First_Action_Ms` | ms | Desde que empieza el caso hasta su primera marca (primer tramo). Vacío si se interrumpió antes de marcar nada |
-| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los laps reanudados); ver §4. Vacío si nunca se interrumpió |
-| `Laps_Count` / `Interrupted` | | Tramos continuos / hubo al menos una interrupción |
+| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los tramos que lo reanudan tras un cambio de expediente); ver §4. Vacío si nunca se interrumpió |
+| `Laps_Count` / `Interrupted` | | Tramos continuos / el caso se suspendió por un cambio de expediente y se retomó. Una recarga o un cierre de sesión también abren un tramo nuevo, pero no cuentan (`Lap_End_Reason` en `case_laps.csv`) |
 | `RemainingTime_Secs` | s | El `Remaining_Time_Secs` del expediente, repetido en cada caso: lo que quedaba al acabar el expediente, no al responder ese caso |
 
 **Aciertos y errores**
@@ -172,12 +186,12 @@ cada forma. Las dos columnas van vacías en un caso sin ruido afín.
 | `Correct_Rejections` | Reglas correctas dejadas en PASS |
 | `Mark_Revisions` | Marcas cambiadas de valor antes de enviar, también a través de una interrupción (indicador de incertidumbre) |
 
-**Otros**: `Likert_Case_10` (dificultad percibida 0–10, preguntada justo después del
+**Otros**: `Likert_Case_10` (esfuerzo mental del caso, de 0 a 10, preguntado justo después del
 veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó el
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 23 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -186,6 +200,7 @@ veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 | `Panel_Position` | Hueco 1..n que ocupó la regla **en pantalla** |
 | `UserMark` / `CorrectMark` | `PASS` \| `DENIED` |
 | `Breach_Type` | `OMISSION` \| `CONTRADICTION`. Vacío cuando la regla se cumple |
+| `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
 
@@ -194,22 +209,25 @@ conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una neg
 (`rule_3`, `rule_6`), en las tres convocatorias. `Breach_Type` separa las dos clases de
 incumplimiento, que no son igual de fáciles de detectar: por **omisión**, la nota no
 dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra.
+`Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
+«Oraciones afines de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
 `Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
 caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
 posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
 (b) demostrar en el artículo que la aleatorización funcionó.
 
-### `case_laps.csv` — 21 columnas, 1 fila por tramo continuo
+### `case_laps.csv` — 22 columnas, 1 fila por tramo continuo
 
 | Columna | Unidad | Qué es |
 |---|---|---|
 | `Lap_Number` | entero | Secuencia del tramo, empezando en 1 |
 | `Session_Time_Ms` / `Session_Time_Secs` | ms / s | Duración del tramo |
-| `Is_Resumption` | TRUE/FALSE | Tramos posteriores al primero, es decir, trabajo retomado |
+| `Is_Resumption` | TRUE/FALSE | El tramo reanuda el caso tras una suspensión: el tramo anterior terminó con un cambio de expediente. El que sigue a una recarga o a un cierre de sesión es FALSE. En datos sin registro de eventos, todos los tramos posteriores al primero |
 | `Lap_Started_At` / `Lap_Ended_At` | ISO 8601 UTC | Hora de reloj de inicio y fin del tramo, tomada en el navegador. El fin es el clic del veredicto o el momento en que se dejó el caso. Vacías en datos anteriores a estas columnas |
+| `Lap_End_Reason` | `VERDICT` \| `SWITCH` \| `RELOAD` \| `LOGOUT` | Por qué terminó el tramo, según `events.csv`: el veredicto, la suspensión por un cambio de expediente, una recarga de la página o un cierre de sesión. Un veredicto que se retira desde la valoración no termina el tramo. Vacío si el registro no lo dice (datos antiguos, un navegador cerrado) |
 
-Un caso con `Lap_Number` máximo = 1 nunca se interrumpió. La suma de los laps de un
+Un caso con `Lap_Number` máximo = 1 nunca se interrumpió; uno con más tramos, solo si alguno tiene `Is_Resumption` = TRUE. La suma de los laps de un
 caso es su `TimeSpent_Ms`.
 
 **Para sincronizar con las señales fisiológicas** usa `Lap_Started_At` y `Lap_Ended_At`.
@@ -295,7 +313,7 @@ Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada un
 identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los
 duplica.
 
-### `nasa_tlx.csv` — 36 columnas, 1 fila por convocatoria
+### `nasa_tlx.csv` — 36 columnas, 1 fila por expediente
 
 | Grupo | Columnas | Rango |
 |---|---|---|
@@ -318,7 +336,7 @@ perdido**, no una respuesta. Trátala como dato ausente.
 ### `conditions.csv` — 20 columnas, 1 fila por celda del 2×2
 
 Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` de sus
-expedientes (los tres de una celda comparten juego). Agregado sobre las tres
+expedientes (los tres de una celda comparten set). Agregado sobre las tres
 convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
 `Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
 `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
@@ -371,7 +389,7 @@ Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
 > analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
 > estándar del §5.
 
-**`Resumption_Lag_Ms`** — media, sobre los laps reanudados, del tiempo hasta la primera
+**`Resumption_Lag_Ms`** — media, sobre los tramos que reanudan el caso tras un cambio de expediente (no tras una recarga ni un cierre de sesión), del tiempo hasta la primera
 acción. Es la medida habitual en la literatura de interrupciones: cuánto tarda alguien en
 volver a actuar tras retomar la tarea. La primera acción suele ser una marca
 (`Since_Resume_Ms` de la primera marca del tramo). Pero las marcas se restauran al
@@ -480,9 +498,9 @@ definida si la accuracy es 0.
 
 ### Calibración metacognitiva
 
-`Calibration_r`: correlación de Pearson intra-sujeto entre `Likert_Case_10` (dificultad
-percibida) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como el
-Likert mide dificultad, **se espera negativa**: más dificultad percibida, menos acierto.
+`Calibration_r`: correlación de Pearson intra-sujeto entre `Likert_Case_10` (esfuerzo
+mental declarado) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como
+la valoración mide esfuerzo, **se espera negativa**: más esfuerzo, menos acierto.
 Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
 menos 3 casos con varianza en ambas variables.
 
@@ -559,12 +577,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
    El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
    respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
-9. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
-   los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
-   el del conjunto de reglas, que no son de complejidad equivalente. La comparación
-   `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.
-10. **`Logical_Form`, `Breach_Type`, `Akin_Rule_ID` y `Akin_Rule_Logical_Form` salen
-    del material guardado en la base de datos.** El tipo de incumplimiento necesita la
+9. **La tríada va unida a su set en Fácil**: el set 1 usa siempre R1–R3 y el set 2,
+   R4–R6. El contrabalanceo por versión (ADR 0003) cruza cada set con las dos condiciones
+   de interrupción, así que el efecto de la interrupción no está mezclado con el de las
+   reglas; lo que no se puede separar es la tríada de sus notas. Mete el caso (o el
+   expediente) como efecto aleatorio. En Difícil, los dos sets usan las 6 reglas.
+10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
+    salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
@@ -580,7 +599,8 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Diccionario de datos, README y guía «How to read this report» del PDF | `src/app/end-questionnaire/export-codebook.ts` |
 | Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
-| Propiedades de cada ítem (forma lógica, tipo de incumplimiento, ruido afín) | `src/lib/item-properties.ts` |
+| Propiedades de cada ítem (forma lógica, tipo de incumplimiento, oraciones afines) | `src/lib/item-properties.ts` |
+| Por qué termina cada tramo y qué tramos reanudan un caso | `src/lib/lap-ends.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
 | CSV ancho heredado | `src/app/end-questionnaire/export.ts` |

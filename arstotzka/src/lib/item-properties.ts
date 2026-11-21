@@ -9,6 +9,14 @@ export type LogicalForm = 'CONJUNCTION' | 'DISJUNCTION' | 'NEGATION' | 'ATOMIC'
  */
 export type BreachType = 'OMISSION' | 'CONTRADICTION'
 
+/**
+ * The sense in which an akin noise sentence lures (#60). One that suggests its rule is
+ * breached (BREACH) brings a false alarm if the participant takes it for the rule's
+ * evidence; one that suggests the rule holds (COMPLIANCE) brings it only if the
+ * participant takes it for the evidence, dismisses it and stops looking.
+ */
+export type AkinLure = 'BREACH' | 'COMPLIANCE'
+
 /** A case as the database stores it: the rules of its dossier, its note and its breach types, as JSON text. */
 export type StoredCase = {
   rules: string
@@ -21,9 +29,14 @@ export type CaseItemProperties = {
   logicalForms: Record<string, LogicalForm>
   /** Breach type of each rule the case breaches, by rule id. */
   breachTypes: Record<string, BreachType>
-  /** The rule the akin noise sentence of the Spanish note points to. */
-  akinRuleId: string | undefined
-  akinRuleLogicalForm: LogicalForm | undefined
+  /** The sense of the akin noise sentence of the Spanish note that points to each rule, by rule id. */
+  akinLures: Record<string, AkinLure>
+  /** The rule the akin sentence that suggests a breach points to, and its logical form. */
+  akinBreachRuleId: string | undefined
+  akinBreachRuleLogicalForm: LogicalForm | undefined
+  /** The rule the akin sentence that suggests compliance points to, and its logical form. */
+  akinComplianceRuleId: string | undefined
+  akinComplianceRuleLogicalForm: LogicalForm | undefined
 }
 
 const parse = <T>(json: string | null, fallback: T): T => {
@@ -38,7 +51,8 @@ const parse = <T>(json: string | null, fallback: T): T => {
 /**
  * The properties of each item of a case, for the analysis (#49). Material stored
  * without them (older seeds, the baseline dossier) gives none: the export leaves the
- * columns empty rather than failing.
+ * columns empty rather than failing. An akin sentence stored before #60 has no sense, so
+ * it gives none either.
  */
 export function caseItemProperties(stored: StoredCase): CaseItemProperties {
   const rules = parse<{ id: string; logicalForm?: LogicalForm }[]>(stored.rules, [])
@@ -48,15 +62,23 @@ export function caseItemProperties(stored: StoredCase): CaseItemProperties {
   }
 
   const fields = parse<RawVisibleField[]>(stored.visibleData, [])
-  const akin = (Array.isArray(fields) ? fields : [])
-    .flatMap(f => f.sentences_es ?? [])
-    .find(s => s.noiseType === 'AKIN')
-  const akinRuleId = akin?.akinRule
+  const akinLures: Record<string, AkinLure> = {}
+  for (const s of (Array.isArray(fields) ? fields : []).flatMap(f => f.sentences_es ?? [])) {
+    if (s.noiseType === 'AKIN' && s.akinRule && (s.akinLure === 'BREACH' || s.akinLure === 'COMPLIANCE')) {
+      akinLures[s.akinRule] = s.akinLure
+    }
+  }
+  const ruleLuring = (lure: AkinLure) => Object.keys(akinLures).find(id => akinLures[id] === lure)
+  const akinBreachRuleId = ruleLuring('BREACH')
+  const akinComplianceRuleId = ruleLuring('COMPLIANCE')
 
   return {
     logicalForms,
     breachTypes: parse<Record<string, BreachType>>(stored.breachTypes, {}),
-    akinRuleId,
-    akinRuleLogicalForm: akinRuleId ? logicalForms[akinRuleId] : undefined
+    akinLures,
+    akinBreachRuleId,
+    akinBreachRuleLogicalForm: akinBreachRuleId ? logicalForms[akinBreachRuleId] : undefined,
+    akinComplianceRuleId,
+    akinComplianceRuleLogicalForm: akinComplianceRuleId ? logicalForms[akinComplianceRuleId] : undefined
   }
 }

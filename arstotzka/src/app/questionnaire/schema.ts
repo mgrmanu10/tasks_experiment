@@ -30,7 +30,9 @@ export type ComputerUse = typeof COMPUTER_USE_OPTIONS[number]
 export const DOMINANT_HAND_OPTIONS = ['Right', 'Left', 'Ambidextrous'] as const
 export type DominantHand = typeof DOMINANT_HAND_OPTIONS[number]
 
-export const WEAR_GLASSES_OPTIONS = ['Yes', 'No'] as const
+// Glasses and contact lenses both matter to the eye tracker. Answers stored before
+// 2026-11-19 say 'Yes' for glasses.
+export const WEAR_GLASSES_OPTIONS = ['Glasses', 'Contact lenses', 'No'] as const
 export type WearGlasses = typeof WEAR_GLASSES_OPTIONS[number]
 
 export const DROWSINESS_OPTIONS = [
@@ -107,7 +109,8 @@ export const DOMINANT_HAND_TRANSLATION_KEYS: Record<DominantHand, TranslationKey
 }
 
 export const WEAR_GLASSES_TRANSLATION_KEYS: Record<WearGlasses, TranslationKey> = {
-  Yes: 'questionnaireYes',
+  Glasses: 'questionnaireGlassesOption',
+  'Contact lenses': 'questionnaireContactLenses',
   No: 'questionnaireNo',
 }
 

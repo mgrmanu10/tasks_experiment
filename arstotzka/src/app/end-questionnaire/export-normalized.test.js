@@ -9,6 +9,7 @@ const {
   buildRuleEventsCsv,
   buildCasesCsv,
   buildCaseRulesCsv,
+  buildCaseLapsCsv,
   buildDossiersCsv,
   buildConditionsCsv,
   buildEventsCsv,
@@ -329,19 +330,43 @@ test('case_rules.csv gives the logical form of each rule, and the breach type on
   })
 })
 
-// So that false alarms can be traced to the akin noise of the note (#48).
-test('cases.csv names the rule the akin noise sentence points to, and its logical form', () => {
+// So that false alarms can be traced to the akin noise of the note (#48), by the sense in
+// which each akin lures (#60).
+test('cases.csv names the rules the two akin sentences point to, the breach one and the compliance one, with their logical forms', () => {
   const input = makeInput()
   const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
-  c.akinRuleId = 'rule_3'
-  c.akinRuleLogicalForm = 'NEGATION'
+  c.akinBreachRuleId = 'rule_3'
+  c.akinBreachRuleLogicalForm = 'NEGATION'
+  c.akinComplianceRuleId = 'rule_1'
+  c.akinComplianceRuleLogicalForm = 'CONJUNCTION'
   const rows = parseCsv(buildCasesCsv(input))
   const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
-  assert.equal(row.Akin_Rule_ID, 'rule_3')
-  assert.equal(row.Akin_Rule_Logical_Form, 'NEGATION')
-  // A case without akin noise (older material, the baseline) leaves both empty.
+  assert.deepEqual(
+    [row.Akin_Breach_Rule_ID, row.Akin_Breach_Rule_Logical_Form, row.Akin_Compliance_Rule_ID, row.Akin_Compliance_Rule_Logical_Form],
+    ['rule_3', 'NEGATION', 'rule_1', 'CONJUNCTION'])
+  // A case without akin sentences that have a sense (older material, the baseline) leaves them empty.
   const other = rows.find(r => r.Case_Number !== '1_E_I_1.1')
-  assert.deepEqual([other.Akin_Rule_ID, other.Akin_Rule_Logical_Form], ['', ''])
+  assert.deepEqual(
+    [other.Akin_Breach_Rule_ID, other.Akin_Breach_Rule_Logical_Form, other.Akin_Compliance_Rule_ID, other.Akin_Compliance_Rule_Logical_Form],
+    ['', '', '', ''])
+})
+
+// Each rule judgement carries the lure of the note on that rule, without joining tables (#60).
+test('case_rules.csv gives the sense of the akin sentence that points to the rule, and nothing for the other rules', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, akinLure: 'COMPLIANCE' },
+    { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true },
+    { ruleId: 'rule_3', userMark: 'DENIED', correctMark: 'PASS', isCorrect: false, akinLure: 'BREACH' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.deepEqual(Object.fromEntries(rows.map(r => [r.Rule_ID, r.Akin_Lure])), {
+    rule_1: 'COMPLIANCE',
+    rule_2: '',
+    rule_3: 'BREACH'
+  })
+  assert.equal(rows.find(r => r.Rule_ID === 'rule_3').Outcome, 'FALSE_ALARM')
 })
 
 test('conditions.csv gives one ready-made row per cell of the design', () => {
@@ -435,6 +460,29 @@ test('First_Action_Ms only measures the opening lap', () => {
   const row = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === '1_E_I_1.1')
   assert.equal(row.First_Action_Ms, '')
   assert.equal(row.Resumption_Lag_Ms, '2500')
+})
+
+// A reload or a logout also opens a new lap, but nothing interrupted the case: with the
+// event log, only the lap that follows a change of dossier resumes it.
+test('with the event log, only the lap after a change of dossier is a resumption; the lap after a reload is not', () => {
+  const input = makeInput()
+  const d = input.dossiers[1]
+  const c = d.cases[0]
+  const at = second => `2026-01-01T10:00:${String(second).padStart(2, '0')}.000Z`
+  input.events = [
+    { type: 'PAGE_RELOADED', occurredAt: at(5), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 1, detail: null },
+    { type: 'VERDICT', occurredAt: at(20), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 2, detail: 'REJECT' }
+  ]
+  const reloaded = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(reloaded.map(r => [r.Lap_Number, r.Lap_End_Reason, r.Is_Resumption]), [['1', 'RELOAD', 'FALSE'], ['2', 'VERDICT', 'FALSE']])
+  const notInterrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([notInterrupted.Interrupted, notInterrupted.Resumption_Lag_Ms], ['FALSE', ''])
+
+  input.events[0] = { ...input.events[0], type: 'DOSSIER_SUSPENDED' }
+  const switched = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(switched.map(r => [r.Lap_End_Reason, r.Is_Resumption]), [['SWITCH', 'FALSE'], ['VERDICT', 'TRUE']])
+  const interrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([interrupted.Interrupted, interrupted.Resumption_Lag_Ms], ['TRUE', '3400'])
 })
 
 test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisation', () => {

@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { applySessionAction, canChooseDossier, canLogOut, hasRunningClock, loadSession, readSession, suspensionAt, isTimeUpWarningDue } = require('./participant-session')
+const { applySessionAction, canChooseDossier, canLogOut, hasRunningClock, loadSession, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue } = require('./participant-session')
 
 // Wall-clock origin of every scenario; times are given in seconds after it.
 const T0 = Date.UTC(2026, 10, 15, 10, 0, 0)
@@ -499,6 +499,20 @@ test('no logout while the verdict is stamped or rated, or another dossier waits 
   const working = [[0, { type: 'openDossier', dossier: dossier() }]]
   assert.equal(canLogOut(play([...working, [30, { type: 'giveVerdict', decision: 'REJECT' }]])), false)
   assert.equal(canLogOut(play([...working, [30, chooseOther]])), false)
+})
+
+// A logout mid-dossier ends its lap, and the lap that resumes it would count as a
+// resumption with no interruption behind it: the header hides the button meanwhile.
+test('«Cerrar sesión» is hidden while a case is in progress', () => {
+  const working = [[0, { type: 'openDossier', dossier: dossier() }]]
+  assert.equal(showsLogOut(play(working)), false)
+  assert.equal(showsLogOut(play([...working, [30, { type: 'giveVerdict', decision: 'REJECT' }]])), false)
+  const lastCase = [[0, { type: 'openDossier', dossier: dossier({ caseIndex: 2 }) }]]
+  const nasaTlx = [...lastCase, [30, { type: 'giveVerdict', decision: 'APPROVE' }], [35, { type: 'confirmRating', rating: 4 }], [36, { type: 'verdictStored' }]]
+  for (const steps of [[], nasaTlx, [...nasaTlx, [50, { type: 'finishExperiment' }]]]) {
+    const state = play(steps)
+    assert.equal(showsLogOut(state), true, state.phase)
+  }
 })
 
 test('confirming with no dossier in progress records the confirmation alone', () => {

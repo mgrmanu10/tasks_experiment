@@ -4,7 +4,7 @@ require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { interruptionOf, nextVersion, parseExperimentFactors, toVersion } = require('./experiment-factors')
+const { canSetVersion, interruptionOf, nextVersion, parseExperimentFactors, toVersion } = require('./experiment-factors')
 
 test('versions alternate A, B, A, B by order of signup', () => {
   assert.deepEqual([0, 1, 2, 3, 4].map(nextVersion), ['A', 'B', 'A', 'B', 'A'])
@@ -62,4 +62,13 @@ test('warmup dossiers carry the version but no case set nor condition', () => {
     const f = parseExperimentFactors(name, 'B')
     assert.deepEqual([f.version, f.caseSet, f.interruption, f.condition], ['B', '', '', ''])
   }
+})
+
+// The experimenter fixes a test signup or gives a replacement the version of the
+// participant excluded, but only before the participant meets the design.
+test('the version can be set until the first experimental dossier is started, also after the warmup', () => {
+  assert.equal(canSetVersion([]), true)
+  assert.equal(canSetVersion(['W_T_1', 'W_T_2']), true)
+  assert.equal(canSetVersion(['W_T_1', '2_E_I_Assistant Professor Contract']), false)
+  assert.equal(canSetVersion(['1_D_NI_International Mobility (Ph.D.)']), false)
 })

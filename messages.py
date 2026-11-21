@@ -38,7 +38,7 @@ BLOCK_CONFIG = {
 
 CALLS = {"1": "IntPhD", "2": "Prof", "3": "SpinOff"}
 
-SET_LABELS = {"es": "juego", "gb": "set", "de": "Satz", "it": "set", "fr": "jeu"}
+SET_LABELS = {"es": "set", "gb": "set", "de": "Satz", "it": "set", "fr": "jeu"}
 
 HEADER_LABELS = {
     "es": {"warmup": "WARMUP", "block": "BLOQUE", "enter": "Presiona Enter para continuar..."},
@@ -94,8 +94,8 @@ LOG_HEADERS = {
 LOG_ORDER_TEMPLATES = {
     "es": {
         "warmup": "WARMUP: mensaje 1, mensaje 2 (orden fijo)",
-        "block_random": "BLOQUE {blk} (juego {case_set}): {n} mensajes (orden aleatorio)",
-        "block_fixed": "BLOQUE {blk} (juego {case_set}): {n} mensajes (orden fijo)",
+        "block_random": "BLOQUE {blk} (set {case_set}): {n} mensajes (orden aleatorio)",
+        "block_fixed": "BLOQUE {blk} (set {case_set}): {n} mensajes (orden fijo)",
     },
     "gb": {
         "warmup": "WARMUP: message 1, message 2 (fixed order)",
