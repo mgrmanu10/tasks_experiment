@@ -119,8 +119,8 @@ Oración de la nota de un caso que se parece a la evidencia de una regla activa 
 _Evitar_: oración de ruido, ruido, ruido ambiental, relleno, humo, basura, señuelo
 
 **Sentido de una oración afín**:
-Lo que la oración afín sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar.
-_Evitar_: dirección, polaridad
+Lo que la oración afín sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar. En inglés (artículo): *breach-suggesting* y *compliance-suggesting akin sentence*.
+_Evitar_: dirección, polaridad; en inglés, *direction*, *polarity*, *kind*, *lure* (salvo en el nombre de la columna `Akin_Lure`)
 
 **Incumplimiento**:
 Regla que un caso no cumple. Es por omisión cuando la nota no da el dato que la regla exige, y por contradicción cuando dice algo en contra (`breachTypes`).

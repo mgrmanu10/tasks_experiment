@@ -213,6 +213,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Tríada | Tres reglas de una convocatoria: una conjunción, una disyunción y una negación | Triad |
 | Oración de evidencia | Oración de la nota que sirve para juzgar una regla activa | Evidence sentence |
 | Oración afín | Oración de la nota que se parece a la evidencia de una regla activa sin serlo, con un sentido: sugiere que la regla se incumple o que se cumple | Akin sentence |
+| Sentido de una oración afín | Lo que la oración afín sugiere de su regla: incumplimiento o cumplimiento | Breach-suggesting / compliance-suggesting (akin sentence) |
 | Versión | Grupo de contrabalanceo (A o B) que determina en qué set de expedientes se interrumpe al participante | Counterbalancing version |
 | Set | Cada uno de los dos conjuntos de expedientes de una convocatoria y dificultad (set 1 y set 2; `NI` e `I` en los nombres internos) | Case set |
 | Jefe | Papel que asigna cada expediente y envía las interrupciones por Teams | Supervisor |
