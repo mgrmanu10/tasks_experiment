@@ -31,6 +31,10 @@ type MentalEffortModalProps = {
  * Paas (1992): the nine points, each with its label, beside the field where the
  * participant types the number. It starts no clock and applies nothing to the session:
  * whoever opens it decides what confirming and going back do.
+ *
+ * The nine labels have to be in view without scrolling, in the longest language (German)
+ * and on a short or narrow screen: hence two columns from 640 px and no decoration above
+ * the question.
  */
 export default function MentalEffortModal({ t, prompt, value, error, onChange, onConfirm, onBack }: MentalEffortModalProps) {
   const labels = mentalEffortLabels(t)
@@ -38,13 +42,10 @@ export default function MentalEffortModal({ t, prompt, value, error, onChange, o
   return (
     <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8 animate-in zoom-in-95 duration-200">
-        <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
-        </div>
         <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
         <p className="text-slate-600 text-center mb-6 text-sm">{prompt}</p>
 
-        <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        <div className="grid gap-6 sm:grid-cols-2 sm:items-start">
           <ol className="rounded-md border border-slate-200 divide-y divide-slate-100 text-sm">
             {labels.map((label, index) => (
               <li key={label} className="flex items-baseline gap-3 px-3 py-1">

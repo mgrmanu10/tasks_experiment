@@ -594,13 +594,22 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
     (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
     columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en
-    `Mental_Effort`. **No mezcles valoraciones de las dos escalas.** El nombre de la
-    columna las distingue en las exportaciones ya hechas, y `npm run aggregate` se salta
-    a los participantes cuya cabecera no coincide con la del primero. La base de datos,
-    en cambio, no guarda con qué escala se dio cada valoración: un participante antiguo
-    exportado de nuevo saldría con la columna y el diccionario nuevos. Reinicia la base
-    (`npm run db:reset`) antes de recoger datos y no vuelvas a exportar sesiones
-    anteriores. `App_Version` es `0.2.0` a partir de este cambio.
+    `Mental_Effort`. **No mezcles valoraciones de las dos escalas.** Lo único que las
+    distingue es el nombre de esa columna en `cases.csv` y el de la media en
+    `conditions.csv`, y solo en las exportaciones que ya estaban hechas:
+    - `npm run aggregate` compara las cabeceras tabla a tabla. Deja fuera de
+      `all_cases.csv` y `all_conditions.csv` a los participantes cuya cabecera no
+      coincide con la del primero, pero los apila en las otras ocho tablas. Una de ellas
+      es `all_events.csv`, que lleva la valoración en el `Detail` de `RATING_CONFIRMED`
+      sin decir de qué escala es. Saca de `media/FullExperiment` las carpetas anteriores
+      antes de agregar.
+    - La base de datos no guarda con qué escala se dio cada valoración. Un participante
+      antiguo exportado de nuevo, también con los botones de descarga del panel del
+      experimentador, sale con `Mental_Effort`, el diccionario nuevo y el `App_Version`
+      nuevo, y su carpeta anterior se sobrescribe. Reinicia la base (`npm run db:reset`)
+      antes de recoger datos.
+    - `App_Version` es la versión de la aplicación que generó la exportación (`0.2.0`
+      desde este cambio, arrancando con `npm`), no la que recogió las valoraciones.
 
 ---
 
