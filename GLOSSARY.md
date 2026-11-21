@@ -165,17 +165,17 @@ Periodo continuo de trabajo sobre un caso. Termina con el veredicto, con una sus
 _Evitar_: lap, vuelta
 
 **Sesión del participante**:
-Lo que el participante está haciendo en el panel en cada momento (trabajar en un caso, dar la valoración 0–10, elegir otro expediente, responder el NASA-TLX) y los tres relojes que dependen de ello: el del experimento, el del expediente y el del caso. Los relojes miden hora real.
+Lo que el participante está haciendo en el panel en cada momento (trabajar en un caso, dar la valoración del esfuerzo mental, elegir otro expediente, responder el NASA-TLX) y los tres relojes que dependen de ello: el del experimento, el del expediente y el del caso. Los relojes miden hora real.
 _Evitar_: «sesión» a secas, que no nombra ni un expediente ni un bloque
 
 ### Medidas y datos
 
-**Valoración 0–10**:
-Esfuerzo mental que el participante declara al terminar cada caso, de 0 (ninguno) a 10 (extremo): «¿Cuánto esfuerzo mental le ha exigido el caso N de [nombre en clave]?».
-_Evitar_: likert, puntuación, carga cognitiva, dificultad percibida
+**Valoración del esfuerzo mental**:
+Esfuerzo mental que el participante declara al terminar cada caso, en la escala de nueve puntos de Paas (1992): teclea un número de 1 («esfuerzo mental muy, muy bajo») a 9 («esfuerzo mental muy, muy alto») ante las nueve etiquetas, en respuesta a «¿Cuánto esfuerzo mental le ha exigido el caso N de [nombre en clave]?». Ningún reloj corre mientras se pregunta. Columna `Mental_Effort`.
+_Evitar_: valoración 0–10 (la escala anterior), likert, puntuación, carga cognitiva, dificultad percibida
 
 **NASA-TLX**:
-Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración 0–10, que es de cada caso.
+Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración del esfuerzo mental, que es de cada caso y va de 1 a 9; los deslizadores del NASA-TLX van de 0 a 10.
 
 **Precisión**:
 Proporción de reglas, o de casos, juzgados correctamente.
