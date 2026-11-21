@@ -9,6 +9,8 @@ import { logoutUser } from '@/app/actions'
 import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
 import { setLogOutAvailable } from './logout-availability'
 import { ratingPrompt } from '@/lib/rating-prompt'
+import { readTypedMentalEffort } from '@/lib/mental-effort'
+import MentalEffortModal from '@/components/MentalEffortModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
@@ -107,7 +109,7 @@ type NasaTlxTarget = { place: NasaTlxPlace; label: string }
 
 /**
  * A case verdict, frozen at the Approve/Reject click: which case it is for, the marks
- * and the timing. The cognitive-load rating is attached to it and saved with it, so
+ * and the timing. The mental-effort rating is attached to it and saved with it, so
  * nothing that changes on screen in between can redirect it to another case.
  */
 type PendingVerdict = {
@@ -164,10 +166,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [openingDossier, setOpeningDossier] = useState(false)
   // The dossier in progress when the page loaded has been reopened.
   const reopenedActiveDossierRef = useRef(false)
-  const [showLikertModal, setShowLikertModal] = useState(false)
+  const [showRatingModal, setShowRatingModal] = useState(false)
   const [pendingVerdict, setPendingVerdict] = useState<PendingVerdict | null>(null)
-  const [likertScaleCase10, setLikertScaleCase10] = useState('')
-  const [likertError, setLikertError] = useState('')
+  const [typedRating, setTypedRating] = useState('')
+  const [ratingError, setRatingError] = useState('')
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
@@ -669,7 +671,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setOpeningDossier(false)
   }
 
-  const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
+  const openRatingModal = (decision: 'APPROVE' | 'REJECT') => {
     if (stampDecision) return  // already animating, ignore double-clicks
     if (!selectedDossier || sessionRef.current.phase !== 'working' || showExperimentCompleteModal) return
     if (decision === 'APPROVE' && !canApprove) return
@@ -710,30 +712,31 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
     stampTimeoutRef.current = setTimeout(() => {
       setStampDecision(null)
-      setLikertScaleCase10('')
-      setLikertError('')
-      setShowLikertModal(true)
+      setTypedRating('')
+      setRatingError('')
+      setShowRatingModal(true)
       apply({ type: 'openRating' })
     }, 500)
   }
 
-  const handleLikertConfirm = async () => {
+  // Why a typed rating cannot be saved, in the participant's language.
+  const ratingProblemText = (problem: 'required' | 'range') =>
+    problem === 'required' ? t.dashboardCognitiveLoadErrorRequired : t.dashboardCognitiveLoadErrorRange
+
+  const handleRatingConfirm = async () => {
     const verdict = pendingVerdict
     if (!verdict) return
 
-    const likertValue = Number(likertScaleCase10)
-    if (likertScaleCase10 === '') {
-      setLikertError(t.dashboardCognitiveLoadErrorRequired)
+    const typed = readTypedMentalEffort(typedRating)
+    if (typed.problem) {
+      setRatingError(ratingProblemText(typed.problem))
       return
     }
-    if (!Number.isInteger(likertValue) || likertValue < 0 || likertValue > 10) {
-      setLikertError(t.dashboardCognitiveLoadErrorRange)
-      return
-    }
+    const mentalEffort = typed.rating
 
-    setShowLikertModal(false)
-    setLikertError('')
-    apply({ type: 'confirmRating', rating: likertValue })
+    setShowRatingModal(false)
+    setRatingError('')
+    apply({ type: 'confirmRating', rating: mentalEffort })
 
     try {
       // The verdict, the rating and anything else still queued go with the verdict.
@@ -746,7 +749,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         currentSessionTimeMs: verdict.currentSessionTimeMs,
         lapStartedAt: verdict.lapStartedAt,
         lapEndedAt: verdict.lapEndedAt,
-        likertScaleCase10: likertValue,
+        mentalEffort,
         remainingTime: verdict.remainingTime,
         elapsedTime: verdict.elapsedTime,
         nextCaseIndex: verdict.isLastCase ? verdict.caseIndex : verdict.caseIndex + 1,
@@ -757,8 +760,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       // Nothing was saved: offer the same verdict again instead of leaving the
       // participant on a case whose buttons no longer respond.
       console.error('Could not save the case verdict:', err)
-      setLikertError((err as Error).message)
-      setShowLikertModal(true)
+      setRatingError((err as Error).message)
+      setShowRatingModal(true)
       apply({ type: 'openRating' })
       return
     }
@@ -773,7 +776,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
 
     setPendingVerdict(null)
-    setLikertScaleCase10('')
+    setTypedRating('')
   }
 
   const finalizeExperiment = async () => {
@@ -1216,14 +1219,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
           <div className="flex flex-col gap-4">
     <button
-              onClick={() => openLikertModal('APPROVE')}
+              onClick={() => openRatingModal('APPROVE')}
               disabled={!selectedDossier || !isWorking || !canApprove || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
-              onClick={() => openLikertModal('REJECT')}
+              onClick={() => openRatingModal('REJECT')}
               disabled={!selectedDossier || !isWorking || !canReject || showExperimentCompleteModal}
               className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
@@ -1390,61 +1393,27 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
       )}
 
-      {showLikertModal && pendingVerdict && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
-            <p className="text-slate-600 text-center mb-6 text-sm">{ratingPrompt(t.dashboardCognitiveLoadPrompt, pendingVerdict.caseIndex, ratedDossierName)}</p>
-
-            <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="off"
-              value={likertScaleCase10}
-              onChange={(e) => {
-                const value = e.target.value.replace(/[^0-9]/g, '')
-                setLikertScaleCase10(value)
-                if (value === '') {
-                  setLikertError(t.dashboardCognitiveLoadErrorRequired)
-                  return
-                }
-                if (Number(value) > 10) {
-                  setLikertError(t.dashboardCognitiveLoadErrorRange)
-                  return
-                }
-                setLikertError('')
-              }}
-              onKeyDown={(e) => {
-                if (['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-', '.'].includes(e.key)) e.preventDefault()
-              }}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500 mb-6"
-              placeholder={t.dashboardCognitiveLoadPlaceholder}
-            />
-            {likertError && <p className="text-sm text-red-600 font-medium mb-4">{likertError}</p>}
-
-            <button onClick={handleLikertConfirm} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors">
-              {t.dashboardCognitiveLoadSubmit}
-            </button>
-            <button
-              onClick={() => {
-                setShowLikertModal(false)
-                setPendingVerdict(null) // marks can still change: a new verdict is frozen at the next click
-                setLikertScaleCase10('')
-                // Same lap continues: it now ends at the next verdict click.
-                apply({ type: 'backFromRating' })
-                outbox.flush()
-              }}
-              className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
-            >
-              {t.dashboardCognitiveLoadBack}
-            </button>
-          </div>
-        </div>
+      {showRatingModal && pendingVerdict && (
+        <MentalEffortModal
+          t={t}
+          prompt={ratingPrompt(t.dashboardCognitiveLoadPrompt, pendingVerdict.caseIndex, ratedDossierName)}
+          value={typedRating}
+          error={ratingError || null}
+          onChange={(typed) => {
+            setTypedRating(typed)
+            const { problem } = readTypedMentalEffort(typed)
+            setRatingError(problem ? ratingProblemText(problem) : '')
+          }}
+          onConfirm={handleRatingConfirm}
+          onBack={() => {
+            setShowRatingModal(false)
+            setPendingVerdict(null) // marks can still change: a new verdict is frozen at the next click
+            setTypedRating('')
+            // Same lap continues: it now ends at the next verdict click.
+            apply({ type: 'backFromRating' })
+            outbox.flush()
+          }}
+        />
       )}
 
       <TutorialModal

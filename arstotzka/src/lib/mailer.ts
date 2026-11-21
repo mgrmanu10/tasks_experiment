@@ -79,7 +79,7 @@ export const sendFullExperimentEmail = async (
       from: `"Administrative Decision Office - University of Arstotzka" <${process.env.SMTP_USER}>`,
       to,
       subject: `Full Experiment Results: ${participantNumber} (${participantId})`,
-      text: `Hello,\n\nAttached are the complete results for participant ${participantNumber} (${participantId}), including baseline questionnaire, dossiers, NASA-TLX, Likert ratings, and the end questionnaire.\n\n- Manu Garcia-Romero sends you a kind greeting!`,
+      text: `Hello,\n\nAttached are the complete results for participant ${participantNumber} (${participantId}), including baseline questionnaire, dossiers, NASA-TLX, mental-effort ratings, and the end questionnaire.\n\n- Manu Garcia-Romero sends you a kind greeting!`,
       attachments
     })
 

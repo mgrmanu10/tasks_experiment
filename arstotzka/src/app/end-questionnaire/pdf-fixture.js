@@ -7,7 +7,7 @@ const CALLS = ['International Mobility (Ph.D.)', 'Research Grant', 'Teaching Awa
 
 const caseOf = (key, n, minute) => ({
   caseNumber: `${key}_1.${n}`, decision: 'DENIED', verdictMode: 'RULES', breachedRuleIds: ['R2'],
-  timeSpentSecs: 40 + n, likertScaleCase10: 6, correctDecision: 'DENIED', failedRule: 'R2',
+  timeSpentSecs: 40 + n, mentalEffort: 6, correctDecision: 'DENIED', failedRule: 'R2',
   correctRulesCount: 2, totalRulesCount: 3, caseAccuracy: 2 / 3, casePerformance: 0.016,
   lapsCount: 1, laps: [{ lapNumber: 1, sessionTimeSecs: 40 + n }], decisionCorrect: true, rulesCorrect: false,
   isCorrect: false, interruptionFlag: key.endsWith('_I'), remainingTime: 100,

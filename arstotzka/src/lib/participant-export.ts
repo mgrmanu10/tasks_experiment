@@ -160,7 +160,7 @@ export async function loadDossierExports(
             isRevision: e.isRevision,
             occurredAt: e.occurredAt?.toISOString() ?? ''
           })),
-          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+          mentalEffort: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
           akinBreachRuleId: items.akinBreachRuleId,

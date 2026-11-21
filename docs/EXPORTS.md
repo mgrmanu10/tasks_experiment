@@ -186,8 +186,10 @@ en un caso sin oraciones afines con sentido (material sembrado antes de #60).
 | `Correct_Rejections` | Reglas correctas dejadas en PASS |
 | `Mark_Revisions` | Marcas cambiadas de valor antes de enviar, también a través de una interrupción (indicador de incertidumbre) |
 
-**Otros**: `Likert_Case_10` (esfuerzo mental del caso, de 0 a 10, preguntado justo después del
-veredicto), `Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó el
+**Otros**: `Mental_Effort` (valoración del esfuerzo mental del caso en la escala de Paas, de
+1 «esfuerzo mental muy, muy bajo» a 9 «esfuerzo mental muy, muy alto», preguntada justo
+después del veredicto y con los relojes parados; vacía si el caso no tiene valoración),
+`Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó el
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
@@ -279,7 +281,7 @@ experimento no están en ningún expediente y dejan esas columnas vacías.
 | `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Solo `EXPERIMENT_STARTED` la toma el servidor. Los eventos del mismo instante salen en el orden en que ocurren |
 | `Case_Number` / `Case_Index` | | Caso en curso |
 | `Lap_Number` | entero | Tramo en curso de ese caso, como en `case_laps.csv` |
-| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (0–10); en la suspensión por cerrar sesión, `LOGOUT` |
+| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (1–9); en la suspensión por cerrar sesión, `LOGOUT` |
 
 Además lleva las columnas comunes (§2): participante, expediente y factores.
 
@@ -293,7 +295,7 @@ Además lleva las columnas comunes (§2): participante, expediente y factores.
 | `DOSSIER_RESUMED` | Se vuelve a abrir un expediente que se dejó sin terminar, en un tramo nuevo |
 | `DOSSIER_TIME_UP` | La cuenta atrás de 180 s llega a 0, en ese instante de tiempo real del expediente, aunque la pantalla lo note después. Una vez por expediente, y marca `Timed_Out` en `dossiers.csv`. Tras cada suspensión o recarga la cuenta atrás sigue desde segundos enteros, así que cada una puede desplazar este instante menos de un segundo |
 | `VERDICT` | Clic en Aprobar o Rechazar; el tramo termina aquí. «Volver» y decidir de nuevo deja otro `VERDICT` |
-| `RATING_OPENED` | Se muestra la valoración 0–10, tras el sello del veredicto. Se abre de nuevo si falla guardar el veredicto |
+| `RATING_OPENED` | Se muestra la valoración del esfuerzo mental, tras el sello del veredicto y con los tres relojes parados. Se abre de nuevo si falla guardar el veredicto |
 | `RATING_BACK` | «Volver» desde la valoración, para cambiar una marca: sigue el mismo tramo |
 | `RATING_CONFIRMED` | Se confirma la valoración y se envía el veredicto. El caso siguiente empieza cuando queda guardado |
 | `NASA_TLX_OPENED` | Se muestra el NASA-TLX de un expediente terminado, situado en ese expediente y su último caso. Se abre de nuevo tras una recarga si aún no se envió |
@@ -339,7 +341,8 @@ Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` 
 expedientes (los tres de una celda comparten set). Agregado sobre las tres
 convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
 `Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
-`Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
+`Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Mental_Effort` (media de
+los casos valorados, de 1 a 9; los que no tienen valoración no cuentan como 0),
 `Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
 cuentan como 0), `Cases_Interrupted`.
 
@@ -498,7 +501,7 @@ definida si la accuracy es 0.
 
 ### Calibración metacognitiva
 
-`Calibration_r`: correlación de Pearson intra-sujeto entre `Likert_Case_10` (esfuerzo
+`Calibration_r`: correlación de Pearson intra-sujeto entre `Mental_Effort` (esfuerzo
 mental declarado) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como
 la valoración mide esfuerzo, **se espera negativa**: más esfuerzo, menos acierto.
 Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
@@ -588,6 +591,25 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
     recoger datos.
+11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
+    (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
+    columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en
+    `Mental_Effort`. **No mezcles valoraciones de las dos escalas.** Lo único que las
+    distingue es el nombre de esa columna en `cases.csv` y el de la media en
+    `conditions.csv`, y solo en las exportaciones que ya estaban hechas:
+    - `npm run aggregate` compara las cabeceras tabla a tabla. Deja fuera de
+      `all_cases.csv` y `all_conditions.csv` a los participantes cuya cabecera no
+      coincide con la del primero, pero los apila en las otras ocho tablas. Una de ellas
+      es `all_events.csv`, que lleva la valoración en el `Detail` de `RATING_CONFIRMED`
+      sin decir de qué escala es. Saca de `media/FullExperiment` las carpetas anteriores
+      antes de agregar.
+    - La base de datos no guarda con qué escala se dio cada valoración. Un participante
+      antiguo exportado de nuevo, también con los botones de descarga del panel del
+      experimentador, sale con `Mental_Effort`, el diccionario nuevo y el `App_Version`
+      nuevo, y su carpeta anterior se sobrescribe. Reinicia la base (`npm run db:reset`)
+      antes de recoger datos.
+    - `App_Version` es la versión de la aplicación que generó la exportación (`0.2.0`
+      desde este cambio, arrancando con `npm`), no la que recogió las valoraciones.
 
 ---
 

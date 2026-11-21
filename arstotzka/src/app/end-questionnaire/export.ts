@@ -22,7 +22,7 @@ type DossierCase = {
   verdictMode: string
   breachedRuleIds: string[]
   timeSpentSecs: number
-  likertScaleCase10: number | string
+  mentalEffort: number | string
   correctDecision: string
   failedRule: string
   correctRulesCount?: number
@@ -188,7 +188,7 @@ export function buildFullExperimentCsvData(input: {
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Verdict_Mode`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Breached_Rule_IDs`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_TimeSpent_Secs`,
-        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Likert_Case_10`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Mental_Effort`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Decision`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Failed_Rule`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Rules_Count`,
@@ -223,7 +223,7 @@ export function buildFullExperimentCsvData(input: {
         caseItem.verdictMode,
         caseItem.breachedRuleIds.join(';'),
         caseItem.timeSpentSecs,
-        caseItem.likertScaleCase10,
+        caseItem.mentalEffort,
         caseItem.correctDecision,
         caseItem.failedRule,
         caseItem.correctRulesCount ?? '',
@@ -477,7 +477,7 @@ export function parseFullExperimentCsv(csvContent: string): {
           verdictMode: get(`${cPrefix}_Verdict_Mode`),
           breachedRuleIds,
           timeSpentSecs: numVal(get(`${cPrefix}_TimeSpent_Secs`)),
-          likertScaleCase10: get(`${cPrefix}_Likert_Case_10`),
+          mentalEffort: get(`${cPrefix}_Mental_Effort`),
           correctDecision: get(`${cPrefix}_Correct_Decision`),
           failedRule: get(`${cPrefix}_Failed_Rule`),
           correctRulesCount: optNum(get(`${cPrefix}_Correct_Rules_Count`)),

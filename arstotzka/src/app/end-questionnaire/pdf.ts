@@ -9,6 +9,7 @@ import {
 import { parseExperimentFactors, type Version } from '../../lib/experiment-factors'
 import type { ParticipantEventType } from '../../lib/participant-events'
 import { lapsOf } from '../../lib/lap-ends'
+import { MENTAL_EFFORT_MIN, MENTAL_EFFORT_MAX } from '../../lib/mental-effort'
 import type { EventExport } from './export-normalized'
 import { buildDossierTimelines, type TimelineEntry } from './timeline'
 import { ALL_FILES, buildReportGuide } from './export-codebook'
@@ -46,6 +47,7 @@ const PDF_LABELS = {
     decision: 'Decision',
     verdict: 'Verdict',
     timeSpent: 'Time spent',
+    mentalEffort: 'Mental effort',
     interruptions: 'interruptions',
     session: 'Session',
     breachedRules: 'Breached rules',
@@ -139,6 +141,7 @@ const PDF_LABELS = {
     decision: 'Decisión',
     verdict: 'Veredicto',
     timeSpent: 'Tiempo empleado',
+    mentalEffort: 'Esfuerzo mental',
     interruptions: 'interrupciones',
     session: 'Sesión',
     breachedRules: 'Reglas incumplidas',
@@ -232,6 +235,7 @@ const PDF_LABELS = {
     decision: 'Entscheidung',
     verdict: 'Urteil',
     timeSpent: 'Zeitaufwand',
+    mentalEffort: 'Geistige Anstrengung',
     interruptions: 'Unterbrechungen',
     session: 'Sitzung',
     breachedRules: 'Verletzte Regeln',
@@ -325,6 +329,7 @@ const PDF_LABELS = {
     decision: 'Decisione',
     verdict: 'Verdetto',
     timeSpent: 'Tempo impiegato',
+    mentalEffort: 'Sforzo mentale',
     interruptions: 'interruzioni',
     session: 'Sessione',
     breachedRules: 'Regole violate',
@@ -418,6 +423,7 @@ const PDF_LABELS = {
     decision: 'Décision',
     verdict: 'Verdict',
     timeSpent: 'Temps passé',
+    mentalEffort: 'Effort mental',
     interruptions: 'interruptions',
     session: 'Session',
     breachedRules: 'Règles enfreintes',
@@ -533,7 +539,7 @@ type DossierSnapshot = {
     verdictMode: string
     breachedRuleIds: string[]
     timeSpentSecs: number
-    likertScaleCase10: number | string
+    mentalEffort: number | string
     correctDecision: string
     failedRule: string
     correctRulesCount?: number
@@ -1187,14 +1193,14 @@ export async function buildFullExperimentPdf(input: {
 
       if (caseItem.lapsCount > 1) {
         const interruptionCount = caseItem.lapsCount - 1
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}  (${interruptionCount} ${PL.interruptions})`)
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}  (${interruptionCount} ${PL.interruptions})`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
           doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
         })
         doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
       } else {
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | Likert: ${caseItem.likertScaleCase10}`)
+        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}`)
       }
 
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | ${PL.failedRule}: ${caseItem.failedRule || '-'}`)

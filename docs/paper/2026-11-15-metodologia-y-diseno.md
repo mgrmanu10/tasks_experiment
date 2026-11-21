@@ -27,7 +27,7 @@ Fuentes de este documento: `docs/paper/research_method.tex` (método ya redactad
 | Factor Interrupción | Sin interrupciones (NI): los tres expedientes del bloque se hacen uno tras otro. Con interrupciones (I): dos interrupciones anidadas por bloque | Hecho |
 | Condiciones | E_NI, E_I, D_NI, D_I | Hecho |
 | Bloque | Los tres expedientes de una condición, uno por convocatoria | Hecho |
-| Volumen por participante | 4 bloques, 12 expedientes, 36 casos, 36 valoraciones 0–10, 12 NASA-TLX | Hecho |
+| Volumen por participante | 4 bloques, 12 expedientes, 36 casos, 36 valoraciones del esfuerzo mental, 12 NASA-TLX | Hecho |
 | Tiempo | 180 s por expediente, compartidos por sus tres casos, iguales en todas las condiciones. Límite blando: al agotarse suena un aviso y el expediente se termina igualmente | Hecho |
 | Orden de los bloques | Aleatorio por participante, con semilla registrada | Hecho |
 | Orden dentro de un bloque NI | Aleatorio | Hecho |
@@ -130,7 +130,7 @@ Hay tres relojes: el del experimento, el del expediente (cuenta atrás de 180 s)
 |---|---|---|---|
 | Trabajando en un caso | corre | corre | corre |
 | Leyendo al jefe en Teams | corre | corre | corre |
-| Valoración 0–10 abierta | pausa | pausa | pausa |
+| Valoración del esfuerzo mental abierta | pausa | pausa | pausa |
 | Expediente elegido, confirmación abierta | corre | pausa | pausa |
 | Confirma el cambio | corre | se suspende el anterior y arranca el nuevo | ídem |
 | Cancela el cambio | corre | se reanuda | se reanuda el mismo tramo |
@@ -150,9 +150,9 @@ Hay tres relojes: el del experimento, el del expediente (cuenta atrás de 180 s)
 | Tiempo de reanudación | Desde que se vuelve a un caso suspendido hasta la primera acción | Tramo | Hecho |
 | Latencia de la primera acción | Desde el inicio de un caso no interrumpido hasta su primera marca; referencia para el anterior | Caso | Hecho |
 | Revisiones de marca | Marcas que cambian el valor dado antes a una regla | Caso | Hecho |
-| Valoración 0–10 | Esfuerzo mental declarado tras cada caso («¿Cuánto esfuerzo mental le ha exigido el caso N de [expediente]?») | Caso | Hecho |
+| Valoración del esfuerzo mental | Esfuerzo mental declarado tras cada caso («¿Cuánto esfuerzo mental le ha exigido el caso N de [expediente]?»), en la escala de nueve puntos de Paas (1992): un número tecleado de 1 a 9, con las nueve etiquetas a la vista (#63) | Caso | Hecho |
 | NASA-TLX | Seis subescalas y 15 comparaciones por pares; se informa también del Raw TLX | Expediente | Hecho |
-| Calibración metacognitiva | Correlación entre la valoración 0–10 y la precisión | Participante × condición | Hecho |
+| Calibración metacognitiva | Correlación entre la valoración del esfuerzo mental y la precisión | Participante × condición | Hecho |
 | Tiempo agotado | El expediente superó los 180 s | Expediente | Hecho |
 | Registro de eventos | Todo lo que ocurre, con su hora UTC: elección, confirmación y cancelación de expediente, suspensión, reanudación, veredicto, valoración, NASA-TLX, tiempo agotado, recarga | Evento | Decidido |
 | Señales fisiológicas | ECG con Polar H10 y reloj; mirada con seguimiento ocular y cámara | Época | Pendiente: modelos, frecuencias y procesado |
@@ -220,7 +220,7 @@ Las covariables registradas son el orden de los bloques, la posición de cada ex
 | Suspensión | Dejar un expediente sin terminar al confirmar otro | Suspension |
 | Cambio cancelado | Elegir otro expediente y cancelar la confirmación; no es una suspensión | Cancelled switch |
 | Tramo | Periodo continuo de trabajo sobre un caso | Lap |
-| Valoración 0–10 | Esfuerzo mental declarado tras cada caso | Per-case mental-effort rating |
+| Valoración del esfuerzo mental | Esfuerzo mental declarado tras cada caso, de 1 a 9 (Paas, 1992) | Per-case mental-effort rating |
 | Precisión | Proporción de reglas, o de casos, juzgados correctamente | Accuracy |
 | Tiempo de reanudación | Tiempo desde el inicio de un tramo posterior a una suspensión hasta la primera acción | Resumption lag |
 
@@ -243,7 +243,7 @@ Convención: [V] el resumen oficial o el texto se ha leído y respalda lo que se
 | Oraciones afines | El lector busca los fragmentos relevantes para su objetivo; la información irrelevante perjudica el rendimiento | McCrudden & Schraw (2007) [V]; Sundararajan & Adesope (2020) [B]; Rey (2012) [B] |
 | Contrabalanceo de materiales | Confundir conjunto de ítems con condición sesga los resultados; el factor de contrabalanceo debe entrar en el análisis | Judd, Westfall & Kenny (2012) [V]; Westfall, Kenny & Judd (2014) [V]; Pollatsek & Well (1995) [V] |
 | Coste de reanudar tras una interrupción | Memoria para metas y *problem state*; las interrupciones breves multiplican los errores de secuencia | Altmann & Trafton (2002) [V]; Borst, Taatgen & van Rijn (2010, 2015) [V]; Monk, Trafton & Boehm-Davis (2008) [V]; Altmann, Trafton & Hambrick (2014) [V] |
-| Medidas de carga | Escala de esfuerzo de un ítem; NASA-TLX | Paas (1992) [V]; Hart & Staveland (1988) |
+| Medidas de carga | Escala de esfuerzo mental de nueve puntos; NASA-TLX | Paas (1992) [V]; Hart & Staveland (1988) |
 
 ### 10.2 Lo que la literatura no cubre
 

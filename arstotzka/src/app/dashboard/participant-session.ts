@@ -107,7 +107,7 @@ export type DossierToOpen = {
 export type SessionAction =
   /** A dossier starts, or resumes where it was left. */
   | { type: 'openDossier'; dossier: DossierToOpen }
-  /** Approve or Reject: the 0-10 rating opens. */
+  /** Approve or Reject: the mental-effort rating opens. */
   | { type: 'giveVerdict'; decision: 'APPROVE' | 'REJECT' }
   /** The rating window shows, once the stamp of the verdict is over. */
   | { type: 'openRating' }

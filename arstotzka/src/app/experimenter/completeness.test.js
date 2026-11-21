@@ -17,7 +17,7 @@ const dossierOf = (d, overrides = {}) => ({
   dossierKey: d.name,
   dossierName: d.displayName || d.name,
   sessionStatus: 'COMPLETED',
-  cases: d.cases.map(c => ({ caseNumber: c.caseNumber, decision: 'REJECT', likertScaleCase10: 6 })),
+  cases: d.cases.map(c => ({ caseNumber: c.caseNumber, decision: 'REJECT', mentalEffort: 6 })),
   nasaTlx: tlx,
   ...overrides
 })
@@ -51,7 +51,7 @@ test('a missing NASA-TLX is counted and named by its dossier', () => {
 test('a missing rating is counted and named by its case', () => {
   const dossiers = completeParticipant()
   const dossier = byKey(dossiers, '1_E_NI_International Mobility (Ph.D.)')
-  dossier.cases[1].likertScaleCase10 = ''
+  dossier.cases[1].mentalEffort = ''
   const result = computeCompleteness(dossiers)
   assert.deepEqual(result.ratings, { done: 35, total: 36 })
   assert.deepEqual(result.verdicts, { done: 36, total: 36 })
@@ -63,6 +63,26 @@ test('a missing rating is counted and named by its case', () => {
   }])
 })
 
+// #63: the scale of Paas goes from 1 to 9. A 0 or a 10 can only come from the old scale.
+test('a rating that is not on the 1-9 scale is a missing rating', () => {
+  for (const offScale of [0, 10, '0', '10', 5.5, 'abc']) {
+    const dossiers = completeParticipant()
+    byKey(dossiers, '1_E_NI_International Mobility (Ph.D.)').cases[0].mentalEffort = offScale
+    const result = computeCompleteness(dossiers)
+    assert.deepEqual(result.ratings, { done: 35, total: 36 }, String(offScale))
+    assert.equal(result.gaps.length, 1, String(offScale))
+    assert.equal(result.gaps[0].kind, 'RATING', String(offScale))
+  }
+})
+
+test('every point of the scale is a rating, as a number or as the text of an export', () => {
+  for (const onScale of [1, 9, '1', '9', '5']) {
+    const dossiers = completeParticipant()
+    byKey(dossiers, '1_E_NI_International Mobility (Ph.D.)').cases[0].mentalEffort = onScale
+    assert.deepEqual(computeCompleteness(dossiers).ratings, { done: 36, total: 36 }, String(onScale))
+  }
+})
+
 test('a participant who stopped halfway lacks everything of the dossiers they never did, and nothing else', () => {
   const dossiers = completeParticipant()
   // Did the warmup and the IntPhD dossiers; never started Prof nor SpinOff.
@@ -72,7 +92,7 @@ test('a participant who stopped halfway lacks everything of the dossiers they ne
     d.nasaTlx = null
     for (const c of d.cases) {
       c.decision = 'N/A'
-      c.likertScaleCase10 = ''
+      c.mentalEffort = ''
     }
   }
   const result = computeCompleteness(dossiers)
@@ -89,14 +109,14 @@ test('the warmup counts for nothing: a warmup without NASA-TLX or ratings leaves
   const dossiers = completeParticipant()
   for (const d of dossiers.filter(x => x.dossierKey.startsWith('W_T_'))) {
     d.nasaTlx = null
-    for (const c of d.cases) c.likertScaleCase10 = ''
+    for (const c of d.cases) c.mentalEffort = ''
   }
   assert.equal(computeCompleteness(dossiers).complete, true)
 })
 
 test('a verdict saved without a rating is a verdict, not a rating', () => {
   const dossiers = completeParticipant()
-  byKey(dossiers, '3_E_I_Technology Transfer (Spin-off)').cases[2].likertScaleCase10 = ''
+  byKey(dossiers, '3_E_I_Technology Transfer (Spin-off)').cases[2].mentalEffort = ''
   const result = computeCompleteness(dossiers)
   assert.deepEqual(result.verdicts, { done: 36, total: 36 })
   assert.deepEqual(result.ratings, { done: 35, total: 36 })

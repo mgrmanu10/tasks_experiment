@@ -103,7 +103,7 @@ Quick reference of every table, every column, and how they relate. Generated 202
 | `decision` | `String` | `"APPROVE"` or `"REJECT"` |
 | `verdictMode` | `String?` | `"NO_RULES_BREACHED"` or `"ONE_OR_MORE_RULES_WERE_BREACHED"` |
 | **`timeSpent`** | `Int` | **seconds spent on this case** |
-| `likert_scale_case_10` | `Int?` | self-reported cognitive load 0–10 |
+| `likert_scale_case_10` | `Int?` | self-reported mental effort on the 9-point scale of Paas (1992), 1–9. The name comes from the 0–10 scale it replaced (#63) |
 | `interruptionFlag` | `Boolean` | default false (currently unused) |
 | `createdAt` | `DateTime` | auto |
 | 🆕 **`decisionCorrect`** | `Boolean` | does verdict match `correctDecision`? |

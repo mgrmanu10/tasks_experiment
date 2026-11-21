@@ -4,7 +4,7 @@ Nota de investigación. Fuentes primarias locales: el PDF `rr_stage1_bise_v3.pdf
 
 Convención: «PDF p. N, l. M» es la página y el número de línea del margen del PDF. Las rutas que empiezan por `src/` o `prisma/` cuelgan de `arstotzka/`; las demás, de la raíz del repositorio. **[C]** = comprobado en el código, en `dossiers.json`, en las pruebas o en la base (con fichero:línea o con un recuento hecho para esta nota). **[D]** = solo leído en un commit, una incidencia, un ADR o un documento. La aplicación no se ha ejecutado.
 
-> **Estado a 19 de noviembre de 2026.** Esta nota describe la plataforma del 18 de noviembre. Desde entonces: el RTLX invierte el rendimiento (`14a3883`), la tarea de identidades salió del material (`8726ac4`) y la puntuación global deja fuera el calentamiento (`3fc76c8`), así que los puntos 5 y 8 del resumen ya no se aplican. Después vinieron #60 (reglas nuevas y dos oraciones afines por nota) y #62 (glosario: «set» en lugar de «juego», «oración afín» en lugar de «oración de ruido»). Las respuestas del investigador a la sección 9 están al final de esa sección.
+> **Estado a 21 de noviembre de 2026.** Esta nota describe la plataforma del 18 de noviembre. Desde entonces: el RTLX invierte el rendimiento (`14a3883`), la tarea de identidades salió del material (`8726ac4`) y la puntuación global deja fuera el calentamiento (`3fc76c8`), así que los puntos 5 y 8 del resumen ya no se aplican. Después vinieron #60 (reglas nuevas y dos oraciones afines por nota) y #62 (glosario: «set» en lugar de «juego», «oración afín» en lugar de «oración de ruido»). Las respuestas del investigador a la sección 9 están al final de esa sección. El 21 de noviembre la valoración pasó a la escala de esfuerzo mental de Paas, de 1 a 9 (#63, ADR 0004): donde esta nota dice «valoración 0–10» describe la escala anterior.
 
 ## 1. Resumen ejecutivo
 
@@ -353,6 +353,10 @@ Además:
 - **Vocabulario:** «set» en lugar de «juego», también en ADR 0003, y «oración afín» en lugar de «oración de ruido» o «ambiental».
 - **Interfaz:** los textos del participante no se alinean con el glosario (siguen «convocatoria» en el selector, «Denegar» y «Reglas 1»).
 - **`docs/paper/diseno_experimental.md`:** el documento de trabajo del 27 de octubre se queda fuera del repositorio.
+
+### Respuesta del investigador (21 de noviembre de 2026)
+
+1. **Ítem de la valoración:** escala de esfuerzo mental de Paas (1992), de 1 («esfuerzo mental muy, muy bajo») a 9 («esfuerzo mental muy, muy alto»), con las nueve etiquetas a la vista en los cinco idiomas y el número tecleado como hasta ahora. Ningún reloj corre con la valoración abierta, que ya era así. Sustituye a la respuesta 1 del 19 de noviembre: la pregunta no cambia, cambia el formato de respuesta (#63, ADR 0004). La propuesta 6.12 deja de aplicarse, y el término del glosario pasa a ser «valoración del esfuerzo mental». No hay una adaptación española validada de la escala; las etiquetas en español son una traducción literal propia.
 
 ## 10. Qué se comprobó y cómo
 
