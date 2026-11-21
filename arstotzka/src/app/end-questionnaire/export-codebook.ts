@@ -87,7 +87,7 @@ const PER_FILE: Entry[] = [
   ['cases.csv', 'Akin_Compliance_Rule_Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION', 'Logical form of Akin_Compliance_Rule_ID (see Logical_Form in case_rules.csv).'],
   ['cases.csv', 'TimeSpent_Ms', 'milliseconds', 'Sum of the case laps. PREFERRED time measure: cases run 2-40 s, so whole seconds lose a large share of the signal.'],
   ['cases.csv', 'TimeSpent_Secs', 'seconds', 'Legacy whole-second time as stored in the database. Kept for continuity.'],
-  ['cases.csv', 'Likert_Case_10', '0..10', 'Self-reported mental effort the case required, from 0 (none) to 10 (extreme), asked right after the verdict ("How much mental effort did case N of <dossier> require?").'],
+  ['cases.csv', 'Mental_Effort', '1..9', 'Self-reported mental effort the case required, on the 9-point rating scale of Paas (1992), asked right after the verdict ("How much mental effort did case N of <dossier> require?"). The window shows the nine labels and the participant types the number: 1 = very, very low mental effort; 2 = very low; 3 = low; 4 = rather low; 5 = neither low nor high; 6 = rather high; 7 = high; 8 = very high; 9 = very, very high mental effort. No clock runs while it is asked. Empty when the case has no rating.'],
   ['cases.csv', 'Correct_Rules_Count', 'integer', 'Rules marked correctly (either PASS or DENIED matching ground truth).'],
   ['cases.csv', 'Total_Rules_Count', '3 | 6', 'Rules in this dossier.'],
   ['cases.csv', 'Case_Accuracy', '0..1', 'Correct_Rules_Count / Total_Rules_Count.'],
@@ -151,7 +151,7 @@ const PER_FILE: Entry[] = [
   ['events.csv', 'Occurred_At', 'ISO 8601 UTC', 'Wall-clock time of the event, from the browser clock, the same clock as Lap_Started_At and the Occurred_At of rule_events.csv. EXPERIMENT_STARTED alone is taken by the server. Events at the same instant are listed in the order they happen.'],
   ['events.csv', 'Case_Number', 'text', 'Case in progress when the event happened. Empty outside any dossier.'],
   ['events.csv', 'Lap_Number', 'integer', 'Lap in progress on that case, as in case_laps.csv. Empty outside any dossier.'],
-  ['events.csv', 'Detail', 'text', 'DOSSIER_CHOSEN, DOSSIER_CHANGE_CANCELLED, DOSSIER_CHANGE_CONFIRMED: Dossier_Key of the dossier picked. VERDICT: APPROVE | REJECT. RATING_CONFIRMED: the rating, 0-10. DOSSIER_SUSPENDED: LOGOUT when the participant logged out mid-case. Empty otherwise.'],
+  ['events.csv', 'Detail', 'text', 'DOSSIER_CHOSEN, DOSSIER_CHANGE_CANCELLED, DOSSIER_CHANGE_CONFIRMED: Dossier_Key of the dossier picked. VERDICT: APPROVE | REJECT. RATING_CONFIRMED: the mental-effort rating, 1-9. DOSSIER_SUSPENDED: LOGOUT when the participant logged out mid-case. Empty otherwise.'],
 
   ['conditions.csv', '(row per cell)', '-', 'One row per cell of the 2x2 the participant lived, averaged over the three calls. The table the design is about. Every dossier of a cell has the same Case_Set.'],
   ['conditions.csv', 'N_Dossiers', 'integer', 'Dossiers in the cell, one per call: 3.'],
@@ -161,7 +161,7 @@ const PER_FILE: Entry[] = [
   ['conditions.csv', 'Mean_TimeSpent_Ms', 'milliseconds', 'Mean case time in the cell.'],
   ['conditions.csv', 'Mean_Performance', 'accuracy/second', 'Mean Case_Performance across every case of the cell. Same caveat as Case_Performance.'],
   ['conditions.csv', 'Hits .. Correct_Rejections', 'integer', 'Hits, Misses, False_Alarms and Correct_Rejections of the cases of the cell, added up. Each one as in cases.csv.'],
-  ['conditions.csv', 'Mean_Likert_Case_10', '0..10', 'Mean Likert_Case_10, the 0-10 mental-effort rating, across the cases of the cell.'],
+  ['conditions.csv', 'Mean_Mental_Effort', '1..9', 'Mean Mental_Effort, the 1-9 mental-effort rating, across the rated cases of the cell: unrated cases are left out. Empty when no case of the cell has a rating.'],
   ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell that have a NASA-TLX; missing questionnaires are left out.'],
   ['conditions.csv', 'Cases_Interrupted', 'integer', 'Cases of the cell that were suspended by a change of dossier and resumed at least once.'],
 

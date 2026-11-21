@@ -126,7 +126,9 @@ model DossierCaseResponse {
   decision             String // "APPROVE" or "REJECT"
   verdictMode          String?
   timeSpent            Int // in seconds spent on this specific case
-  likert_scale_case_10 Int? // 0-10 cognitive load rating for this case
+  // Mental effort of the case on the 9-point scale of Paas: 1 to 9. The name is from the
+  // 0-10 scale it replaced (#63); it is kept so that `prisma db push` drops no data.
+  likert_scale_case_10 Int?
   interruptionFlag     Boolean                           @default(false)
   breachedRules        DossierCaseResponseBreachedRule[]
   ruleResponses        DossierCaseRuleResponse[]

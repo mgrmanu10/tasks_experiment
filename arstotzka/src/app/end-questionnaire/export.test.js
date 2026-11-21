@@ -54,7 +54,7 @@ test('buildFullExperimentCsvData combines baseline dossier and end questionnaire
         verdictMode: 'NO_RULES_BREACHED',
         breachedRuleIds: [],
         timeSpentSecs: 10,
-        likertScaleCase10: 7,
+        mentalEffort: 7,
         correctDecision: 'APPROVE',
         failedRule: '',
         lapsCount: 0,
@@ -145,6 +145,23 @@ const ZERO_TLX = {
   mentalWeight: 0, physicalWeight: 0, temporalWeight: 0, performanceWeight: 0, effortWeight: 0, frustrationWeight: 0,
   overallScore: 0
 }
+
+// #63: the writer and the reader of the wide CSV have to name the rating the same way.
+test('the wide CSV carries the mental-effort rating of a case, and reads it back', () => {
+  const input = minimalExportInput(null)
+  input.dossiers[0].cases = [{
+    caseNumber: '1.1', decision: 'APPROVE', verdictMode: 'NO_RULES_BREACHED', breachedRuleIds: [], timeSpentSecs: 10,
+    mentalEffort: 7, correctDecision: 'APPROVE', failedRule: '', lapsCount: 0, laps: [], decisionCorrect: true,
+    rulesCorrect: true, isCorrect: true, interruptionFlag: false, remainingTime: 0, createdAt: '', ruleResults: [],
+    visibleData: '', attachments: ''
+  }]
+  const { headers, row, csvContent } = buildFullExperimentCsvData(input)
+
+  assert.deepEqual(headers.filter(h => /mental_effort/i.test(h)), ['Dossier_1_Case_1_1_Mental_Effort'])
+  assert.equal(String(row[headers.indexOf('Dossier_1_Case_1_1_Mental_Effort')]), '7')
+  assert.deepEqual(headers.filter(h => /likert/i.test(h)), [])
+  assert.equal(String(parseFullExperimentCsv(csvContent).dossiers[0].cases[0].mentalEffort), '7')
+})
 
 test('a missing NASA-TLX is written as empty cells, not zeros', () => {
   const { headers, row } = buildFullExperimentCsvData(minimalExportInput(null))

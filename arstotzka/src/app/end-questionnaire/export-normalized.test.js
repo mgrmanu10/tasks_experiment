@@ -33,7 +33,7 @@ function makeCase (caseNumber, opts = {}) {
     breachedRuleIds: opts.breached ?? ['rule_2'],
     timeSpentSecs: opts.secs ?? 12,
     timeSpentMs: opts.ms ?? 12480,
-    likertScaleCase10: opts.likert ?? 6,
+    mentalEffort: 'mentalEffort' in opts ? opts.mentalEffort : 6,
     correctDecision: opts.correctDecision ?? 'REJECT',
     failedRule: opts.failedRule ?? 'rule_2, rule_3',
     correctRulesCount: 2,
@@ -525,6 +525,57 @@ test('conditions.csv leaves missing questionnaires out of the NASA-TLX mean', ()
   // The only D_NI dossier has no questionnaire: no mean, rather than a mean of 0.
   assert.equal(rows.find(r => r.Condition === 'D_NI').Mean_NASA_TLX, '')
   assert.equal(rows.find(r => r.Condition === 'E_I').Mean_NASA_TLX, '52.67')
+})
+
+// #63: the rating is the mental effort of the case on the 9-point scale of Paas (1992).
+test('cases.csv gives the mental-effort rating of each case, under a name that carries no scale', () => {
+  const input = makeInput()
+  input.dossiers[1].cases = [makeCase('1_E_I_1.1', { mentalEffort: 9 }), makeCase('1_E_I_1.2', { mentalEffort: '' })]
+  const csv = buildCasesCsv(input)
+  const rows = parseCsv(csv)
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1').Mental_Effort, '9')
+  // A case with no rating is an empty cell, never a number.
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.2').Mental_Effort, '')
+})
+
+test('conditions.csv leaves unrated cases out of the mental-effort mean', () => {
+  const input = makeInput()
+  input.dossiers[1].cases = [
+    makeCase('1_E_I_1.1', { mentalEffort: 4 }),
+    makeCase('1_E_I_1.2', { mentalEffort: 9 }),
+    makeCase('1_E_I_1.3', { mentalEffort: '' })
+  ]
+  input.dossiers[2].cases = input.dossiers[2].cases.map(c => ({ ...c, mentalEffort: '' }))
+  const rows = parseCsv(buildConditionsCsv(input))
+  // The mean of 4 and 9: the unrated case does not count as a 0, which is not on the scale.
+  assert.equal(rows.find(r => r.Condition === 'E_I').Mean_Mental_Effort, '6.5')
+  // No rated case in the cell: no mean, rather than a mean of 0.
+  assert.equal(rows.find(r => r.Condition === 'D_NI').Mean_Mental_Effort, '')
+})
+
+test('no exported column is named after the old 0-10 scale', () => {
+  for (const { name, content } of Object.values(buildAllNormalizedCsvs(makeInput(), 'p1'))) {
+    assert.deepEqual(csvHeaders(content).filter(header => /likert|_10$/i.test(header)), [], name)
+  }
+})
+
+test('the guide gives the mental-effort rating as 1 to 9, with the ends of the scale of Paas', () => {
+  const rows = codebookRows()
+  const rating = rows.find(([file, column]) => file === 'cases.csv' && column === 'Mental_Effort')
+  const mean = rows.find(([file, column]) => file === 'conditions.csv' && column === 'Mean_Mental_Effort')
+  assert.ok(rating && mean)
+  assert.equal(rating[2], '1..9')
+  assert.equal(mean[2], '1..9')
+  assert.match(rating[3], /Paas/)
+  assert.match(rating[3], /very, very low mental effort/)
+  assert.match(rating[3], /very, very high mental effort/)
+  assert.match(mean[3], /unrated|without a rating/i)
+  // Nothing in the guide still describes the rating on the old scale.
+  for (const [file, column, unit, description] of rows) {
+    assert.doesNotMatch(`${column} ${description}`, /likert/i, `${file} ${column}`)
+    assert.doesNotMatch(description, /rating[^.]*0 ?(-|to|\.\.) ?10/i, `${file} ${column}`)
+    if (/Mental_Effort/.test(column)) assert.notEqual(unit, '0..10', `${file} ${column}`)
+  }
 })
 
 test('dossiers.csv records whether the dossier clock ran out', () => {

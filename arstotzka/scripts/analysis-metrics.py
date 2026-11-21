@@ -15,7 +15,7 @@ that the app does not store:
                        whole seconds with a 1s floor, which makes it mostly a speed
                        measure; it stays as the leaderboard score.
 
-  calibration          within-participant correlation between the 0-10 difficulty
+  calibration          within-participant correlation between the 1-9 mental-effort
                        rating and the accuracy actually achieved. Do interruptions
                        also degrade awareness of one's own performance?
 
@@ -154,7 +154,7 @@ def main():
         rcs = total_correct / total_time_s if total_time_s else None
 
         calibration = pearson(
-            [num(r["Likert_Case_10"]) for r in rows],
+            [num(r["Mental_Effort"]) for r in rows],
             accuracies,
         )
 

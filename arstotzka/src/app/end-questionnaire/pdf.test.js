@@ -95,3 +95,12 @@ test('in the global summary, the table comes under the card', async () => {
   assert.ok(firstRow, 'the global summary table is not on the page of the card')
   assert.ok(firstRow.y > card.bottom, `the table starts at ${firstRow.y}, above the card bottom at ${card.bottom}`)
 })
+
+// #63: the rating is the mental effort of the case on the 9-point scale of Paas.
+test('each case shows its mental-effort rating with the range of the scale, never as a "Likert"', async () => {
+  const lines = (await pages()).flatMap(page => page.texts.map(t => t.text))
+  const caseLines = lines.filter(line => line.includes('Time spent:'))
+  assert.equal(caseLines.length, 36)
+  for (const line of caseLines) assert.match(line, /\| Mental effort \(1-9\): 6$/, line)
+  assert.deepEqual(lines.filter(line => /likert/i.test(line)), [])
+})

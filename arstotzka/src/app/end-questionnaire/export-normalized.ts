@@ -64,7 +64,7 @@ type DossierCase = {
   timeSpentSecs: number
   /** Millisecond time, reconstructed from the laps. Preferred over the seconds field. */
   timeSpentMs?: number
-  likertScaleCase10: number | string
+  mentalEffort: number | string
   correctDecision: string
   failedRule: string
   /** The rules the two akin noise sentences of the note point to, and their logical forms:
@@ -376,7 +376,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     ...FACTOR_HEADERS, 'Case_Index', 'Trial_Number',
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs', 'Correct_Decision', 'Failed_Rule_IDs',
     'Akin_Breach_Rule_ID', 'Akin_Breach_Rule_Logical_Form', 'Akin_Compliance_Rule_ID', 'Akin_Compliance_Rule_Logical_Form',
-    'TimeSpent_Ms', 'TimeSpent_Secs', 'Likert_Case_10',
+    'TimeSpent_Ms', 'TimeSpent_Secs', 'Mental_Effort',
     'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'First_Action_Ms', 'Resumption_Lag_Ms', 'Mark_Revisions',
@@ -395,7 +395,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         c.correctDecision, ruleIdList(c.failedRule),
         c.akinBreachRuleId ?? '', c.akinBreachRuleLogicalForm ?? '',
         c.akinComplianceRuleId ?? '', c.akinComplianceRuleLogicalForm ?? '',
-        caseTimeMs(c), c.timeSpentSecs, String(c.likertScaleCase10 ?? ''),
+        caseTimeMs(c), c.timeSpentSecs, String(c.mentalEffort ?? ''),
         c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
         formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
         hits, misses, falseAlarms, correctRejections,
@@ -604,7 +604,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
     'N_Dossiers', 'N_Cases',
     'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms', 'Mean_Performance',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
-    'Mean_Likert_Case_10', 'Mean_NASA_TLX', 'Cases_Interrupted'
+    'Mean_Mental_Effort', 'Mean_NASA_TLX', 'Cases_Interrupted'
   ]
   const cells = new Map<string, DossierExport[]>()
   for (const d of filtered) {
@@ -633,8 +633,10 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         { hits: 0, misses: 0, falseAlarms: 0, correctRejections: 0 }
       )
       const times = allCases.map(c => caseTimeMs(c)).filter((v): v is number => typeof v === 'number')
-      const likerts = allCases
-        .map(c => Number(c.likertScaleCase10))
+      // Only the rated cases: an empty rating is not a 0, which is not on the 1-9 scale.
+      const mentalEfforts = allCases
+        .filter(c => String(c.mentalEffort ?? '').trim() !== '')
+        .map(c => Number(c.mentalEffort))
         .filter(v => Number.isFinite(v))
       return [
         input.participantId, condition, f.difficulty, f.interruption, f.version, f.caseSet, f.rulesCount,
@@ -644,7 +646,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         formatDecimal(mean(times), 0),
         formatDecimal(mean(allCases.map(c => c.casePerformance ?? 0))),
         totals.hits, totals.misses, totals.falseAlarms, totals.correctRejections,
-        formatDecimal(mean(likerts), 2),
+        formatDecimal(mean(mentalEfforts), 2),
         // Mean over the dossiers that have a questionnaire; missing ones are left out.
         formatDecimal(mean(group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))), 2),
         allCases.filter(c => laps.interrupted(c)).length
