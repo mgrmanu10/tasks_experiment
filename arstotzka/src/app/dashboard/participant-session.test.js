@@ -56,7 +56,7 @@ test('while working on a case the experiment, dossier and case clocks all run', 
   assert.equal(reading.case.elapsedMs, 30_000)
 })
 
-test('while the 0-10 rating is open the three clocks are paused', () => {
+test('while the mental-effort rating is open the three clocks are paused', () => {
   const state = play([
     [10, { type: 'openDossier', dossier: dossier() }],
     [40, { type: 'giveVerdict', decision: 'APPROVE' }]
@@ -65,6 +65,26 @@ test('while the 0-10 rating is open the three clocks are paused', () => {
   const reading = readSession(state, at(100))
   assert.equal(reading.experimentMs, 40_000)
   assert.equal(reading.dossier.remainingSecs, 150)
+  assert.equal(reading.case.elapsedMs, 30_000)
+})
+
+// #63: no clock runs while the rating is asked, however long it stays open. When saving
+// the verdict fails, the window opens again and the participant confirms a second time.
+test('a failed save that reopens the rating leaves the three clocks paused', () => {
+  const state = play([
+    [10, { type: 'openDossier', dossier: dossier() }],
+    [40, { type: 'giveVerdict', decision: 'APPROVE' }],
+    [40.5, { type: 'openRating' }],
+    [55, { type: 'confirmRating', rating: 7 }],
+    [58, { type: 'openRating' }], // the save failed: the same window, with the same verdict
+    [90, { type: 'confirmRating', rating: 7 }]
+  ])
+
+  assert.equal(hasRunningClock(state), false)
+  const reading = readSession(state, at(300))
+  assert.equal(reading.experimentMs, 40_000)
+  assert.equal(reading.dossier.remainingSecs, 150)
+  assert.equal(reading.dossier.elapsedSecs, 30)
   assert.equal(reading.case.elapsedMs, 30_000)
 })
 
@@ -216,7 +236,7 @@ test('a reload while working suspends the lap at the reload', () => {
   assert.equal(suspension.remainingSecs, 160)
 })
 
-// #54: with the 0-10 rating open, the verdict is not stored yet. A reload there must keep
+// #54: with the mental-effort rating open, the verdict is not stored yet. A reload there must keep
 // the lap, its marks and the dossier time, as with any case in progress. The lap ended at
 // the verdict: the time on the rating is not work on the case.
 test('a reload with the rating open suspends the lap ended at the verdict', () => {

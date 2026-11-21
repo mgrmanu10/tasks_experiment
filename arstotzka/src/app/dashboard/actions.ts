@@ -8,6 +8,7 @@ import { buildParticipantExport, writeParticipantExport } from '@/lib/participan
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
 import { findExperimentFinish, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
+import { isMentalEffort } from '@/lib/mental-effort'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -257,7 +258,8 @@ type SubmitCaseDecisionInput = {
   /** Wall-clock bounds (epoch ms) of the final lap; it ends with the verdict click. */
   lapStartedAt?: number | null
   lapEndedAt?: number | null
-  likertScaleCase10: number
+  /** The mental effort the case required, on the 9-point scale of Paas: an integer from 1 to 9. */
+  mentalEffort: number
   remainingTime: number
   elapsedTime: number
   nextCaseIndex: number
@@ -269,6 +271,12 @@ type SubmitCaseDecisionInput = {
 export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   const userId = cookies().get('auth_user_id')?.value
   if (!userId) throw new Error('Not authenticated')
+
+  // The window only lets a rating of the scale through. This is the same check on the
+  // side that stores it, so that nothing else ever reaches the database as a rating.
+  if (!isMentalEffort(data.mentalEffort)) {
+    throw new Error('The mental-effort rating must be an integer from 1 to 9')
+  }
 
   // Verify the session belongs to the user
   const session = await prisma.taskSession.findFirst({
@@ -318,7 +326,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     decision: evaluation.decision,
     verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
     timeSpent: data.timeSpent,
-    likert_scale_case_10: data.likertScaleCase10,
+    likert_scale_case_10: data.mentalEffort,
     decisionCorrect: evaluation.decisionCorrect,
     rulesCorrect: evaluation.rulesCorrect,
     isCorrect: evaluation.isCorrect,
@@ -685,7 +693,7 @@ export async function submitNasaTlx(data: {
           'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
-            `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
+            `${c.caseNumber}_Mental_Effort`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
             `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
             `${c.caseNumber}_Laps_Count`,
             ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
