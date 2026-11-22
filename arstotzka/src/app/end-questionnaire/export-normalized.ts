@@ -250,6 +250,8 @@ function caseTimeMs(c: DossierCase): number | '' {
   return c.timeSpentSecs > 0 ? c.timeSpentSecs * 1000 : ''
 }
 
+const hasVerdict = (c: DossierCase) => c.decision === 'APPROVE' || c.decision === 'REJECT'
+
 /**
  * Time to the first action after resuming, and the equivalent figure for the opening
  * stretch. The pair is the comparison the interruption literature is built on.
@@ -275,12 +277,11 @@ function resumptionTiming(c: DossierCase, laps: Laps) {
 
   const lapNumbers = new Set([...c.laps.map(l => l.lapNumber), ...byLap.keys()])
   const lastLap = Math.max(...lapNumbers)
-  const hasVerdict = c.decision === 'APPROVE' || c.decision === 'REJECT'
 
   const resumedFirstActionMs = (lap: number): number | undefined => {
     const first = firstOfLap(lap)
     if (first) return first.sinceResumeMs
-    if (lap !== lastLap || !hasVerdict) return undefined
+    if (lap !== lastLap || !hasVerdict(c)) return undefined
     const duration = c.laps.find(l => l.lapNumber === lap)?.sessionTimeMs
     return typeof duration === 'number' && duration > 0 ? duration : undefined
   }
@@ -298,6 +299,31 @@ function resumptionTiming(c: DossierCase, laps: Laps) {
     firstActionMs: opening ? opening.sinceResumeMs : ('' as number | ''),
     resumptionLagMs: lags.length ? Math.round(lags.reduce((s, v) => s + v, 0) / lags.length) : ('' as number | ''),
     revisions: events.filter(e => e.isRevision).length
+  }
+}
+
+/**
+ * Clock times of a case, from its laps (browser clock, the clock of events.csv): when
+ * it was started, when the verdict closed it, and, if it was interrupted, when it was
+ * first suspended and resumed. A suspension counts as for Interrupted: the change of
+ * dossier the case came back from, not a reload or a logout. The wall-clock duration
+ * includes the time away from the case; Time_Ms does not.
+ */
+function caseClock(c: DossierCase, laps: Laps) {
+  const ordered = [...c.laps].sort((a, b) => a.lapNumber - b.lapNumber)
+  const startedAt = ordered[0]?.startedAt ?? ''
+  const finishedAt = hasVerdict(c) ? (ordered[ordered.length - 1]?.endedAt ?? '') : ''
+  const durationMs = startedAt && finishedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : NaN
+  const resumptions = laps.interrupted(c) ? ordered.filter(l => laps.isResumption(c.caseNumber, l.lapNumber)) : []
+  const firstResumption = resumptions[0]
+  const suspendedLap = firstResumption && ordered.find(l => l.lapNumber === firstResumption.lapNumber - 1)
+  return {
+    startedAt,
+    finishedAt,
+    durationMs: Number.isFinite(durationMs) ? durationMs : ('' as number | ''),
+    suspendedAt: suspendedLap?.endedAt ?? '',
+    resumedAt: firstResumption?.startedAt ?? '',
+    suspensions: resumptions.length
   }
 }
 
@@ -445,10 +471,11 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Version', 'Call', 'Difficulty', 'Interruption', 'Condition', 'Case_Set',
     'Dossier_Name', 'Case_Number', 'Case_Index', 'Dossier_Order', 'Trial_Number',
-    'Decision', 'Correct_Decision', 'Decision_Correct', 'Case_Accuracy', 'Correct_Rules', 'Total_Rules',
-    'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections', 'Failed_Rule_IDs', 'Marked_Failed_Rule_IDs',
+    'Decision', 'Correct_Decision', 'Decision_Correct', 'Case_Accuracy', 'Correct_Rules', 'Wrong_Rules', 'Total_Rules',
+    'Failed_Rule_IDs', 'Marked_Failed_Rule_IDs', 'Wrong_Rule_IDs',
     'Time_Ms', 'First_Action_Ms', 'Laps', 'Mark_Revisions',
     'Interrupted', 'Resumption_Lag_Ms',
+    'Case_Started_At', 'Case_Finished_At', 'Case_Duration_Ms', 'Suspended_At', 'Resumed_At', 'Suspensions',
     'Mental_Effort',
     'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort',
     'NASA_Frustration', 'RTLX', 'TLX_Weighted',
@@ -468,8 +495,11 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
         ]
       : Array(8).fill('')
     for (const c of d.cases) {
-      const { hits, misses, falseAlarms, correctRejections } = outcomeCounts(c)
       const timing = resumptionTiming(c, laps)
+      const clock = caseClock(c, laps)
+      const wrongRules = typeof c.correctRulesCount === 'number' && typeof c.totalRulesCount === 'number'
+        ? c.totalRulesCount - c.correctRulesCount
+        : ''
       // trialNumbers also numbers the cases of a dossier never started, last: they keep
       // that place in the rows, but the participant never met them, so they get no order.
       const sortKey = trials.get(c.caseNumber) ?? Number.MAX_SAFE_INTEGER
@@ -480,11 +510,12 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
           input.participantId, f.version, f.call, f.difficulty, f.interruption, f.condition, f.caseSet,
           d.dossierName, c.caseNumber, parseCaseIndex(c.caseNumber), dossierOrder, dossierOrder === '' ? '' : sortKey,
           c.decision, c.correctDecision, boolStr(c.decisionCorrect), formatDecimal(c.caseAccuracy),
-          c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
-          hits, misses, falseAlarms, correctRejections,
+          c.correctRulesCount?.toString() ?? '', wrongRules, c.totalRulesCount?.toString() ?? '',
           ruleIdList(c.failedRule), ruleIdList(c.breachedRuleIds),
+          ruleIdList(c.ruleResults.filter(rr => !rr.isCorrect).map(rr => rr.ruleId)),
           caseTimeMs(c), timing.firstActionMs, c.lapsCount, timing.revisions,
           boolStr(laps.interrupted(c)), timing.resumptionLagMs,
+          clock.startedAt, clock.finishedAt, clock.durationMs, clock.suspendedAt, clock.resumedAt, clock.suspensions,
           String(c.mentalEffort ?? ''),
           ...nasaCells,
           boolStr(d.timedOut ?? false)

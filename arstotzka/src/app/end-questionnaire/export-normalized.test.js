@@ -789,17 +789,18 @@ const { buildFullExperimentCsv } = require('./export-normalized')
 const FULL_EXPERIMENT_COLUMNS = [
   'Participant_ID', 'Version', 'Call', 'Difficulty', 'Interruption', 'Condition', 'Case_Set',
   'Dossier_Name', 'Case_Number', 'Case_Index', 'Dossier_Order', 'Trial_Number',
-  'Decision', 'Correct_Decision', 'Decision_Correct', 'Case_Accuracy', 'Correct_Rules', 'Total_Rules',
-  'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections', 'Failed_Rule_IDs', 'Marked_Failed_Rule_IDs',
+  'Decision', 'Correct_Decision', 'Decision_Correct', 'Case_Accuracy', 'Correct_Rules', 'Wrong_Rules', 'Total_Rules',
+  'Failed_Rule_IDs', 'Marked_Failed_Rule_IDs', 'Wrong_Rule_IDs',
   'Time_Ms', 'First_Action_Ms', 'Laps', 'Mark_Revisions',
   'Interrupted', 'Resumption_Lag_Ms',
+  'Case_Started_At', 'Case_Finished_At', 'Case_Duration_Ms', 'Suspended_At', 'Resumed_At', 'Suspensions',
   'Mental_Effort',
   'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort',
   'NASA_Frustration', 'RTLX', 'TLX_Weighted',
   'Timed_Out'
 ]
 
-test('full_experiment.csv has one row per experimental case, with the 40 agreed columns in order and no warmup', () => {
+test('full_experiment.csv has one row per experimental case, with the agreed columns in order and no warmup', () => {
   const csv = buildFullExperimentCsv(makeInput())
   assert.ok(csv.startsWith(BOM))
   assert.deepEqual(csvHeaders(csv), FULL_EXPERIMENT_COLUMNS)
@@ -814,11 +815,13 @@ test('full_experiment.csv gives each case its factors, accuracy, time and interl
       Participant_ID: 'p1', Version: 'A', Call: '1', Difficulty: 'E', Interruption: 'I', Condition: 'E_I', Case_Set: '2',
       Dossier_Name: 'Exp 24-003 IntPhD', Case_Number: '1_E_I_1.1', Case_Index: '1', Dossier_Order: '1', Trial_Number: '1',
       Decision: 'REJECT', Correct_Decision: 'REJECT', Decision_Correct: 'TRUE', Case_Accuracy: '0.6667',
-      Correct_Rules: '2', Total_Rules: '3',
-      Hits: '1', Misses: '1', False_Alarms: '0', Correct_Rejections: '1',
-      Failed_Rule_IDs: 'rule_2;rule_3', Marked_Failed_Rule_IDs: 'rule_2',
+      Correct_Rules: '2', Wrong_Rules: '1', Total_Rules: '3',
+      // rule_3 is breached but was left as PASS.
+      Failed_Rule_IDs: 'rule_2;rule_3', Marked_Failed_Rule_IDs: 'rule_2', Wrong_Rule_IDs: 'rule_3',
       Time_Ms: '12480', First_Action_Ms: '1800', Laps: '2', Mark_Revisions: '1',
       Interrupted: 'TRUE', Resumption_Lag_Ms: '3400',
+      // The fixture laps carry no clock times, as in data recorded before they existed.
+      Case_Started_At: '', Case_Finished_At: '', Case_Duration_Ms: '', Suspended_At: '', Resumed_At: '', Suspensions: '1',
       Mental_Effort: '6',
       // Performance as answered; RTLX = (70 + 20 + 60 + (100 - 40) + 65 + 30) / 6.
       NASA_MentalDemand: '70', NASA_PhysicalDemand: '20', NASA_TemporalDemand: '60', NASA_Performance: '40',
@@ -896,4 +899,52 @@ test('full_experiment.csv gives no order to the cases of a dossier never started
     rows.map(r => [r.Case_Number, r.Dossier_Order, r.Trial_Number]),
     [['1_E_I_1.1', '1', '1'], ['1_E_I_1.2', '1', '2'], ['1_D_NI_1.1', '', '']]
   )
+})
+
+test('full_experiment.csv gives the clock times of a case: start, verdict, wall-clock duration, suspension and return', () => {
+  const input = makeInput()
+  const d = input.dossiers[1]
+  const c = d.cases[0]
+  c.laps = [
+    { lapNumber: 1, sessionTimeMs: 5200, sessionTimeSecs: 5, startedAt: '2026-01-01T10:00:00.000Z', endedAt: '2026-01-01T10:00:05.200Z' },
+    { lapNumber: 2, sessionTimeMs: 7280, sessionTimeSecs: 7, startedAt: '2026-01-01T10:01:00.000Z', endedAt: '2026-01-01T10:01:07.280Z' }
+  ]
+  input.events = [
+    { type: 'DOSSIER_SUSPENDED', occurredAt: '2026-01-01T10:00:05.200Z', dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 1, detail: null },
+    { type: 'VERDICT', occurredAt: '2026-01-01T10:01:07.280Z', dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 2, detail: 'REJECT' }
+  ]
+  const row = parseCsv(buildFullExperimentCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(
+    [row.Case_Started_At, row.Case_Finished_At, row.Case_Duration_Ms, row.Suspended_At, row.Resumed_At, row.Suspensions, row.Time_Ms],
+    // 67.28 s by the clock, 12.48 s of it working on the case.
+    ['2026-01-01T10:00:00.000Z', '2026-01-01T10:01:07.280Z', '67280', '2026-01-01T10:00:05.200Z', '2026-01-01T10:01:00.000Z', '1', '12480']
+  )
+})
+
+test('full_experiment.csv leaves the suspension empty for a case never interrupted; a reload is not a suspension', () => {
+  const input = makeInput()
+  const d = input.dossiers[1]
+  const c = d.cases[0]
+  c.laps = [
+    { lapNumber: 1, sessionTimeMs: 5200, sessionTimeSecs: 5, startedAt: '2026-01-01T10:00:00.000Z', endedAt: '2026-01-01T10:00:05.200Z' },
+    { lapNumber: 2, sessionTimeMs: 7280, sessionTimeSecs: 7, startedAt: '2026-01-01T10:00:09.000Z', endedAt: '2026-01-01T10:00:16.280Z' }
+  ]
+  input.events = [
+    { type: 'PAGE_RELOADED', occurredAt: '2026-01-01T10:00:05.200Z', dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 1, detail: null },
+    { type: 'VERDICT', occurredAt: '2026-01-01T10:00:16.280Z', dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 2, detail: 'REJECT' }
+  ]
+  const row = parseCsv(buildFullExperimentCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(
+    [row.Interrupted, row.Suspended_At, row.Resumed_At, row.Suspensions, row.Case_Duration_Ms],
+    ['FALSE', '', '', '0', '16280']
+  )
+})
+
+test('full_experiment.csv gives no verdict time nor duration to a case left without a verdict', () => {
+  const input = makeInput()
+  const c = makeCase('1_E_I_1.2', { decision: '' })
+  c.laps = [{ lapNumber: 1, sessionTimeMs: 4000, sessionTimeSecs: 4, startedAt: '2026-01-01T10:00:00.000Z', endedAt: '2026-01-01T10:00:04.000Z' }]
+  input.dossiers[1].cases[1] = c
+  const row = parseCsv(buildFullExperimentCsv(input)).find(r => r.Case_Number === '1_E_I_1.2')
+  assert.deepEqual([row.Case_Started_At, row.Case_Finished_At, row.Case_Duration_Ms], ['2026-01-01T10:00:00.000Z', '', ''])
 })
