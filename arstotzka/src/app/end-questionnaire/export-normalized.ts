@@ -317,6 +317,26 @@ function outcomeCounts(c: DossierCase) {
   return { hits, misses, falseAlarms, correctRejections }
 }
 
+type NasaTlx = NonNullable<DossierExport['nasaTlx']>
+
+/**
+ * Performance is asked as success, from low to high, the other way round from the
+ * other five subscales: the scores reverse-code it, as the weighted score stored by
+ * the questionnaire already does (NasaTlxModal), so that higher always means more
+ * workload. The raw rating stays as the participant gave it.
+ */
+const performanceAsWorkload = (t: NasaTlx): number => 100 - t.performance
+
+/**
+ * Raw TLX: plain mean of the six subscales, no weights, Performance reverse-coded.
+ * Reported in a large part of the workload literature, so having it makes the study
+ * directly comparable.
+ */
+function rawTlx(t: NasaTlx): number {
+  return (t.mentalDemand + t.physicalDemand + t.temporalDemand
+    + performanceAsWorkload(t) + t.effort + t.frustration) / 6
+}
+
 export function buildBaselineCsv(input: FullExperimentInput): string {
   const b = input.baselineQuestionnaire
   const headers = [
@@ -407,6 +427,73 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     }
   }
   return buildCsv(headers, rows)
+}
+
+/**
+ * full_experiment.csv: one row per experimental case, with the data of its dossier
+ * repeated on its three cases, so it can be analysed as it is, without reshaping
+ * (`df.groupby("Condition")["Mental_Effort"].mean()`). The warmup is left out, and the
+ * orders count the experimental dossiers only: Dossier_Order runs 1-12 and
+ * Trial_Number 1-36. Everything else stays in the normalised files, joined on
+ * Participant_ID and Case_Number.
+ */
+export function buildFullExperimentCsv(input: FullExperimentInput): string {
+  const laps = lapsOf(input.events)
+  const experimental = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
+  const order = presentationOrder(experimental)
+  const trials = trialNumbers(experimental, order)
+  const headers = [
+    'Participant_ID', 'Version', 'Call', 'Difficulty', 'Interruption', 'Condition', 'Case_Set',
+    'Dossier_Name', 'Case_Number', 'Case_Index', 'Dossier_Order', 'Trial_Number',
+    'Decision', 'Correct_Decision', 'Decision_Correct', 'Case_Accuracy', 'Correct_Rules', 'Total_Rules',
+    'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections', 'Failed_Rule_IDs', 'Marked_Failed_Rule_IDs',
+    'Time_Ms', 'First_Action_Ms', 'Laps', 'Mark_Revisions',
+    'Interrupted', 'Resumption_Lag_Ms',
+    'Mental_Effort',
+    'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort',
+    'NASA_Frustration', 'RTLX', 'TLX_Weighted',
+    'Timed_Out'
+  ]
+  const rows: { sortKey: number; cells: unknown[] }[] = []
+  for (const d of experimental) {
+    const f = factorsOf(d, input.version)
+    const t = d.nasaTlx
+    // A missing questionnaire stays empty on every case of the dossier, never 0.
+    const nasaCells = t
+      ? [
+          t.mentalDemand, t.physicalDemand, t.temporalDemand,
+          // As the participant answered it: perceived success. RTLX and TLX_Weighted reverse it.
+          t.performance, t.effort, t.frustration,
+          formatDecimal(rawTlx(t), 2), formatDecimal(t.overallScore, 2)
+        ]
+      : Array(8).fill('')
+    for (const c of d.cases) {
+      const { hits, misses, falseAlarms, correctRejections } = outcomeCounts(c)
+      const timing = resumptionTiming(c, laps)
+      // trialNumbers also numbers the cases of a dossier never started, last: they keep
+      // that place in the rows, but the participant never met them, so they get no order.
+      const sortKey = trials.get(c.caseNumber) ?? Number.MAX_SAFE_INTEGER
+      const dossierOrder = order.get(d.orderIndex) ?? ''
+      rows.push({
+        sortKey,
+        cells: [
+          input.participantId, f.version, f.call, f.difficulty, f.interruption, f.condition, f.caseSet,
+          d.dossierName, c.caseNumber, parseCaseIndex(c.caseNumber), dossierOrder, dossierOrder === '' ? '' : sortKey,
+          c.decision, c.correctDecision, boolStr(c.decisionCorrect), formatDecimal(c.caseAccuracy),
+          c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
+          hits, misses, falseAlarms, correctRejections,
+          ruleIdList(c.failedRule), ruleIdList(c.breachedRuleIds),
+          caseTimeMs(c), timing.firstActionMs, c.lapsCount, timing.revisions,
+          boolStr(laps.interrupted(c)), timing.resumptionLagMs,
+          String(c.mentalEffort ?? ''),
+          ...nasaCells,
+          boolStr(d.timedOut ?? false)
+        ]
+      })
+    }
+  }
+  rows.sort((a, b) => a.sortKey - b.sortKey)
+  return buildCsv(headers, rows.map(r => r.cells))
 }
 
 export function buildCaseRulesCsv(input: FullExperimentInput): string {
@@ -562,11 +649,6 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
     // Weighted contribution of each subscale to the overall score: rating x weight / 15.
     // Most workload papers report the per-dimension profile, not only the total.
     const weighted = (rating: number, weight: number) => formatDecimal((rating * weight) / 15, 2)
-    // Performance is asked as success, from low to high, the other way round from the
-    // other five subscales: the scores reverse-code it, as the weighted score stored by
-    // the questionnaire already does (NasaTlxModal), so that higher always means more
-    // workload. The raw rating stays as the participant gave it.
-    const performanceAsWorkload = 100 - t.performance
     return [
       ...identity,
       t.mentalDemand, t.physicalDemand, t.temporalDemand, t.performance, t.effort, t.frustration,
@@ -575,17 +657,13 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       weighted(t.mentalDemand, t.mentalWeight),
       weighted(t.physicalDemand, t.physicalWeight),
       weighted(t.temporalDemand, t.temporalWeight),
-      weighted(performanceAsWorkload, t.performanceWeight),
+      weighted(performanceAsWorkload(t), t.performanceWeight),
       weighted(t.effort, t.effortWeight),
       weighted(t.frustration, t.frustrationWeight),
       t.mentalWeight + t.physicalWeight + t.temporalWeight
         + t.performanceWeight + t.effortWeight + t.frustrationWeight,
       formatDecimal(t.overallScore, 2),
-      // Raw TLX: plain mean of the six subscales, no weights. Reported in a large part
-      // of the workload literature, so having it makes the study directly comparable.
-      formatDecimal(
-        (t.mentalDemand + t.physicalDemand + t.temporalDemand
-          + performanceAsWorkload + t.effort + t.frustration) / 6, 2),
+      formatDecimal(rawTlx(t), 2),
       boolStr(true)
     ]
   })

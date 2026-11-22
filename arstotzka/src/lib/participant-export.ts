@@ -2,8 +2,7 @@ import prisma from '@/lib/prisma'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore, type UserScore } from '@/lib/scoring'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
-import type { DossierExport } from '@/app/end-questionnaire/export-normalized'
-import { buildFullExperimentCsvData } from '@/app/end-questionnaire/export'
+import { buildFullExperimentCsv, type DossierExport } from '@/app/end-questionnaire/export-normalized'
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
 import { caseItemProperties } from '@/lib/item-properties'
@@ -325,7 +324,7 @@ export async function buildParticipantExport(userId: string): Promise<Participan
   const folderName = exportFolderName(user.username, user.experimentFinishedAt)
   const names = exportFileNames(folderName)
 
-  const csv: ExportFile = { name: names.csv, content: buildFullExperimentCsvData(fullInput).csvContent }
+  const csv: ExportFile = { name: names.csv, content: buildFullExperimentCsv(fullInput) }
 
   const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
   const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')

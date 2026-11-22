@@ -15,8 +15,8 @@ import {
   INTERNAL_CONTROL_ITEMS,
   calculateInternalControlScore
 } from './schema'
-import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from './export'
-import { buildAllNormalizedCsvs } from './export-normalized'
+import { buildFullExperimentExportPaths } from './export'
+import { buildAllNormalizedCsvs, buildFullExperimentCsv } from './export-normalized'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { normalizeLanguage } from '@/lib/i18n'
@@ -315,14 +315,14 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       endQuestionnaire: endInput
     }
 
-    const csvData = buildFullExperimentCsvData(fullInput)
+    const csvContent = buildFullExperimentCsv(fullInput)
 
     const exportPaths = buildFullExperimentExportPaths(participantNumber || user.username, createdAt)
     const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
     await fs.mkdir(exportFolder, { recursive: true })
 
     const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
-    await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
+    await fs.writeFile(csvFilePath, csvContent, 'utf-8')
 
     // Write normalized relational CSVs
     const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
@@ -366,7 +366,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
     try {
       const { createZip } = await import('@/lib/zip')
       const files: Array<{ name: string; content: string | Buffer }> = [
-        { name: exportPaths.csvFileName, content: csvData.csvContent }
+        { name: exportPaths.csvFileName, content: csvContent }
       ]
       if (pdfBuffer) {
         files.push({ name: exportPaths.pdfFileName, content: pdfBuffer })
@@ -565,7 +565,7 @@ export async function getFullExperimentDownload() {
     }
   }
 
-  const csvData = buildFullExperimentCsvData(fullInput)
+  const csvContent = buildFullExperimentCsv(fullInput)
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
 
   const language = normalizeLanguage(user.language)
@@ -576,7 +576,7 @@ export async function getFullExperimentDownload() {
   try {
     const { createZip } = await import('@/lib/zip')
     const files = [
-      { name: exportPaths.csvFileName, content: csvData.csvContent }
+      { name: exportPaths.csvFileName, content: csvContent }
     ]
     for (const csv of Object.values(normalizedCsvs)) {
       files.push({ name: csv.name, content: csv.content })
@@ -588,7 +588,7 @@ export async function getFullExperimentDownload() {
   }
 
   return {
-    csvContent: csvData.csvContent,
+    csvContent,
     csvFileName: exportPaths.csvFileName,
     zipBase64,
     zipFileName: `full_experiment.zip`

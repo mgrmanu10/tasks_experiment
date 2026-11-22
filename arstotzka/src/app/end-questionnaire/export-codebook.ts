@@ -173,7 +173,18 @@ const PER_FILE: Entry[] = [
   ['global.csv', 'App_Version', 'text', 'Build of the application that produced this dataset.'],
   ['global.csv', 'Dossiers_Version', 'text', 'Fingerprint of the dossier content served. Changes whenever rules or case texts change, so datasets from different material can be told apart.'],
 
-  ['full_experiment.csv', '(one row)', '-', 'Legacy wide format: the whole session in a single row of about 2000 columns, named after the columns above as Dossier_<OrderIndex>_<column>, Dossier_<OrderIndex>_Case_<case>_<column> and Dossier_<OrderIndex>_NASA_<column>. Redundant with the other files and awkward to analyse; kept for continuity.']
+  ['full_experiment.csv', '(row per case)', '-', 'One row per experimental case, 36 for a participant who finished; the warmup is left out. The data of each dossier is repeated on its three cases, so the file can be analysed as it is, without reshaping, e.g. df.groupby("Condition")["Mental_Effort"].mean(). A column with the same name as in cases.csv or dossiers.csv means the same; the renamed ones are explained below. Everything else (rule by rule, laps, NASA-TLX weights, the questionnaire, the akin sentences, Case_Performance) stays in the other files: join on Participant_ID and Case_Number.'],
+  ['full_experiment.csv', 'Dossier_Order', 'integer 1..12', 'Rank of the dossier among the experimental ones by Session_Started_At: the order the participant lived them. Presentation_Order in the other files also counts the warmup dossiers. Empty for a dossier never started.'],
+  ['full_experiment.csv', 'Trial_Number', 'integer 1..36', 'Running index of the case among the experimental ones, in the order the participant met them. Trial_Number in the other files also counts the warmup cases. Empty, like Dossier_Order, for the cases of a dossier never started, which come last.'],
+  ['full_experiment.csv', 'Decision_Correct', 'TRUE | FALSE', 'DecisionCorrect of cases.csv: Decision matches Correct_Decision.'],
+  ['full_experiment.csv', 'Correct_Rules', 'integer', 'Correct_Rules_Count of cases.csv: rules marked correctly.'],
+  ['full_experiment.csv', 'Total_Rules', '3 | 6', 'Total_Rules_Count of cases.csv: rules in the dossier.'],
+  ['full_experiment.csv', 'Marked_Failed_Rule_IDs', '";"-separated', 'Breached_Rule_IDs of cases.csv: the rules the participant marked DENIED. Failed_Rule_IDs are the rules the case actually breaches.'],
+  ['full_experiment.csv', 'Time_Ms', 'milliseconds', 'TimeSpent_Ms of cases.csv: sum of the case laps.'],
+  ['full_experiment.csv', 'Laps', 'integer', 'Laps_Count of cases.csv: continuous stretches of work on the case.'],
+  ['full_experiment.csv', 'NASA_MentalDemand .. NASA_Frustration', '0..100', 'NASA-TLX subscale ratings of the dossier, as given, repeated on its three cases: MentalDemand .. Frustration of nasa_tlx.csv. NASA_Performance is the perceived success as answered, not reverse-coded. Empty when the dossier has no NASA-TLX, never 0.'],
+  ['full_experiment.csv', 'RTLX', '0..100', 'RTLX of nasa_tlx.csv: plain mean of the six subscales, with Performance reverse-coded. Empty when the dossier has no NASA-TLX.'],
+  ['full_experiment.csv', 'TLX_Weighted', '0..100', 'OverallScore of nasa_tlx.csv: weighted workload score, with Performance reverse-coded. Empty when the dossier has no NASA-TLX.']
 ]
 
 const ENTRIES: Entry[] = [...SHARED, ...PER_FILE]

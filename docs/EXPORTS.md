@@ -24,14 +24,15 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_conditions.csv        4 filas  una por celda del 2×2
 ├── <prefijo>_global.csv            1 fila   resumen y versiones
 ├── <prefijo>_codebook.csv                   diccionario de datos
-├── <prefijo>_full_experiment.csv            formato ancho heredado (~2000 columnas)
+├── <prefijo>_full_experiment.csv  36 filas  una por caso experimental, lo esencial para analizar
 ├── <prefijo>_full_experiment.pdf            informe legible
 ├── <prefijo>_full_experiment.zip            todo lo anterior comprimido
 └── README.txt                               guía corta dentro de la propia carpeta
 ```
 
 El recuento de filas asume un participante que completa los 12 dossiers experimentales.
-Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`).
+Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`), salvo
+`full_experiment.csv`, que deja fuera los expedientes de calentamiento.
 
 **Formato**: UTF-8 **con BOM** (para que Excel no rompa los acentos), separador coma,
 todos los campos entrecomillados. Las listas de identificadores de regla van separadas
@@ -366,11 +367,41 @@ contrastes estadísticos conviene partir de `cases.csv`.
 regla. **No cubre el texto de los casos**: un cambio solo en una nota no la altera. Sirve
 para separar datos recogidos con materiales distintos.
 
-### `full_experiment.csv` — formato ancho heredado
+### `full_experiment.csv` — 40 columnas, 1 fila por caso experimental
 
-Una sola fila con ~2000 columnas, una por cada dato de cada caso de cada dossier. Se
-mantiene por continuidad, pero **es redundante** con los ficheros normalizados y muy
-incómodo de analizar.
+El fichero para analizar sin preparar nada: una fila por cada uno de los 36 casos
+experimentales, con los datos de su expediente repetidos en sus tres casos. Funciona en
+pandas tal cual:
+
+```python
+df = pd.read_csv("participant-006_20261122_101500_full_experiment.csv")
+df.groupby("Condition")["Mental_Effort"].mean()
+```
+
+El calentamiento queda fuera (sigue en los demás ficheros, con `Phase = WARMUP`). Una
+columna con el mismo nombre que en `cases.csv` o `dossiers.csv` significa lo mismo; la
+tabla dice de qué columna sale cada una cuando el nombre cambia.
+
+| # | Columnas | De dónde salen |
+|---|---|---|
+| 1–12 | `Participant_ID`, `Version`, `Call`, `Difficulty`, `Interruption`, `Condition`, `Case_Set`, `Dossier_Name`, `Case_Number`, `Case_Index`, `Dossier_Order`, `Trial_Number` | Identificación y factores (§2). `Dossier_Order` es el orden real del expediente, de 1 a 12, y `Trial_Number` el del caso, de 1 a 36: los dos cuentan solo los expedientes experimentales, mientras que `Presentation_Order` y `Trial_Number` de los demás ficheros cuentan también el calentamiento |
+| 13–24 | `Decision`, `Correct_Decision`, `Decision_Correct`, `Case_Accuracy`, `Correct_Rules`, `Total_Rules`, `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Failed_Rule_IDs`, `Marked_Failed_Rule_IDs` | Acierto, de `cases.csv`. `Decision_Correct` es `DecisionCorrect`; `Correct_Rules` y `Total_Rules`, `Correct_Rules_Count` y `Total_Rules_Count`; `Marked_Failed_Rule_IDs`, `Breached_Rule_IDs` (las reglas que el participante marcó como incumplidas, frente a `Failed_Rule_IDs`, las que el caso incumple de verdad) |
+| 25–28 | `Time_Ms`, `First_Action_Ms`, `Laps`, `Mark_Revisions` | Tiempo, de `cases.csv`. `Time_Ms` es `TimeSpent_Ms`; `Laps`, `Laps_Count` |
+| 29–30 | `Interrupted`, `Resumption_Lag_Ms` | Interleaving, de `cases.csv` |
+| 31 | `Mental_Effort` | Valoración de 1 a 9 con la escala de Paas, de `cases.csv` |
+| 32–39 | `NASA_MentalDemand`, `NASA_PhysicalDemand`, `NASA_TemporalDemand`, `NASA_Performance`, `NASA_Effort`, `NASA_Frustration`, `RTLX`, `TLX_Weighted` | NASA-TLX del expediente, de `nasa_tlx.csv`, repetido en sus tres casos. `NASA_Performance` va tal como se respondió (éxito percibido, sin invertir), igual que `Performance`; `RTLX` y `TLX_Weighted` (`OverallScore`) ya la invierten |
+| 40 | `Timed_Out` | Del expediente, de `dossiers.csv` |
+
+Las filas van en el orden de `Trial_Number`. Los casos de un expediente que no se llegó a
+empezar van al final, con `Dossier_Order` y `Trial_Number` vacíos. **Un NASA-TLX o una valoración que falten
+van vacíos, nunca a cero.**
+
+Lo demás sigue en su fichero normalizado y se une por `Participant_ID` y `Case_Number`
+si hace falta: el detalle regla a regla (`case_rules.csv`), cada tramo y sus horas
+(`case_laps.csv`), los pesos del NASA-TLX y sus aportaciones (`nasa_tlx.csv`), el estado,
+las horas y la precisión del expediente (`dossiers.csv`), el cuestionario inicial
+(`baseline.csv`), las oraciones afines (`cases.csv`) y las métricas de la clasificación,
+`Case_Performance` y `Global_Performance`.
 
 ---
 
@@ -547,7 +578,8 @@ La guía **How to read this report** se genera a partir del codebook: reproduce 
 entrada de `codebook.csv` con sus mismas palabras, en inglés, así que el PDF y los CSV no
 pueden contradecirse. Una entrada nueva del codebook aparece sola en la guía. Las pruebas
 comprueban que la guía recoge todo el codebook y que explica cada columna de los ficheros
-normalizados; el CSV ancho heredado se describe en una sola entrada. Para cambiar la
+normalizados y de `full_experiment.csv`; en este, las columnas que se llaman igual que
+en `cases.csv` o `dossiers.csv` se explican allí y las renombradas tienen entrada propia. Para cambiar la
 explicación de un campo, se cambia en el codebook. Los valores posibles de las respuestas
 del cuestionario inicial salen de sus propias listas de opciones
 (`src/app/questionnaire/schema.ts`). La guía va entera en inglés, títulos incluidos, aunque
@@ -625,7 +657,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Por qué termina cada tramo y qué tramos reanudan un caso | `src/lib/lap-ends.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
-| CSV ancho heredado | `src/app/end-questionnaire/export.ts` |
+| `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; los nombres de carpeta y fichero, en `src/app/end-questionnaire/export.ts` |
 | Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
 | Barajado determinista del panel | `src/lib/shuffle.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |

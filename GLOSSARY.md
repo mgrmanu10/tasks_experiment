@@ -193,7 +193,7 @@ Tiempo desde el inicio de un tramo posterior a una suspensión hasta la primera 
 _Evitar_: resumption lag (en textos en español)
 
 **Exportación normalizada**:
-Conjunto de CSV de un participante (`cases.csv`, `case_rules.csv` y los demás de `docs/EXPORTS.md`), frente al CSV ancho heredado (`full_experiment.csv`).
+Conjunto de CSV de un participante (`cases.csv`, `case_rules.csv` y los demás de `docs/EXPORTS.md`). `full_experiment.csv` reúne lo esencial de ellos en una fila por caso experimental.
 
 **Huella del material**:
 Identificador de los nombres de los expedientes y del enunciado de sus reglas en una sesión (`Dossiers_Version`). Separa datos recogidos con reglas distintas; un cambio solo en el texto de las notas no la altera.
