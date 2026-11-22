@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import { isExperimentalDossier } from './experiment-factors'
 
 // ---------- Pure helpers ----------
 
@@ -70,6 +71,92 @@ export type UserScore = {
   perDossier: DossierBreakdown[]
 }
 
+type ScoredDossier = {
+  id: string
+  name: string
+  displayName: string | null
+  orderIndex: number
+  cases: { id: string }[]
+}
+
+type ScoredResponse = {
+  caseId: string
+  isCorrect: boolean
+  timeSpent: number
+  casePerformance: number
+  correctRulesCount: number
+  totalRulesCount: number
+}
+
+export type ResponsesScore = Omit<UserScore, 'userId' | 'username' | 'experimentFinishedAt'>
+
+/**
+ * The score of a participant's answers. Every dossier gets its own row, the warm-up's
+ * included; the global figures (the leaderboard score, global accuracy and total time)
+ * cover the experimental dossiers only, since the warm-up is practice.
+ */
+export function scoreUserResponses(dossiers: readonly ScoredDossier[], responses: readonly ScoredResponse[]): ResponsesScore {
+  const responseByCase = new Map(responses.map(r => [r.caseId, r]))
+
+  let totalTimeSeconds = 0
+  let totalCorrectRules = 0
+  let totalRules = 0
+  const allCasePerformances: number[] = []
+  const perDossier: DossierBreakdown[] = []
+
+  for (const d of dossiers) {
+    const inGlobal = isExperimentalDossier(d.name)
+    let dossierTime = 0
+    let correctCases = 0
+    const dossierPerformances: number[] = []
+
+    for (const c of d.cases) {
+      const r = responseByCase.get(c.id)
+      if (r) {
+        dossierTime += r.timeSpent
+        if (r.isCorrect) correctCases++
+        dossierPerformances.push(r.casePerformance)
+        if (inGlobal) {
+          allCasePerformances.push(r.casePerformance)
+          totalCorrectRules += r.correctRulesCount
+          totalRules += r.totalRulesCount
+        }
+      } else {
+        // Missing response: count zero performance for fairness
+        dossierPerformances.push(0)
+        if (inGlobal) allCasePerformances.push(0)
+      }
+    }
+
+    if (inGlobal) totalTimeSeconds += dossierTime
+    const dossierAccuracy = d.cases.length > 0 ? correctCases / d.cases.length : 0
+    const dossierPerformance = computeDossierPerformance(dossierPerformances)
+
+    perDossier.push({
+      dossierId: d.id,
+      dossierName: d.displayName || d.name,
+      orderIndex: d.orderIndex,
+      correctCases,
+      totalCases: d.cases.length,
+      timeSeconds: dossierTime,
+      dossierAccuracy,
+      dossierPerformance
+    })
+  }
+
+  const globalAccuracy = totalRules > 0 ? totalCorrectRules / totalRules : 0
+  const globalPerformance = computeGlobalPerformance(allCasePerformances)
+
+  return {
+    totalTimeSeconds,
+    totalCorrectRules,
+    totalRules,
+    globalAccuracy,
+    globalPerformance,
+    perDossier
+  }
+}
+
 export async function computeUserScore(userId: string): Promise<UserScore | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -93,64 +180,12 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
       totalRulesCount: true
     }
   })
-  const responseByCase = new Map(responses.map(r => [r.caseId, r]))
-
-  let totalTimeSeconds = 0
-  let totalCorrectRules = 0
-  let totalRules = 0
-  const allCasePerformances: number[] = []
-  const perDossier: DossierBreakdown[] = []
-
-  for (const d of dossiers) {
-    let dossierTime = 0
-    let correctCases = 0
-    const dossierPerformances: number[] = []
-
-    for (const c of d.cases) {
-      const r = responseByCase.get(c.id)
-      if (r) {
-        dossierTime += r.timeSpent
-        if (r.isCorrect) correctCases++
-        dossierPerformances.push(r.casePerformance)
-        allCasePerformances.push(r.casePerformance)
-        totalCorrectRules += r.correctRulesCount
-        totalRules += r.totalRulesCount
-      } else {
-        // Missing response: count zero performance for fairness
-        dossierPerformances.push(0)
-        allCasePerformances.push(0)
-      }
-    }
-
-    totalTimeSeconds += dossierTime
-    const dossierAccuracy = d.cases.length > 0 ? correctCases / d.cases.length : 0
-    const dossierPerformance = computeDossierPerformance(dossierPerformances)
-
-    perDossier.push({
-      dossierId: d.id,
-      dossierName: d.displayName || d.name,
-      orderIndex: d.orderIndex,
-      correctCases,
-      totalCases: d.cases.length,
-      timeSeconds: dossierTime,
-      dossierAccuracy,
-      dossierPerformance
-    })
-  }
-
-  const globalAccuracy = totalRules > 0 ? totalCorrectRules / totalRules : 0
-  const globalPerformance = computeGlobalPerformance(allCasePerformances)
 
   return {
     userId: user.id,
     username: user.username,
     experimentFinishedAt: user.experimentFinishedAt,
-    totalTimeSeconds,
-    totalCorrectRules,
-    totalRules,
-    globalAccuracy,
-    globalPerformance,
-    perDossier
+    ...scoreUserResponses(dossiers, responses)
   }
 }
 

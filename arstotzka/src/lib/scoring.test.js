@@ -3,7 +3,7 @@ process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', modu
 require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert')
-const { rankUserScores, isUserEligibleForLeaderboard, computeDossierPerformance, computeGlobalPerformance } = require('./scoring')
+const { rankUserScores, isUserEligibleForLeaderboard, computeDossierPerformance, computeGlobalPerformance, scoreUserResponses } = require('./scoring')
 
 test('rank ranks higher performance first', () => {
   const scores = [
@@ -56,4 +56,28 @@ test('global performance is mean of all cases', () => {
 test('global performance treats missing responses as zero', () => {
   // 3 cases, one with missing response represented as 0
   assert.equal(computeGlobalPerformance([0.04, 0, 0.02]), 0.02)
+})
+
+// The warm-up is practice: it keeps its row per dossier, but the global figures (the
+// leaderboard score, global accuracy, total time) cover the 12 experimental dossiers only.
+test('the global figures leave the warm-up out; its dossiers keep their own row', () => {
+  const dossiers = [
+    { id: 'w', name: 'W_T_1', displayName: 'Exp 10-001 LibExt', orderIndex: 0, cases: [{ id: 'w1' }] },
+    { id: 'e', name: '1_E_NI_International Mobility (Ph.D.)', displayName: null, orderIndex: 3, cases: [{ id: 'e1' }, { id: 'e2' }] }
+  ]
+  const responses = [
+    { caseId: 'w1', isCorrect: true, timeSpent: 50, casePerformance: 0.75, correctRulesCount: 1, totalRulesCount: 1 },
+    { caseId: 'e1', isCorrect: true, timeSpent: 30, casePerformance: 0.5, correctRulesCount: 3, totalRulesCount: 3 },
+    { caseId: 'e2', isCorrect: false, timeSpent: 20, casePerformance: 0.25, correctRulesCount: 1, totalRulesCount: 3 }
+  ]
+
+  const score = scoreUserResponses(dossiers, responses)
+
+  assert.ok(Math.abs(score.globalPerformance - 0.375) < 1e-9)
+  assert.strictEqual(score.totalTimeSeconds, 50)
+  assert.strictEqual(score.totalCorrectRules, 4)
+  assert.strictEqual(score.totalRules, 6)
+  assert.ok(Math.abs(score.globalAccuracy - 4 / 6) < 1e-9)
+  assert.deepStrictEqual(score.perDossier.map(d => [d.dossierName, d.timeSeconds, d.dossierPerformance]),
+    [['Exp 10-001 LibExt', 50, 0.75], ['1_E_NI_International Mobility (Ph.D.)', 50, 0.375]])
 })

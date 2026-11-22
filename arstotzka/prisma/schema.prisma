@@ -14,6 +14,11 @@ model User {
   id                    String                 @id @default(cuid())
   username              String                 @unique
   language              String                 @default("en")
+  /// Counterbalancing version, "A" or "B" (ADR 0003): set when the participant signs
+  /// up, alternating by order of signup, and never changed. With the case set of a
+  /// dossier it gives the interruption condition. The default only fills the rows
+  /// created before the version existed: they all had the fixed assignment, version A.
+  version               String                 @default("A")
   createdAt             DateTime               @default(now())
   experimentTotalTimeMs Int?
   experimentFinishedAt  DateTime?
@@ -24,6 +29,7 @@ model User {
   decisions             DossierCaseResponse[]
   nasaTlx               NasaTlxSubmission[]
   ruleMarkEvents        CaseRuleMarkEvent[]
+  events                ParticipantEvent[]
 }
 
 model Dossier {
@@ -49,6 +55,8 @@ model DossierCase {
   visibleData     String
   correctDecision String // "APPROVE" or "REJECT"
   failedRule      String?
+  /// Breach type of each breached rule, as JSON: {"rule_4": "OMISSION", "rule_5": "CONTRADICTION"}.
+  breachTypes     String?
 
   decisions   DossierCaseResponse[]
   attachments Attachment[]
@@ -118,7 +126,9 @@ model DossierCaseResponse {
   decision             String // "APPROVE" or "REJECT"
   verdictMode          String?
   timeSpent            Int // in seconds spent on this specific case
-  likert_scale_case_10 Int? // 0-10 cognitive load rating for this case
+  // Mental effort of the case on the 9-point scale of Paas: 1 to 9. The name is from the
+  // 0-10 scale it replaced (#63); it is kept so that `prisma db push` drops no data.
+  likert_scale_case_10 Int?
   interruptionFlag     Boolean                           @default(false)
   breachedRules        DossierCaseResponseBreachedRule[]
   ruleResponses        DossierCaseRuleResponse[]
@@ -302,4 +312,34 @@ model CaseRuleMarkEvent {
   createdAt DateTime @default(now())
 
   @@index([userId, caseId])
+}
+
+// Event log of the participant session: one row per thing that happens on the
+// dashboard (a dossier chosen, confirmed, cancelled, suspended or resumed, a verdict),
+// with when it happened. Exported as events.csv; the vocabulary of `type` is closed
+// and lives in src/lib/participant-events.ts.
+model ParticipantEvent {
+  // Given by the browser (by the server for EXPERIMENT_STARTED), so an event delivered
+  // twice (a reload re-sends whatever was still queued) is recognised and stored once.
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  // Wall-clock time of the event, taken in the browser (by the server for
+  // EXPERIMENT_STARTED): the same clock as the laps and the rule marks. createdAt is
+  // only when the row was written.
+  occurredAt DateTime
+
+  // Where the event sits: the dossier, case and lap in progress (see
+  // src/app/dashboard/participant-session.ts); null for the start and end of the
+  // experiment.
+  dossierId  String?
+  caseId     String?
+  lapNumber  Int?
+  // The dossier picked in a dossier change (its key), the verdict, or the rating given.
+  detail     String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([userId, occurredAt])
 }

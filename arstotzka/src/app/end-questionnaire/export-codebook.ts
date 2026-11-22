@@ -5,6 +5,18 @@
  * column names alone do not say which unit they are in or how they were computed.
  * This writes it down once, in the same folder as the data.
  */
+import { PARTICIPANT_EVENT_MEANINGS, PARTICIPANT_EVENT_TYPES } from '../../lib/participant-events'
+import {
+  ACTIVITY_INTERVAL_OPTIONS,
+  COMPUTER_USE_OPTIONS,
+  DOMINANT_HAND_OPTIONS,
+  DROWSINESS_OPTIONS,
+  GENDER_OPTIONS,
+  HUNGER_OPTIONS,
+  MOTHER_LANGUAGE_OPTIONS,
+  STUDIES_OPTIONS,
+  WEAR_GLASSES_OPTIONS
+} from '../questionnaire/schema'
 
 const BOM = '﻿'
 
@@ -15,43 +27,67 @@ const csvCell = (value: unknown): string => {
 
 type Entry = [file: string, column: string, unit: string, description: string]
 
+/** The file of the columns that every file repeats, so each one can be analysed alone. */
+export const ALL_FILES = '(all)'
+
 const SHARED: Entry[] = [
-  ['(all)', 'Participant_ID', 'text', 'Participant username, e.g. "participant-006". Join key across every file.'],
-  ['(all)', 'Dossier_OrderIndex', 'integer', 'Seed order of the dossier. NOT the order the participant worked in — use Presentation_Order for that.'],
-  ['(all)', 'Dossier_Key', 'text', 'Internal dossier name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the factors.'],
-  ['(all)', 'Dossier_Name', 'text', 'Label the participant saw, e.g. "Exp 24-001 IntPhD".'],
-  ['(all)', 'Phase', 'WARMUP | BASELINE | EXPERIMENTAL', 'Warmup dossiers are practice and are excluded from the 2x2 analysis.'],
-  ['(all)', 'Call', '1 | 2 | 3', 'Call: 1 International Mobility (Ph.D.), 2 Assistant Professor, 3 Technology Transfer (Spin-off).'],
-  ['(all)', 'Call_Label', 'IntPhD | Prof | SpinOff', 'Readable form of Call.'],
-  ['(all)', 'Difficulty', 'E | D', 'Factor 1. E = Easy (3 rules), D = Difficult (6 rules).'],
-  ['(all)', 'Interruption', 'NI | I', 'Factor 2. NI = no interleaving, I = interleaved (supervisor interrupts).'],
-  ['(all)', 'Condition', 'E_NI | E_I | D_NI | D_I', 'Cell of the 2x2 design.'],
-  ['(all)', 'Rules_Count', '3 | 6', 'Rules the participant had to manage. This is the difficulty manipulation.'],
-  ['(all)', 'Presentation_Order', 'integer 1..n', 'Rank of the dossier by Session_Started_At: the order the participant actually experienced. Covariate for learning and fatigue.'],
-  ['(all)', 'Case_Index', '1 | 2 | 3', 'Position of the case inside its dossier.'],
-  ['(all)', 'Trial_Number', 'integer 1..n', 'Running index of the case across the whole session, in the order the participant met them. Use for learning and fatigue models.']
+  [ALL_FILES, 'Participant_ID', 'text', 'Participant username, e.g. "participant-006". Join key across every file.'],
+  [ALL_FILES, 'Dossier_OrderIndex', 'integer', 'Seed order of the dossier. NOT the order the participant worked in — use Presentation_Order for that.'],
+  [ALL_FILES, 'Dossier_Key', 'text', 'Internal dossier name, e.g. "1_E_NI_International Mobility (Ph.D.)". Carries the call, the difficulty and the case set (NI = set 1, I = set 2). The NI/I segment does NOT give the interruption: see Interruption.'],
+  [ALL_FILES, 'Dossier_Name', 'text', 'Code name the participant saw, e.g. "Exp 24-Otter IntPhD": the call, never the condition (ADR 0002).'],
+  [ALL_FILES, 'Phase', 'WARMUP | EXPERIMENTAL', 'Warmup dossiers are practice and are excluded from the 2x2 analysis.'],
+  [ALL_FILES, 'Call', '1 | 2 | 3', 'Call: 1 International Mobility (Ph.D.), 2 Assistant Professor, 3 Technology Transfer (Spin-off).'],
+  [ALL_FILES, 'Call_Label', 'IntPhD | Prof | SpinOff', 'Readable form of Call.'],
+  [ALL_FILES, 'Difficulty', 'E | D', 'Factor 1. E = Easy (3 rules), D = Difficult (6 rules).'],
+  [ALL_FILES, 'Version', 'A | B', 'Counterbalancing version of the participant, assigned at signup alternating A and B by order of signup, and never changed. It decides in which case set of each call and difficulty the participant is interrupted. Enter it in the analysis as a counterbalancing factor.'],
+  [ALL_FILES, 'Case_Set', '1 | 2', 'Set of cases of the dossier: each call and difficulty has two dossiers with different cases. Read from the Dossier_Key segment (NI = set 1, I = set 2). In Easy, set 1 uses rules R1-R3 and set 2 rules R4-R6; in Difficult both use R1-R6.'],
+  [ALL_FILES, 'Interruption', 'NI | I', 'Factor 2, as the participant lived it. NI = no interleaving, I = interleaved (supervisor interrupts). Computed from Case_Set and Version: version A meets set 1 without interruptions and set 2 with them; version B, the reverse.'],
+  [ALL_FILES, 'Condition', 'E_NI | E_I | D_NI | D_I', 'Cell of the 2x2 design the participant lived: Difficulty and Interruption. The same dossier is E_NI for one version and E_I for the other.'],
+  [ALL_FILES, 'Rules_Count', '3 | 6', 'Rules the participant had to manage. This is the difficulty manipulation.'],
+  [ALL_FILES, 'Presentation_Order', 'integer 1..n', 'Rank of the dossier by Session_Started_At: the order the participant actually experienced. Covariate for learning and fatigue.'],
+  [ALL_FILES, 'Case_Number', 'text', 'Case identifier from the dossier material, e.g. "1_E_NI_1.2", or "W1.1" in the warmup. Case_Index is its last number. Its NI/I segment is the case set, as in Dossier_Key, not the interruption.'],
+  [ALL_FILES, 'Case_Index', '1 | 2 | 3', 'Position of the case inside its dossier.'],
+  [ALL_FILES, 'Trial_Number', 'integer 1..n', 'Running index of the case across the whole session, in the order the participant met them. Use for learning and fatigue models.']
 ]
 
 const PER_FILE: Entry[] = [
-  ['baseline.csv', 'Age .. Time_Since_Stress', 'mixed', 'Baseline demographic and state questionnaire, one row per participant.'],
+  ['baseline.csv', '(row per participant)', '-', 'Baseline questionnaire, demographics and state, answered before the experiment. The answers chosen from a list are stored in English, whatever the language of the participant.'],
+  ['baseline.csv', 'Age', 'years', 'Age of the participant.'],
+  ['baseline.csv', 'Gender', GENDER_OPTIONS.join(' | '), 'Gender of the participant.'],
+  ['baseline.csv', 'Mother_Language', MOTHER_LANGUAGE_OPTIONS.join(' | '), 'Mother tongue.'],
+  ['baseline.csv', 'Study', 'text', `Field of study, one of: ${STUDIES_OPTIONS.join(' | ')}. Covariate for prior knowledge.`],
+  ['baseline.csv', 'Current_Work', 'text', 'Current job, as the participant wrote it.'],
+  ['baseline.csv', 'Computer_Use', COMPUTER_USE_OPTIONS.join(' | '), 'Use of the computer in daily work.'],
+  ['baseline.csv', 'Dominant_Hand', DOMINANT_HAND_OPTIONS.join(' | '), 'Dominant hand.'],
+  ['baseline.csv', 'Wear_Glasses', WEAR_GLASSES_OPTIONS.join(' | '), 'What the participant wears during the experiment, glasses, contact lenses or neither: both matter to the eye tracker. Answers stored before 2026-11-19 say Yes for glasses. The cardiac screening (heart condition, medication that alters the heart rate) is done at recruitment, not in the platform.'],
+  ['baseline.csv', 'Drowsiness', DROWSINESS_OPTIONS.join(' | '), 'How drowsy the participant felt before the experiment.'],
+  ['baseline.csv', 'Hunger', HUNGER_OPTIONS.join(' | '), 'How hungry the participant felt before the experiment.'],
+  ['baseline.csv', 'Time_Since_Smoke .. Time_Since_Stress', ACTIVITY_INTERVAL_OPTIONS.join(' | '), 'How long ago the participant last smoked, had caffeine, drank alcohol, was moderately or heavily physically active, and felt stressed, in that order.'],
 
   ['dossiers.csv', 'Session_Status', 'text', 'IN_PROGRESS | INTERRUPTED | COMPLETED | NOT_STARTED at export time.'],
   ['dossiers.csv', 'Total_Elapsed_Time_Secs', 'seconds', 'Time the dossier session accumulated. Limit is 180 s per dossier.'],
+  ['dossiers.csv', 'Session_Started_At', 'ISO 8601 UTC', 'When the participant first opened the dossier, by the server clock. Presentation_Order ranks the dossiers by it. Empty if the dossier was never opened.'],
+  ['dossiers.csv', 'Session_Finished_At', 'ISO 8601 UTC', 'When the dossier was closed, that is, when its NASA-TLX was sent, by the server clock. Empty while the dossier is unfinished.'],
   ['dossiers.csv', 'Remaining_Time_Secs', 'seconds', 'Time left on the dossier clock when it ended.'],
   ['dossiers.csv', 'Dossier_Case_Accuracy', '0..1', 'Fraction of the 3 cases answered fully correctly (decision AND every rule). All-or-nothing per case, so it floors hard in the Difficult condition.'],
   ['dossiers.csv', 'Dossier_Rule_Accuracy', '0..1', 'Mean of the 3 Case_Accuracy values. Graded measure; prefer this one for analysis.'],
   ['dossiers.csv', 'Dossier_Performance', 'accuracy/second', 'Mean of the 3 Case_Performance values. See the warning under Case_Performance.'],
-  ['dossiers.csv', 'Cases_Interrupted', 'integer 0..3', 'Cases in this dossier that were left and resumed at least once.'],
+  ['dossiers.csv', 'Cases_Interrupted', 'integer 0..3', 'Cases in this dossier that were suspended by a change of dossier and resumed at least once (see Interrupted in cases.csv).'],
   ['dossiers.csv', 'Timed_Out', 'TRUE | FALSE', 'The 180s dossier clock reached zero. Accuracy on these dossiers is not comparable; flag or exclude them.'],
   ['dossiers.csv', 'Total_Laps', 'integer', 'Sum of continuous work stretches across the 3 cases. laps = 1 means never interrupted.'],
 
   ['cases.csv', 'Decision', 'APPROVE | REJECT', 'Verdict the participant submitted. Derived: all rules PASS -> APPROVE.'],
+  ['cases.csv', 'Verdict_Mode', 'text', 'The decision in words: NO_RULES_BREACHED with APPROVE, ONE_OR_MORE_RULES_WERE_BREACHED with REJECT. Empty when the case has no verdict.'],
   ['cases.csv', 'Correct_Decision', 'APPROVE | REJECT', 'Ground truth verdict.'],
   ['cases.csv', 'Breached_Rule_IDs', '";"-separated', 'Rules the participant marked DENIED.'],
   ['cases.csv', 'Failed_Rule_IDs', '";"-separated', 'Ground truth: rules the case actually breaches.'],
+  ['cases.csv', 'Akin_Breach_Rule_ID', 'rule_1..rule_6', 'Rule the akin sentence that suggests a breach points to. Every note has two akin sentences, each akin to a rule of the dossier: they look like its evidence without being it and never change the verdict. One suggests that its rule is breached, the other that it holds, and they point to different rules. The rule holds in the case, so a False_Alarm on it may come from the akin sentence; in the 6 Easy cases where only one rule holds, it is instead the rule the note contradicts. Empty when the case has no akin noise with a sense (older material, the baseline).'],
+  ['cases.csv', 'Akin_Breach_Rule_Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION', 'Logical form of Akin_Breach_Rule_ID (see Logical_Form in case_rules.csv).'],
+  ['cases.csv', 'Akin_Compliance_Rule_ID', 'rule_1..rule_6', 'Rule the akin sentence that suggests compliance points to. It always holds in the case: the sentence brings a false alarm only if the participant takes it for the evidence, dismisses it and stops looking. Across the material, in each call and difficulty, each rule has one akin of each sense, so each logical form has 12 akins of each sense. Empty when the case has no akin noise with a sense.'],
+  ['cases.csv', 'Akin_Compliance_Rule_Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION', 'Logical form of Akin_Compliance_Rule_ID (see Logical_Form in case_rules.csv).'],
   ['cases.csv', 'TimeSpent_Ms', 'milliseconds', 'Sum of the case laps. PREFERRED time measure: cases run 2-40 s, so whole seconds lose a large share of the signal.'],
   ['cases.csv', 'TimeSpent_Secs', 'seconds', 'Legacy whole-second time as stored in the database. Kept for continuity.'],
-  ['cases.csv', 'Likert_Case_10', '0..10', 'Self-reported difficulty of this case, asked right after the verdict.'],
+  ['cases.csv', 'Mental_Effort', '1..9', 'Self-reported mental effort the case required, on the 9-point rating scale of Paas (1992), asked right after the verdict ("How much mental effort did case N of <dossier> require?"). The window shows the nine labels and the participant types the number: 1 = very, very low mental effort; 2 = very low; 3 = low; 4 = rather low; 5 = neither low nor high; 6 = rather high; 7 = high; 8 = very high; 9 = very, very high mental effort. No clock runs while it is asked. Empty when the case has no rating.'],
   ['cases.csv', 'Correct_Rules_Count', 'integer', 'Rules marked correctly (either PASS or DENIED matching ground truth).'],
   ['cases.csv', 'Total_Rules_Count', '3 | 6', 'Rules in this dossier.'],
   ['cases.csv', 'Case_Accuracy', '0..1', 'Correct_Rules_Count / Total_Rules_Count.'],
@@ -61,73 +97,135 @@ const PER_FILE: Entry[] = [
   ['cases.csv', 'False_Alarms', 'integer', 'Rules that hold but were flagged DENIED.'],
   ['cases.csv', 'Correct_Rejections', 'integer', 'Rules that hold and were correctly left as PASS.'],
   ['cases.csv', 'First_Action_Ms', 'milliseconds', 'Time from starting the case to its first rule mark (first lap). Baseline for the resumption lag. Empty if the case was interrupted before any mark.'],
-  ['cases.csv', 'Resumption_Lag_Ms', 'milliseconds', 'Mean time from coming back to the case to the first action, over the resumed laps. The first action is the first mark of the lap or, when every rule was already marked before the interruption (marks are restored on return), the verdict that closes the lap. The standard dependent measure in interruption research. Empty when the case was never interrupted.'],
+  ['cases.csv', 'Resumption_Lag_Ms', 'milliseconds', 'Mean time from coming back to the case to the first action, over the laps that resume it after a change of dossier (Is_Resumption in case_laps.csv). The first action is the first mark of the lap or, when every rule was already marked before the interruption (marks are restored on return), the verdict that closes the lap. The standard dependent measure in interruption research. Empty when the case was never interrupted.'],
   ['cases.csv', 'Mark_Revisions', 'integer', 'Marks changed to a different value before submitting. Indicator of uncertainty.'],
   ['cases.csv', 'DecisionCorrect', 'TRUE | FALSE', 'Decision matches Correct_Decision.'],
   ['cases.csv', 'RulesCorrect', 'TRUE | FALSE', 'Every rule marked correctly.'],
   ['cases.csv', 'IsCorrect', 'TRUE | FALSE', 'DecisionCorrect AND RulesCorrect.'],
-  ['cases.csv', 'Interrupted', 'TRUE | FALSE', 'The case was left and resumed at least once (Laps_Count > 1).'],
+  ['cases.csv', 'Interrupted', 'TRUE | FALSE', 'The case was suspended by a change of dossier and resumed at least once. A reload or a logout also opens a new lap, but does not count (Lap_End_Reason in case_laps.csv). Without an event log (older data), Laps_Count > 1.'],
   ['cases.csv', 'Laps_Count', 'integer', 'Continuous stretches of work on this case.'],
-  ['cases.csv', 'CreatedAt', 'ISO 8601 UTC', 'When the verdict was submitted.'],
+  ['cases.csv', 'RemainingTime_Secs', 'seconds', 'Remaining_Time_Secs of dossiers.csv, repeated on every case of the dossier: the time left when the dossier ended, not when this case was answered.'],
+  ['cases.csv', 'CreatedAt', 'ISO 8601 UTC', 'When the verdict was stored, by the server clock. The click itself is the VERDICT event of events.csv, by the browser clock.'],
+  ['cases.csv', 'Attachments', 'text', 'Legacy column, always empty: the export does not read the attachments of the cases, and no dossier of the experiment has any.'],
 
   ['case_rules.csv', 'Rule_ID', 'rule_1..rule_6', 'Rule identifier within the dossier.'],
+  ['case_rules.csv', 'Logical_Form', 'CONJUNCTION | DISJUNCTION | NEGATION | ATOMIC', 'Logical form of the rule. Each triad is a conjunction (rule_1, rule_4), a disjunction (rule_2, rule_5) and a negation (rule_3, rule_6), in every call; ATOMIC is kept for older material. Use it to analyse accuracy by form.'],
   ['case_rules.csv', 'Panel_Position', 'integer 1..n', 'Slot the rule occupied in the on-screen panel. The panel is reshuffled for every (participant, case) so no positional shortcut can be learned; this column lets you check for position effects.'],
   ['case_rules.csv', 'UserMark', 'PASS | DENIED', 'What the participant marked.'],
   ['case_rules.csv', 'CorrectMark', 'PASS | DENIED', 'Ground truth for this rule in this case.'],
+  ['case_rules.csv', 'Breach_Type', 'OMISSION | CONTRADICTION', 'How the case breaches the rule: the note says nothing that makes it hold (OMISSION), or it says something against it (CONTRADICTION). The two are signals of different strength. Empty when the rule holds (CorrectMark PASS).'],
+  ['case_rules.csv', 'Akin_Lure', 'BREACH | COMPLIANCE', 'Sense of the akin sentence of the note that points to this rule: it suggests that the rule is breached (BREACH) or that it holds (COMPLIANCE). The same as Akin_Breach_Rule_ID and Akin_Compliance_Rule_ID of cases.csv, on each rule judgement. Empty for the other rules of the case, and for material without akin noise with a sense.'],
+  ['case_rules.csv', 'IsCorrect', 'TRUE | FALSE', 'UserMark matches CorrectMark.'],
   ['case_rules.csv', 'Outcome', 'HIT | MISS | FALSE_ALARM | CORRECT_REJECTION', 'Signal-detection classification of UserMark against CorrectMark.'],
 
   ['case_laps.csv', 'Lap_Number', 'integer', 'Sequence of the work stretch, 1-based.'],
   ['case_laps.csv', 'Session_Time_Ms', 'milliseconds', 'Length of this stretch. Preferred.'],
   ['case_laps.csv', 'Session_Time_Secs', 'seconds', 'Same value truncated to whole seconds.'],
-  ['case_laps.csv', 'Is_Resumption', 'TRUE | FALSE', 'TRUE for laps after the first, i.e. work resumed after an interruption. Compare these against first laps for the resumption cost.'],
+  ['case_laps.csv', 'Is_Resumption', 'TRUE | FALSE', 'TRUE for a lap that resumes the case after its previous lap ended with a change of dossier (Lap_End_Reason SWITCH). The lap after a reload or a logout is FALSE: no interruption behind it. Without an event log (older data), every lap after the first. Compare these against first laps for the resumption cost.'],
   ['case_laps.csv', 'Lap_Started_At', 'ISO 8601 UTC', 'Wall-clock time the stretch began (browser clock). Use it to align the lap with physiological recordings. Empty for data recorded before this column existed.'],
   ['case_laps.csv', 'Lap_Ended_At', 'ISO 8601 UTC', 'Wall-clock time the stretch ended: the verdict click, or the moment the case was left for an interruption. Empty for data recorded before this column existed.'],
+  ['case_laps.csv', 'Lap_End_Reason', 'VERDICT | SWITCH | RELOAD | LOGOUT', 'Why the stretch ended, from events.csv: the verdict, the suspension of a confirmed change of dossier, a page reload or a logout. A verdict taken back from the rating does not end the lap. Empty when the event log does not say (older data, a closed browser).'],
 
-  ['nasa_tlx.csv', 'MentalDemand .. Frustration', '0..100', 'Raw NASA-TLX subscale ratings.'],
+  ['nasa_tlx.csv', 'MentalDemand .. Frustration', '0..100', 'Raw NASA-TLX subscale ratings, as given. Performance is asked as success, from low (0) to high (100), the other way round from the other five, so every score below reverse-codes it (100 - Performance).'],
   ['nasa_tlx.csv', 'MentalWeight .. FrustrationWeight', '0..5', 'Pairwise-comparison weights. The six always sum to 15.'],
-  ['nasa_tlx.csv', 'MentalWeighted .. FrustrationWeighted', '0..100', 'rating x weight / 15: each dimension\'s contribution to the overall score. Report this profile, not only the total.'],
+  ['nasa_tlx.csv', 'MentalWeighted .. FrustrationWeighted', '0..100', 'rating x weight / 15, with Performance reverse-coded: each dimension\'s contribution to the overall score, so the six add up to OverallScore. Report this profile, not only the total.'],
   ['nasa_tlx.csv', 'Weights_Sum', 'integer', 'Sanity check, must be 15.'],
-  ['nasa_tlx.csv', 'OverallScore', '0..100', 'Weighted workload score: sum of rating x weight / 15.'],
-  ['nasa_tlx.csv', 'RTLX', '0..100', 'Raw TLX: plain mean of the six subscales, no weights. Widely reported in the workload literature and comparable across studies.'],
+  ['nasa_tlx.csv', 'OverallScore', '0..100', 'Weighted workload score: sum of rating x weight / 15, with Performance reverse-coded.'],
+  ['nasa_tlx.csv', 'RTLX', '0..100', 'Raw TLX: plain mean of the six subscales, no weights, with Performance reverse-coded. Widely reported in the workload literature and comparable across studies.'],
   ['nasa_tlx.csv', 'NASA_Submitted', 'TRUE | FALSE', 'FALSE when no questionnaire was stored for the dossier. Every value of the row is then empty: treat it as missing, never as 0. A real NASA-TLX always has weights summing to 15.'],
 
   ['rule_events.csv', '(row per mark)', '-', 'Every rule mark the participant made, in order, with its timing. This is what makes the resumption lag computable.'],
   ['rule_events.csv', 'Sequence', 'integer', '1-based order of the mark within the case.'],
+  ['rule_events.csv', 'Rule_ID', 'rule_1..rule_6', 'Rule the mark was set on.'],
   ['rule_events.csv', 'Mark', 'PASS | DENIED', 'The value set by this event. A rule can appear more than once if it was revised.'],
   ['rule_events.csv', 'Lap_Number', 'integer', 'Which continuous work stretch the mark happened in.'],
   ['rule_events.csv', 'Elapsed_Ms', 'milliseconds', 'Total time on the case at the moment of the mark, across every lap.'],
-  ['rule_events.csv', 'Since_Resume_Ms', 'milliseconds', 'Time since the current lap began. On the first mark of a lap with Lap_Number > 1 this IS the resumption lag.'],
-  ['rule_events.csv', 'Is_First_Of_Lap', 'TRUE | FALSE', 'Filter on this plus Lap_Number > 1 to get the resumption lags directly.'],
+  ['rule_events.csv', 'Since_Resume_Ms', 'milliseconds', 'Time since the current lap began. On the first mark of a lap that resumes the case (Is_Resumption in case_laps.csv) this IS the resumption lag.'],
+  ['rule_events.csv', 'Is_First_Of_Lap', 'TRUE | FALSE', 'Filter on this, and on the laps with Is_Resumption TRUE in case_laps.csv, to get the resumption lags directly.'],
   ['rule_events.csv', 'Is_Revision', 'TRUE | FALSE', 'The rule already carried a different mark, including a mark made before an interruption.'],
   ['rule_events.csv', 'Occurred_At', 'ISO 8601 UTC', 'Wall-clock time of the click (browser clock). Use it to align the mark with physiological recordings. Empty for data recorded before this column existed.'],
 
-  ['conditions.csv', '(row per cell)', '-', 'One row per cell of the 2x2, averaged over the three calls. The table the design is about.'],
+  ['events.csv', '(row per event)', '-', 'Everything that happened in the participant session, in time order: the log that reconstructs a session and aligns it with the UI log, the ECG and the gaze. Dossier, case and lap are the ones in progress when the event happened. A dossier picked from the list with none in progress sits in the dossier picked, so warmup events carry Phase = WARMUP. The start and end of the experiment sit in no dossier.'],
+  ['events.csv', 'Event_Type', PARTICIPANT_EVENT_TYPES.join(' | '), 'Closed vocabulary; each type is described below. A cancelled change is DOSSIER_CHOSEN + DOSSIER_CHANGE_CANCELLED, never DOSSIER_SUSPENDED.'],
+  ...PARTICIPANT_EVENT_TYPES.map((type): Entry => ['events.csv', `Event_Type = ${type}`, '-', PARTICIPANT_EVENT_MEANINGS[type]]),
+  ['events.csv', 'Occurred_At', 'ISO 8601 UTC', 'Wall-clock time of the event, from the browser clock, the same clock as Lap_Started_At and the Occurred_At of rule_events.csv. EXPERIMENT_STARTED alone is taken by the server. Events at the same instant are listed in the order they happen.'],
+  ['events.csv', 'Case_Number', 'text', 'Case in progress when the event happened. Empty outside any dossier.'],
+  ['events.csv', 'Lap_Number', 'integer', 'Lap in progress on that case, as in case_laps.csv. Empty outside any dossier.'],
+  ['events.csv', 'Detail', 'text', 'DOSSIER_CHOSEN, DOSSIER_CHANGE_CANCELLED, DOSSIER_CHANGE_CONFIRMED: Dossier_Key of the dossier picked. VERDICT: APPROVE | REJECT. RATING_CONFIRMED: the mental-effort rating, 1-9. DOSSIER_SUSPENDED: LOGOUT when the participant logged out mid-case. Empty otherwise.'],
+
+  ['conditions.csv', '(row per cell)', '-', 'One row per cell of the 2x2 the participant lived, averaged over the three calls. The table the design is about. Every dossier of a cell has the same Case_Set.'],
+  ['conditions.csv', 'N_Dossiers', 'integer', 'Dossiers in the cell, one per call: 3.'],
+  ['conditions.csv', 'N_Cases', 'integer', 'Cases of those dossiers, answered or not: 3 per dossier.'],
   ['conditions.csv', 'Rule_Accuracy', '0..1', 'Mean Case_Accuracy across every case of the cell.'],
   ['conditions.csv', 'Case_Level_Accuracy', '0..1', 'Fraction of cases fully correct in the cell.'],
   ['conditions.csv', 'Mean_TimeSpent_Ms', 'milliseconds', 'Mean case time in the cell.'],
+  ['conditions.csv', 'Mean_Performance', 'accuracy/second', 'Mean Case_Performance across every case of the cell. Same caveat as Case_Performance.'],
+  ['conditions.csv', 'Hits .. Correct_Rejections', 'integer', 'Hits, Misses, False_Alarms and Correct_Rejections of the cases of the cell, added up. Each one as in cases.csv.'],
+  ['conditions.csv', 'Mean_Mental_Effort', '1..9', 'Mean Mental_Effort, the 1-9 mental-effort rating, across the rated cases of the cell: unrated cases are left out. Empty when no case of the cell has a rating.'],
   ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell that have a NASA-TLX; missing questionnaires are left out.'],
+  ['conditions.csv', 'Cases_Interrupted', 'integer', 'Cases of the cell that were suspended by a change of dossier and resumed at least once.'],
 
-  ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules. NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
+  ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules of the experimental dossiers (warmup excluded). NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
   ['global.csv', 'Global_Rule_Accuracy_Balanced', '0..1', 'Mean of the per-dossier rule accuracies, so every cell of the design counts the same. Prefer this one.'],
-  ['global.csv', 'Global_Performance', 'accuracy/second', 'Leaderboard metric. Same caveat as Case_Performance.'],
-  ['global.csv', 'Total_Time_Secs', 'seconds', 'Total experiment time.'],
+  ['global.csv', 'Global_Performance', 'accuracy/second', 'Leaderboard metric: mean Case_Performance over the 36 experimental cases (warmup excluded). Same caveat as Case_Performance.'],
+  ['global.csv', 'Total_Time_Secs', 'seconds', 'Sum of TimeSpent_Secs over the answered cases of the experimental dossiers, warmup excluded: the time spent on the cases, not the length of the experiment.'],
+  ['global.csv', 'Experiment_Finished_At', 'ISO 8601 UTC', 'When the experiment ended, every dossier done, by the server clock. The export folder is named after it; EXPERIMENT_FINISHED in events.csv is the same moment by the browser clock.'],
   ['global.csv', 'App_Version', 'text', 'Build of the application that produced this dataset.'],
-  ['global.csv', 'Dossiers_Version', 'text', 'Fingerprint of the dossier content served. Changes whenever rules or case texts change, so datasets from different material can be told apart.']
+  ['global.csv', 'Dossiers_Version', 'text', 'Fingerprint of the dossier content served. Changes whenever rules or case texts change, so datasets from different material can be told apart.'],
+
+  ['full_experiment.csv', '(one row)', '-', 'Legacy wide format: the whole session in a single row of about 2000 columns, named after the columns above as Dossier_<OrderIndex>_<column>, Dossier_<OrderIndex>_Case_<case>_<column> and Dossier_<OrderIndex>_NASA_<column>. Redundant with the other files and awkward to analyse; kept for continuity.']
 ]
+
+const ENTRIES: Entry[] = [...SHARED, ...PER_FILE]
 
 export function buildCodebookCsv(): string {
   const headers = ['File', 'Column', 'Unit_Or_Values', 'Description']
   const lines = [headers.map(csvCell).join(',')]
-  for (const entry of [...SHARED, ...PER_FILE]) {
+  for (const entry of ENTRIES) {
     lines.push(entry.map(csvCell).join(','))
   }
   return BOM + lines.join('\n')
 }
 
-export function buildReadme(participantId: string, generatedAt: string): string {
+/** A column of the export as the codebook explains it. */
+export type CodebookEntry = { file: string; column: string; unit: string; description: string }
+
+/** Units of the columns that are times: clock times and durations. */
+const TIME_UNITS = ['ISO 8601 UTC', 'milliseconds', 'seconds']
+
+/**
+ * "How to read this report", the guide of the PDF. It is the codebook itself, so the report
+ * and the CSV files never disagree, and an entry added to the codebook shows in the guide too.
+ */
+export type ReportGuide = {
+  /** The times of every file, clock times and durations, in the order of the codebook. */
+  times: CodebookEntry[]
+  /** The other fields, grouped by file, in the order of the codebook. */
+  fields: { file: string; entries: CodebookEntry[] }[]
+}
+
+export function buildReportGuide(): ReportGuide {
+  const entries = ENTRIES.map(([file, column, unit, description]): CodebookEntry => ({ file, column, unit, description }))
+  const isTime = (entry: CodebookEntry) => TIME_UNITS.includes(entry.unit)
+  const fields: ReportGuide['fields'] = []
+  for (const entry of entries.filter(e => !isTime(e))) {
+    let group = fields.find(g => g.file === entry.file)
+    if (!group) {
+      group = { file: entry.file, entries: [] }
+      fields.push(group)
+    }
+    group.entries.push(entry)
+  }
+  return { times: entries.filter(isTime), fields }
+}
+
+export function buildReadme(participantId: string, generatedAt: string, partial = false): string {
   return [
     `Experiment export - ${participantId}`,
     `Generated: ${generatedAt}`,
+    ...(partial
+      ? ['PARTIAL: the participant had not finished the experiment when this export was generated.']
+      : []),
     '',
     'FILES',
     '  baseline.csv     one row: demographics and pre-task state',
@@ -137,6 +235,9 @@ export function buildReadme(participantId: string, generatedAt: string): string 
     '  case_laps.csv    one row per continuous work stretch (interruptions)',
     '  nasa_tlx.csv     one row per dossier: workload ratings, weights, RTLX',
     '  rule_events.csv  one row per rule mark, with timing  <- resumption lag',
+    '  events.csv       one row per event of the participant session (dossier',
+    '                   changes, verdicts, ratings, NASA-TLX, time up, reloads),',
+    '                   with its UTC time  <- align with ECG/gaze',
     '  conditions.csv   one row per cell of the 2x2 design',
     '  global.csv       one row: whole-experiment summary and versions',
     '  codebook.csv     what every column means and its unit',
@@ -145,6 +246,10 @@ export function buildReadme(participantId: string, generatedAt: string): string 
     '  2x2 within-subject: Difficulty (Easy 3 rules / Difficult 6 rules)',
     '  x Interruption (NI not interleaved / I interleaved).',
     '  Each cell contains the three calls, 3 cases each.',
+    '  Counterbalancing: each call and difficulty has two case sets, and the',
+    '  Version (A/B) of the participant decides which one is interrupted.',
+    '  Interruption and Condition are the ones the participant lived; the',
+    '  NI/I segment of Dossier_Key and Case_Number is the case set.',
     '  Filter Phase == "EXPERIMENTAL" to drop the warmup dossiers.',
     '',
     'READING THE FILES',

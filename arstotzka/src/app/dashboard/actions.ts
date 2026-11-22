@@ -4,11 +4,11 @@ import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
-import { computeUserScore } from '@/lib/scoring'
-import { buildFullExperimentCsvData, buildFullExperimentExportPaths } from '@/app/end-questionnaire/export'
-import { hashSeed, seededShuffle } from '@/lib/shuffle'
+import { buildParticipantExport, writeParticipantExport } from '@/lib/participant-export'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
+import { findExperimentFinish, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
+import { isMentalEffort } from '@/lib/mental-effort'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -54,7 +54,6 @@ async function loadActiveDossierProgress(userId: string) {
 async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
   const [dossiers, responses, submissions] = await Promise.all([
     prisma.dossier.findMany({
-      where: { name: { not: 'B_T_Identities' } },
       select: { id: true, cases: { select: { id: true } } }
     }),
     prisma.dossierCaseResponse.findMany({
@@ -79,9 +78,9 @@ async function findDossiersAwaitingNasaTlx(userId: string): Promise<string[]> {
 /** Every dossier of the experiment is closed: all cases answered and NASA-TLX stored. */
 async function areAllDossiersCompleted(userId: string): Promise<boolean> {
   const [dossierCount, completedCount] = await Promise.all([
-    prisma.dossier.count({ where: { name: { not: 'B_T_Identities' } } }),
+    prisma.dossier.count(),
     prisma.taskSession.count({
-      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED', dossier: { name: { not: 'B_T_Identities' } } }
+      where: { userId, taskType: 'DOSSIER', status: 'COMPLETED' }
     })
   ])
   return dossierCount > 0 && completedCount >= dossierCount
@@ -111,7 +110,7 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  const allDossiers = await prisma.dossier.findMany({
+  const dossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     select: {
       id: true,
@@ -142,8 +141,6 @@ export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'f
       }
     }
   })
-
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
   const normalizedDossiers = dossiers.map(dossier => ({
     ...dossier,
@@ -198,6 +195,13 @@ export async function startDossier(dossierId: string) {
   })
   if (!dossier) throw new Error('Dossier not found')
 
+  // A session already there means the dossier was started before and left unfinished:
+  // opening it again is a resumption.
+  const previous = await prisma.taskSession.findUnique({
+    where: { userId_taskType_taskId: { userId: authUserId, taskType: 'DOSSIER', taskId: dossierId } },
+    select: { id: true }
+  })
+
   // Mark any other IN_PROGRESS sessions as INTERRUPTED
   await prisma.taskSession.updateMany({
     where: {
@@ -236,6 +240,7 @@ export async function startDossier(dossierId: string) {
 
   return {
     session,
+    resumed: previous !== null,
     currentCaseLapCount: progress.lapCount,
     currentCaseLapsTotalMs: progress.lapsTotalMs,
     currentCaseMarkEvents: progress.markEvents
@@ -253,16 +258,25 @@ type SubmitCaseDecisionInput = {
   /** Wall-clock bounds (epoch ms) of the final lap; it ends with the verdict click. */
   lapStartedAt?: number | null
   lapEndedAt?: number | null
-  likertScaleCase10: number
+  /** The mental effort the case required, on the 9-point scale of Paas: an integer from 1 to 9. */
+  mentalEffort: number
   remainingTime: number
   elapsedTime: number
   nextCaseIndex: number
   isDossierComplete: boolean
+  /** Events still queued in the browser, the verdict among them. */
+  events?: OutgoingParticipantEvent[]
 }
 
 export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   const userId = cookies().get('auth_user_id')?.value
   if (!userId) throw new Error('Not authenticated')
+
+  // The window only lets a rating of the scale through. This is the same check on the
+  // side that stores it, so that nothing else ever reaches the database as a rating.
+  if (!isMentalEffort(data.mentalEffort)) {
+    throw new Error('The mental-effort rating must be an integer from 1 to 9')
+  }
 
   // Verify the session belongs to the user
   const session = await prisma.taskSession.findFirst({
@@ -312,7 +326,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     decision: evaluation.decision,
     verdictMode: evaluation.decision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
     timeSpent: data.timeSpent,
-    likert_scale_case_10: data.likertScaleCase10,
+    likert_scale_case_10: data.mentalEffort,
     decisionCorrect: evaluation.decisionCorrect,
     rulesCorrect: evaluation.rulesCorrect,
     isCorrect: evaluation.isCorrect,
@@ -323,9 +337,16 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
   }
 
   await prisma.$transaction(async (tx) => {
+    // A reload with the rating open stores this same lap as a suspension (#54). If the
+    // verdict was already on its way, it can land after that: the lap is then stored
+    // once, and it is not an interruption of the case.
+    const lapStartedAt = toTimestamp(data.lapStartedAt)
+    const lapAlreadyStored = lapStartedAt
+      ? await tx.caseTimeLap.findFirst({ where: { userId, caseId: data.caseId, startedAt: lapStartedAt }, select: { id: true } })
+      : null
     const existingLapCount = await tx.caseTimeLap.count({
       where: { userId, caseId: data.caseId }
-    })
+    }) - (lapAlreadyStored ? 1 : 0)
 
     const upsert = await tx.dossierCaseResponse.upsert({
       where: { userId_caseId: { userId, caseId: data.caseId } },
@@ -352,6 +373,10 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     // any earlier interruption, because they are restored when the case is resumed.
     await replaceCaseMarkEvents(tx, userId, data.caseId, data.ruleMarkEvents ?? [])
 
+    // The verdict and the events that go with it are stored together: a verdict that
+    // fails is offered again, and resubmitting must not find half of it stored.
+    await recordParticipantEvents(tx, userId, data.events)
+
     // Keep legacy breachedRules for backwards compat (only DENIED rules)
     await tx.dossierCaseResponseBreachedRule.deleteMany({ where: { responseId: upsert.id } })
     const deniedRules = evaluation.ruleEvaluations.filter(r => r.userMark === 'DENIED')
@@ -373,7 +398,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     })
 
     // Create final lap for this case session
-    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0) {
+    if (data.currentSessionTimeMs && data.currentSessionTimeMs > 0 && !lapAlreadyStored) {
       const lapCount = await tx.caseTimeLap.count({
         where: { userId, caseId: data.caseId }
       })
@@ -384,13 +409,20 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
           sessionId: data.sessionId,
           lapNumber: lapCount + 1,
           sessionTimeMs: data.currentSessionTimeMs,
-          startedAt: toTimestamp(data.lapStartedAt),
+          startedAt: lapStartedAt,
           endedAt: toTimestamp(data.lapEndedAt)
         }
       })
     }
   })
+}
 
+/** Events with no other call to go with: a dossier chosen, a change cancelled, a dossier resumed. */
+export async function recordEvents(events: OutgoingParticipantEvent[]) {
+  const authUserId = cookies().get('auth_user_id')?.value
+  if (!authUserId) throw new Error('Not authenticated')
+
+  await recordParticipantEvents(prisma, authUserId, events)
 }
 
 export async function saveInterruption(input: InterruptionInput) {
@@ -400,33 +432,34 @@ export async function saveInterruption(input: InterruptionInput) {
   await recordInterruption(authUserId, input)
 }
 
-/**
- * Records that a dossier ran out of its 180s budget.
- *
- * Nothing used to be persisted when the clock hit zero, so a participant who ran out
- * of time was indistinguishable from one who did not and their accuracy could neither
- * be flagged nor excluded.
- */
-export async function markSessionTimedOut(sessionId: string) {
+export async function saveExperimentSummary(
+  totalTimeMs: number,
+  events?: OutgoingParticipantEvent[],
+  /** The browser's clock when it sent this call (epoch ms). */
+  sentAt?: number
+) {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  await prisma.taskSession.updateMany({
-    where: { id: sessionId, userId: authUserId, timedOut: false },
-    data: { timedOut: true, timedOutAt: new Date() }
-  })
-}
-
-export async function saveExperimentSummary(totalTimeMs: number) {
-  const authUserId = cookies().get('auth_user_id')?.value
-  if (!authUserId) throw new Error('Not authenticated')
-
-  await prisma.user.update({
-    where: { id: authUserId },
-    data: {
-      experimentTotalTimeMs: totalTimeMs,
-      experimentFinishedAt: new Date()
-    }
+  const receivedAt = Date.now()
+  await prisma.$transaction(async tx => {
+    await recordParticipantEvents(tx, authUserId, events)
+    // The end is when the participant finished, not when this save got through: a
+    // failed save is tried again, even after a reload (#58). EXPERIMENT_FINISHED, sent
+    // along or stored before, has that moment by the browser clock; the gap between the
+    // two clocks, measured on this call, moves it onto the server clock this field keeps.
+    const finishedInBrowser = await findExperimentFinish(tx, authUserId)
+    const clockGapMs = typeof sentAt === 'number' && Number.isFinite(sentAt) ? receivedAt - sentAt : null
+    const finishedAt = finishedInBrowser && clockGapMs !== null
+      ? Math.min(finishedInBrowser.getTime() + clockGapMs, receivedAt)
+      : receivedAt
+    await tx.user.update({
+      where: { id: authUserId },
+      data: {
+        experimentTotalTimeMs: totalTimeMs,
+        experimentFinishedAt: new Date(finishedAt)
+      }
+    })
   })
 
   revalidatePath('/dashboard')
@@ -467,6 +500,8 @@ export async function submitNasaTlx(data: {
     frustration: number
   }
   overallScore: number
+  /** Events still queued in the browser, the submission among them. */
+  events?: OutgoingParticipantEvent[]
 }) {
   console.log('submitNasaTlx called with:', { taskId: data.taskId, taskType: data.taskType, taskName: data.taskName })
   
@@ -585,6 +620,10 @@ export async function submitNasaTlx(data: {
       data: { status: 'COMPLETED', finishedAt: new Date() }
     })
 
+    // After the dossier is closed: if storing the events fails, the questionnaire and the
+    // closed dossier stay, and sending again only rewrites them.
+    await recordParticipantEvents(prisma, authUserId, data.events)
+
     // What the dashboard does next is decided here, from the stored data, rather than
     // from its own view of which dossiers are done.
     const progress = {
@@ -593,11 +632,6 @@ export async function submitNasaTlx(data: {
     }
 
     // ---- CSV GENERATION & EMAIL SENDING ---- //
-    if (targetDossier.name === 'B_T_Identities') {
-      revalidatePath('/dashboard')
-      return { success: true, csvContent: '', fileName: '', ...progress }
-    }
-
     let generatedCsv = ''
     let generatedFileName = ''
 
@@ -659,7 +693,7 @@ export async function submitNasaTlx(data: {
           'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
-            `${c.caseNumber}_Likert_Case_10`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
+            `${c.caseNumber}_Mental_Effort`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
             `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
             `${c.caseNumber}_Laps_Count`,
             ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
@@ -757,354 +791,27 @@ export async function submitNasaTlx(data: {
   }
 }
 
-type CaseLapRecord = {
-  caseId: string
-  lapNumber: number
-  sessionTimeMs: number
-  startedAt: Date | null
-  endedAt: Date | null
-}
-
-/**
- * Short, stable fingerprint of the dossier material a participant was served.
- * Rule wording and case texts get revised between pilot rounds; recording this
- * lets a dataset be matched to the exact content it was collected with.
- */
-function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
-  const payload = dossiers
-    .map(d => `${d.name}|${d.rules}`)
-    .sort()
-    .join('\n')
-  let h1 = 0x811c9dc5
-  let h2 = 0x01000193
-  for (let i = 0; i < payload.length; i++) {
-    const c = payload.charCodeAt(i)
-    h1 = Math.imul(h1 ^ c, 16777619) >>> 0
-    h2 = Math.imul(h2 + c, 2246822519) >>> 0
-  }
-  return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12)
-}
-
-function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
-  const caseLaps = allLaps.filter(l => l.caseId === caseId)
-  return {
-    lapsCount: caseLaps.length,
-    // Milliseconds are what the laps actually store. Cases run 2-40s, so rounding to
-    // whole seconds throws away a fifth of the signal in the fast ones; both are
-    // exported and analyses should prefer the ms figure.
-    timeSpentMs: caseLaps.reduce((sum, l) => sum + l.sessionTimeMs, 0),
-    laps: caseLaps.map(l => ({
-      lapNumber: l.lapNumber,
-      sessionTimeMs: l.sessionTimeMs,
-      sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000),
-      startedAt: l.startedAt?.toISOString() ?? '',
-      endedAt: l.endedAt?.toISOString() ?? ''
-    }))
-  }
-}
-
 export async function getExperimentResults() {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
-  const user = await prisma.user.findUnique({
-    where: { id: authUserId },
-    include: { baselineQuestionnaire: true }
-  })
-  if (!user || !user.baselineQuestionnaire) throw new Error('Missing data')
-
-  const allDossiers = await prisma.dossier.findMany({
-    orderBy: { orderIndex: 'asc' },
-    include: { cases: { orderBy: { orderIndex: 'asc' } } }
-  })
-  const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
-
-  const sessions = await prisma.taskSession.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const decisions = await prisma.dossierCaseResponse.findMany({
-    where: { userId: authUserId },
-    include: { breachedRules: true }
-  })
-  const nasaTlxSubmissions = await prisma.nasaTlxSubmission.findMany({
-    where: { userId: authUserId, taskType: 'DOSSIER' }
-  })
-  const allLaps = await prisma.caseTimeLap.findMany({
-    where: { userId: authUserId },
-    orderBy: { lapNumber: 'asc' }
-  })
-  const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
-    where: { response: { userId: authUserId } }
-  })
-  const allMarkEvents = await prisma.caseRuleMarkEvent.findMany({
-    where: { userId: authUserId },
-    orderBy: [{ caseId: 'asc' }, { sequence: 'asc' }]
-  })
-
-  const userScore = await computeUserScore(authUserId)
-  const perDossierScore = new Map(
-    (userScore?.perDossier ?? []).map(d => [d.dossierId, d])
-  )
-
-  const dossierData = dossiers.map(dossier => {
-    const session = sessions.find(s => s.dossierId === dossier.id)
-    const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
-    const dScore = perDossierScore.get(dossier.id)
-
-    // Panel order is reshuffled per (participant, case), so the slot a rule occupied
-    // is not stored anywhere: recompute it from the same deterministic seed the UI
-    // uses, otherwise position effects are unanalysable after the fact.
-    const dossierRuleIds: string[] = (() => {
-      try {
-        return (JSON.parse(dossier.rules) as { id: string }[]).map(r => r.id)
-      } catch {
-        return []
-      }
-    })()
-    const panelPositionFor = (caseId: string) => {
-      const shuffled = seededShuffle(dossierRuleIds, hashSeed(`${authUserId}:${caseId}`))
-      return new Map(shuffled.map((ruleId, index) => [ruleId, index + 1]))
-    }
-
-    return {
-      orderIndex: dossier.orderIndex,
-      dossierKey: dossier.name,
-      dossierName: dossier.displayName || dossier.name,
-      sessionStatus: session?.status || 'NOT_STARTED',
-      elapsedTimeSecs: session?.elapsedTime || 0,
-      startedAt: session?.startedAt?.toISOString() ?? '',
-      finishedAt: session?.finishedAt?.toISOString() ?? '',
-      remainingTime: session?.remainingTime ?? 0,
-      timedOut: session?.timedOut ?? false,
-      dossierAccuracy: dScore?.dossierAccuracy,
-      dossierPerformance: dScore?.dossierPerformance,
-      cases: dossier.cases.map(c => {
-        const decision = decisions.find(d => d.caseId === c.id)
-        const verdictColumns = formatVerdictExportColumns({
-          decision: decision?.decision === 'APPROVE' || decision?.decision === 'REJECT' ? decision.decision : null,
-          verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
-          breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
-        })
-        const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
-        const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const panelPositions = panelPositionFor(c.id)
-        const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
-        const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
-        const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
-          ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
-        return {
-          caseNumber: c.caseNumber,
-          decision: verdictColumns[0],
-          verdictMode: verdictColumns[1],
-          breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
-          timeSpentSecs: decision?.timeSpent || 0,
-          timeSpentMs,
-          markEvents: markEvents.map(e => ({
-            ruleId: e.ruleId,
-            mark: e.mark,
-            sequence: e.sequence,
-            elapsedMs: e.elapsedMs,
-            sinceResumeMs: e.sinceResumeMs,
-            lapNumber: e.lapNumber,
-            isRevision: e.isRevision,
-            occurredAt: e.occurredAt?.toISOString() ?? ''
-          })),
-          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
-          correctDecision: c.correctDecision || '',
-          failedRule: c.failedRule || '',
-          correctRulesCount: decision?.correctRulesCount,
-          totalRulesCount: decision?.totalRulesCount,
-          caseAccuracy: decision?.caseAccuracy,
-          casePerformance: decision?.casePerformance,
-          lapsCount,
-          laps,
-          decisionCorrect: decision?.decisionCorrect ?? false,
-          rulesCorrect: decision?.rulesCorrect ?? false,
-          isCorrect: decision?.isCorrect ?? false,
-          interruptionFlag: decision?.interruptionFlag ?? false,
-          remainingTime: session?.remainingTime ?? 0,
-          createdAt: decision?.createdAt?.toISOString() ?? '',
-          ruleResults: caseRuleResponses.map(rr => ({
-            ruleId: rr.ruleId,
-            userMark: rr.userMark,
-            correctMark: rr.correctMark,
-            isCorrect: rr.isCorrect,
-            panelPosition: panelPositions.get(rr.ruleId)
-          })),
-          visibleData: parsedVisibleData,
-          attachments: attachmentList
-        }
-      }),
-      // A missing questionnaire stays missing. Filling it with zeros made it look like a
-      // real answer (0 = lowest workload) and hid lost NASA-TLX for months.
-      nasaTlx: (() => {
-        if (!tlx) {
-          console.warn(`[getExperimentResults] Missing NASA-TLX submission for dossier "${dossier.name}" (id: ${dossier.id}), user: ${authUserId}`)
-          return null
-        }
-        return {
-          mentalDemand: tlx.mentalDemand,
-          physicalDemand: tlx.physicalDemand,
-          temporalDemand: tlx.temporalDemand,
-          performance: tlx.performance,
-          effort: tlx.effort,
-          frustration: tlx.frustration,
-          mentalWeight: tlx.mentalWeight,
-          physicalWeight: tlx.physicalWeight,
-          temporalWeight: tlx.temporalWeight,
-          performanceWeight: tlx.performanceWeight,
-          effortWeight: tlx.effortWeight,
-          frustrationWeight: tlx.frustrationWeight,
-          overallScore: tlx.overallWorkloadScore
-        }
-      })()
-    }
-  })
-
-  const fullInput = {
-    participantId: user.username,
-    globalAccuracy: userScore?.globalAccuracy,
-    globalPerformance: userScore?.globalPerformance,
-    totalTimeSecs: userScore?.totalTimeSeconds,
-    experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
-    baselineQuestionnaire: {
-      age: user.baselineQuestionnaire.age,
-      gender: user.baselineQuestionnaire.gender,
-      motherLanguage: user.baselineQuestionnaire.motherLanguage,
-      study: user.baselineQuestionnaire.study,
-      work: user.baselineQuestionnaire.work,
-      computerUse: user.baselineQuestionnaire.computerUse,
-      dominantHand: user.baselineQuestionnaire.dominantHand,
-      wearGlasses: user.baselineQuestionnaire.wearGlasses,
-      drowsiness: user.baselineQuestionnaire.drowsiness,
-      hunger: user.baselineQuestionnaire.hunger,
-      timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
-      timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
-      timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
-      timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-      timeSinceStress: user.baselineQuestionnaire.timeSinceStress
-    },
-    dossiers: dossierData,
-    appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
-    // Fingerprint of the material actually served. Rule wording and case texts change
-    // between pilot rounds; without this a dataset cannot be traced to its version.
-    dossiersVersion: fingerprintDossiers(dossiers)
+  // The same export the experimenter panel downloads: regenerated from the database
+  // and written as the participant's current folder.
+  const result = await buildParticipantExport(authUserId)
+  if (!result) throw new Error('Missing data')
+  try {
+    await writeParticipantExport(result)
+  } catch (err) {
+    console.error('❌ Could not write the export folder of', result.username, err)
   }
 
-  const csvData = buildFullExperimentCsvData(fullInput)
-
-  const language = user.language === 'es' ? 'es' : user.language === 'de' ? 'de' : user.language === 'it' ? 'it' : user.language === 'fr' ? 'fr' : 'en'
-  // Anchored on when the experiment finished, not on "now": this function runs again
-  // on every visit to the results view, and a fresh timestamp each time produced a
-  // new near-identical folder per visit (participant-006 accumulated six).
-  const exportPaths = buildFullExperimentExportPaths(
-    user.username,
-    user.experimentFinishedAt ?? new Date()
-  )
-
-  const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
-  const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
-
-  const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
-  const companionFiles = [
-    { name: `${exportPaths.folderName}_codebook.csv`, content: buildCodebookCsv() },
-    { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString()) }
-  ]
-
-  // Build in-memory ZIP
-  let zipBase64 = ''
-  try {
-    const { createZip } = await import('@/lib/zip')
-    const files = [
-      { name: exportPaths.csvFileName, content: csvData.csvContent }
-    ]
-    for (const csv of Object.values(normalizedCsvs)) {
-      files.push({ name: csv.name, content: csv.content })
-    }
-    for (const companion of companionFiles) {
-      files.push({ name: companion.name, content: companion.content })
-    }
-    const zipBuffer = await createZip(files)
-    zipBase64 = zipBuffer.toString('base64')
-  } catch (err) {
-    console.error('❌ Could not create ZIP for experiment results:', err)
-  }
-
-  try {
-    const { buildFullExperimentPdf } = await import('@/app/end-questionnaire/pdf')
-
-    const pdfBuffer = await buildFullExperimentPdf({
-      participantNumber: user.username,
-      participantId: user.username,
-      baselineQuestionnaire: {
-        age: user.baselineQuestionnaire.age,
-        gender: user.baselineQuestionnaire.gender,
-        study: user.baselineQuestionnaire.study,
-        work: user.baselineQuestionnaire.work,
-        computerUse: user.baselineQuestionnaire.computerUse,
-        dominantHand: user.baselineQuestionnaire.dominantHand,
-        wearGlasses: user.baselineQuestionnaire.wearGlasses,
-        drowsiness: user.baselineQuestionnaire.drowsiness,
-        hunger: user.baselineQuestionnaire.hunger,
-        timeSinceSmoke: user.baselineQuestionnaire.timeSinceSmoke,
-        timeSinceCaffeine: user.baselineQuestionnaire.timeSinceCaffeine,
-        timeSinceAlcohol: user.baselineQuestionnaire.timeSinceAlcohol,
-        timeSinceActivity: user.baselineQuestionnaire.timeSinceActivity,
-        timeSinceStress: user.baselineQuestionnaire.timeSinceStress
-      },
-      dossiers: dossierData,
-      language,
-      globalAccuracy: userScore?.globalAccuracy,
-      globalPerformance: userScore?.globalPerformance,
-      totalTimeSecs: userScore?.totalTimeSeconds,
-      experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
-    })
-
-    const fs = await import('fs/promises')
-    const path = await import('path')
-    const exportFolder = path.join(process.cwd(), 'media', 'FullExperiment', exportPaths.folderName)
-    await fs.mkdir(exportFolder, { recursive: true })
-
-    const csvFilePath = path.join(exportFolder, exportPaths.csvFileName)
-    await fs.writeFile(csvFilePath, csvData.csvContent, 'utf-8')
-
-    // Write normalized CSVs, the codebook and the README to disk
-    for (const csv of Object.values(normalizedCsvs)) {
-      await fs.writeFile(path.join(exportFolder, csv.name), csv.content, 'utf-8')
-    }
-    for (const companion of companionFiles) {
-      await fs.writeFile(path.join(exportFolder, companion.name), companion.content, 'utf-8')
-    }
-
-    // Write ZIP to disk. The name carries the same timestamp as the rest of the
-    // folder, otherwise re-exports produce indistinguishable archives.
-    if (zipBase64) {
-      const zipFilePath = path.join(exportFolder, `${exportPaths.folderName}_full_experiment.zip`)
-      await fs.writeFile(zipFilePath, Buffer.from(zipBase64, 'base64'))
-    }
-
-    const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
-    await fs.writeFile(pdfFilePath, pdfBuffer)
-
-    return {
-      scores: userScore,
-      csvContent: csvData.csvContent,
-      csvFileName: exportPaths.csvFileName,
-      pdfBase64: pdfBuffer.toString('base64'),
-      pdfFileName: exportPaths.pdfFileName,
-      zipBase64,
-      zipFileName: `${exportPaths.folderName}_full_experiment.zip`
-    }
-  } catch (err) {
-    console.error('Error generating experiment exports:', err)
-    return {
-      scores: userScore,
-      csvContent: csvData.csvContent,
-      csvFileName: '',
-      pdfBase64: '',
-      pdfFileName: '',
-      zipBase64: '',
-      zipFileName: ''
-    }
+  return {
+    scores: result.scores,
+    csvContent: String(result.csv.content),
+    csvFileName: result.csv.name,
+    pdfBase64: result.pdf ? Buffer.from(result.pdf.content).toString('base64') : '',
+    pdfFileName: result.pdf?.name ?? '',
+    zipBase64: result.zip ? Buffer.from(result.zip.content).toString('base64') : '',
+    zipFileName: result.zip?.name ?? ''
   }
 }

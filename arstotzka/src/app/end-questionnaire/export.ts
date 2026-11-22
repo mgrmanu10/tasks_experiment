@@ -22,7 +22,7 @@ type DossierCase = {
   verdictMode: string
   breachedRuleIds: string[]
   timeSpentSecs: number
-  likertScaleCase10: number | string
+  mentalEffort: number | string
   correctDecision: string
   failedRule: string
   correctRulesCount?: number
@@ -159,19 +159,17 @@ export function buildFullExperimentCsvData(input: {
     input.baselineQuestionnaire.timeSinceStress
   ]
 
-  const filteredDossiers = input.dossiers.filter(d => d.dossierName !== 'B_T_Identities')
-
   const globalMaxLaps = Math.max(
-    ...filteredDossiers.flatMap(d => d.cases.map(c => c.laps.length)),
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.laps.length)),
     0
   )
 
   const globalMaxRules = Math.max(
-    ...filteredDossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
+    ...input.dossiers.flatMap(d => d.cases.map(c => c.ruleResults.length)),
     0
   )
 
-  filteredDossiers.forEach((dossier) => {
+  input.dossiers.forEach((dossier) => {
     headers.push(
       `Dossier_${dossier.orderIndex}_Name`,
       `Dossier_${dossier.orderIndex}_Session_Status`,
@@ -190,7 +188,7 @@ export function buildFullExperimentCsvData(input: {
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Verdict_Mode`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Breached_Rule_IDs`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_TimeSpent_Secs`,
-        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Likert_Case_10`,
+        `Dossier_${dossier.orderIndex}_Case_${caseToken}_Mental_Effort`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Decision`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Failed_Rule`,
         `Dossier_${dossier.orderIndex}_Case_${caseToken}_Correct_Rules_Count`,
@@ -225,7 +223,7 @@ export function buildFullExperimentCsvData(input: {
         caseItem.verdictMode,
         caseItem.breachedRuleIds.join(';'),
         caseItem.timeSpentSecs,
-        caseItem.likertScaleCase10,
+        caseItem.mentalEffort,
         caseItem.correctDecision,
         caseItem.failedRule,
         caseItem.correctRulesCount ?? '',
@@ -479,7 +477,7 @@ export function parseFullExperimentCsv(csvContent: string): {
           verdictMode: get(`${cPrefix}_Verdict_Mode`),
           breachedRuleIds,
           timeSpentSecs: numVal(get(`${cPrefix}_TimeSpent_Secs`)),
-          likertScaleCase10: get(`${cPrefix}_Likert_Case_10`),
+          mentalEffort: get(`${cPrefix}_Mental_Effort`),
           correctDecision: get(`${cPrefix}_Correct_Decision`),
           failedRule: get(`${cPrefix}_Failed_Rule`),
           correctRulesCount: optNum(get(`${cPrefix}_Correct_Rules_Count`)),

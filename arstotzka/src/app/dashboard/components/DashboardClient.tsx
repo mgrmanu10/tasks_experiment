@@ -1,16 +1,25 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getActiveCaseProgress, getExperimentResults, markSessionTimedOut, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision } from '../actions'
+import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision, submitNasaTlx } from '../actions'
 import type { UserScore } from '@/lib/scoring'
-import NasaTlxModal, { type NasaTlxProgress } from './NasaTlxModal'
+import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
-import { useExperimentTimer, formatExperimentTime } from '../hooks/useExperimentTimer'
-import { useCaseTimer, formatCaseTime } from '../hooks/useCaseTimer'
+import { logoutUser } from '@/app/actions'
+import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
+import { setLogOutAvailable } from './logout-availability'
+import { ratingPrompt } from '@/lib/rating-prompt'
+import { readTypedMentalEffort } from '@/lib/mental-effort'
+import MentalEffortModal from '@/components/MentalEffortModal'
+import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
+import { useEventOutbox } from '../hooks/useEventOutbox'
+import { formatCaseTime } from '../hooks/useCaseTimer'
+import { canChooseDossier, canLogOut, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { playAlertSound, primeAlertSound } from '@/lib/alert-sound'
+import { retryUntilDone } from '@/lib/retry'
 import type { InterruptionInput } from '@/lib/interruption'
 
 // An interruption recorded on page unload, kept until the reloaded page has re-sent
@@ -74,6 +83,8 @@ type Dossier = {
   name: string
   displayName?: string | null
   description?: string | null
+  /** Time budget of the dossier, in s (180). */
+  timeLimit: number
   rules: Rule[]
   cases: DossierCase[]
 }
@@ -94,11 +105,11 @@ type TaskSession = {
  * never derived from whatever dossier is on screen at submission: that is how
  * questionnaires used to be filed under the wrong dossier.
  */
-type NasaTlxTarget = { dossierId: string; label: string }
+type NasaTlxTarget = { place: NasaTlxPlace; label: string }
 
 /**
  * A case verdict, frozen at the Approve/Reject click: which case it is for, the marks
- * and the timing. The cognitive-load rating is attached to it and saved with it, so
+ * and the timing. The mental-effort rating is attached to it and saved with it, so
  * nothing that changes on screen in between can redirect it to another case.
  */
 type PendingVerdict = {
@@ -131,40 +142,47 @@ type DashboardClientProps = {
   language: Language
   authUserId: string
   showBaselineVideo: boolean
+  /** The end of the experiment (finish time and total time) is stored on the server. */
+  experimentEndSaved: boolean
 }
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo }: DashboardClientProps) {
+/** Waits between attempts to save the end of the experiment, until it is stored (#58). */
+const SAVE_END_RETRY_DELAYS_MS: [number, ...number[]] = [2_000, 5_000, 10_000, 30_000]
+
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, experimentEndSaved }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
   const [currentSession, setCurrentSession] = useState<TaskSession | null>(initialSession)
-  const [currentCaseIndex, setCurrentCaseIndex] = useState(0)
-  const [remainingTime, setRemainingTime] = useState(0)
-  const [elapsedTime, setElapsedTime] = useState(0)
-  const [isTimerRunning, setIsTimerRunning] = useState(false)
   const [showCompletionModal, setShowCompletionModal] = useState(false)
   const [nasaTlxTarget, setNasaTlxTarget] = useState<NasaTlxTarget | null>(null)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
-  const [showLikertModal, setShowLikertModal] = useState(false)
+  // A confirmation in flight: a second click must not open the dossier twice.
+  const confirmingDossierRef = useRef(false)
+  // A dossier is being opened: resumed after a reload, or started after a confirmed
+  // change. Another one cannot be chosen meanwhile: opening it would drop that choice,
+  // and its confirmation would then switch dossier without suspending this one (#56).
+  const [openingDossier, setOpeningDossier] = useState(false)
+  // The dossier in progress when the page loaded has been reopened.
+  const reopenedActiveDossierRef = useRef(false)
+  const [showRatingModal, setShowRatingModal] = useState(false)
   const [pendingVerdict, setPendingVerdict] = useState<PendingVerdict | null>(null)
-  const [likertScaleCase10, setLikertScaleCase10] = useState('')
-  const [likertError, setLikertError] = useState('')
+  const [typedRating, setTypedRating] = useState('')
+  const [ratingError, setRatingError] = useState('')
   const [ruleMarks, setRuleMarks] = useState<Record<string, 'PASS' | 'DENIED'>>({})
   const [showExperimentCompleteModal, setShowExperimentCompleteModal] = useState(false)
   const [isRedirectingToEnd, setIsRedirectingToEnd] = useState(false)
   const [experimentScores, setExperimentScores] = useState<UserScore | null>(null)
   const [isLoadingResults, setIsLoadingResults] = useState(false)
+  // Saving the end of the experiment has failed at least once and is being retried.
+  const [endSaveFailing, setEndSaveFailing] = useState(false)
+  // The end of the experiment is handled once per page, even when React runs effects twice.
+  const experimentEndHandledRef = useRef(false)
   const [showTimerExpiredToast, setShowTimerExpiredToast] = useState(false)
-  const timerExpiredFiredRef = useRef(false)
-  const [currentLap, setCurrentLap] = useState(1)
   // Every mark made on the case in progress, across all its laps. Persisted when the
   // case is left unfinished and restored when the participant comes back to it.
   const ruleMarkEventsRef = useRef<RuleMarkEventInput[]>([])
-  // Wall-clock bounds of the current lap, stored with it so the lap can be aligned
-  // with physiological recordings. The end is the verdict click, not the submission.
-  const lapStartedAtRef = useRef<number | null>(null)
-  const lapEndedAtRef = useRef<number | null>(null)
   // Stamp state for Task 3 - stamp animation on Approve/Reject
   const [stampDecision, setStampDecision] = useState<'APPROVE' | 'REJECT' | null>(null)
   const stampTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -176,58 +194,92 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
   const [showTutorial, setShowTutorial] = useState(false)
   const t = TRANSLATIONS[language]
-  const experimentTimer = useExperimentTimer(`arstotzka_experiment_timer:${authUserId}`, authUserId)
-  const caseTimer = useCaseTimer()
-  const caseLapsBaseMsRef = useRef(0)
+  // The events every action records wait here until the server has stored them.
+  const outbox = useEventOutbox(authUserId)
+  // The experiment, dossier and case clocks. They are read at render time; the
+  // periodic repaint only refreshes what is shown, it never adds time.
+  const { session, sessionRef, apply, prepare, applyStep, experimentStatus } = useParticipantSession({
+    storageKey: `arstotzka_experiment_timer:${authUserId}`,
+    ownerId: authUserId,
+    awaitingNasaTlx: awaitingNasaTlxDossierIds.length > 0,
+    outbox
+  })
+  const reading = readSession(session, Date.now())
+  const isWorking = session.phase === 'working'
+  const currentCaseIndex = reading.case?.index ?? 0
+  const remainingTime = reading.dossier?.remainingSecs ?? 0
+  const currentLap = reading.case?.lapNumber ?? 1
 
-  const isBaselineTask = selectedDossier?.name === 'B_T_Identities'
-
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
-
+  /** The NASA-TLX of a dossier: it rates that dossier, after its last case. */
   const nasaTlxTargetFor = (dossierId: string): NasaTlxTarget | null => {
     const dossier = dossiers.find(d => d.id === dossierId)
-    return dossier ? { dossierId: dossier.id, label: dossier.displayName || dossier.name } : null
+    if (!dossier) return null
+    return {
+      place: { dossierId: dossier.id, caseId: dossier.cases.at(-1)?.id ?? null },
+      label: dossier.displayName || dossier.name
+    }
   }
 
   /**
-   * Prepares a lap on the current case. A case left unfinished resumes where it was:
-   * its clock continues from the time of the previous laps and its rule panel shows
-   * the marks already made. A new case starts from zero.
+   * Shows the marks of the case in progress. A case left unfinished resumes with the
+   * marks already made on it; a new case starts with none.
    */
-  const prepareCaseLap = (previousLapsMs: number, previousLapCount: number, previousEvents: RuleMarkEventInput[]) => {
-    caseLapsBaseMsRef.current = previousLapsMs
-    if (previousLapsMs > 0) {
-      caseTimer.initFromBase(previousLapsMs)
-    } else {
-      caseTimer.reset()
-    }
-    ruleMarkEventsRef.current = [...previousEvents]
-    setRuleMarks(marksFromEvents(previousEvents))
-    setCurrentLap(previousLapCount + 1)
-    lapStartedAtRef.current = null
-    lapEndedAtRef.current = null
+  const showCaseMarks = (events: RuleMarkEventInput[]) => {
+    ruleMarkEventsRef.current = [...events]
+    setRuleMarks(marksFromEvents(events))
   }
 
-  const startCaseLapClock = () => {
-    caseTimer.start()
-    lapStartedAtRef.current = Date.now()
-    lapEndedAtRef.current = null
+  /**
+   * Starts the clocks of a dossier, or resumes them where it was left: its countdown,
+   * its case in progress and the time of that case's earlier laps.
+   */
+  const openDossier = (dossier: Dossier, progress: Omit<DossierToOpen, 'dossierId' | 'caseIds' | 'timeLimitSecs'>) => {
+    apply({
+      type: 'openDossier',
+      dossier: { dossierId: dossier.id, caseIds: dossier.cases.map(c => c.id), timeLimitSecs: dossier.timeLimit, ...progress }
+    })
+    // A resumption has no call of its own to go with.
+    outbox.flush()
+  }
+
+  /**
+   * What is stored when the dossier in progress is suspended at a given time; null when
+   * no lap is in progress. After choosing another dossier, the lap ended at the choice.
+   */
+  const interruptionAt = (at: number): InterruptionInput | null => {
+    const suspension = suspensionAt(sessionRef.current, at)
+    if (!currentSession || !selectedDossier || !suspension) return null
+    return {
+      sessionId: currentSession.id,
+      remainingTime: suspension.remainingSecs,
+      elapsedTime: suspension.elapsedSecs,
+      currentCaseIndex: suspension.caseIndex,
+      caseId: selectedDossier.cases[suspension.caseIndex]?.id,
+      caseTimeMs: suspension.lapMs,
+      // Saved so the marks survive the suspension and come back on resumption.
+      ruleMarkEvents: ruleMarkEventsRef.current,
+      lapStartedAt: suspension.lapStartedAt,
+      lapEndedAt: suspension.lapEndedAt
+    }
   }
 
   const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
+    const at = Date.now()
+    const caseInProgress = readSession(sessionRef.current, at).case
+    // While logging out the marks are being stored with the suspension (#55).
+    if (!caseInProgress || sessionRef.current.phase === 'leaving') return
     const previous = ruleMarks[ruleId]
-    const elapsedMs = caseTimer.getElapsedMs()
     ruleMarkEventsRef.current.push({
       ruleId,
       mark,
       sequence: ruleMarkEventsRef.current.length + 1,
-      elapsedMs,
+      elapsedMs: caseInProgress.elapsedMs,
       // Time since the current continuous stretch began. On the first mark of a lap
       // after an interruption this is the resumption lag.
-      sinceResumeMs: Math.max(0, elapsedMs - caseTimer.getBaseMs()),
-      lapNumber: currentLap,
+      sinceResumeMs: caseInProgress.lapMs,
+      lapNumber: caseInProgress.lapNumber,
       isRevision: previous !== undefined && previous !== mark,
-      occurredAt: Date.now()
+      occurredAt: at
     })
     setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
@@ -261,11 +313,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     if (!activeDossier) return
     let cancelled = false
     setSelectedDossier(activeDossier)
+    setOpeningDossier(true)
 
     const resumeActiveDossier = async () => {
       let state = {
         currentCaseIndex: initialSession.currentCaseIndex,
-        remainingTime: initialSession.remainingTime,
         elapsedTime: initialSession.elapsedTime || 0,
         lapsTotalMs: initialCurrentCaseLapsTotalMs || 0,
         lapCount: initialCurrentCaseLapCount || 0,
@@ -290,14 +342,22 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         }
       }
       if (cancelled) return
+      setOpeningDossier(false)
+      // React runs this effect twice in development: the dossier is reopened, and its
+      // resumption recorded, only once.
+      if (reopenedActiveDossierRef.current) return
+      reopenedActiveDossierRef.current = true
 
-      setCurrentCaseIndex(state.currentCaseIndex)
-      setRemainingTime(state.remainingTime)
-      setElapsedTime(state.elapsedTime)
-      prepareCaseLap(state.lapsTotalMs, state.lapCount, state.markEvents)
+      showCaseMarks(state.markEvents)
       if (initialSession.status === 'IN_PROGRESS' || initialSession.status === 'INTERRUPTED') {
-        startCaseLapClock()
-        setIsTimerRunning(true)
+        openDossier(activeDossier, {
+          caseIndex: state.currentCaseIndex,
+          elapsedSecs: state.elapsedTime,
+          previousLapsMs: state.lapsTotalMs,
+          previousLapCount: state.lapCount,
+          // The dossier was in progress before the page loaded.
+          resumed: true
+        })
       }
     }
 
@@ -306,62 +366,71 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSession, dossiers])
 
+  // The countdown has reached 0 s while working on the dossier: warn once per dossier,
+  // not again on coming back to it or after a reload (#57).
+  const timeUpWarningDue = isTimeUpWarningDue(session, Date.now())
   useEffect(() => {
-    if (!isTimerRunning) return
-    timerRef.current = setTimeout(() => {
-      setRemainingTime(r => (r > 0 ? r - 1 : 0))
-      setElapsedTime(e => e + 1)
-    }, 1000)
-    return () => clearTimeout(timerRef.current!)
-  }, [isTimerRunning, remainingTime, elapsedTime])
+    // The session, not this render, says whether the warning is still due: React runs
+    // effects twice in development.
+    if (!timeUpWarningDue || !isTimeUpWarningDue(sessionRef.current, Date.now())) return
+    setShowTimerExpiredToast(true)
+    playAlertSound()
+    // The event carries the instant the countdown reached 0, whenever this notices it.
+    // Storing it also flags the dossier, so the dataset can flag or exclude it.
+    apply({ type: 'timeUp' })
+    outbox.flush()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeUpWarningDue])
 
-  // Show toast once when dossier timer hits 0
+  // Each NASA-TLX that shows is recorded once, even when React runs effects twice.
+  const nasaTlxShownRef = useRef<string | null>(null)
   useEffect(() => {
-    if (remainingTime === 0 && isTimerRunning && !timerExpiredFiredRef.current) {
-      timerExpiredFiredRef.current = true
-      setShowTimerExpiredToast(true)
-      playAlertSound()
-      // Persist the overrun so the dataset can flag or exclude these dossiers.
-      if (currentSession) {
-        void markSessionTimedOut(currentSession.id).catch(err =>
-          console.error('Could not record dossier timeout:', err))
-      }
-      const id = setTimeout(() => setShowTimerExpiredToast(false), 6000)
-      return () => clearTimeout(id)
+    if (!nasaTlxTarget) {
+      nasaTlxShownRef.current = null
+      return
     }
-  }, [remainingTime, isTimerRunning, currentSession])
+    if (nasaTlxShownRef.current === nasaTlxTarget.place.dossierId) return
+    // Only once the session is on the questionnaire does the opening count; until then
+    // this runs again as the phase changes.
+    const { events } = apply({ type: 'openNasaTlx', place: nasaTlxTarget.place })
+    if (events.length > 0) nasaTlxShownRef.current = nasaTlxTarget.place.dossierId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nasaTlxTarget, session.phase])
 
-  // Reset the fired flag when a new dossier session starts
   useEffect(() => {
-    timerExpiredFiredRef.current = false
-  }, [currentSession?.id])
+    if (!showTimerExpiredToast) return
+    const id = setTimeout(() => setShowTimerExpiredToast(false), 6000)
+    return () => clearTimeout(id)
+  }, [showTimerExpiredToast])
 
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (currentSession && isTimerRunning) {
-        const currentCase = selectedDossier?.cases[currentCaseIndex]
-        const interruption: InterruptionInput = {
-          sessionId: currentSession.id,
-          remainingTime,
-          elapsedTime,
-          currentCaseIndex,
-          caseId: currentCase?.id,
-          // Only the lap that is ending: earlier laps are already stored.
-          caseTimeMs: caseTimer.getElapsedMs() - caseTimer.getBaseMs(),
-          ruleMarkEvents: ruleMarkEventsRef.current,
-          lapStartedAt: lapStartedAtRef.current,
-          lapEndedAt: Date.now()
-        }
-        // The beacon can arrive after the reloaded page is rendered; the stored copy is
-        // re-sent by that page so nothing done before the reload is lost.
-        storePendingInterruption(authUserId, interruption)
-        navigator.sendBeacon('/api/interruption', JSON.stringify(interruption))
-      }
+      // Also with the confirmation of another dossier open: the lap ended at the choice
+      // but is not stored yet.
+      const suspension = interruptionAt(Date.now())
+      if (!suspension) return
+      // Queued events go along; without a suspension they stay queued for the next page.
+      const delivery = { ...suspension, events: outbox.pending() }
+      // The beacon can arrive after the reloaded page is rendered; the stored copy is
+      // re-sent by that page so nothing done before the reload is lost.
+      storePendingInterruption(authUserId, delivery)
+      navigator.sendBeacon('/api/interruption', JSON.stringify(delivery))
     }
 
+    // The reload is recorded only once the page is really leaving: beforeunload also
+    // fires when the participant then stays. The next page sends it.
+    const handlePageHide = () => { apply({ type: 'reloadPage' }) }
+
     window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [currentSession, isTimerRunning, remainingTime, elapsedTime, currentCaseIndex])
+    window.addEventListener('pagehide', handlePageHide)
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      window.removeEventListener('pagehide', handlePageHide)
+    }
+    // The clocks are read from the session ref at unload time; only the dossier in
+    // progress has to be current here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSession, selectedDossier])
 
   useEffect(() => {
     return () => {
@@ -398,8 +467,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const allDossierIds = dossiers.map(d => d.id)
     const allCompleted = allDossierIds.length > 0 &&
       allDossierIds.every(id => initialSessions.some(s => s.dossierId === id && s.status === 'COMPLETED'))
-    if (allCompleted && !experimentTimer.isCompleted) {
-      finalizeExperiment()
+    if (!allCompleted || experimentEndHandledRef.current) return
+    experimentEndHandledRef.current = true
+    // A reload after the end shows the final window again: its button is the only way
+    // on to the closing page. An end already stored is never sent again, so a reload
+    // that lost the experiment clock cannot overwrite it; one not stored yet is (#58).
+    if (experimentEndSaved) {
+      void showExperimentResults()
+    } else if (sessionRef.current.phase === 'finished') {
+      void (async () => {
+        await saveExperimentEnd(readSession(sessionRef.current, Date.now()).experimentMs)
+        await showExperimentResults()
+      })()
+    } else {
+      void finalizeExperiment()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -430,92 +511,183 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }, [baselinePhase])
 
+  /**
+   * Logging out navigates inside the app: no unload, so nothing would store the case in
+   * progress (#55). The click ends its lap and pauses it at once, which also locks the
+   * case while the suspension is stored; only once it is stored does the participant
+   * log out. If it cannot be stored, the participant stays, in the same lap.
+   */
+  const handleLogout = async () => {
+    // A dossier still opening would start a lap that nothing then suspends.
+    if (openingDossier || !canLogOut(sessionRef.current) || !showsLogOut(sessionRef.current)) return
+    const loggedOutAt = Date.now()
+    const logoutStep = prepare({ type: 'logOut' }, loggedOutAt)
+    if (logoutStep.events.some(e => e.type === 'DOSSIER_SUSPENDED')) {
+      // Applied before it is stored: its events go along with the call below, or with
+      // nothing if it fails, since then the suspension did not happen.
+      applyStep(logoutStep, { stored: true })
+      const suspension = interruptionAt(loggedOutAt)
+      try {
+        if (!suspension) throw new Error('No case in progress to suspend')
+        await outbox.sendWith(events => saveInterruption({ ...suspension, events }), logoutStep.events)
+      } catch (err) {
+        console.error('Could not suspend the dossier in progress; not logging out:', err)
+        // A time-up the logout noticed did happen: it is recorded all the same.
+        outbox.queue(logoutStep.events.filter(e => e.type !== 'DOSSIER_SUSPENDED'))
+        apply({ type: 'cancelLogOut' })
+        return
+      }
+    } else {
+      outbox.flush()
+    }
+    try {
+      await logoutUser()
+    } catch (err) {
+      // The dossier left behind is already suspended: reloading resumes from what the
+      // server has, as after any reload.
+      console.error('Could not log out:', err)
+      window.location.reload()
+    }
+  }
+
+  // The header hides «Cerrar sesión» while a case is in progress or a dossier is opening.
+  const logOutShown = showsLogOut(session) && !openingDossier
+  useEffect(() => { setLogOutAvailable(logOutShown) }, [logOutShown])
+  useEffect(() => () => setLogOutAvailable(true), [])
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      event.preventDefault()
+      void handleLogout()
+    }
+    window.addEventListener(LOGOUT_REQUEST_EVENT, handler)
+    return () => window.removeEventListener(LOGOUT_REQUEST_EVENT, handler)
+    // As on unload: the clocks are read from the session ref at the click; only the
+    // dossier in progress, and whether one is opening, have to be current here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSession, selectedDossier, openingDossier])
+
   useEffect(() => {
     const handler = () => setShowTutorial(true)
     window.addEventListener('arstotzka:tutorial:open', handler)
     return () => window.removeEventListener('arstotzka:tutorial:open', handler)
   }, [])
 
-  const handleSelectDossier = async (dossierId: string) => {
-    if (showExperimentCompleteModal) return
+  const handleSelectDossier = (dossierId: string) => {
+    // Not while the verdict is stamped or rated, a dossier is opening, or another change
+    // waits for its confirmation: there is no case in progress to pause and suspend (#56).
+    if (showExperimentCompleteModal || openingDossier || !canChooseDossier(sessionRef.current)) return
 
-    if (currentSession && isTimerRunning) {
-      setIsTimerRunning(false)
-      const currentCase = selectedDossier?.cases[currentCaseIndex]
-      const caseTimeMs = caseTimer.getElapsedMs() - caseTimer.getBaseMs()
-      caseTimer.pause()
-      await saveInterruption({
-        sessionId: currentSession.id,
-        remainingTime,
-        elapsedTime,
-        currentCaseIndex,
-        caseId: currentCase?.id,
-        caseTimeMs,
-        // Saved so the marks survive the interruption and come back on resumption.
-        ruleMarkEvents: ruleMarkEventsRef.current,
-        lapStartedAt: lapStartedAtRef.current,
-        lapEndedAt: Date.now()
-      })
-      setSessions(prev => prev.map(s => (s.id === currentSession.id ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
-    }
+    const chosen = dossiers.find(d => d.id === dossierId)
+    if (!chosen) return
 
+    // The dossier and case clocks pause at the choice; the experiment clock goes on.
+    // Nothing is suspended yet: only a confirmation suspends the dossier in progress.
+    apply({ type: 'chooseDossier', choice: { dossierId: chosen.id, key: chosen.name } })
+    outbox.flush()
     setPendingDossierId(dossierId)
     setShowConfirmationModal(true)
   }
 
+  /** A cancelled change: the same dossier and the same lap go on, with nothing stored. */
+  const handleCancelDossierChange = () => {
+    setShowConfirmationModal(false)
+    setPendingDossierId(null)
+    apply({ type: 'cancelDossierChange' })
+    outbox.flush()
+  }
+
   const handleConfirmDossier = async () => {
-    if (!pendingDossierId) return
+    if (!pendingDossierId || confirmingDossierRef.current) return
+    confirmingDossierRef.current = true
+    setOpeningDossier(true)
     // This click is the user gesture that lets the time-up warning play later on.
     primeAlertSound()
 
     setShowConfirmationModal(false)
     const dossier = dossiers.find(d => d.id === pendingDossierId)
-    if (!dossier) return
-
-    setSelectedDossier(dossier)
-    const {
-      session: newSession,
-      currentCaseLapCount,
-      currentCaseLapsTotalMs,
-      currentCaseMarkEvents
-    } = await startDossier(dossier.id)
-
-    setSessions(prev => (prev.some(s => s.id === newSession.id) ? prev.map(s => (s.id === newSession.id ? newSession : s)) : [...prev, newSession]))
-    setCurrentSession(newSession)
-    setCurrentCaseIndex(newSession.currentCaseIndex)
-    setRemainingTime(newSession.remainingTime)
-    setElapsedTime(newSession.elapsedTime || 0)
-    // Returning to an interrupted dossier resumes its case in progress instead of
-    // restarting it: the time already spent and the marks already made are restored.
-    prepareCaseLap(currentCaseLapsTotalMs || 0, currentCaseLapCount || 0, currentCaseMarkEvents ?? [])
-    startCaseLapClock()
-    setIsTimerRunning(true)
-    setPendingDossierId(null)
-  }
-
-  const openLikertModal = (decision: 'APPROVE' | 'REJECT') => {
-    if (stampDecision) return  // already animating, ignore double-clicks
-    if (!selectedDossier || !isTimerRunning || showExperimentCompleteModal) return
-    if (!isBaselineTask) {
-      if (decision === 'APPROVE' && !canApprove) return
-      if (decision === 'REJECT' && !canReject) return
+    if (!dossier) {
+      confirmingDossierRef.current = false
+      setOpeningDossier(false)
+      return
     }
 
-    const verdictCase = selectedDossier.cases[currentCaseIndex]
-    if (!currentSession || !verdictCase) return
+    // The change is applied only once the server has stored what it leads to: the
+    // suspension of the dossier left behind, its lap ended at the choice, together with
+    // the events that record the confirmation and the suspension.
+    const confirmedAt = Date.now()
+    const confirmation = prepare({ type: 'confirmDossierChange' }, confirmedAt)
+    const suspends = confirmation.events.some(e => e.type === 'DOSSIER_SUSPENDED')
+    const suspension = suspends ? interruptionAt(confirmedAt) : null
+    if (suspension) {
+      try {
+        await outbox.sendWith(events => saveInterruption({ ...suspension, events }), confirmation.events)
+      } catch (err) {
+        // Nothing was stored, so the change did not happen: it ends as a cancelled
+        // change and the same lap goes on.
+        console.error('Could not suspend the dossier in progress:', err)
+        handleCancelDossierChange()
+        confirmingDossierRef.current = false
+        setOpeningDossier(false)
+        return
+      }
+      applyStep(confirmation, { stored: true })
+      const { sessionId, remainingTime, elapsedTime, currentCaseIndex } = suspension
+      setSessions(prev => prev.map(s => (s.id === sessionId ? { ...s, status: 'INTERRUPTED', remainingTime, elapsedTime, currentCaseIndex } : s)))
+    } else {
+      applyStep(confirmation)
+      outbox.flush()
+    }
 
-    // For baseline task, auto-derive ruleMarks from the decision
-    const marks: Record<string, 'PASS' | 'DENIED'> = isBaselineTask
-      ? { rule_1: decision === 'APPROVE' ? 'PASS' : 'DENIED' }
-      : ruleMarks
-    const verdictMarks = selectedDossier.rules.map(r => ({ ruleId: r.id, mark: marks[r.id] }))
+    let started: Awaited<ReturnType<typeof startDossier>>
+    try {
+      started = await startDossier(dossier.id)
+    } catch (err) {
+      // The dossier left behind is already suspended: reloading resumes from what the
+      // server has, as after any reload.
+      console.error('Could not start the chosen dossier:', err)
+      window.location.reload()
+      return
+    }
+    const { session: newSession, resumed, currentCaseLapCount, currentCaseLapsTotalMs, currentCaseMarkEvents } = started
+
+    // Only now: until the new dossier is open, an unload must still suspend the old one
+    // against its own cases.
+    setSelectedDossier(dossier)
+    setSessions(prev => (prev.some(s => s.id === newSession.id) ? prev.map(s => (s.id === newSession.id ? newSession : s)) : [...prev, newSession]))
+    setCurrentSession(newSession)
+    // Returning to an interrupted dossier resumes its case in progress instead of
+    // restarting it: the time already spent and the marks already made are restored.
+    showCaseMarks(currentCaseMarkEvents ?? [])
+    openDossier(dossier, {
+      caseIndex: newSession.currentCaseIndex,
+      elapsedSecs: newSession.elapsedTime || 0,
+      previousLapsMs: currentCaseLapsTotalMs || 0,
+      previousLapCount: currentCaseLapCount || 0,
+      resumed
+    })
+    setPendingDossierId(null)
+    confirmingDossierRef.current = false
+    setOpeningDossier(false)
+  }
+
+  const openRatingModal = (decision: 'APPROVE' | 'REJECT') => {
+    if (stampDecision) return  // already animating, ignore double-clicks
+    if (!selectedDossier || sessionRef.current.phase !== 'working' || showExperimentCompleteModal) return
+    if (decision === 'APPROVE' && !canApprove) return
+    if (decision === 'REJECT' && !canReject) return
+
+    const clickedAt = Date.now()
+    const { dossier: dossierClock, case: caseInProgress } = readSession(sessionRef.current, clickedAt)
+    const verdictCase = caseInProgress ? selectedDossier.cases[caseInProgress.index] : undefined
+    if (!currentSession || !verdictCase || !caseInProgress || !dossierClock) return
+
+    const verdictMarks = selectedDossier.rules.map(r => ({ ruleId: r.id, mark: ruleMarks[r.id] }))
     if (verdictMarks.some(m => !m.mark)) return // the buttons are only enabled with every rule marked
 
-    // Pause case timer & global timer
-    caseTimer.pause()
-    const clickedAt = Date.now()
-    lapEndedAtRef.current = clickedAt
-    const elapsedMs = caseTimer.getElapsedMs()
+    // The three clocks pause at the click: the rating is not work on the case, and the
+    // lap ends here, not when the rating is submitted.
+    apply({ type: 'giveVerdict', decision }, clickedAt)
 
     // The verdict is fixed here, at the click: the rating asked next is saved for this
     // case and with these marks, whatever the screen shows by the time it is confirmed.
@@ -524,50 +696,51 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       dossierId: selectedDossier.id,
       caseId: verdictCase.id,
       caseNumber: verdictCase.caseNumber,
-      caseIndex: currentCaseIndex,
-      isLastCase: currentCaseIndex === selectedDossier.cases.length - 1,
+      caseIndex: caseInProgress.index,
+      isLastCase: caseInProgress.index === selectedDossier.cases.length - 1,
       decision,
       ruleMarks: verdictMarks as PendingVerdict['ruleMarks'],
       ruleMarkEvents: [...ruleMarkEventsRef.current],
-      timeSpentSecs: Math.floor(elapsedMs / 1000),
-      currentSessionTimeMs: elapsedMs - caseTimer.getBaseMs(),
-      lapStartedAt: lapStartedAtRef.current,
+      timeSpentSecs: Math.floor(caseInProgress.elapsedMs / 1000),
+      currentSessionTimeMs: caseInProgress.lapMs,
+      lapStartedAt: caseInProgress.lapStartedAt,
       lapEndedAt: clickedAt,
-      remainingTime,
-      elapsedTime
+      remainingTime: dossierClock.remainingSecs,
+      elapsedTime: dossierClock.elapsedSecs
     })
-    if (isBaselineTask) setRuleMarks(marks)
     setStampDecision(decision)
-    window.dispatchEvent(new Event('arstotzka:experiment-timer:pause'))
-    setIsTimerRunning(false)
 
     stampTimeoutRef.current = setTimeout(() => {
       setStampDecision(null)
-      setLikertScaleCase10('')
-      setLikertError('')
-      setShowLikertModal(true)
+      setTypedRating('')
+      setRatingError('')
+      setShowRatingModal(true)
+      apply({ type: 'openRating' })
     }, 500)
   }
 
-  const handleLikertConfirm = async () => {
+  // Why a typed rating cannot be saved, in the participant's language.
+  const ratingProblemText = (problem: 'required' | 'range') =>
+    problem === 'required' ? t.dashboardCognitiveLoadErrorRequired : t.dashboardCognitiveLoadErrorRange
+
+  const handleRatingConfirm = async () => {
     const verdict = pendingVerdict
     if (!verdict) return
 
-    const likertValue = Number(likertScaleCase10)
-    if (likertScaleCase10 === '') {
-      setLikertError(t.dashboardCognitiveLoadErrorRequired)
+    const typed = readTypedMentalEffort(typedRating)
+    if (typed.problem) {
+      setRatingError(ratingProblemText(typed.problem))
       return
     }
-    if (!Number.isInteger(likertValue) || likertValue < 0 || likertValue > 10) {
-      setLikertError(t.dashboardCognitiveLoadErrorRange)
-      return
-    }
+    const mentalEffort = typed.rating
 
-    setShowLikertModal(false)
-    setLikertError('')
+    setShowRatingModal(false)
+    setRatingError('')
+    apply({ type: 'confirmRating', rating: mentalEffort })
 
     try {
-      await submitCaseDecision({
+      // The verdict, the rating and anything else still queued go with the verdict.
+      await outbox.sendWith(events => submitCaseDecision({
         sessionId: verdict.sessionId,
         caseId: verdict.caseId,
         ruleMarks: verdict.ruleMarks,
@@ -576,41 +749,70 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         currentSessionTimeMs: verdict.currentSessionTimeMs,
         lapStartedAt: verdict.lapStartedAt,
         lapEndedAt: verdict.lapEndedAt,
-        likertScaleCase10: likertValue,
+        mentalEffort,
         remainingTime: verdict.remainingTime,
         elapsedTime: verdict.elapsedTime,
         nextCaseIndex: verdict.isLastCase ? verdict.caseIndex : verdict.caseIndex + 1,
-        isDossierComplete: verdict.isLastCase
-      })
+        isDossierComplete: verdict.isLastCase,
+        events
+      }))
     } catch (err) {
       // Nothing was saved: offer the same verdict again instead of leaving the
       // participant on a case whose buttons no longer respond.
       console.error('Could not save the case verdict:', err)
-      setLikertError((err as Error).message)
-      setShowLikertModal(true)
+      setRatingError((err as Error).message)
+      setShowRatingModal(true)
+      apply({ type: 'openRating' })
       return
     }
 
+    // The verdict is saved: the next case starts from zero, or, after the last one, the
+    // dossier is finished and its NASA-TLX follows with the clocks still stopped.
+    apply({ type: 'verdictStored' })
     if (verdict.isLastCase) {
       setNasaTlxTarget(nasaTlxTargetFor(verdict.dossierId))
     } else {
-      window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
-      setCurrentCaseIndex(verdict.caseIndex + 1)
-      prepareCaseLap(0, 0, [])
-      startCaseLapClock()
-      setIsTimerRunning(true)
+      showCaseMarks([])
     }
 
     setPendingVerdict(null)
-    setLikertScaleCase10('')
+    setTypedRating('')
   }
 
   const finalizeExperiment = async () => {
-    window.dispatchEvent(new Event('arstotzka:experiment-timer:complete'))
-    await saveExperimentSummary(experimentTimer.elapsedMs)
+    const finishedAt = Date.now()
+    const { state: finished } = apply({ type: 'finishExperiment' }, finishedAt)
+    const totalMs = readSession(finished, finishedAt).experimentMs
+    await saveExperimentEnd(totalMs)
+    await showExperimentResults()
+  }
+
+  /**
+   * Stores the end of the experiment, trying again until it is stored (#58): without it
+   * the export comes out partial although the participant finished. Meanwhile the final
+   * window shows, still loading, so its button cannot take the participant on.
+   */
+  const saveExperimentEnd = async (totalMs: number) => {
+    openFinalWindow()
+    await retryUntilDone(() => outbox.sendWith(events => saveExperimentSummary(totalMs, events, Date.now())), {
+      delaysMs: SAVE_END_RETRY_DELAYS_MS,
+      onFailure: err => {
+        console.error('Could not save the end of the experiment; trying again:', err)
+        setEndSaveFailing(true)
+      }
+    })
+    setEndSaveFailing(false)
+  }
+
+  /** The final window, loading until the results are in. */
+  const openFinalWindow = () => {
     setShowCompletionModal(false)
     setShowExperimentCompleteModal(true)
     setIsLoadingResults(true)
+  }
+
+  const showExperimentResults = async () => {
+    openFinalWindow()
 
     try {
       const results = await getExperimentResults()
@@ -654,9 +856,20 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }
 
+  const submitNasaTlxFor = (target: NasaTlxTarget) => (answers: NasaTlxAnswers) => {
+    apply({ type: 'submitNasaTlx', place: target.place })
+    return outbox.sendWith(events => submitNasaTlx({
+      taskType: 'DOSSIER',
+      taskId: target.place.dossierId,
+      taskName: target.label,
+      ...answers,
+      events
+    }))
+  }
+
   const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress) => {
     setNasaTlxTarget(null)
-    setSessions(prev => prev.map(s => (s.dossierId === target.dossierId ? { ...s, status: 'COMPLETED' } : s)))
+    setSessions(prev => prev.map(s => (s.dossierId === target.place.dossierId ? { ...s, status: 'COMPLETED' } : s)))
 
     // The server, not this page's view of the sessions, says what is still owed. A
     // finished dossier without its questionnaire is asked for before anything else,
@@ -684,14 +897,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setStampDecision(null)
     setSelectedDossier(null)
     setCurrentSession(null)
-    setCurrentCaseIndex(0)
-    setRemainingTime(0)
-    setElapsedTime(0)
-    setIsTimerRunning(false)
     setRuleMarks({})
     ruleMarkEventsRef.current = []
-    caseTimer.reset()
-    window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
+    // Back on the dossier list: only the experiment clock runs.
+    apply({ type: 'closeDossier' })
   }
 
   const handleCloseExperimentCompleteModal = () => {
@@ -703,13 +912,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     setStampDecision(null)
     setSelectedDossier(null)
     setCurrentSession(null)
-    setCurrentCaseIndex(0)
-    setRemainingTime(0)
-    setElapsedTime(0)
-    setIsTimerRunning(false)
     setRuleMarks({})
     ruleMarkEventsRef.current = []
-    caseTimer.reset()
     window.dispatchEvent(new Event('arstotzka:experiment:complete'))
     setIsRedirectingToEnd(true)
     window.location.href = '/end-questionnaire/thank-you'
@@ -733,6 +937,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }, [selectedDossier?.rules, currentCase, authUserId])
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
+  // The dossier of the verdict being rated, by the code name the participant sees.
+  const ratedDossier = pendingVerdict ? dossiers.find(d => d.id === pendingVerdict.dossierId) : undefined
+  const ratedDossierName = ratedDossier?.displayName || ratedDossier?.name || ''
 
   if (isRedirectingToEnd) {
     return (
@@ -776,9 +983,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
   return (
     <div className="flex-1 w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-[380px_1fr_220px] gap-4 items-start h-[calc(100vh-80px)]">
-      <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentTimer.isCompleted ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentTimer.isPaused ? 'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
+      <div className={`fixed bottom-4 right-4 z-[60] pointer-events-none rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-sm ${experimentStatus === 'completed' ? 'bg-emerald-50/95 border-emerald-200 text-emerald-900' : experimentStatus === 'paused' ?'bg-amber-50/95 border-amber-200 text-amber-900' : 'bg-white/95 border-slate-200 text-slate-900'}`}>
         <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500">{t.experimentTimerLabel}</div>
-        <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(experimentTimer.elapsedMs)}</div>
+        <div className="mt-1 font-mono text-2xl font-bold tracking-tight">{formatExperimentTime(reading.experimentMs)}</div>
       </div>
       <aside className="bg-white rounded-lg shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
         <div className="bg-slate-50 border-b border-slate-200 px-4 py-3">
@@ -790,6 +997,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             <select
               className="w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm font-medium"
               value={selectedDossier?.id || ''}
+              disabled={openingDossier || !canChooseDossier(session)}
               onChange={(e) => handleSelectDossier(e.target.value)}
             >
               <option value="" disabled>{t.dashboardNoDossier}</option>
@@ -897,41 +1105,24 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
               {currentCase.attachments.length > 0 && (
                 <div className="md:col-span-2">
-                  {isBaselineTask ? (
-                    <div className="rounded border border-slate-300 bg-white p-2 shadow-sm">
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
-                      <div className="flex justify-center overflow-hidden rounded">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentCase.attachments[0].filePath}
-                          alt={currentCase.attachments[0].label}
-                          className="w-full h-auto max-h-[560px] object-contain rounded shadow-md border border-slate-200"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {currentCase.attachments.map(attachment => (
-                          <a
-                            key={attachment.id}
-                            href={attachment.filePath}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
-                          >
-                            <span>{attachment.label}</span>
-                            <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
-                          </a>
-                        ))}
-                      </div>
-                    </>
-                  )}
+                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t.dashboardAttachmentsLabel}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {currentCase.attachments.map(attachment => (
+                      <a
+                        key={attachment.id}
+                        href={attachment.filePath}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                      >
+                        <span>{attachment.label}</span>
+                        <span className="text-slate-400">{t.dashboardAttachmentOpen}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {!isBaselineTask && (
               <div className="md:col-span-2 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardVerdict}</label>
@@ -980,7 +1171,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                   )}
                 </div>
               </div>
-              )}
             </div>
           )}
         </div>
@@ -1010,14 +1200,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           <div className="grid grid-cols-1 gap-4 text-center mb-6">
             <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardTimeRemaining}</span>
-              <strong className={`text-4xl font-mono font-bold tracking-tighter ${remainingTime < 30 && isTimerRunning ? 'text-red-600 animate-pulse' : 'text-slate-800'}`}>
+              <strong className={`text-4xl font-mono font-bold tracking-tighter ${remainingTime < 30 && isWorking ?'text-red-600 animate-pulse' : 'text-slate-800'}`}>
                 {formatTime(remainingTime)}
               </strong>
             </div>
             <div className="flex flex-col items-center p-4 bg-slate-50 rounded-lg border border-slate-100 mt-3">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{t.dashboardCaseTime}</span>
               <strong className="text-3xl font-mono font-bold tracking-tighter text-slate-800">
-                {formatCaseTime(caseTimer.elapsedSeconds)}
+                {formatCaseTime(Math.floor((reading.case?.elapsedMs ?? 0) / 1000))}
               </strong>
               {currentLap > 1 && (
                 <span className="text-xs text-slate-400 font-medium mt-1">
@@ -1029,15 +1219,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
           <div className="flex flex-col gap-4">
     <button
-              onClick={() => openLikertModal('APPROVE')}
-              disabled={!selectedDossier || !isTimerRunning || (!isBaselineTask && !canApprove) || showExperimentCompleteModal}
+              onClick={() => openRatingModal('APPROVE')}
+              disabled={!selectedDossier || !isWorking || !canApprove || showExperimentCompleteModal}
               className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-green-500 focus:ring-offset-1 text-lg"
             >
               {t.dashboardApprove}
             </button>
             <button
-              onClick={() => openLikertModal('REJECT')}
-              disabled={!selectedDossier || !isTimerRunning || (!isBaselineTask && !canReject) || showExperimentCompleteModal}
+              onClick={() => openRatingModal('REJECT')}
+              disabled={!selectedDossier || !isWorking || !canReject || showExperimentCompleteModal}
               className="w-full bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white font-medium py-4 rounded-md shadow-sm transition-all focus:ring-2 focus:ring-slate-700 focus:ring-offset-1 text-lg"
             >
               {t.dashboardReject}
@@ -1056,11 +1246,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         // Keyed by dossier: each questionnaire starts empty, so answers given for one
         // dossier can never carry over to another one's.
         <NasaTlxModal
-          key={nasaTlxTarget.dossierId}
-          taskId={nasaTlxTarget.dossierId}
-          taskType="DOSSIER"
+          key={nasaTlxTarget.place.dossierId}
           taskName={nasaTlxTarget.label}
           language={language}
+          submit={submitNasaTlxFor(nasaTlxTarget)}
           onComplete={progress => handleNasaTlxComplete(nasaTlxTarget, progress)}
         />
       )}
@@ -1092,13 +1281,21 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2 text-center">{t.experimentCompleteTitle}</h2>
             <p className="text-slate-500 mb-4 text-center">{t.experimentCompleteBody}</p>
-            <p className="text-lg font-semibold text-slate-800 mb-6 text-center">{t.experimentCompleteTime.replace('{time}', formatExperimentTime(experimentTimer.elapsedMs))}</p>
+            <p className="text-lg font-semibold text-slate-800 mb-6 text-center">{t.experimentCompleteTime.replace('{time}', formatExperimentTime(reading.experimentMs))}</p>
 
             {isLoadingResults && (
               <div className="flex items-center justify-center py-4 mb-4">
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
                 <span className="ml-3 text-sm text-slate-500">{language === 'es' ? 'Generando informe...' : 'Generating report...'}</span>
               </div>
+            )}
+
+            {endSaveFailing && (
+              <p className="mb-4 text-sm text-amber-700 text-center">
+                {language === 'es'
+                  ? 'Aún no se ha podido guardar el final del experimento; se sigue intentando. No cierres esta página y avisa a quien dirige el experimento.'
+                  : 'The end of the experiment could not be saved yet; still trying. Please keep this page open and tell the experimenter.'}
+              </p>
             )}
 
             {experimentScores && (
@@ -1164,10 +1361,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               {t.dashboardConfirmStart}
             </button>
             <button
-              onClick={() => {
-                setShowConfirmationModal(false)
-                setPendingDossierId(null)
-              }}
+              onClick={handleCancelDossierChange}
               className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors focus:ring-2 focus:ring-slate-200 focus:ring-offset-2 focus:outline-none"
             >
               {t.dashboardConfirmCancel}
@@ -1199,63 +1393,27 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
         </div>
       )}
 
-      {showLikertModal && pendingVerdict && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-md w-full p-8 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 003 3 3 3 0 003-3v-1c0-1.657-1.343-3-3-3zm0 0V5m0 13v-2"></path></svg>
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">{t.dashboardConfirmDecision}</h2>
-            <p className="text-slate-600 text-center mb-6 text-sm">{t.dashboardCognitiveLoadPrompt.replace('{caseNumber}', pendingVerdict.caseNumber)}</p>
-
-            <label className="block text-sm font-medium text-slate-700 mb-2">{t.dashboardCognitiveLoadLabel}</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="off"
-              value={likertScaleCase10}
-              onChange={(e) => {
-                const value = e.target.value.replace(/[^0-9]/g, '')
-                setLikertScaleCase10(value)
-                if (value === '') {
-                  setLikertError(t.dashboardCognitiveLoadErrorRequired)
-                  return
-                }
-                if (Number(value) > 10) {
-                  setLikertError(t.dashboardCognitiveLoadErrorRange)
-                  return
-                }
-                setLikertError('')
-              }}
-              onKeyDown={(e) => {
-                if (['ArrowUp', 'ArrowDown', 'e', 'E', '+', '-', '.'].includes(e.key)) e.preventDefault()
-              }}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500 mb-6"
-              placeholder={t.dashboardCognitiveLoadPlaceholder}
-            />
-            {likertError && <p className="text-sm text-red-600 font-medium mb-4">{likertError}</p>}
-
-            <button onClick={handleLikertConfirm} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors">
-              {t.dashboardCognitiveLoadSubmit}
-            </button>
-            <button
-              onClick={() => {
-                setShowLikertModal(false)
-                setPendingVerdict(null) // marks can still change: a new verdict is frozen at the next click
-                setLikertScaleCase10('')
-                window.dispatchEvent(new Event('arstotzka:experiment-timer:resume'))
-                // Same lap continues: it now ends at the next verdict click.
-                caseTimer.start()
-                lapEndedAtRef.current = null
-                setIsTimerRunning(true)
-              }}
-              className="w-full mt-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium py-3 rounded-md transition-colors"
-            >
-              {t.dashboardCognitiveLoadBack}
-            </button>
-          </div>
-        </div>
+      {showRatingModal && pendingVerdict && (
+        <MentalEffortModal
+          t={t}
+          prompt={ratingPrompt(t.dashboardCognitiveLoadPrompt, pendingVerdict.caseIndex, ratedDossierName)}
+          value={typedRating}
+          error={ratingError || null}
+          onChange={(typed) => {
+            setTypedRating(typed)
+            const { problem } = readTypedMentalEffort(typed)
+            setRatingError(problem ? ratingProblemText(problem) : '')
+          }}
+          onConfirm={handleRatingConfirm}
+          onBack={() => {
+            setShowRatingModal(false)
+            setPendingVerdict(null) // marks can still change: a new verdict is frozen at the next click
+            setTypedRating('')
+            // Same lap continues: it now ends at the next verdict click.
+            apply({ type: 'backFromRating' })
+            outbox.flush()
+          }}
+        />
       )}
 
       <TutorialModal

@@ -9,10 +9,13 @@ const {
   buildRuleEventsCsv,
   buildCasesCsv,
   buildCaseRulesCsv,
+  buildCaseLapsCsv,
   buildDossiersCsv,
   buildConditionsCsv,
+  buildEventsCsv,
   buildGlobalCsv
 } = require('./export-normalized')
+const { ALL_FILES, buildCodebookCsv, buildReportGuide } = require('./export-codebook')
 
 const BOM = '﻿'
 
@@ -30,7 +33,7 @@ function makeCase (caseNumber, opts = {}) {
     breachedRuleIds: opts.breached ?? ['rule_2'],
     timeSpentSecs: opts.secs ?? 12,
     timeSpentMs: opts.ms ?? 12480,
-    likertScaleCase10: opts.likert ?? 6,
+    mentalEffort: 'mentalEffort' in opts ? opts.mentalEffort : 6,
     correctDecision: opts.correctDecision ?? 'REJECT',
     failedRule: opts.failedRule ?? 'rule_2, rule_3',
     correctRulesCount: 2,
@@ -56,9 +59,11 @@ function makeCase (caseNumber, opts = {}) {
   }
 }
 
-function makeInput () {
+/** A participant of `version` with one warmup dossier and two experimental ones: set 2 of IntPhD Easy and set 1 of IntPhD Difficult. */
+function makeInput (version = 'A') {
   return {
     participantId: 'p1',
+    version,
     baselineQuestionnaire: {
       age: 30, gender: 'F', motherLanguage: 'es', study: 'CS', work: 'w', computerUse: 'u',
       dominantHand: 'R', wearGlasses: 'N', drowsiness: '0', hunger: '0', timeSinceSmoke: '',
@@ -132,8 +137,10 @@ function makeInput () {
   }
 }
 
+const withoutBom = text => (text.startsWith(BOM) ? text.slice(1) : text)
+
 function parseCsv (text) {
-  const clean = text.startsWith(BOM) ? text.slice(1) : text
+  const clean = withoutBom(text)
   const rows = []
   let row = []
   let cell = ''
@@ -155,6 +162,21 @@ function parseCsv (text) {
   return body.filter(r => r.length === headers.length).map(r =>
     Object.fromEntries(headers.map((h, i) => [h, r[i]]))
   )
+}
+
+/** The column names of a CSV, from its header line. */
+function csvHeaders (text) {
+  return withoutBom(text).split('\n')[0].split(',').map(cell => cell.slice(1, -1))
+}
+
+/** The codebook as it ships, one [File, Column, Unit_Or_Values, Description] per row. */
+function codebookRows () {
+  return parseCsv(buildCodebookCsv()).map(r => [r.File, r.Column, r.Unit_Or_Values, r.Description])
+}
+
+/** Every entry of the guide of the PDF: its times, then the fields of each file. */
+function guideEntries (guide = buildReportGuide()) {
+  return [...guide.times, ...guide.fields.flatMap(f => f.entries)]
 }
 
 test('every CSV starts with a UTF-8 BOM so Excel reads accents correctly', () => {
@@ -191,6 +213,49 @@ test('cases.csv carries the 2x2 factors as real columns', () => {
   const warmup = rows.find(r => r.Case_Number === 'W1.1')
   assert.equal(warmup.Phase, 'WARMUP')
   assert.equal(warmup.Condition, '')
+})
+
+test('the same dossier is lived without interruptions in one version and with them in the other', () => {
+  const caseIn = version => parseCsv(buildCasesCsv(makeInput(version))).find(r => r.Case_Number === '1_E_I_1.1')
+  const a = caseIn('A')
+  const b = caseIn('B')
+  assert.equal(a.Case_Set, '2')
+  assert.equal(b.Case_Set, '2')
+  assert.deepEqual([a.Version, a.Interruption, a.Condition], ['A', 'I', 'E_I'])
+  assert.deepEqual([b.Version, b.Interruption, b.Condition], ['B', 'NI', 'E_NI'])
+})
+
+test('conditions.csv groups the dossiers by the condition the participant lived', () => {
+  const cells = version => parseCsv(buildConditionsCsv(makeInput(version)))
+    .map(r => [r.Condition, r.Interruption, r.Version, r.Case_Set])
+    .sort()
+  assert.deepEqual(cells('A'), [['D_NI', 'NI', 'A', '1'], ['E_I', 'I', 'A', '2']])
+  assert.deepEqual(cells('B'), [['D_I', 'I', 'B', '1'], ['E_NI', 'NI', 'B', '2']])
+})
+
+test('every file that carries the factors carries the version and the case set, and global.csv the version', () => {
+  const files = Object.values(buildAllNormalizedCsvs(makeInput('B'), 'p1'))
+  const withFactors = files.filter(f => csvHeaders(f.content).includes('Condition'))
+  assert.deepEqual(withFactors.map(f => f.name.replace(/^p1_/, '')).sort(), [
+    'case_laps.csv', 'case_rules.csv', 'cases.csv', 'conditions.csv', 'dossiers.csv',
+    'events.csv', 'nasa_tlx.csv', 'rule_events.csv'
+  ])
+  for (const file of withFactors) {
+    assert.ok(csvHeaders(file.content).includes('Version'), `${file.name} has no Version`)
+    assert.ok(csvHeaders(file.content).includes('Case_Set'), `${file.name} has no Case_Set`)
+  }
+  const global = files.find(f => f.name.endsWith('global.csv'))
+  assert.equal(parseCsv(global.content)[0].Version, 'B')
+})
+
+test('the warmup carries the version but no case set', () => {
+  const warmup = parseCsv(buildCasesCsv(makeInput('B'))).find(r => r.Case_Number === 'W1.1')
+  assert.deepEqual([warmup.Version, warmup.Case_Set, warmup.Interruption], ['B', '', ''])
+})
+
+test('the code name of a dossier does not change with the version', () => {
+  const names = version => parseCsv(buildDossiersCsv(makeInput(version))).map(r => [r.Dossier_Key, r.Dossier_Name])
+  assert.deepEqual(names('A'), names('B'))
 })
 
 test('Presentation_Order reflects when the participant actually started, not orderIndex', () => {
@@ -245,6 +310,63 @@ test('case_rules.csv records the panel slot and the signal-detection outcome', (
   assert.equal(row.Outcome, 'MISS')
   assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_2').Outcome, 'HIT')
   assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1' && r.Rule_ID === 'rule_1').Outcome, 'CORRECT_REJECTION')
+})
+
+// #49: the properties of each item, for the analysis by logical form and by breach type.
+test('case_rules.csv gives the logical form of each rule, and the breach type only when the rule is breached', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, logicalForm: 'CONJUNCTION' },
+    { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true, logicalForm: 'DISJUNCTION', breachType: 'CONTRADICTION' },
+    { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'DENIED', isCorrect: false, logicalForm: 'NEGATION', breachType: 'OMISSION' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  const byRule = Object.fromEntries(rows.map(r => [r.Rule_ID, [r.Logical_Form, r.Breach_Type]]))
+  assert.deepEqual(byRule, {
+    rule_1: ['CONJUNCTION', ''],
+    rule_2: ['DISJUNCTION', 'CONTRADICTION'],
+    rule_3: ['NEGATION', 'OMISSION']
+  })
+})
+
+// So that false alarms can be traced to the akin noise of the note (#48), by the sense in
+// which each akin lures (#60).
+test('cases.csv names the rules the two akin sentences point to, the breach one and the compliance one, with their logical forms', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.akinBreachRuleId = 'rule_3'
+  c.akinBreachRuleLogicalForm = 'NEGATION'
+  c.akinComplianceRuleId = 'rule_1'
+  c.akinComplianceRuleLogicalForm = 'CONJUNCTION'
+  const rows = parseCsv(buildCasesCsv(input))
+  const row = rows.find(r => r.Case_Number === '1_E_I_1.1')
+  assert.deepEqual(
+    [row.Akin_Breach_Rule_ID, row.Akin_Breach_Rule_Logical_Form, row.Akin_Compliance_Rule_ID, row.Akin_Compliance_Rule_Logical_Form],
+    ['rule_3', 'NEGATION', 'rule_1', 'CONJUNCTION'])
+  // A case without akin sentences that have a sense (older material, the baseline) leaves them empty.
+  const other = rows.find(r => r.Case_Number !== '1_E_I_1.1')
+  assert.deepEqual(
+    [other.Akin_Breach_Rule_ID, other.Akin_Breach_Rule_Logical_Form, other.Akin_Compliance_Rule_ID, other.Akin_Compliance_Rule_Logical_Form],
+    ['', '', '', ''])
+})
+
+// Each rule judgement carries the lure of the note on that rule, without joining tables (#60).
+test('case_rules.csv gives the sense of the akin sentence that points to the rule, and nothing for the other rules', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, akinLure: 'COMPLIANCE' },
+    { ruleId: 'rule_2', userMark: 'DENIED', correctMark: 'DENIED', isCorrect: true },
+    { ruleId: 'rule_3', userMark: 'DENIED', correctMark: 'PASS', isCorrect: false, akinLure: 'BREACH' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  assert.deepEqual(Object.fromEntries(rows.map(r => [r.Rule_ID, r.Akin_Lure])), {
+    rule_1: 'COMPLIANCE',
+    rule_2: '',
+    rule_3: 'BREACH'
+  })
+  assert.equal(rows.find(r => r.Rule_ID === 'rule_3').Outcome, 'FALSE_ALARM')
 })
 
 test('conditions.csv gives one ready-made row per cell of the design', () => {
@@ -340,6 +462,29 @@ test('First_Action_Ms only measures the opening lap', () => {
   assert.equal(row.Resumption_Lag_Ms, '2500')
 })
 
+// A reload or a logout also opens a new lap, but nothing interrupted the case: with the
+// event log, only the lap that follows a change of dossier resumes it.
+test('with the event log, only the lap after a change of dossier is a resumption; the lap after a reload is not', () => {
+  const input = makeInput()
+  const d = input.dossiers[1]
+  const c = d.cases[0]
+  const at = second => `2026-01-01T10:00:${String(second).padStart(2, '0')}.000Z`
+  input.events = [
+    { type: 'PAGE_RELOADED', occurredAt: at(5), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 1, detail: null },
+    { type: 'VERDICT', occurredAt: at(20), dossierOrderIndex: d.orderIndex, caseNumber: c.caseNumber, lapNumber: 2, detail: 'REJECT' }
+  ]
+  const reloaded = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(reloaded.map(r => [r.Lap_Number, r.Lap_End_Reason, r.Is_Resumption]), [['1', 'RELOAD', 'FALSE'], ['2', 'VERDICT', 'FALSE']])
+  const notInterrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([notInterrupted.Interrupted, notInterrupted.Resumption_Lag_Ms], ['FALSE', ''])
+
+  input.events[0] = { ...input.events[0], type: 'DOSSIER_SUSPENDED' }
+  const switched = parseCsv(buildCaseLapsCsv(input)).filter(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual(switched.map(r => [r.Lap_End_Reason, r.Is_Resumption]), [['SWITCH', 'FALSE'], ['VERDICT', 'TRUE']])
+  const interrupted = parseCsv(buildCasesCsv(input)).find(r => r.Case_Number === c.caseNumber)
+  assert.deepEqual([interrupted.Interrupted, interrupted.Resumption_Lag_Ms], ['TRUE', '3400'])
+})
+
 test('rule_events.csv and case_laps.csv carry wall-clock times for synchronisation', () => {
   const input = makeInput()
   const c = input.dossiers[1].cases[0]
@@ -382,6 +527,57 @@ test('conditions.csv leaves missing questionnaires out of the NASA-TLX mean', ()
   assert.equal(rows.find(r => r.Condition === 'E_I').Mean_NASA_TLX, '52.67')
 })
 
+// #63: the rating is the mental effort of the case on the 9-point scale of Paas (1992).
+test('cases.csv gives the mental-effort rating of each case, under a name that carries no scale', () => {
+  const input = makeInput()
+  input.dossiers[1].cases = [makeCase('1_E_I_1.1', { mentalEffort: 9 }), makeCase('1_E_I_1.2', { mentalEffort: '' })]
+  const csv = buildCasesCsv(input)
+  const rows = parseCsv(csv)
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.1').Mental_Effort, '9')
+  // A case with no rating is an empty cell, never a number.
+  assert.equal(rows.find(r => r.Case_Number === '1_E_I_1.2').Mental_Effort, '')
+})
+
+test('conditions.csv leaves unrated cases out of the mental-effort mean', () => {
+  const input = makeInput()
+  input.dossiers[1].cases = [
+    makeCase('1_E_I_1.1', { mentalEffort: 4 }),
+    makeCase('1_E_I_1.2', { mentalEffort: 9 }),
+    makeCase('1_E_I_1.3', { mentalEffort: '' })
+  ]
+  input.dossiers[2].cases = input.dossiers[2].cases.map(c => ({ ...c, mentalEffort: '' }))
+  const rows = parseCsv(buildConditionsCsv(input))
+  // The mean of 4 and 9: the unrated case does not count as a 0, which is not on the scale.
+  assert.equal(rows.find(r => r.Condition === 'E_I').Mean_Mental_Effort, '6.5')
+  // No rated case in the cell: no mean, rather than a mean of 0.
+  assert.equal(rows.find(r => r.Condition === 'D_NI').Mean_Mental_Effort, '')
+})
+
+test('no exported column is named after the old 0-10 scale', () => {
+  for (const { name, content } of Object.values(buildAllNormalizedCsvs(makeInput(), 'p1'))) {
+    assert.deepEqual(csvHeaders(content).filter(header => /likert|_10$/i.test(header)), [], name)
+  }
+})
+
+test('the guide gives the mental-effort rating as 1 to 9, with the ends of the scale of Paas', () => {
+  const rows = codebookRows()
+  const rating = rows.find(([file, column]) => file === 'cases.csv' && column === 'Mental_Effort')
+  const mean = rows.find(([file, column]) => file === 'conditions.csv' && column === 'Mean_Mental_Effort')
+  assert.ok(rating && mean)
+  assert.equal(rating[2], '1..9')
+  assert.equal(mean[2], '1..9')
+  assert.match(rating[3], /Paas/)
+  assert.match(rating[3], /very, very low mental effort/)
+  assert.match(rating[3], /very, very high mental effort/)
+  assert.match(mean[3], /unrated|without a rating/i)
+  // Nothing in the guide still describes the rating on the old scale.
+  for (const [file, column, unit, description] of rows) {
+    assert.doesNotMatch(`${column} ${description}`, /likert/i, `${file} ${column}`)
+    assert.doesNotMatch(description, /rating[^.]*0 ?(-|to|\.\.) ?10/i, `${file} ${column}`)
+    if (/Mental_Effort/.test(column)) assert.notEqual(unit, '0..10', `${file} ${column}`)
+  }
+})
+
 test('dossiers.csv records whether the dossier clock ran out', () => {
   const input = makeInput()
   input.dossiers[2].timedOut = true
@@ -391,12 +587,29 @@ test('dossiers.csv records whether the dossier clock ran out', () => {
   assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Timed_Out, 'FALSE')
 })
 
-test('nasa_tlx.csv reports RTLX alongside the weighted score', () => {
+// The questionnaire asks Performance as success, from low to high (NasaTlxModal), the
+// other way round from the other five subscales: the scores reverse-code it.
+test('nasa_tlx.csv reports RTLX with Performance reverse-coded, alongside the weighted score', () => {
   const files = buildAllNormalizedCsvs(makeInput(), 'p1')
   const row = parseCsv(files.nasaTlx.content)[0]
-  // (70 + 20 + 60 + 40 + 65 + 30) / 6
-  assert.equal(row.RTLX, '47.5')
+  // (70 + 20 + 60 + (100 - 40) + 65 + 30) / 6
+  assert.equal(row.RTLX, '50.83')
+  // The raw rating stays as the participant gave it.
+  assert.equal(row.Performance, '40')
   assert.equal(row.OverallScore, '52.67')
+})
+
+test('nasa_tlx.csv weighted contributions add up to the weighted score, Performance reverse-coded', () => {
+  const input = makeInput()
+  // As the questionnaire computes it: Σ(rating × weight) / 15 with 100 - Performance,
+  // (70×5 + 20×0 + 60×4 + 60×3 + 65×2 + 30×1) / 15 = 62.
+  input.dossiers[0].nasaTlx = { ...input.dossiers[0].nasaTlx, overallScore: 62 }
+  const row = parseCsv(buildAllNormalizedCsvs(input, 'p1').nasaTlx.content)[0]
+
+  assert.equal(row.PerformanceWeighted, '12')
+  const contributions = ['Mental', 'Physical', 'Temporal', 'Performance', 'Effort', 'Frustration']
+    .reduce((sum, dim) => sum + Number(row[`${dim}Weighted`]), 0)
+  assert.ok(Math.abs(contributions - Number(row.OverallScore)) < 0.02, `${contributions} vs ${row.OverallScore}`)
 })
 
 test('Trial_Number runs 1..n in the order the participant met the cases', () => {
@@ -408,4 +621,164 @@ test('Trial_Number runs 1..n in the order the participant met the cases', () => 
     ['1_E_I_1.1', 2], ['1_E_I_1.2', 3],
     ['1_D_NI_1.1', 4]
   ])
+})
+
+test('events.csv lists the events in time order, each in its dossier, case and lap', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'VERDICT', occurredAt: '2026-01-01T10:00:20.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.1', lapNumber: 2, detail: 'REJECT' },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T09:00:10.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: 1, detail: '1_E_I_International Mobility (Ph.D.)' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Occurred_At]), [
+    ['DOSSIER_CHOSEN', '2026-01-01T09:00:10.000Z'],
+    ['VERDICT', '2026-01-01T10:00:20.000Z']
+  ])
+  const [chosen, verdict] = rows
+  assert.equal(chosen.Phase, 'WARMUP')
+  assert.equal(chosen.Detail, '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(verdict.Participant_ID, 'p1')
+  assert.equal(verdict.Dossier_OrderIndex, '5')
+  assert.equal(verdict.Dossier_Key, '1_E_I_International Mobility (Ph.D.)')
+  assert.equal(verdict.Dossier_Name, 'Exp 24-003 IntPhD')
+  assert.equal(verdict.Phase, 'EXPERIMENTAL')
+  assert.equal(verdict.Call_Label, 'IntPhD')
+  assert.equal(verdict.Condition, 'E_I')
+  assert.equal(verdict.Case_Number, '1_E_I_1.1')
+  assert.equal(verdict.Case_Index, '1')
+  assert.equal(verdict.Lap_Number, '2')
+  assert.equal(verdict.Detail, 'REJECT')
+})
+
+test('events.csv keeps events outside any dossier, and lists simultaneous ones in the order they happen', () => {
+  const input = makeInput()
+  const confirmedAt = '2026-01-01T10:01:00.000Z'
+  input.events = [
+    { type: 'DOSSIER_SUSPENDED', occurredAt: confirmedAt, dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: null },
+    { type: 'DOSSIER_CHANGE_CONFIRMED', occurredAt: confirmedAt, dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T08:59:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: 'W_T_1' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => r.Event_Type), ['DOSSIER_CHOSEN', 'DOSSIER_CHANGE_CONFIRMED', 'DOSSIER_SUSPENDED'])
+  const outside = rows[0]
+  assert.equal(outside.Participant_ID, 'p1')
+  assert.equal(outside.Dossier_Key, '')
+  assert.equal(outside.Phase, '')
+  assert.equal(outside.Case_Number, '')
+  assert.equal(outside.Lap_Number, '')
+  assert.equal(outside.Detail, 'W_T_1')
+})
+
+test('the export ships events.csv, explained in the codebook and the README', () => {
+  const { buildCodebookCsv, buildReadme } = require('./export-codebook')
+  const { PARTICIPANT_EVENT_TYPES } = require('../../lib/participant-events')
+
+  const files = buildAllNormalizedCsvs(makeInput(), 'p1_20260101')
+  assert.equal(files.events.name, 'p1_20260101_events.csv')
+
+  const codebook = buildCodebookCsv()
+  for (const column of ['Event_Type', 'Occurred_At', 'Case_Number', 'Lap_Number', 'Detail']) {
+    assert.ok(codebook.includes(`"events.csv","${column}"`), `codebook lacks ${column}`)
+  }
+  for (const type of PARTICIPANT_EVENT_TYPES) {
+    assert.ok(codebook.includes(`"events.csv","Event_Type = ${type}"`), `codebook lacks ${type}`)
+  }
+  assert.match(buildReadme('p1', '2026-01-01T12:00:00.000Z'), /events\.csv/)
+})
+
+test('a cancelled change reaches events.csv as two events and no suspension', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T10:00:30.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' },
+    { type: 'DOSSIER_CHANGE_CANCELLED', occurredAt: '2026-01-01T10:00:41.000Z', dossierOrderIndex: 5, caseNumber: '1_E_I_1.2', lapNumber: 1, detail: '1_D_NI_International Mobility (Ph.D.)' }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Case_Number, r.Lap_Number]), [
+    ['DOSSIER_CHOSEN', '1_E_I_1.2', '1'],
+    ['DOSSIER_CHANGE_CANCELLED', '1_E_I_1.2', '1']
+  ])
+  assert.ok(rows.every(r => r.Event_Type !== 'DOSSIER_SUSPENDED'))
+})
+
+test('events of the warmup dossiers carry Phase WARMUP; the start and end of the experiment, no dossier at all', () => {
+  const input = makeInput()
+  input.events = [
+    { type: 'EXPERIMENT_STARTED', occurredAt: '2026-01-01T08:58:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: null },
+    { type: 'DOSSIER_CHOSEN', occurredAt: '2026-01-01T08:59:00.000Z', dossierOrderIndex: 0, caseNumber: null, lapNumber: null, detail: 'W_T_1' },
+    { type: 'RATING_CONFIRMED', occurredAt: '2026-01-01T09:00:20.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: 1, detail: '4' },
+    { type: 'NASA_TLX_SUBMITTED', occurredAt: '2026-01-01T09:01:00.000Z', dossierOrderIndex: 0, caseNumber: 'W1.1', lapNumber: null, detail: null },
+    { type: 'EXPERIMENT_FINISHED', occurredAt: '2026-01-01T12:00:00.000Z', dossierOrderIndex: null, caseNumber: null, lapNumber: null, detail: null }
+  ]
+
+  const rows = parseCsv(buildEventsCsv(input))
+
+  assert.deepEqual(rows.map(r => [r.Event_Type, r.Phase, r.Dossier_Key]), [
+    ['EXPERIMENT_STARTED', '', ''],
+    ['DOSSIER_CHOSEN', 'WARMUP', 'W_T_1'],
+    ['RATING_CONFIRMED', 'WARMUP', 'W_T_1'],
+    ['NASA_TLX_SUBMITTED', 'WARMUP', 'W_T_1'],
+    ['EXPERIMENT_FINISHED', '', '']
+  ])
+})
+
+test('the codebook keeps the boss message type reserved, not yet in use', () => {
+  const { buildCodebookCsv } = require('./export-codebook')
+  const row = buildCodebookCsv().split('\n').find(line => line.startsWith('"events.csv","Event_Type = BOSS_MESSAGE_SENT"'))
+
+  assert.ok(row, 'the codebook has no BOSS_MESSAGE_SENT row')
+  assert.match(row, /Reserved/)
+})
+
+test('the guide of the PDF is the codebook: every column of it, with its unit and its words, file by file, and nothing else', () => {
+  const guide = buildReportGuide()
+
+  for (const { file, entries } of guide.fields) {
+    assert.ok(entries.every(e => e.file === file), `the ${file} part of the guide holds columns of other files`)
+  }
+  const explained = guideEntries(guide).map(e => [e.file, e.column, e.unit, e.description])
+  const sorted = rows => rows.map(row => JSON.stringify(row)).sort()
+  assert.deepEqual(sorted(explained), sorted(codebookRows()))
+})
+
+test('the guide gathers the times of every file first: when dossiers, laps, marks and events happened, the resumption time and the time left', () => {
+  const guide = buildReportGuide()
+  const times = guide.times.map(e => `${e.file} ${e.column}`)
+
+  for (const time of [
+    'dossiers.csv Session_Started_At', 'dossiers.csv Session_Finished_At',
+    'case_laps.csv Lap_Started_At', 'case_laps.csv Lap_Ended_At',
+    'rule_events.csv Occurred_At', 'events.csv Occurred_At',
+    'cases.csv Resumption_Lag_Ms', 'rule_events.csv Since_Resume_Ms',
+    'dossiers.csv Remaining_Time_Secs', 'cases.csv RemainingTime_Secs'
+  ]) {
+    assert.ok(times.includes(time), `${time} is not among the times`)
+  }
+  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is:
+  // a rate per second, such as Case_Performance, is not a time.
+  const namedAsTimes = guideEntries(guide).filter(e => /(At|_Ms|_Secs)$/.test(e.column)).map(e => `${e.file} ${e.column}`)
+  assert.deepEqual([...times].sort(), namedAsTimes.sort())
+})
+
+test('the guide explains every column of every exported file', () => {
+  const explained = guideEntries()
+  for (const { name, content } of Object.values(buildAllNormalizedCsvs(makeInput(), 'p1'))) {
+    const file = name.slice('p1_'.length)
+    const headers = csvHeaders(content)
+    // An entry explains one column, or a run of them written "first .. last".
+    const explains = (column, header) => {
+      const [first, last] = column.split(' .. ')
+      if (last === undefined) return column === header
+      const at = headers.indexOf(header)
+      return headers.includes(first) && headers.indexOf(first) <= at && at <= headers.indexOf(last)
+    }
+    const unexplained = headers.filter(header =>
+      !explained.some(e => (e.file === file || e.file === ALL_FILES) && explains(e.column, header)))
+    assert.deepEqual(unexplained, [], `${file} has columns the guide does not explain`)
+  }
 })

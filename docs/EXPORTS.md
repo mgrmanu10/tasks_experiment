@@ -19,6 +19,7 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_case_rules.csv      ~162 filas una por juicio de regla
 ├── <prefijo>_case_laps.csv         var.     una por tramo continuo de trabajo
 ├── <prefijo>_rule_events.csv     ~162 filas una por clic de marca, con su instante
+├── <prefijo>_events.csv            var.     una por evento de la sesión del participante, con hora UTC
 ├── <prefijo>_nasa_tlx.csv         12 filas  carga de trabajo por convocatoria
 ├── <prefijo>_conditions.csv        4 filas  una por celda del 2×2
 ├── <prefijo>_global.csv            1 fila   resumen y versiones
@@ -70,16 +71,19 @@ tener que cruzarlo con otro.
 |---|---|---|
 | `Participant_ID` | texto | Clave de unión entre ficheros |
 | `Dossier_OrderIndex` | entero | Orden en el *seed*. **No** es el orden en que trabajó el participante |
-| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen los factores |
-| `Dossier_Name` | texto | Etiqueta que vio el participante, `Exp 24-001 IntPhD` |
-| `Phase` | `WARMUP` \| `BASELINE` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
+| `Dossier_Key` | texto | Nombre interno, `1_E_NI_International Mobility (Ph.D.)`. De aquí salen la convocatoria, la dificultad y el set (`NI` = set 1, `I` = set 2). El segmento `NI`/`I` **no** da la interrupción |
+| `Dossier_Name` | texto | Nombre en clave que vio el participante, `Exp 24-Otter IntPhD`. Indica la convocatoria, nunca la condición (ADR 0002) |
+| `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
 | `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
-| `Interruption` | `NI` \| `I` | **Factor 2**: sin interrupciones / con interrupciones |
-| `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 |
+| `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
+| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, el set 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el set 1 sin interrupciones y el 2 con ellas; la B, al revés |
+| `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
 | `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
+| `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
 | `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
 
@@ -100,25 +104,25 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 `Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
 
-### `dossiers.csv` — 23 columnas, 1 fila por convocatoria
+### `dossiers.csv` — 25 columnas, 1 fila por expediente
 
 | Columna | Unidad | Qué es |
 |---|---|---|
 | `Session_Status` | texto | `IN_PROGRESS` / `INTERRUPTED` / `COMPLETED` / `NOT_STARTED` |
 | `Total_Elapsed_Time_Secs` | segundos | Tiempo acumulado. El límite son 180 s |
-| `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | |
+| `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | Hora del servidor en que se abrió el expediente por primera vez / en que se envió su NASA-TLX y quedó cerrado |
 | `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
 | `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
 | `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
 | `Dossier_Performance` | acc/s | Media de las 3 `Case_Performance` |
-| `Cases_Interrupted` | 0–3 | Casos abandonados y retomados |
+| `Cases_Interrupted` | 0–3 | Casos suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
 | `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
 | `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
 
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 41 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 47 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -130,6 +134,34 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Failed_Rule_IDs` | Reglas que el caso incumple de verdad (`;`) |
 | `DecisionCorrect` / `RulesCorrect` / `IsCorrect` | Decisión correcta / todas las reglas correctas / ambas |
 
+**Oraciones afines de la nota**
+
+| Columna | Qué es |
+|---|---|
+| `Akin_Breach_Rule_ID` | Regla a la que apunta la oración afín que sugiere incumplimiento |
+| `Akin_Breach_Rule_Logical_Form` | Su forma lógica: `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` |
+| `Akin_Compliance_Rule_ID` | Regla a la que apunta la oración afín que sugiere cumplimiento |
+| `Akin_Compliance_Rule_Logical_Form` | Su forma lógica |
+
+Cada nota tiene dos oraciones afines, cada una afín a una regla del expediente: se
+parecen a su evidencia sin serlo y nunca cambian el veredicto. Una sugiere que su regla
+se incumple y la otra que se cumple, y apuntan a reglas distintas. Las dos engañan de
+forma distinta:
+
+- La que **sugiere incumplimiento** provoca una falsa alarma si el participante la toma
+  por la evidencia de su regla. Esa regla se cumple en el caso, así que una
+  `False_Alarm` en ella puede venir de la oración afín. La excepción son los 6 casos
+  Fácil en los que solo se cumple una regla: allí apunta a la regla que la nota
+  contradice, y no cambia el juicio.
+- La que **sugiere cumplimiento** apunta siempre a una regla que se cumple, y solo
+  provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
+  deja de buscar.
+
+En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
+lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
+`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
+en un caso sin oraciones afines con sentido (material sembrado antes de #60).
+
 **Tiempo**
 
 | Columna | Unidad | Qué es |
@@ -137,9 +169,9 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `TimeSpent_Ms` | ms | Suma de los laps. **Usa esta** |
 | `TimeSpent_Secs` | s | Versión heredada, redondeada a segundos enteros |
 | `First_Action_Ms` | ms | Desde que empieza el caso hasta su primera marca (primer tramo). Vacío si se interrumpió antes de marcar nada |
-| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los laps reanudados); ver §4. Vacío si nunca se interrumpió |
-| `Laps_Count` / `Interrupted` | | Tramos continuos / hubo al menos una interrupción |
-| `RemainingTime_Secs` | s | Reloj del dossier en ese momento |
+| `Resumption_Lag_Ms` | ms | Desde que vuelve al caso hasta la primera acción (media de los tramos que lo reanudan tras un cambio de expediente); ver §4. Vacío si nunca se interrumpió |
+| `Laps_Count` / `Interrupted` | | Tramos continuos / el caso se suspendió por un cambio de expediente y se retomó. Una recarga o un cierre de sesión también abren un tramo nuevo, pero no cuentan (`Lap_End_Reason` en `case_laps.csv`) |
+| `RemainingTime_Secs` | s | El `Remaining_Time_Secs` del expediente, repetido en cada caso: lo que quedaba al acabar el expediente, no al responder ese caso |
 
 **Aciertos y errores**
 
@@ -154,40 +186,56 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Correct_Rejections` | Reglas correctas dejadas en PASS |
 | `Mark_Revisions` | Marcas cambiadas de valor antes de enviar, también a través de una interrupción (indicador de incertidumbre) |
 
-**Otros**: `Likert_Case_10` (dificultad percibida 0–10, preguntada justo después del
-veredicto), `Verdict_Mode`, `CreatedAt`, `Attachments`.
+**Otros**: `Mental_Effort` (valoración del esfuerzo mental del caso en la escala de Paas, de
+1 «esfuerzo mental muy, muy bajo» a 9 «esfuerzo mental muy, muy alto», preguntada justo
+después del veredicto y con los relojes parados; vacía si el caso no tiene valoración),
+`Verdict_Mode`, `CreatedAt` (hora del servidor a la que se guardó el
+veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
+`Attachments`.
 
-### `case_rules.csv` — 19 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
 | `Rule_ID` | `rule_1` … `rule_6` |
+| `Logical_Form` | `CONJUNCTION` \| `DISJUNCTION` \| `NEGATION` (`ATOMIC` solo en material antiguo) |
 | `Panel_Position` | Hueco 1..n que ocupó la regla **en pantalla** |
 | `UserMark` / `CorrectMark` | `PASS` \| `DENIED` |
+| `Breach_Type` | `OMISSION` \| `CONTRADICTION`. Vacío cuando la regla se cumple |
+| `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+
+`Logical_Form` permite analizar la precisión por forma lógica. Cada tríada es una
+conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una negación
+(`rule_3`, `rule_6`), en las tres convocatorias. `Breach_Type` separa las dos clases de
+incumplimiento, que no son igual de fáciles de detectar: por **omisión**, la nota no
+dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra.
+`Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
+«Oraciones afines de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
 `Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
 caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
 posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
 (b) demostrar en el artículo que la aleatorización funcionó.
 
-### `case_laps.csv` — 19 columnas, 1 fila por tramo continuo
+### `case_laps.csv` — 22 columnas, 1 fila por tramo continuo
 
 | Columna | Unidad | Qué es |
 |---|---|---|
 | `Lap_Number` | entero | Secuencia del tramo, empezando en 1 |
 | `Session_Time_Ms` / `Session_Time_Secs` | ms / s | Duración del tramo |
-| `Is_Resumption` | TRUE/FALSE | Tramos posteriores al primero, es decir, trabajo retomado |
+| `Is_Resumption` | TRUE/FALSE | El tramo reanuda el caso tras una suspensión: el tramo anterior terminó con un cambio de expediente. El que sigue a una recarga o a un cierre de sesión es FALSE. En datos sin registro de eventos, todos los tramos posteriores al primero |
 | `Lap_Started_At` / `Lap_Ended_At` | ISO 8601 UTC | Hora de reloj de inicio y fin del tramo, tomada en el navegador. El fin es el clic del veredicto o el momento en que se dejó el caso. Vacías en datos anteriores a estas columnas |
+| `Lap_End_Reason` | `VERDICT` \| `SWITCH` \| `RELOAD` \| `LOGOUT` | Por qué terminó el tramo, según `events.csv`: el veredicto, la suspensión por un cambio de expediente, una recarga de la página o un cierre de sesión. Un veredicto que se retira desde la valoración no termina el tramo. Vacío si el registro no lo dice (datos antiguos, un navegador cerrado) |
 
-Un caso con `Lap_Number` máximo = 1 nunca se interrumpió. La suma de los laps de un
+Un caso con `Lap_Number` máximo = 1 nunca se interrumpió; uno con más tramos, solo si alguno tiene `Is_Resumption` = TRUE. La suma de los laps de un
 caso es su `TimeSpent_Ms`.
 
 **Para sincronizar con las señales fisiológicas** usa `Lap_Started_At` y `Lap_Ended_At`.
 Cada tramo es un periodo de trabajo continuo sobre un caso.
 
-### `rule_events.csv` — 23 columnas, 1 fila por clic de marca
+### `rule_events.csv` — 25 columnas, 1 fila por clic de marca
 
 **Es el fichero que hace calculable el resumption lag.**
 
@@ -218,7 +266,56 @@ Esta consulta no ve los tramos reanudados sin ninguna marca nueva: los de un par
 que ya lo había marcado todo y al volver solo dio el veredicto. `Resumption_Lag_Ms`, en
 `cases.csv`, sí los incluye (ver §4).
 
-### `nasa_tlx.csv` — 34 columnas, 1 fila por convocatoria
+### `events.csv` — 20 columnas, 1 fila por evento
+
+**Es el registro de la sesión del participante**: lo que ocurre en el panel y cuándo, para
+reconstruirla y alinearla con el UI log, el ECG y la mirada. Cada evento se sitúa
+en el expediente, el caso y el tramo en curso cuando ocurrió. Si se elige un expediente
+desde la lista sin ninguno abierto, el evento se sitúa en el expediente elegido, de modo
+que los eventos del calentamiento salen con `Phase = WARMUP`. El inicio y el fin del
+experimento no están en ningún expediente y dejan esas columnas vacías.
+
+| Columna | Unidad | Qué es |
+|---|---|---|
+| `Event_Type` | vocabulario cerrado | Tipo de evento (tabla siguiente) |
+| `Occurred_At` | ISO 8601 UTC | Hora de reloj del evento, tomada en el navegador: el mismo reloj que `Lap_Started_At` y las marcas de regla. Solo `EXPERIMENT_STARTED` la toma el servidor. Los eventos del mismo instante salen en el orden en que ocurren |
+| `Case_Number` / `Case_Index` | | Caso en curso |
+| `Lap_Number` | entero | Tramo en curso de ese caso, como en `case_laps.csv` |
+| `Detail` | texto | En los cambios de expediente, la `Dossier_Key` del expediente elegido; en el veredicto, `APPROVE` o `REJECT`; en la confirmación de la valoración, la valoración (1–9); en la suspensión por cerrar sesión, `LOGOUT` |
+
+Además lleva las columnas comunes (§2): participante, expediente y factores.
+
+| `Event_Type` | Cuándo |
+|---|---|
+| `EXPERIMENT_STARTED` | Se envía el cuestionario inicial y arranca el reloj del experimento. Lo registra el servidor, a la misma hora desde la que cuenta ese reloj |
+| `DOSSIER_CHOSEN` | Se elige otro expediente en el desplegable y se abre la confirmación. Los relojes del expediente y del caso se pausan aquí |
+| `DOSSIER_CHANGE_CANCELLED` | Se cancela la confirmación: un **cambio cancelado**. Sigue el mismo tramo y no hay suspensión |
+| `DOSSIER_CHANGE_CONFIRMED` | Se confirma el cambio |
+| `DOSSIER_SUSPENDED` | El expediente en curso queda suspendido por la confirmación. Su tramo terminó en el `DOSSIER_CHOSEN` anterior. Con `Detail` = `LOGOUT`, queda suspendido porque el participante cierra sesión con un caso en curso: su tramo termina aquí y no le precede ningún cambio de expediente |
+| `DOSSIER_RESUMED` | Se vuelve a abrir un expediente que se dejó sin terminar, en un tramo nuevo |
+| `DOSSIER_TIME_UP` | La cuenta atrás de 180 s llega a 0, en ese instante de tiempo real del expediente, aunque la pantalla lo note después. Una vez por expediente, y marca `Timed_Out` en `dossiers.csv`. Tras cada suspensión o recarga la cuenta atrás sigue desde segundos enteros, así que cada una puede desplazar este instante menos de un segundo |
+| `VERDICT` | Clic en Aprobar o Rechazar; el tramo termina aquí. «Volver» y decidir de nuevo deja otro `VERDICT` |
+| `RATING_OPENED` | Se muestra la valoración del esfuerzo mental, tras el sello del veredicto y con los tres relojes parados. Se abre de nuevo si falla guardar el veredicto |
+| `RATING_BACK` | «Volver» desde la valoración, para cambiar una marca: sigue el mismo tramo |
+| `RATING_CONFIRMED` | Se confirma la valoración y se envía el veredicto. El caso siguiente empieza cuando queda guardado |
+| `NASA_TLX_OPENED` | Se muestra el NASA-TLX de un expediente terminado, situado en ese expediente y su último caso. Se abre de nuevo tras una recarga si aún no se envió |
+| `NASA_TLX_SUBMITTED` | Se envía el NASA-TLX |
+| `PAGE_RELOADED` | Se recarga o se cierra la página durante el experimento. Con un expediente en curso, el `DOSSIER_RESUMED` siguiente cierra el hueco |
+| `BOSS_MESSAGE_SENT` | Reservado para los mensajes del jefe que la plataforma envíe a Teams. Todavía sin uso |
+| `EXPERIMENT_FINISHED` | Se terminan todos los expedientes y acaba el experimento |
+
+Un cambio cancelado aparece siempre como `DOSSIER_CHOSEN` + `DOSSIER_CHANGE_CANCELLED`, nunca como
+suspensión, y la diferencia entre sus dos horas es lo que duró la pausa. Del mismo modo,
+el hueco de una recarga es la diferencia entre `PAGE_RELOADED` y el `DOSSIER_RESUMED`
+que la sigue, y el de un cierre de sesión, la diferencia entre el `DOSSIER_SUSPENDED` con
+`LOGOUT` y ese `DOSSIER_RESUMED`. Para contar los cambios de expediente, cuente
+`DOSSIER_CHANGE_CONFIRMED`, no `DOSSIER_SUSPENDED`.
+
+Los eventos se guardan en la tabla `ParticipantEvent`. El navegador da a cada uno un
+identificador, y el servidor ignora los que ya tiene, de modo que una recarga no los
+duplica.
+
+### `nasa_tlx.csv` — 36 columnas, 1 fila por expediente
 
 | Grupo | Columnas | Rango |
 |---|---|---|
@@ -238,25 +335,30 @@ cuestionarios que faltaban. Se detectan fácilmente: un NASA-TLX real siempre ti
 `Weights_Sum = 15`, así que **cualquier fila con `Weights_Sum = 0` es un cuestionario
 perdido**, no una respuesta. Trátala como dato ausente.
 
-### `conditions.csv` — 18 columnas, 1 fila por celda del 2×2
+### `conditions.csv` — 20 columnas, 1 fila por celda del 2×2
 
-Agregado sobre las tres convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
+Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` de sus
+expedientes (los tres de una celda comparten set). Agregado sobre las tres
+convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
 `Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
-`Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Likert_Case_10`,
+`Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Mental_Effort` (media de
+los casos valorados, de 1 a 9; los que no tienen valoración no cuentan como 0),
 `Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
 cuentan como 0), `Cases_Interrupted`.
 
 Es la tabla que describe el diseño; útil para una inspección rápida, pero para
 contrastes estadísticos conviene partir de `cases.csv`.
 
-### `global.csv` — 8 columnas, 1 fila
+### `global.csv` — 9 columnas, 1 fila
 
 | Columna | Qué es |
 |---|---|
+| `Version` | Versión de contrabalanceo del participante (§2) |
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
 | `Global_Performance` | Métrica del *leaderboard* |
-| `Total_Time_Secs`, `Experiment_Finished_At` | |
+| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de los casos respondidos de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, no la duración del experimento |
+| `Experiment_Finished_At` | Hora del servidor a la que terminó el experimento; da nombre a la carpeta. `EXPERIMENT_FINISHED`, en `events.csv`, es el mismo instante con el reloj del navegador |
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
 
@@ -290,7 +392,7 @@ Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
 > analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
 > estándar del §5.
 
-**`Resumption_Lag_Ms`** — media, sobre los laps reanudados, del tiempo hasta la primera
+**`Resumption_Lag_Ms`** — media, sobre los tramos que reanudan el caso tras un cambio de expediente (no tras una recarga ni un cierre de sesión), del tiempo hasta la primera
 acción. Es la medida habitual en la literatura de interrupciones: cuánto tarda alguien en
 volver a actuar tras retomar la tarea. La primera acción suele ser una marca
 (`Since_Resume_Ms` de la primera marca del tramo). Pero las marcas se restauran al
@@ -327,10 +429,16 @@ ver un incumplimiento; una `FALSE_ALARM` es desconfiar de algo correcto.
 **NASA-TLX** — 6 subescalas 0–100 y 6 pesos 0–5 obtenidos por comparación de pares,
 que suman 15.
 
+`Performance` se pregunta como éxito, de bajo (0) a alto (100): al revés que las otras
+cinco, en las que más es más carga. Las columnas de puntuación la invierten
+(`100 − Performance`), igual que la puntuación ponderada que calcula el propio
+cuestionario, y la columna `Performance` guarda la respuesta tal cual.
+
 ```
 OverallScore  = Σ(puntuación_i × peso_i) / 15          rango 0–100
-<Dim>Weighted = puntuación_i × peso_i / 15             aportación de cada dimensión
+<Dim>Weighted = puntuación_i × peso_i / 15             aportación de cada dimensión; las seis suman OverallScore
 RTLX          = media simple de las 6 puntuaciones     sin pesos
+                (en las tres, Performance invertida: 100 − Performance)
 ```
 
 `RTLX` se exporta porque buena parte de la literatura de carga mental reporta solo la
@@ -346,7 +454,7 @@ versión sin pesos; tenerla permite comparar con otros estudios sin recalcular.
 **`Global_Rule_Accuracy_Balanced`** — media de las medias por dossier, de modo que cada
 celda del diseño cuenta lo mismo. Es la que conviene reportar.
 
-**`Global_Performance`** — media de las 36 `Case_Performance`. Métrica del
+**`Global_Performance`** — media de las 36 `Case_Performance` de los expedientes experimentales; el calentamiento no cuenta. Métrica del
 *leaderboard* (mayor es mejor; empate → gana quien terminó antes). Mismo aviso que
 `Case_Performance`.
 
@@ -393,9 +501,9 @@ definida si la accuracy es 0.
 
 ### Calibración metacognitiva
 
-`Calibration_r`: correlación de Pearson intra-sujeto entre `Likert_Case_10` (dificultad
-percibida) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como el
-Likert mide dificultad, **se espera negativa**: más dificultad percibida, menos acierto.
+`Calibration_r`: correlación de Pearson intra-sujeto entre `Mental_Effort` (esfuerzo
+mental declarado) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como
+la valoración mide esfuerzo, **se espera negativa**: más esfuerzo, menos acierto.
 Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
 menos 3 casos con varianza en ambas variables.
 
@@ -417,15 +525,36 @@ corrió el participante.
 2. **How metrics are calculated** — glosario con las fórmulas y sus advertencias.
 3. **Baseline questionnaire**.
 4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
-   real**, encabezadas `3. Exp 24-002 IntPhD — Difficult / Not interleaved`. Por cada
+   real**, encabezadas `3. Exp 24-Lynx IntPhD — Difficult / Not interleaved`. Por cada
    una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
-   casos interrumpidos, y luego caso por caso con el detalle regla a regla en verde o
-   rojo.
+   casos interrumpidos; luego caso por caso con el detalle regla a regla en verde o
+   rojo, la **línea de tiempo** del expediente y su NASA-TLX.
 5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
 6. **Global summary**.
+7. **How to read this report** — qué significa cada tiempo y cada campo de la
+   exportación. Primero, los tiempos de todos los ficheros (horas ISO 8601 UTC y
+   duraciones), cada uno con su fichero; después, los demás campos, fichero a fichero.
+
+La **línea de tiempo** de cada expediente sale del registro de eventos (`events.csv`):
+sus eventos principales en el orden en que ocurrieron, con la hora UTC, el caso y el
+tramo, el detalle y cuánto duró cada uno hasta el siguiente evento del mismo expediente.
+Así se lee la pausa de un cambio cancelado o el tiempo que pasó suspendido. Un cambio de
+expediente aparece en el que se deja, con el nombre del elegido; el expediente al que se
+entra empieza con el cambio confirmado. El tiempo agotado va en rojo. Las marcas de
+regla no aparecen; están en `rule_events.csv`.
+
+La guía **How to read this report** se genera a partir del codebook: reproduce cada
+entrada de `codebook.csv` con sus mismas palabras, en inglés, así que el PDF y los CSV no
+pueden contradecirse. Una entrada nueva del codebook aparece sola en la guía. Las pruebas
+comprueban que la guía recoge todo el codebook y que explica cada columna de los ficheros
+normalizados; el CSV ancho heredado se describe en una sola entrada. Para cambiar la
+explicación de un campo, se cambia en el codebook. Los valores posibles de las respuestas
+del cuestionario inicial salen de sus propias listas de opciones
+(`src/app/questionnaire/schema.ts`). La guía va entera en inglés, títulos incluidos, aunque
+el resto de etiquetas del PDF existan en cinco idiomas.
 
 El índice del PDF no lleva números de página, pero el documento tiene marcadores
-(*bookmarks*) para navegar.
+(*bookmarks*) para navegar; los de la guía llevan a cada una de sus partes.
 
 ---
 
@@ -451,10 +580,36 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
    El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
    respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
-9. **Confound conocido del diseño**: los dossiers `E_NI` usan siempre las reglas 1–3 y
-   los `E_I` las 4–6. En el nivel Easy, el efecto de la interrupción está solapado con
-   el del conjunto de reglas, que no son de complejidad equivalente. La comparación
-   `D_NI` vs `D_I` sí es limpia: ambos usan las 6 reglas.
+9. **La tríada va unida a su set en Fácil**: el set 1 usa siempre R1–R3 y el set 2,
+   R4–R6. El contrabalanceo por versión (ADR 0003) cruza cada set con las dos condiciones
+   de interrupción, así que el efecto de la interrupción no está mezclado con el de las
+   reglas; lo que no se puede separar es la tríada de sus notas. Mete el caso (o el
+   expediente) como efecto aleatorio. En Difícil, los dos sets usan las 6 reglas.
+10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
+    salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
+    columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
+    para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
+    (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
+    recoger datos.
+11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
+    (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
+    columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en
+    `Mental_Effort`. **No mezcles valoraciones de las dos escalas.** Lo único que las
+    distingue es el nombre de esa columna en `cases.csv` y el de la media en
+    `conditions.csv`, y solo en las exportaciones que ya estaban hechas:
+    - `npm run aggregate` compara las cabeceras tabla a tabla. Deja fuera de
+      `all_cases.csv` y `all_conditions.csv` a los participantes cuya cabecera no
+      coincide con la del primero, pero los apila en las otras ocho tablas. Una de ellas
+      es `all_events.csv`, que lleva la valoración en el `Detail` de `RATING_CONFIRMED`
+      sin decir de qué escala es. Saca de `media/FullExperiment` las carpetas anteriores
+      antes de agregar.
+    - La base de datos no guarda con qué escala se dio cada valoración. Un participante
+      antiguo exportado de nuevo, también con los botones de descarga del panel del
+      experimentador, sale con `Mental_Effort`, el diccionario nuevo y el `App_Version`
+      nuevo, y su carpeta anterior se sobrescribe. Reinicia la base (`npm run db:reset`)
+      antes de recoger datos.
+    - `App_Version` es la versión de la aplicación que generó la exportación (`0.2.0`
+      desde este cambio, arrancando con `npm`), no la que recogió las valoraciones.
 
 ---
 
@@ -463,9 +618,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Qué | Fichero |
 |---|---|
 | Generación de los CSV normalizados | `src/app/end-questionnaire/export-normalized.ts` |
-| Diccionario de datos y README | `src/app/end-questionnaire/export-codebook.ts` |
+| Diccionario de datos, README y guía «How to read this report» del PDF | `src/app/end-questionnaire/export-codebook.ts` |
+| Vocabulario y guardado del registro de eventos | `src/lib/participant-events.ts` |
 | Factores derivados y clasificación de aciertos | `src/lib/experiment-factors.ts` |
+| Propiedades de cada ítem (forma lógica, tipo de incumplimiento, oraciones afines) | `src/lib/item-properties.ts` |
+| Por qué termina cada tramo y qué tramos reanudan un caso | `src/lib/lap-ends.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
+| Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
 | CSV ancho heredado | `src/app/end-questionnaire/export.ts` |
 | Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
 | Barajado determinista del panel | `src/lib/shuffle.ts` |

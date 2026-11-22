@@ -14,6 +14,7 @@
  */
 import prisma from '@/lib/prisma'
 import { replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 
 export type InterruptionInput = {
   sessionId: string
@@ -29,6 +30,8 @@ export type InterruptionInput = {
   /** Wall-clock bounds (epoch ms) of the lap that just ended. */
   lapStartedAt?: number | null
   lapEndedAt?: number | null
+  /** Events still queued in the browser, the suspension among them. */
+  events?: OutgoingParticipantEvent[]
 }
 
 /** Returns false when the interruption had already been recorded. */
@@ -36,12 +39,29 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
   const lapStartedAt = toTimestamp(input.lapStartedAt)
 
   return prisma.$transaction(async tx => {
+    // The suspension and the events that record it are stored together, or not at
+    // all. Events already stored by an earlier delivery are ignored.
+    await recordParticipantEvents(tx, userId, input.events)
+
     if (input.caseId && lapStartedAt) {
       const alreadyRecorded = await tx.caseTimeLap.findFirst({
         where: { userId, caseId: input.caseId, startedAt: lapStartedAt },
         select: { id: true }
       })
       if (alreadyRecorded) return false
+    }
+
+    // The case already has its verdict: a reload with the rating open whose verdict got
+    // to the server after all (#54), or a finished dossier that only owes its NASA-TLX.
+    // The verdict already stored the dossier where it goes on from, and time spent on the
+    // rating or the questionnaire is not work on the case: nothing else is recorded.
+    // Writing the session here would send the participant back to the answered case.
+    if (input.caseId) {
+      const alreadyAnswered = await tx.dossierCaseResponse.findUnique({
+        where: { userId_caseId: { userId, caseId: input.caseId } },
+        select: { id: true }
+      })
+      if (alreadyAnswered) return true
     }
 
     const updated = await tx.taskSession.updateMany({
@@ -58,15 +78,6 @@ export async function recordInterruption(userId: string, input: InterruptionInpu
     if (updated.count === 0) return false
 
     if (!input.caseId) return true
-
-    // The case already has its verdict: the dossier is finished and only owes its
-    // NASA-TLX. Time spent on the questionnaire is not work on the case, so neither a
-    // lap nor marks are recorded for it.
-    const alreadyAnswered = await tx.dossierCaseResponse.findUnique({
-      where: { userId_caseId: { userId, caseId: input.caseId } },
-      select: { id: true }
-    })
-    if (alreadyAnswered) return true
 
     if (Array.isArray(input.ruleMarkEvents)) {
       await replaceCaseMarkEvents(tx, userId, input.caseId, input.ruleMarkEvents)

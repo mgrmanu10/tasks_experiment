@@ -14,8 +14,35 @@ export type RawVisibleField = {
   value_de?: string
   value_it?: string
   value_fr?: string
+  /**
+   * The Spanish note, sentence by sentence, each with its role: evidence of one or
+   * more rules, or noise. The Spanish text is these sentences joined; the roles never
+   * leave the server.
+   */
+  sentences_es?: NoteSentence[]
   fullWidth?: boolean
 }
+
+export type NoteSentence = {
+  text: string
+  role: 'EVIDENCE' | 'NOISE'
+  /** For evidence: the active rules it serves to judge. */
+  rules?: string[]
+  /**
+   * For noise: akin to a rule (it looks like the evidence of an active rule without
+   * being it, and never changes the verdict). Every noise sentence of the material is
+   * akin since #60; ambient noise (about the surroundings) is left in material stored
+   * before.
+   */
+  noiseType?: 'AMBIENT' | 'AKIN'
+  /** For akin noise: the active rule it looks like evidence of. */
+  akinRule?: string
+  /** For akin noise: the sense in which it lures (see AkinLure in item-properties). */
+  akinLure?: 'BREACH' | 'COMPLIANCE'
+}
+
+/** The Spanish text of a note: its sentences joined by a space. */
+export const joinSentences = (sentences: NoteSentence[]): string => sentences.map(s => s.text).join(' ')
 
 // ── Localized shapes (consumed by UI) ────────────────────────────────────────
 export type LocalizedRule = { id: string; text: string }
@@ -39,7 +66,7 @@ export function localizeVisibleData(
 ): LocalizedVisibleField[] {
   return fields.map(f => ({
     label: pick(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
-    value: pick(f.value, f.value_es, f.value_de, f.value_it, f.value_fr, lang),
+    value: pick(f.value, f.sentences_es ? joinSentences(f.sentences_es) : f.value_es, f.value_de, f.value_it, f.value_fr, lang),
     fullWidth: f.fullWidth
   }))
 }

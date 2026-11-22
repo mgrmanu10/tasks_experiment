@@ -2,8 +2,12 @@ import {
   classifyRuleOutcome,
   parseCaseIndex,
   parseExperimentFactors,
-  type ExperimentFactors
+  type ExperimentFactors,
+  type Version
 } from '../../lib/experiment-factors'
+import { inTimeOrder } from '../../lib/participant-events'
+import { lapsOf, type Laps } from '../../lib/lap-ends'
+import type { AkinLure, BreachType, LogicalForm } from '../../lib/item-properties'
 
 type BaselineQuestionnaire = {
   age: number
@@ -30,6 +34,11 @@ type RuleResult = {
   isCorrect: boolean
   /** 1-based slot the rule occupied in the panel for this participant and case. */
   panelPosition?: number
+  logicalForm?: LogicalForm
+  /** Only when the case breaches the rule. */
+  breachType?: BreachType
+  /** Only when an akin noise sentence of the note points to the rule: the sense it lures in. */
+  akinLure?: AkinLure
 }
 
 type RuleMarkEvent = {
@@ -55,9 +64,15 @@ type DossierCase = {
   timeSpentSecs: number
   /** Millisecond time, reconstructed from the laps. Preferred over the seconds field. */
   timeSpentMs?: number
-  likertScaleCase10: number | string
+  mentalEffort: number | string
   correctDecision: string
   failedRule: string
+  /** The rules the two akin noise sentences of the note point to, and their logical forms:
+   *  the one that suggests a breach and the one that suggests compliance. */
+  akinBreachRuleId?: string
+  akinBreachRuleLogicalForm?: LogicalForm
+  akinComplianceRuleId?: string
+  akinComplianceRuleLogicalForm?: LogicalForm
   correctRulesCount?: number
   totalRulesCount?: number
   caseAccuracy?: number
@@ -79,9 +94,10 @@ type DossierCase = {
 
 type DossierExport = {
   orderIndex: number
-  /** Internal name ("1_E_NI_International Mobility (Ph.D.)"): carries the factors. */
+  /** Internal name ("1_E_NI_International Mobility (Ph.D.)"): carries the call, the
+   *  difficulty and the case set. The interruption also needs the participant's version. */
   dossierKey?: string
-  /** Label shown to the participant ("Exp 24-001 IntPhD"). */
+  /** Code name shown to the participant ("Exp 24-Otter IntPhD"). */
   dossierName: string
   sessionStatus: string
   elapsedTimeSecs: number
@@ -111,10 +127,26 @@ type DossierExport = {
   } | null
 }
 
+/** An entry of the event log, with its dossier and case already resolved. */
+type EventExport = {
+  type: string
+  /** ISO 8601 UTC, browser clock. */
+  occurredAt: string
+  /** orderIndex of the dossier in progress, as in DossierExport; null when there was none. */
+  dossierOrderIndex: number | null
+  caseNumber: string | null
+  lapNumber: number | null
+  detail: string | null
+}
+
 type FullExperimentInput = {
   participantId: string
+  /** Counterbalancing version of the participant: with the case set, it gives the interruption. */
+  version: Version
   baselineQuestionnaire: BaselineQuestionnaire
   dossiers: DossierExport[]
+  /** Event log of the participant session. */
+  events?: EventExport[]
   globalAccuracy?: number
   globalPerformance?: number
   totalTimeSecs?: number
@@ -158,12 +190,8 @@ function ruleIdList(value: string | string[] | null | undefined): string {
   return parts.map(p => p.trim()).filter(Boolean).join(';')
 }
 
-function experimentalDossiers(input: FullExperimentInput): DossierExport[] {
-  return input.dossiers.filter(d => d.dossierName !== 'B_T_Identities' && d.dossierKey !== 'B_T_Identities')
-}
-
-function factorsOf(d: DossierExport): ExperimentFactors {
-  return parseExperimentFactors(d.dossierKey || d.dossierName)
+function factorsOf(d: DossierExport, version: Version): ExperimentFactors {
+  return parseExperimentFactors(d.dossierKey || d.dossierName, version)
 }
 
 /**
@@ -184,8 +212,8 @@ function presentationOrder(dossiers: DossierExport[]): Map<number, number | ''> 
 }
 
 const FACTOR_HEADERS = [
-  'Phase', 'Call', 'Call_Label', 'Difficulty', 'Interruption', 'Condition', 'Rules_Count',
-  'Presentation_Order'
+  'Phase', 'Call', 'Call_Label', 'Difficulty', 'Version', 'Case_Set', 'Interruption', 'Condition',
+  'Rules_Count', 'Presentation_Order'
 ]
 
 /**
@@ -206,11 +234,11 @@ function trialNumbers(dossiers: DossierExport[], order: Map<number, number | ''>
   return trials
 }
 
-function factorCells(d: DossierExport, order: Map<number, number | ''>): unknown[] {
-  const f = factorsOf(d)
+function factorCells(d: DossierExport, order: Map<number, number | ''>, version: Version): unknown[] {
+  const f = factorsOf(d, version)
   return [
-    f.phase, f.call, f.callLabel, f.difficulty, f.interruption, f.condition, f.rulesCount,
-    order.get(d.orderIndex) ?? ''
+    f.phase, f.call, f.callLabel, f.difficulty, f.version, f.caseSet, f.interruption, f.condition,
+    f.rulesCount, order.get(d.orderIndex) ?? ''
   ]
 }
 
@@ -233,7 +261,7 @@ function caseTimeMs(c: DossierCase): number | '' {
  * time to first action. Leaving such laps out would bias the lag towards the cases in
  * which there was still marking left to do.
  */
-function resumptionTiming(c: DossierCase) {
+function resumptionTiming(c: DossierCase, laps: Laps) {
   const events = c.markEvents ?? []
   if (events.length === 0) return { firstActionMs: '' as number | '', resumptionLagMs: '' as number | '', revisions: '' as number | '' }
   const byLap = new Map<number, RuleMarkEvent[]>()
@@ -258,8 +286,10 @@ function resumptionTiming(c: DossierCase) {
   }
 
   const opening = firstOfLap(1)
+  // Only the laps that resume the case after a change of dossier: the lap after a
+  // reload or a logout has no interruption behind it.
   const lags = [...lapNumbers]
-    .filter(l => l > 1)
+    .filter(l => laps.isResumption(c.caseNumber, l))
     .sort((a, b) => a - b)
     .map(resumedFirstActionMs)
     .filter((v): v is number => typeof v === 'number')
@@ -305,7 +335,8 @@ export function buildBaselineCsv(input: FullExperimentInput): string {
 }
 
 export function buildDossiersCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const laps = lapsOf(input.events)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
@@ -324,10 +355,10 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
       : undefined
     return [
       input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
-      ...factorCells(d, order),
+      ...factorCells(d, order, input.version),
       d.sessionStatus, d.elapsedTimeSecs, d.startedAt, d.finishedAt, d.remainingTime,
       formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy), formatDecimal(d.dossierPerformance),
-      d.cases.filter(c => c.interruptionFlag).length,
+      d.cases.filter(c => laps.interrupted(c)).length,
       d.cases.reduce((s, c) => s + c.lapsCount, 0),
       boolStr(d.timedOut ?? false)
     ]
@@ -336,14 +367,16 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
 }
 
 export function buildCasesCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const laps = lapsOf(input.events)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const trials = trialNumbers(filtered, order)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index', 'Trial_Number',
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs', 'Correct_Decision', 'Failed_Rule_IDs',
-    'TimeSpent_Ms', 'TimeSpent_Secs', 'Likert_Case_10',
+    'Akin_Breach_Rule_ID', 'Akin_Breach_Rule_Logical_Form', 'Akin_Compliance_Rule_ID', 'Akin_Compliance_Rule_Logical_Form',
+    'TimeSpent_Ms', 'TimeSpent_Secs', 'Mental_Effort',
     'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'First_Action_Ms', 'Resumption_Lag_Ms', 'Mark_Revisions',
@@ -354,19 +387,21 @@ export function buildCasesCsv(input: FullExperimentInput): string {
   for (const d of filtered) {
     for (const c of d.cases) {
       const { hits, misses, falseAlarms, correctRejections } = outcomeCounts(c)
-      const timing = resumptionTiming(c)
+      const timing = resumptionTiming(c, laps)
       rows.push([
         input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
-        ...factorCells(d, order), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
+        ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
         c.decision, c.verdictMode, ruleIdList(c.breachedRuleIds),
         c.correctDecision, ruleIdList(c.failedRule),
-        caseTimeMs(c), c.timeSpentSecs, String(c.likertScaleCase10 ?? ''),
+        c.akinBreachRuleId ?? '', c.akinBreachRuleLogicalForm ?? '',
+        c.akinComplianceRuleId ?? '', c.akinComplianceRuleLogicalForm ?? '',
+        caseTimeMs(c), c.timeSpentSecs, String(c.mentalEffort ?? ''),
         c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
         formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
         hits, misses, falseAlarms, correctRejections,
         timing.firstActionMs, timing.resumptionLagMs, timing.revisions,
         c.lapsCount, boolStr(c.decisionCorrect), boolStr(c.rulesCorrect),
-        boolStr(c.isCorrect), boolStr(c.interruptionFlag),
+        boolStr(c.isCorrect), boolStr(laps.interrupted(c)),
         c.remainingTime, c.createdAt, c.attachments
       ])
     }
@@ -375,12 +410,12 @@ export function buildCasesCsv(input: FullExperimentInput): string {
 }
 
 export function buildCaseRulesCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
-    'Rule_ID', 'Panel_Position', 'UserMark', 'CorrectMark', 'IsCorrect', 'Outcome'
+    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'Akin_Lure', 'IsCorrect', 'Outcome'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -388,9 +423,9 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
       for (const rr of c.ruleResults) {
         rows.push([
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
-          ...factorCells(d, order), parseCaseIndex(c.caseNumber),
-          rr.ruleId, rr.panelPosition ?? '', rr.userMark, rr.correctMark,
-          boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
+          ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
+          rr.ruleId, rr.logicalForm ?? '', rr.panelPosition ?? '', rr.userMark, rr.correctMark,
+          rr.breachType ?? '', rr.akinLure ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
         ])
       }
     }
@@ -399,13 +434,14 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
 }
 
 export function buildCaseLapsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const laps = lapsOf(input.events)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
     'Lap_Number', 'Session_Time_Ms', 'Session_Time_Secs', 'Is_Resumption',
-    'Lap_Started_At', 'Lap_Ended_At'
+    'Lap_Started_At', 'Lap_Ended_At', 'Lap_End_Reason'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -413,12 +449,14 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
       for (const lap of c.laps) {
         rows.push([
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
-          ...factorCells(d, order), parseCaseIndex(c.caseNumber),
+          ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
           lap.lapNumber, lap.sessionTimeMs ?? '', lap.sessionTimeSecs,
-          // Every lap after the first one is work resumed after an interruption:
-          // this is the resumption-lag measure.
-          boolStr(lap.lapNumber > 1),
-          lap.startedAt ?? '', lap.endedAt ?? ''
+          // A lap that follows a change of dossier resumes the case after an
+          // interruption: this is the resumption-lag measure. A reload or a logout
+          // also opens a new lap, with no interruption behind it.
+          boolStr(laps.isResumption(c.caseNumber, lap.lapNumber)),
+          lap.startedAt ?? '', lap.endedAt ?? '',
+          laps.endReason(c.caseNumber, lap.lapNumber) ?? ''
         ])
       }
     }
@@ -434,7 +472,7 @@ export function buildCaseLapsCsv(input: FullExperimentInput): string {
  * participant took to act again after coming back to the case.
  */
 export function buildRuleEventsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const trials = trialNumbers(filtered, order)
   const headers = [
@@ -455,7 +493,7 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
       for (const e of events) {
         rows.push([
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
-          ...factorCells(d, order), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
+          ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber), trials.get(c.caseNumber) ?? '',
           e.sequence, e.ruleId, e.mark, e.lapNumber,
           e.elapsedMs, e.sinceResumeMs,
           boolStr(firstSequenceOfLap.get(e.lapNumber) === e.sequence),
@@ -468,8 +506,38 @@ export function buildRuleEventsCsv(input: FullExperimentInput): string {
   return buildCsv(headers, rows)
 }
 
+/**
+ * One row per event of the participant session, in the order they happened: the log
+ * that reconstructs the session and aligns it with the UI log, the ECG and the gaze.
+ * Each event sits in the dossier, case and lap in progress when it happened; one
+ * outside any dossier keeps its row with those columns empty.
+ */
+export function buildEventsCsv(input: FullExperimentInput): string {
+  const filtered = input.dossiers
+  const order = presentationOrder(filtered)
+  const byOrderIndex = new Map(filtered.map(d => [d.orderIndex, d]))
+  const headers = [
+    'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
+    ...FACTOR_HEADERS,
+    'Event_Type', 'Occurred_At', 'Case_Number', 'Case_Index', 'Lap_Number', 'Detail'
+  ]
+  const events = inTimeOrder(input.events ?? [])
+  const rows = events.map(e => {
+    const d = e.dossierOrderIndex === null ? undefined : byOrderIndex.get(e.dossierOrderIndex)
+    const dossierCells = d
+      ? [d.orderIndex, d.dossierKey ?? '', d.dossierName, ...factorCells(d, order, input.version)]
+      : Array(3 + FACTOR_HEADERS.length).fill('')
+    return [
+      input.participantId, ...dossierCells,
+      e.type, e.occurredAt, e.caseNumber ?? '', e.caseNumber ? parseCaseIndex(e.caseNumber) : '',
+      e.lapNumber ?? '', e.detail ?? ''
+    ]
+  })
+  return buildCsv(headers, rows)
+}
+
 export function buildNasaTlxCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input)
+  const filtered = input.dossiers
   const order = presentationOrder(filtered)
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Dossier_Name',
@@ -485,7 +553,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
     const t = d.nasaTlx
     const identity = [
       input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
-      ...factorCells(d, order)
+      ...factorCells(d, order, input.version)
     ]
     // No questionnaire stored: the row stays, with every value empty, so the gap is
     // visible and cannot be averaged in as a real 0.
@@ -494,6 +562,11 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
     // Weighted contribution of each subscale to the overall score: rating x weight / 15.
     // Most workload papers report the per-dimension profile, not only the total.
     const weighted = (rating: number, weight: number) => formatDecimal((rating * weight) / 15, 2)
+    // Performance is asked as success, from low to high, the other way round from the
+    // other five subscales: the scores reverse-code it, as the weighted score stored by
+    // the questionnaire already does (NasaTlxModal), so that higher always means more
+    // workload. The raw rating stays as the participant gave it.
+    const performanceAsWorkload = 100 - t.performance
     return [
       ...identity,
       t.mentalDemand, t.physicalDemand, t.temporalDemand, t.performance, t.effort, t.frustration,
@@ -502,7 +575,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       weighted(t.mentalDemand, t.mentalWeight),
       weighted(t.physicalDemand, t.physicalWeight),
       weighted(t.temporalDemand, t.temporalWeight),
-      weighted(t.performance, t.performanceWeight),
+      weighted(performanceAsWorkload, t.performanceWeight),
       weighted(t.effort, t.effortWeight),
       weighted(t.frustration, t.frustrationWeight),
       t.mentalWeight + t.physicalWeight + t.temporalWeight
@@ -512,7 +585,7 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
       // of the workload literature, so having it makes the study directly comparable.
       formatDecimal(
         (t.mentalDemand + t.physicalDemand + t.temporalDemand
-          + t.performance + t.effort + t.frustration) / 6, 2),
+          + performanceAsWorkload + t.effort + t.frustration) / 6, 2),
       boolStr(true)
     ]
   })
@@ -524,17 +597,18 @@ export function buildNasaTlxCsv(input: FullExperimentInput): string {
  * design is actually about, so the export ships it ready-made.
  */
 export function buildConditionsCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input).filter(d => factorsOf(d).phase === 'EXPERIMENTAL')
+  const laps = lapsOf(input.events)
+  const filtered = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const headers = [
-    'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Rules_Count',
+    'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Version', 'Case_Set', 'Rules_Count',
     'N_Dossiers', 'N_Cases',
     'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms', 'Mean_Performance',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
-    'Mean_Likert_Case_10', 'Mean_NASA_TLX', 'Cases_Interrupted'
+    'Mean_Mental_Effort', 'Mean_NASA_TLX', 'Cases_Interrupted'
   ]
   const cells = new Map<string, DossierExport[]>()
   for (const d of filtered) {
-    const key = factorsOf(d).condition
+    const key = factorsOf(d, input.version).condition
     if (!key) continue
     cells.set(key, [...(cells.get(key) ?? []), d])
   }
@@ -545,7 +619,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
   const rows = [...cells.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([condition, group]) => {
-      const f = factorsOf(group[0])
+      const f = factorsOf(group[0], input.version)
       const allCases = group.flatMap(d => d.cases)
       const totals = allCases.reduce(
         (acc, c) => {
@@ -559,28 +633,30 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         { hits: 0, misses: 0, falseAlarms: 0, correctRejections: 0 }
       )
       const times = allCases.map(c => caseTimeMs(c)).filter((v): v is number => typeof v === 'number')
-      const likerts = allCases
-        .map(c => Number(c.likertScaleCase10))
+      // Only the rated cases: an empty rating is not a 0, which is not on the 1-9 scale.
+      const mentalEfforts = allCases
+        .filter(c => String(c.mentalEffort ?? '').trim() !== '')
+        .map(c => Number(c.mentalEffort))
         .filter(v => Number.isFinite(v))
       return [
-        input.participantId, condition, f.difficulty, f.interruption, f.rulesCount,
+        input.participantId, condition, f.difficulty, f.interruption, f.version, f.caseSet, f.rulesCount,
         group.length, allCases.length,
         formatDecimal(mean(allCases.map(c => c.caseAccuracy ?? 0))),
         formatDecimal(mean(allCases.map(c => (c.isCorrect ? 1 : 0)))),
         formatDecimal(mean(times), 0),
         formatDecimal(mean(allCases.map(c => c.casePerformance ?? 0))),
         totals.hits, totals.misses, totals.falseAlarms, totals.correctRejections,
-        formatDecimal(mean(likerts), 2),
+        formatDecimal(mean(mentalEfforts), 2),
         // Mean over the dossiers that have a questionnaire; missing ones are left out.
         formatDecimal(mean(group.flatMap(d => (d.nasaTlx ? [d.nasaTlx.overallScore] : []))), 2),
-        allCases.filter(c => c.interruptionFlag).length
+        allCases.filter(c => laps.interrupted(c)).length
       ]
     })
   return buildCsv(headers, rows)
 }
 
 export function buildGlobalCsv(input: FullExperimentInput): string {
-  const filtered = experimentalDossiers(input).filter(d => factorsOf(d).phase === 'EXPERIMENTAL')
+  const filtered = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const perDossierRuleAccuracy = filtered.map(d => {
     const values = d.cases.map(c => c.caseAccuracy ?? 0)
     return values.length ? values.reduce((s, v) => s + v, 0) / values.length : 0
@@ -593,12 +669,13 @@ export function buildGlobalCsv(input: FullExperimentInput): string {
     : undefined
 
   const headers = [
-    'Participant_ID', 'Global_Rule_Accuracy', 'Global_Rule_Accuracy_Balanced',
+    'Participant_ID', 'Version', 'Global_Rule_Accuracy', 'Global_Rule_Accuracy_Balanced',
     'Global_Performance', 'Total_Time_Secs', 'Experiment_Finished_At',
     'App_Version', 'Dossiers_Version'
   ]
   const row = [
     input.participantId,
+    input.version,
     formatDecimal(input.globalAccuracy),
     formatDecimal(balanced),
     formatDecimal(input.globalPerformance),
@@ -618,6 +695,7 @@ export interface NormalizedCsvFiles {
   caseLaps: { name: string; content: string }
   nasaTlx: { name: string; content: string }
   ruleEvents: { name: string; content: string }
+  events: { name: string; content: string }
   conditions: { name: string; content: string }
   global: { name: string; content: string }
 }
@@ -634,9 +712,10 @@ export function buildAllNormalizedCsvs(
     caseLaps: { name: `${prefix}_case_laps.csv`, content: buildCaseLapsCsv(input) },
     nasaTlx: { name: `${prefix}_nasa_tlx.csv`, content: buildNasaTlxCsv(input) },
     ruleEvents: { name: `${prefix}_rule_events.csv`, content: buildRuleEventsCsv(input) },
+    events: { name: `${prefix}_events.csv`, content: buildEventsCsv(input) },
     conditions: { name: `${prefix}_conditions.csv`, content: buildConditionsCsv(input) },
     global: { name: `${prefix}_global.csv`, content: buildGlobalCsv(input) }
   }
 }
 
-export { type FullExperimentInput as NormalizedCsvInput, type BaselineQuestionnaire, type DossierExport, type DossierCase }
+export { type FullExperimentInput as NormalizedCsvInput, type BaselineQuestionnaire, type DossierExport, type DossierCase, type EventExport }

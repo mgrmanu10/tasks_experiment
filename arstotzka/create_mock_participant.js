@@ -117,7 +117,7 @@ async function main() {
             decision: actualDecision,
             verdictMode: actualDecision === 'APPROVE' ? 'NO_RULES_BREACHED' : 'ONE_OR_MORE_RULES_WERE_BREACHED',
             timeSpent: 8 + Math.floor(Math.random() * 25),
-            likert_scale_case_10: Math.floor(Math.random() * 8) + 1,
+            likert_scale_case_10: Math.floor(Math.random() * 9) + 1, // mental effort, 1 to 9
             decisionCorrect: isActuallyCorrect,
             rulesCorrect: isActuallyCorrect,
             isCorrect: isActuallyCorrect,
@@ -164,7 +164,7 @@ async function main() {
           caseId: dossierCase.id,
           decision: actualDecision,
           timeSpent: 8 + Math.floor(Math.random() * 25),
-          likert_scale_case_10: Math.floor(Math.random() * 8) + 1,
+          likert_scale_case_10: Math.floor(Math.random() * 9) + 1, // mental effort, 1 to 9
           decisionCorrect: isActuallyCorrect && isCorrect,
           rulesCorrect: isActuallyCorrect,
           isCorrect: isActuallyCorrect,

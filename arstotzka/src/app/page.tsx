@@ -88,6 +88,13 @@ export default function Home() {
                 >
                   {t.welcomeLeaderboardButton}
                 </Link>
+                <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
+                <Link
+                  href="/experimenter"
+                  className="text-sm text-slate-600 underline hover:text-slate-900 transition-colors"
+                >
+                  {t.welcomeExperimenterButton}
+                </Link>
                 </div>
               </div>
               <Image src={logoImg} alt="Arstotzka Logo" className="h-20 w-auto mt-20 mb-2 mx-auto" />

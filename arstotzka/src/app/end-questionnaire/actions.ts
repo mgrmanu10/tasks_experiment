@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
+import { toVersion } from '@/lib/experiment-factors'
 import {
   EXPERTISE_OPTIONS,
   WILLINGNESS_OPTIONS,
@@ -19,6 +20,8 @@ import { buildAllNormalizedCsvs } from './export-normalized'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { normalizeLanguage } from '@/lib/i18n'
+import { loadEventsForExport } from '@/lib/participant-events'
+import { caseItemProperties } from '@/lib/item-properties'
 
 type CaseLapRecord = {
   caseId: string
@@ -139,11 +142,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       return
     }
 
-    const allDossiers = await prisma.dossier.findMany({
+    const dossiers = await prisma.dossier.findMany({
       orderBy: { orderIndex: 'asc' },
       include: { cases: { orderBy: { orderIndex: 'asc' } } }
     })
-    const dossiers = allDossiers.filter(d => d.name !== 'B_T_Identities')
 
     const sessions = await prisma.taskSession.findMany({
       where: { userId: authUserId, taskType: 'DOSSIER' }
@@ -175,6 +177,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
       return {
         orderIndex: dossier.orderIndex,
+        dossierKey: dossier.name,
         dossierName: dossier.displayName || dossier.name,
         sessionStatus: session?.status || 'NOT_STARTED',
         elapsedTimeSecs: session?.elapsedTime || 0,
@@ -192,6 +195,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           })
           const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
           const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
+          const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
           const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
           const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
             ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -201,9 +205,13 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             verdictMode: verdictColumns[1],
             breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
             timeSpentSecs: decision?.timeSpent || 0,
-            likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+            mentalEffort: decision?.likert_scale_case_10 ?? '',
             correctDecision: c.correctDecision || '',
             failedRule: c.failedRule || '',
+            akinBreachRuleId: items.akinBreachRuleId,
+            akinBreachRuleLogicalForm: items.akinBreachRuleLogicalForm,
+            akinComplianceRuleId: items.akinComplianceRuleId,
+            akinComplianceRuleLogicalForm: items.akinComplianceRuleLogicalForm,
             correctRulesCount: decision?.correctRulesCount,
             totalRulesCount: decision?.totalRulesCount,
             caseAccuracy: decision?.caseAccuracy,
@@ -220,7 +228,10 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
               ruleId: rr.ruleId,
               userMark: rr.userMark,
               correctMark: rr.correctMark,
-              isCorrect: rr.isCorrect
+              isCorrect: rr.isCorrect,
+              logicalForm: items.logicalForms[rr.ruleId],
+              breachType: items.breachTypes[rr.ruleId],
+              akinLure: items.akinLures[rr.ruleId]
             })),
             visibleData: parsedVisibleData,
             attachments: attachmentList
@@ -293,12 +304,14 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
 
     const fullInput = {
       participantId: user.username,
+      version: toVersion(user.version),
       globalAccuracy: userScore?.globalAccuracy,
       globalPerformance: userScore?.globalPerformance,
       totalTimeSecs: userScore?.totalTimeSeconds,
       experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
       baselineQuestionnaire: baselineInput,
       dossiers: dossierData,
+      events: await loadEventsForExport(prisma, authUserId, dossiers),
       endQuestionnaire: endInput
     }
 
@@ -324,6 +337,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       pdfBuffer = await buildFullExperimentPdf({
         participantNumber: participantNumber || user.username,
         participantId: user.username,
+        version: fullInput.version,
         baselineQuestionnaire: baselineInput,
         dossiers: dossierData,
         endQuestionnaire: endInput,
@@ -331,7 +345,8 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         globalAccuracy: userScore?.globalAccuracy,
         globalPerformance: userScore?.globalPerformance,
         totalTimeSecs: userScore?.totalTimeSeconds,
-        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? ''
+        experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
+        events: fullInput.events
       })
 
       const pdfFilePath = path.join(exportFolder, exportPaths.pdfFileName)
@@ -385,11 +400,10 @@ export async function getFullExperimentDownload() {
     return { csvContent: '', csvFileName: '' }
   }
 
-  const allDossiersDownload = await prisma.dossier.findMany({
+  const dossiers = await prisma.dossier.findMany({
     orderBy: { orderIndex: 'asc' },
     include: { cases: { orderBy: { orderIndex: 'asc' } } }
   })
-  const dossiers = allDossiersDownload.filter(d => d.name !== 'B_T_Identities')
   const sessions = await prisma.taskSession.findMany({
     where: { userId: authUserId, taskType: 'DOSSIER' }
   })
@@ -420,6 +434,7 @@ export async function getFullExperimentDownload() {
 
     return {
       orderIndex: dossier.orderIndex,
+      dossierKey: dossier.name,
       dossierName: dossier.displayName || dossier.name,
       sessionStatus: session?.status || 'NOT_STARTED',
       elapsedTimeSecs: session?.elapsedTime || 0,
@@ -437,7 +452,8 @@ export async function getFullExperimentDownload() {
         })
         const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
+        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+          const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
         return {
@@ -446,9 +462,13 @@ export async function getFullExperimentDownload() {
           verdictMode: verdictColumns[1],
           breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
           timeSpentSecs: decision?.timeSpent || 0,
-          likertScaleCase10: decision?.likert_scale_case_10 ?? '',
+          mentalEffort: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
+            akinBreachRuleId: items.akinBreachRuleId,
+            akinBreachRuleLogicalForm: items.akinBreachRuleLogicalForm,
+            akinComplianceRuleId: items.akinComplianceRuleId,
+            akinComplianceRuleLogicalForm: items.akinComplianceRuleLogicalForm,
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
@@ -465,7 +485,10 @@ export async function getFullExperimentDownload() {
             ruleId: rr.ruleId,
             userMark: rr.userMark,
             correctMark: rr.correctMark,
-            isCorrect: rr.isCorrect
+            isCorrect: rr.isCorrect,
+            logicalForm: items.logicalForms[rr.ruleId],
+            breachType: items.breachTypes[rr.ruleId],
+            akinLure: items.akinLures[rr.ruleId]
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList
@@ -497,6 +520,7 @@ export async function getFullExperimentDownload() {
 
   const fullInput = {
     participantId: user.username,
+    version: toVersion(user.version),
     globalAccuracy: userScore?.globalAccuracy,
     globalPerformance: userScore?.globalPerformance,
     totalTimeSecs: userScore?.totalTimeSeconds,
@@ -519,6 +543,7 @@ export async function getFullExperimentDownload() {
       timeSinceStress: user.baselineQuestionnaire.timeSinceStress
     },
     dossiers: dossierData,
+    events: await loadEventsForExport(prisma, authUserId, dossiers),
     endQuestionnaire: {
       date: user.endQuestionnaire.date,
       time: user.endQuestionnaire.time,
