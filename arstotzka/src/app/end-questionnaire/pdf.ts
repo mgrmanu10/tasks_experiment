@@ -46,8 +46,9 @@ const PDF_LABELS = {
     verdict: 'Verdict',
     timeSpent: 'Time spent',
     mentalEffort: 'Mental effort',
+    interruption: 'interruption',
     interruptions: 'interruptions',
-    session: 'Session',
+    lapTitle: 'Lap',
     breachedRules: 'Breached rules',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -139,8 +140,9 @@ const PDF_LABELS = {
     verdict: 'Veredicto',
     timeSpent: 'Tiempo empleado',
     mentalEffort: 'Esfuerzo mental',
+    interruption: 'interrupción',
     interruptions: 'interrupciones',
-    session: 'Sesión',
+    lapTitle: 'Tramo',
     breachedRules: 'Reglas incumplidas',
     correct: 'Correcto',
     nasaTlx: 'NASA-TLX',
@@ -232,8 +234,9 @@ const PDF_LABELS = {
     verdict: 'Urteil',
     timeSpent: 'Zeitaufwand',
     mentalEffort: 'Geistige Anstrengung',
+    interruption: 'Unterbrechung',
     interruptions: 'Unterbrechungen',
-    session: 'Sitzung',
+    lapTitle: 'Abschnitt',
     breachedRules: 'Verletzte Regeln',
     correct: 'Korrekt',
     nasaTlx: 'NASA-TLX',
@@ -325,8 +328,9 @@ const PDF_LABELS = {
     verdict: 'Verdetto',
     timeSpent: 'Tempo impiegato',
     mentalEffort: 'Sforzo mentale',
+    interruption: 'interruzione',
     interruptions: 'interruzioni',
-    session: 'Sessione',
+    lapTitle: 'Tratto',
     breachedRules: 'Regole violate',
     correct: 'Corretto',
     nasaTlx: 'NASA-TLX',
@@ -418,8 +422,9 @@ const PDF_LABELS = {
     verdict: 'Verdict',
     timeSpent: 'Temps passé',
     mentalEffort: 'Effort mental',
+    interruption: 'interruption',
     interruptions: 'interruptions',
-    session: 'Session',
+    lapTitle: 'Séquence',
     breachedRules: 'Règles enfreintes',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -1201,10 +1206,10 @@ export async function buildFullExperimentPdf(input: {
       const timeSpent = secondsOrDash(caseTimeMs(caseItem))
       if (caseItem.lapsCount > 1) {
         const interruptionCount = caseItem.lapsCount - 1
-        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}  (${interruptionCount} ${PL.interruptions})`)
+        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}  (${interruptionCount} ${interruptionCount === 1 ? PL.interruption : PL.interruptions})`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
-          doc.text(`    ${PL.session} ${lap.lapNumber}: ${formatSecondsOneDecimal(lap.sessionTimeMs ?? lap.sessionTimeSecs * 1000)}`)
+          doc.text(`    ${PL.lapTitle} ${lap.lapNumber}: ${formatSecondsOneDecimal(lap.sessionTimeMs ?? lap.sessionTimeSecs * 1000)}`)
         })
         doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
       } else {

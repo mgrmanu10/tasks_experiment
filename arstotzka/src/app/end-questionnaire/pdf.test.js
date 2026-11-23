@@ -147,3 +147,25 @@ test('no formula, row or chart of the report is a performance score: Performance
   // Every row labelled Performance is the NASA-TLX rating, 40 in the fixture: no dossier has one of its own.
   assert.deepEqual([...new Set(valuesOf(report, 'Performance'))], ['40'])
 })
+
+// #74: the laps of an interrupted case are laps, as Lap_Number of the CSV files, and one
+// interruption is said in the singular.
+test('an interrupted case lists its laps as laps, with its interruptions in the singular or the plural', async () => {
+  const laps = ms => ms.map((sessionTimeMs, i) => ({ lapNumber: i + 1, sessionTimeSecs: Math.round(sessionTimeMs / 1000), sessionTimeMs }))
+  const [first, ...rest] = pdfInput.dossiers
+  const [once, twice, ...others] = first.cases
+  const input = {
+    ...pdfInput,
+    dossiers: [{ ...first, cases: [
+      { ...once, lapsCount: 2, laps: laps([7000, 8000]) },
+      { ...twice, lapsCount: 3, laps: laps([5000, 6000, 4500]) },
+      ...others
+    ] }, ...rest]
+  }
+  const lines = pagesOf(await buildFullExperimentPdf(input)).flatMap(page => page.texts.map(t => t.text))
+  const interruptions = lines.filter(line => line.includes('Time spent:')).map(line => line.match(/\((\d+ \w+)\)$/)?.[1]).filter(Boolean)
+  assert.deepEqual(interruptions, ['1 interruption', '2 interruptions'])
+  assert.deepEqual(lines.filter(line => /^\s*Lap \d+:/.test(line)).map(line => line.trim()),
+    ['Lap 1: 7.0s', 'Lap 2: 8.0s', 'Lap 1: 5.0s', 'Lap 2: 6.0s', 'Lap 3: 4.5s'])
+  assert.deepEqual(lines.filter(line => /^\s*Session \d+:/.test(line)), [])
+})
