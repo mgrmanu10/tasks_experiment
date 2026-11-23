@@ -24,6 +24,7 @@ test('a finished participant gets a folder named after the finish time; an unfin
   assert.equal(exportFolderName('participant-007', null), 'participant-007_partial')
   assert.deepEqual(exportFileNames('participant-007_partial'), {
     csv: 'participant-007_partial_full_experiment.csv',
+    xlsx: 'participant-007_partial_full_experiment.xlsx',
     pdf: 'participant-007_partial_full_experiment.pdf',
     zip: 'participant-007_partial_full_experiment.zip',
     codebook: 'participant-007_partial_codebook.csv'

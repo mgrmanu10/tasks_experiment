@@ -1061,6 +1061,89 @@ test('full_experiment.csv gives no verdict time nor duration to a case left with
   assert.deepEqual([row.Case_Started_At, row.Case_Finished_At, row.Case_Duration_Ms], ['2026-01-01T10:00:00.000Z', '', ''])
 })
 
+// #67: full_experiment.xlsx, the rows of full_experiment.csv to open with a double click
+// in an Excel that, set to Spanish, does not split a comma-separated CSV.
+const { buildFullExperimentXlsx } = require('./export-normalized')
+const { readSheet } = require('read-excel-file/node')
+
+/** What a cell of full_experiment.csv must be in the .xlsx: empty, a boolean, a number or the text itself. */
+function asSpreadsheetCell (text) {
+  if (text === '') return null
+  if (text === 'TRUE' || text === 'FALSE') return text === 'TRUE'
+  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : text
+}
+
+/** An input with every kind of cell: numbers, decimals, booleans, text, and empty ones. */
+function makeInputWithGaps () {
+  const input = makeInput()
+  input.dossiers[1].nasaTlx = null
+  input.dossiers[1].cases[1] = makeCase('1_E_I_1.2', { mentalEffort: '' })
+  return input
+}
+
+test('full_experiment.xlsx has the headers and values of full_experiment.csv, numbers as numbers and empty cells empty', async () => {
+  const input = makeInputWithGaps()
+  const csv = buildFullExperimentCsv(input)
+  const headers = csvHeaders(csv)
+  const [sheetHeaders, ...sheetRows] = await readSheet(await buildFullExperimentXlsx(input), { trim: false })
+  assert.deepEqual(sheetHeaders, FULL_EXPERIMENT_COLUMNS)
+  assert.deepEqual(sheetRows, parseCsv(csv).map(row => headers.map(h => asSpreadsheetCell(row[h]))))
+
+  const cell = (caseNumber, column) => sheetRows.find(r => r[headers.indexOf('Case_Number')] === caseNumber)[headers.indexOf(column)]
+  assert.equal(cell('1_E_I_1.1', 'Time_Ms'), 12480)
+  assert.equal(cell('1_E_I_1.1', 'Case_Accuracy'), 0.6667)
+  assert.equal(cell('1_E_I_1.1', 'Mental_Effort'), 6)
+  assert.equal(cell('1_E_I_1.1', 'Interrupted'), true)
+  assert.equal(cell('1_E_I_1.1', 'Failed_Rule_IDs'), 'rule_2;rule_3')
+  assert.equal(cell('1_E_I_1.2', 'Mental_Effort'), null)
+  assert.equal(cell('1_E_I_1.2', 'TLX_Weighted'), null)
+})
+
+test('the README says the .xlsx is for looking and the CSVs for analysing, and how to open a CSV in an Excel set to Spanish', () => {
+  const { buildReadme } = require('./export-codebook')
+  const readme = buildReadme('p1', '2026-01-01T12:00:00.000Z')
+  assert.match(readme, /full_experiment\.csv\s+one row per experimental case/)
+  assert.match(readme, /full_experiment\.xlsx\s+the same rows/)
+  assert.match(readme, /full_experiment\.xlsx is for looking at the data in Excel; analyse the CSVs/)
+  assert.match(readme, /Datos > Obtener datos > Desde texto\/CSV/)
+  assert.match(readme, /with comma as the delimiter/)
+})
+
+/**
+ * The text files inside a ZIP, as an .xlsx is, by name. Walks the central directory
+ * (APPNOTE.TXT 4.3.12 and 4.3.16): the end record gives the entry count (+10) and the
+ * directory offset (+16); each entry, its method (+10), compressed size (+20), name,
+ * extra and comment lengths (+28, +30, +32), local header offset (+42) and name (+46).
+ */
+function unzipText (zip) {
+  const zlib = require('node:zlib')
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+  const files = {}
+  for (let i = 0, at = zip.readUInt32LE(end + 16); i < zip.readUInt16LE(end + 10); i++) {
+    const nameLength = zip.readUInt16LE(at + 28)
+    const name = zip.toString('utf8', at + 46, at + 46 + nameLength)
+    const local = zip.readUInt32LE(at + 42)
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28)
+    const data = zip.subarray(start, start + zip.readUInt32LE(at + 20))
+    files[name] = (zip.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(data) : data).toString('utf8')
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32)
+  }
+  return files
+}
+
+test('full_experiment.xlsx keeps the header row in view and has filters on it, to sort and filter', async () => {
+  const files = unzipText(await buildFullExperimentXlsx(makeInput()))
+  const sheet = files['xl/worksheets/sheet1.xml']
+  assert.match(sheet, /<pane\b(?=[^>]*\bySplit="1")(?=[^>]*\btopLeftCell="A2")(?=[^>]*\bstate="frozen")[^>]*\/>/)
+  // 44 columns, A to AR, and the header row with the 3 experimental cases of the fixture.
+  assert.match(sheet, /<autoFilter ref="A1:AR4"\/>/)
+  // The range of the filters is also named in the workbook, as Excel writes it, and only once:
+  // Excel takes a second <definedNames> for a damaged file.
+  const workbook = files['xl/workbook.xml']
+  assert.equal(workbook.match(/<definedNames\b/g).length, 1)
+  assert.match(workbook, /<definedName name="_xlnm\._FilterDatabase" localSheetId="0" hidden="1">'full_experiment'!\$A\$1:\$AR\$4<\/definedName>/)
+})
+
 // ADR 0005: performance, accuracy divided by seconds, is gone. The NASA-TLX subscale of
 // that name is another thing and stays.
 test('no exported column is a performance score: the only Performance is the NASA-TLX subscale', () => {

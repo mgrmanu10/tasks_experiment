@@ -24,6 +24,7 @@ export function exportFolderName(username: string, finishedAt: Date | null): str
 export function exportFileNames(folderName: string) {
   return {
     csv: `${folderName}_full_experiment.csv`,
+    xlsx: `${folderName}_full_experiment.xlsx`,
     pdf: `${folderName}_full_experiment.pdf`,
     zip: `${folderName}_full_experiment.zip`,
     codebook: `${folderName}_codebook.csv`

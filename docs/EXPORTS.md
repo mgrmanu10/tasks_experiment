@@ -25,6 +25,7 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_global.csv            1 fila   resumen y versiones
 ├── <prefijo>_codebook.csv                   diccionario de datos
 ├── <prefijo>_full_experiment.csv  36 filas  una por caso experimental, lo esencial para analizar
+├── <prefijo>_full_experiment.xlsx 36 filas  las mismas, para mirarlas en Excel con doble clic
 ├── <prefijo>_full_experiment.pdf            informe legible
 ├── <prefijo>_full_experiment.zip            todo lo anterior comprimido
 └── README.txt                               guía corta dentro de la propia carpeta
@@ -32,11 +33,19 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 
 El recuento de filas asume un participante que completa los 12 dossiers experimentales.
 Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`), salvo
-`full_experiment.csv`, que deja fuera los expedientes de calentamiento.
+`full_experiment.csv` y `full_experiment.xlsx`, que dejan fuera los expedientes de
+calentamiento.
 
 **Formato**: UTF-8 **con BOM** (para que Excel no rompa los acentos), separador coma,
 todos los campos entrecomillados. Las listas de identificadores de regla van separadas
 por `;`.
+
+**El `.xlsx` es para mirar; para analizar, los CSV.** Un Excel con configuración
+regional española usa `;` como separador de listas, y al abrir un CSV con doble clic
+mete cada fila entera en la columna A. Para abrir un CSV en ese Excel: Datos › Obtener
+datos › Desde texto/CSV, con delimitador coma. Para echar un vistazo a los datos basta
+con abrir `full_experiment.xlsx` con doble clic (ver §3). Los CSV no se pasan a `;` con
+decimal `,`: son los que se leen en pandas y R.
 
 **La carpeta se ancla en `experimentFinishedAt`**, no en la hora actual: volver a la
 pantalla de resultados sobrescribe la misma carpeta en vez de crear una nueva.
@@ -429,6 +438,14 @@ y `Correct_Rejections` (`cases.csv`), el detalle regla a regla (`case_rules.csv`
 las horas, la precisión, las reglas acertadas y el tiempo del expediente (`dossiers.csv`),
 el cuestionario inicial (`baseline.csv`) y las oraciones afines (`cases.csv`).
 
+**`full_experiment.xlsx`.** Las mismas filas y columnas que `full_experiment.csv`, en el
+mismo orden y sacadas de la misma tabla, en una hoja `full_experiment`, para abrirlas
+con doble clic en Excel (§1). Cada celda va con su tipo: los números como números, `TRUE`
+y `FALSE` como valores lógicos (un Excel en español los muestra como `VERDADERO` y
+`FALSO`), las horas como el mismo texto ISO 8601 UTC del CSV y las celdas vacías
+vacías, nunca a cero. La fila de cabecera queda fija al desplazarse y lleva filtros
+para ordenar y filtrar. Es para mirar los datos; para analizarlos, el CSV.
+
 ---
 
 ## 4. Las métricas, una a una
@@ -694,7 +711,9 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Por qué termina cada tramo y qué tramos reanudan un caso | `src/lib/lap-ends.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
-| `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; los nombres de carpeta y fichero, en `src/app/end-questionnaire/export.ts` |
+| `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; el nombre de la carpeta, en `src/app/end-questionnaire/export.ts` |
+| `full_experiment.xlsx` | `buildFullExperimentXlsx`, de la misma tabla que el CSV, en `src/app/end-questionnaire/export-normalized.ts`; la hoja, la cabecera fija y los filtros, en `src/lib/xlsx.ts` |
+| Nombres de los ficheros de la carpeta | `exportFileNames`, en `src/lib/export-folder.ts` |
 | Accuracy, reglas acertadas, tiempo y orden de la clasificación | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts`; cómo se escriben en pantalla y en el PDF, `src/lib/score-format.ts` |
 | Barajado determinista del panel | `src/lib/shuffle.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |

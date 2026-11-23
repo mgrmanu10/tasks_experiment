@@ -2,7 +2,7 @@ import prisma from '@/lib/prisma'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore, type UserScore } from '@/lib/scoring'
 import { hashSeed, seededShuffle } from '@/lib/shuffle'
-import { buildFullExperimentCsv, type DossierExport } from '@/app/end-questionnaire/export-normalized'
+import { buildFullExperimentCsv, buildFullExperimentXlsx, type DossierExport } from '@/app/end-questionnaire/export-normalized'
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
 import { caseItemProperties } from '@/lib/item-properties'
@@ -257,15 +257,15 @@ export type ParticipantExport = {
   csv: ExportFile
   /** Null when the PDF could not be built. */
   pdf: ExportFile | null
-  /** Every CSV, the codebook and the README; null when the archive could not be built. */
+  /** Every CSV, the .xlsx, the codebook and the README; null when the archive could not be built. */
   zip: ExportFile | null
   /** Everything the participant's folder holds. */
   files: ExportFile[]
 }
 
 /**
- * Builds the whole export of a participant from the database: the wide CSV, the
- * normalised CSVs, the codebook, the README, the ZIP and the PDF. A participant who
+ * Builds the whole export of a participant from the database: the wide CSV and its
+ * .xlsx, the normalised CSVs, the codebook, the README, the ZIP and the PDF. A participant who
  * has not finished is exported all the same, marked as partial. Null when there is
  * nothing to export yet: an unknown participant, or one without a baseline
  * questionnaire, which comes before any dossier.
@@ -328,10 +328,19 @@ export async function buildParticipantExport(userId: string): Promise<Participan
 
   const csv: ExportFile = { name: names.csv, content: buildFullExperimentCsv(fullInput) }
 
+  // The rows of the CSV, to open in Excel with a double click; the CSVs are what gets analysed.
+  let xlsx: ExportFile | null = null
+  try {
+    xlsx = { name: names.xlsx, content: await buildFullExperimentXlsx(fullInput) }
+  } catch (err) {
+    console.error('❌ Could not create the XLSX of', user.username, err)
+  }
+
   const { buildAllNormalizedCsvs } = await import('@/app/end-questionnaire/export-normalized')
   const { buildCodebookCsv, buildReadme } = await import('@/app/end-questionnaire/export-codebook')
   const archived: ExportFile[] = [
     csv,
+    ...(xlsx ? [xlsx] : []),
     ...Object.values(buildAllNormalizedCsvs(fullInput, folderName)),
     { name: names.codebook, content: buildCodebookCsv() },
     { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString(), partial) }

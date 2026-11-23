@@ -29,7 +29,8 @@
     "nodemailer": "^8.0.5",
     "pdfkit": "^0.18.0",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -40,6 +41,7 @@
     "eslint-config-next": "14.2.35",
     "postcss": "^8",
     "prisma": "^5.21.1",
+    "read-excel-file": "^9.3.20",
     "tailwindcss": "^3.4.1",
     "ts-node": "^10.9.2",
     "typescript": "^5"

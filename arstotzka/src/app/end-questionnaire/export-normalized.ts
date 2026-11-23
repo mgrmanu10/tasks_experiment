@@ -8,6 +8,7 @@ import {
 import { inTimeOrder } from '../../lib/participant-events'
 import { lapsOf, type Laps } from '../../lib/lap-ends'
 import type { AkinLure, BreachType, LogicalForm } from '../../lib/item-properties'
+import type { XlsxValue } from '../../lib/xlsx'
 
 type BaselineQuestionnaire = {
   age: number
@@ -162,17 +163,23 @@ type FullExperimentInput = {
   dossiersVersion?: string
 }
 
-const csvCell = (value: unknown): string => {
-  const text = String(value ?? '').replace(/\r?\n/g, ' ')
-  return `"${text.replace(/"/g, '""')}"`
-}
+const boolStr = (value: boolean): string => (value ? 'TRUE' : 'FALSE')
 
-const formatDecimal = (value: number | undefined | null, digits = 4): number | string => {
+/** The text of a cell as the CSV writes it: on one line, a boolean as TRUE or FALSE. */
+const cellText = (value: unknown): string =>
+  typeof value === 'boolean' ? boolStr(value) : String(value ?? '').replace(/\r?\n/g, ' ')
+
+const csvCell = (value: unknown): string => `"${cellText(value).replace(/"/g, '""')}"`
+
+/** A cell of an export table, with its type; '' is an empty cell. */
+type ExportCell = string | number | boolean
+
+type ExportTable = { headers: string[]; rows: ExportCell[][] }
+
+const formatDecimal = (value: number | undefined | null, digits = 4): number | '' => {
   if (value === undefined || value === null || Number.isNaN(value)) return ''
   return Number(value.toFixed(digits))
 }
-
-const boolStr = (value: boolean): string => (value ? 'TRUE' : 'FALSE')
 
 /**
  * UTF-8 BOM. Without it Excel on Windows reads the file as the ANSI codepage and
@@ -510,6 +517,32 @@ export function buildCasesCsv(input: FullExperimentInput): string {
  * Participant_ID and Case_Number.
  */
 export function buildFullExperimentCsv(input: FullExperimentInput): string {
+  const { headers, rows } = fullExperimentTable(input)
+  return buildCsv(headers, rows)
+}
+
+/** A cell of the table as the .xlsx stores it: a number or a boolean as such, '' empty, text as in the CSV. */
+function spreadsheetCell(value: ExportCell): XlsxValue {
+  if (value === '') return null
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'boolean') return value
+  return cellText(value)
+}
+
+/**
+ * full_experiment.xlsx: the rows and columns of full_experiment.csv, from the same
+ * table, for looking at them in Excel with a double click. An Excel set to Spanish
+ * reads ";" as the list separator and does not split a comma-separated CSV opened that
+ * way. The CSVs are the files to analyse.
+ */
+export async function buildFullExperimentXlsx(input: FullExperimentInput): Promise<Buffer> {
+  const { createXlsx } = await import('../../lib/xlsx')
+  const { headers, rows } = fullExperimentTable(input)
+  return createXlsx('full_experiment', headers, rows.map(row => row.map(spreadsheetCell)))
+}
+
+/** The rows and columns of full_experiment.csv and full_experiment.xlsx, every cell with its type. */
+function fullExperimentTable(input: FullExperimentInput): ExportTable {
   const laps = lapsOf(input.events)
   const experimental = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const order = presentationOrder(experimental)
@@ -527,12 +560,12 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
     'NASA_Frustration', 'RTLX', 'TLX_Weighted',
     'Timed_Out'
   ]
-  const rows: { sortKey: number; cells: unknown[] }[] = []
+  const rows: { sortKey: number; cells: ExportCell[] }[] = []
   for (const d of experimental) {
     const f = factorsOf(d, input.version)
     const t = d.nasaTlx
     // A missing questionnaire stays empty on every case of the dossier, never 0.
-    const nasaCells = t
+    const nasaCells: ExportCell[] = t
       ? [
           t.mentalDemand, t.physicalDemand, t.temporalDemand,
           // As the participant answered it: perceived success. RTLX and TLX_Weighted reverse it.
@@ -555,22 +588,22 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
         cells: [
           input.participantId, f.version, f.call, f.difficulty, f.interruption, f.condition, f.caseSet,
           d.dossierName, c.caseNumber, parseCaseIndex(c.caseNumber), dossierOrder, dossierOrder === '' ? '' : sortKey,
-          c.decision, c.correctDecision, boolStr(c.decisionCorrect), formatDecimal(c.caseAccuracy),
-          c.correctRulesCount?.toString() ?? '', wrongRules, c.totalRulesCount?.toString() ?? '',
+          c.decision, c.correctDecision, c.decisionCorrect, formatDecimal(c.caseAccuracy),
+          c.correctRulesCount ?? '', wrongRules, c.totalRulesCount ?? '',
           ruleIdList(c.failedRule), ruleIdList(c.breachedRuleIds),
           ruleIdList(c.ruleResults.filter(rr => !rr.isCorrect).map(rr => rr.ruleId)),
           caseTimeMs(c), timing.firstActionMs, c.lapsCount, timing.revisions,
-          boolStr(laps.interrupted(c)), timing.resumptionLagMs,
+          laps.interrupted(c), timing.resumptionLagMs,
           clock.startedAt, clock.finishedAt, clock.durationMs, clock.suspendedAt, clock.resumedAt, clock.suspensions,
-          String(c.mentalEffort ?? ''),
+          c.mentalEffort ?? '',
           ...nasaCells,
-          boolStr(d.timedOut ?? false)
+          d.timedOut ?? false
         ]
       })
     }
   }
   rows.sort((a, b) => a.sortKey - b.sortKey)
-  return buildCsv(headers, rows.map(r => r.cells))
+  return { headers, rows: rows.map(r => r.cells) }
 }
 
 export function buildCaseRulesCsv(input: FullExperimentInput): string {
