@@ -76,7 +76,6 @@ type DossierCase = {
   correctRulesCount?: number
   totalRulesCount?: number
   caseAccuracy?: number
-  casePerformance?: number
   lapsCount: number
   /** startedAt / endedAt: wall-clock bounds of the lap (ISO 8601 UTC), when recorded. */
   laps: { lapNumber: number; sessionTimeSecs: number; sessionTimeMs?: number; startedAt?: string; endedAt?: string }[]
@@ -107,7 +106,11 @@ type DossierExport = {
   /** The 180s dossier clock reached zero. Such dossiers are not comparable. */
   timedOut?: boolean
   dossierAccuracy?: number
-  dossierPerformance?: number
+  /** The two figures of the dossier (ADR 0005), as scoring gives them: the rules judged
+   *  correctly, the rules, and the time on its cases, the sum of their laps in ms. */
+  correctRules?: number
+  totalRules?: number
+  timeMs?: number
   cases: DossierCase[]
   /** Null when no NASA-TLX was stored for the dossier: exported as empty, never as zeros. */
   nasaTlx: {
@@ -148,8 +151,11 @@ type FullExperimentInput = {
   /** Event log of the participant session. */
   events?: EventExport[]
   globalAccuracy?: number
-  globalPerformance?: number
-  totalTimeSecs?: number
+  /** The two figures of the experiment (ADR 0005), over its experimental cases only:
+   *  the rules judged correctly, the rules, and the time on the cases in ms. */
+  totalCorrectRules?: number
+  totalRules?: number
+  totalTimeMs?: number
   experimentFinishedAt?: string
   /** Commit / content version, so a dataset can be traced to the material it used. */
   appVersion?: string
@@ -242,8 +248,15 @@ function factorCells(d: DossierExport, order: Map<number, number | ''>, version:
   ]
 }
 
-/** Sum of the case laps in milliseconds; falls back to the stored seconds. */
-function caseTimeMs(c: DossierCase): number | '' {
+/** What the time of a case is read from. */
+type TimedCase = Pick<DossierCase, 'timeSpentMs' | 'timeSpentSecs'> & { laps: { sessionTimeMs?: number }[] }
+
+/**
+ * Time on a case, as cases.csv and the PDF give it: the sum of its laps in milliseconds
+ * (ADR 0005). Data recorded before the laps existed falls back to the whole seconds
+ * stored with the verdict; '' when there is no time at all.
+ */
+export function caseTimeMs(c: TimedCase): number | '' {
   if (typeof c.timeSpentMs === 'number' && c.timeSpentMs > 0) return c.timeSpentMs
   const fromLaps = c.laps.reduce((sum, l) => sum + (l.sessionTimeMs ?? 0), 0)
   if (fromLaps > 0) return fromLaps
@@ -389,7 +402,7 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
     ...FACTOR_HEADERS,
     'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
     'Remaining_Time_Secs',
-    'Dossier_Case_Accuracy', 'Dossier_Rule_Accuracy', 'Dossier_Performance',
+    'Dossier_Case_Accuracy', 'Dossier_Rule_Accuracy', 'Correct_Rules', 'Total_Rules', 'Time_Ms',
     'Cases_Interrupted', 'Total_Laps', 'Timed_Out'
   ]
   const rows = filtered.map(d => {
@@ -403,7 +416,8 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
       input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
       ...factorCells(d, order, input.version),
       d.sessionStatus, d.elapsedTimeSecs, d.startedAt, d.finishedAt, d.remainingTime,
-      formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy), formatDecimal(d.dossierPerformance),
+      formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy),
+      d.correctRules ?? '', d.totalRules ?? '', d.timeMs ?? '',
       d.cases.filter(c => laps.interrupted(c)).length,
       d.cases.reduce((s, c) => s + c.lapsCount, 0),
       boolStr(d.timedOut ?? false)
@@ -423,7 +437,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs', 'Correct_Decision', 'Failed_Rule_IDs',
     'Akin_Breach_Rule_ID', 'Akin_Breach_Rule_Logical_Form', 'Akin_Compliance_Rule_ID', 'Akin_Compliance_Rule_Logical_Form',
     'TimeSpent_Ms', 'TimeSpent_Secs', 'Mental_Effort',
-    'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
+    'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'First_Action_Ms', 'Resumption_Lag_Ms', 'Mark_Revisions',
     'Laps_Count', 'DecisionCorrect', 'RulesCorrect', 'IsCorrect', 'Interrupted',
@@ -443,7 +457,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         c.akinComplianceRuleId ?? '', c.akinComplianceRuleLogicalForm ?? '',
         caseTimeMs(c), c.timeSpentSecs, String(c.mentalEffort ?? ''),
         c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
-        formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
+        formatDecimal(c.caseAccuracy),
         hits, misses, falseAlarms, correctRejections,
         timing.firstActionMs, timing.resumptionLagMs, timing.revisions,
         c.lapsCount, boolStr(c.decisionCorrect), boolStr(c.rulesCorrect),
@@ -711,7 +725,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Version', 'Case_Set', 'Rules_Count',
     'N_Dossiers', 'N_Cases',
-    'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms', 'Mean_Performance',
+    'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'Mean_Mental_Effort', 'Mean_NASA_TLX', 'Cases_Interrupted'
   ]
@@ -753,7 +767,6 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         formatDecimal(mean(allCases.map(c => c.caseAccuracy ?? 0))),
         formatDecimal(mean(allCases.map(c => (c.isCorrect ? 1 : 0)))),
         formatDecimal(mean(times), 0),
-        formatDecimal(mean(allCases.map(c => c.casePerformance ?? 0))),
         totals.hits, totals.misses, totals.falseAlarms, totals.correctRejections,
         formatDecimal(mean(mentalEfforts), 2),
         // Mean over the dossiers that have a questionnaire; missing ones are left out.
@@ -779,7 +792,7 @@ export function buildGlobalCsv(input: FullExperimentInput): string {
 
   const headers = [
     'Participant_ID', 'Version', 'Global_Rule_Accuracy', 'Global_Rule_Accuracy_Balanced',
-    'Global_Performance', 'Total_Time_Secs', 'Experiment_Finished_At',
+    'Correct_Rules', 'Total_Rules', 'Total_Time_Ms', 'Experiment_Finished_At',
     'App_Version', 'Dossiers_Version'
   ]
   const row = [
@@ -787,8 +800,9 @@ export function buildGlobalCsv(input: FullExperimentInput): string {
     input.version,
     formatDecimal(input.globalAccuracy),
     formatDecimal(balanced),
-    formatDecimal(input.globalPerformance),
-    input.totalTimeSecs ?? '',
+    input.totalCorrectRules ?? '',
+    input.totalRules ?? '',
+    input.totalTimeMs ?? '',
     input.experimentFinishedAt ?? '',
     input.appVersion ?? '',
     input.dossiersVersion ?? ''

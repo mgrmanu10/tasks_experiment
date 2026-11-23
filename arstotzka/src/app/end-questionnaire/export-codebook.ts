@@ -71,7 +71,9 @@ const PER_FILE: Entry[] = [
   ['dossiers.csv', 'Remaining_Time_Secs', 'seconds', 'Time left on the dossier clock when it ended.'],
   ['dossiers.csv', 'Dossier_Case_Accuracy', '0..1', 'Fraction of the 3 cases answered fully correctly (decision AND every rule). All-or-nothing per case, so it floors hard in the Difficult condition.'],
   ['dossiers.csv', 'Dossier_Rule_Accuracy', '0..1', 'Mean of the 3 Case_Accuracy values. Graded measure; prefer this one for analysis.'],
-  ['dossiers.csv', 'Dossier_Performance', 'accuracy/second', 'Mean of the 3 Case_Performance values. See the warning under Case_Performance.'],
+  ['dossiers.csv', 'Correct_Rules', 'integer', 'Rules judged correctly in the answered cases of the dossier: their Correct_Rules_Count added up. With Time_Ms, what the participant is shown for the dossier (ADR 0005). Empty in a partial export.'],
+  ['dossiers.csv', 'Total_Rules', 'integer', 'Rules of the answered cases of the dossier: 9 in an Easy dossier and 18 in a Difficult one (3 and 24 in the two warmup dossiers). Empty in a partial export.'],
+  ['dossiers.csv', 'Time_Ms', 'milliseconds', 'Time on the cases of the dossier: the sum of their laps, that is, of their TimeSpent_Ms. With Correct_Rules, what the participant is shown for the dossier. Empty in a partial export.'],
   ['dossiers.csv', 'Cases_Interrupted', 'integer 0..3', 'Cases in this dossier that were suspended by a change of dossier and resumed at least once (see Interrupted in cases.csv).'],
   ['dossiers.csv', 'Timed_Out', 'TRUE | FALSE', 'The 180s dossier clock reached zero. Accuracy on these dossiers is not comparable; flag or exclude them.'],
   ['dossiers.csv', 'Total_Laps', 'integer', 'Sum of continuous work stretches across the 3 cases. laps = 1 means never interrupted.'],
@@ -91,7 +93,6 @@ const PER_FILE: Entry[] = [
   ['cases.csv', 'Correct_Rules_Count', 'integer', 'Rules marked correctly (either PASS or DENIED matching ground truth).'],
   ['cases.csv', 'Total_Rules_Count', '3 | 6', 'Rules in this dossier.'],
   ['cases.csv', 'Case_Accuracy', '0..1', 'Correct_Rules_Count / Total_Rules_Count.'],
-  ['cases.csv', 'Case_Performance', 'accuracy/second', 'Case_Accuracy / max(TimeSpent_Secs, 1). WARNING: dominated by time — answering in 2 s at 50% scores ten times higher than 40 s at 100%. It drives the leaderboard; for analysis prefer Case_Accuracy and TimeSpent_Ms separately.'],
   ['cases.csv', 'Hits', 'integer', 'Breached rules correctly flagged DENIED.'],
   ['cases.csv', 'Misses', 'integer', 'Breached rules the participant left as PASS — the error of omission.'],
   ['cases.csv', 'False_Alarms', 'integer', 'Rules that hold but were flagged DENIED.'],
@@ -159,7 +160,6 @@ const PER_FILE: Entry[] = [
   ['conditions.csv', 'Rule_Accuracy', '0..1', 'Mean Case_Accuracy across every case of the cell.'],
   ['conditions.csv', 'Case_Level_Accuracy', '0..1', 'Fraction of cases fully correct in the cell.'],
   ['conditions.csv', 'Mean_TimeSpent_Ms', 'milliseconds', 'Mean case time in the cell.'],
-  ['conditions.csv', 'Mean_Performance', 'accuracy/second', 'Mean Case_Performance across every case of the cell. Same caveat as Case_Performance.'],
   ['conditions.csv', 'Hits .. Correct_Rejections', 'integer', 'Hits, Misses, False_Alarms and Correct_Rejections of the cases of the cell, added up. Each one as in cases.csv.'],
   ['conditions.csv', 'Mean_Mental_Effort', '1..9', 'Mean Mental_Effort, the 1-9 mental-effort rating, across the rated cases of the cell: unrated cases are left out. Empty when no case of the cell has a rating.'],
   ['conditions.csv', 'Mean_NASA_TLX', '0..100', 'Mean overall workload of the dossiers in the cell that have a NASA-TLX; missing questionnaires are left out.'],
@@ -167,13 +167,14 @@ const PER_FILE: Entry[] = [
 
   ['global.csv', 'Global_Rule_Accuracy', '0..1', 'All correct rules over all rules of the experimental dossiers (warmup excluded). NOTE: pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules).'],
   ['global.csv', 'Global_Rule_Accuracy_Balanced', '0..1', 'Mean of the per-dossier rule accuracies, so every cell of the design counts the same. Prefer this one.'],
-  ['global.csv', 'Global_Performance', 'accuracy/second', 'Leaderboard metric: mean Case_Performance over the 36 experimental cases (warmup excluded). Same caveat as Case_Performance.'],
-  ['global.csv', 'Total_Time_Secs', 'seconds', 'Sum of TimeSpent_Secs over the answered cases of the experimental dossiers, warmup excluded: the time spent on the cases, not the length of the experiment.'],
+  ['global.csv', 'Correct_Rules', 'integer', 'Rules judged correctly in the 36 experimental cases, warmup excluded: Correct_Rules of the experimental dossiers added up. The leaderboard ranks by it (ADR 0005). Empty in a partial export.'],
+  ['global.csv', 'Total_Rules', 'integer', 'Rules of the answered experimental cases: 162 for a participant who finished. Global_Rule_Accuracy is Correct_Rules / Total_Rules. Empty in a partial export.'],
+  ['global.csv', 'Total_Time_Ms', 'milliseconds', 'Time on the 36 experimental cases, warmup excluded: Time_Ms of the experimental dossiers added up, the time spent on the cases, not the length of the experiment. On a tie in Correct_Rules, the leaderboard puts the lower one first, and then the earlier Experiment_Finished_At. Empty in a partial export.'],
   ['global.csv', 'Experiment_Finished_At', 'ISO 8601 UTC', 'When the experiment ended, every dossier done, by the server clock. The export folder is named after it; EXPERIMENT_FINISHED in events.csv is the same moment by the browser clock.'],
   ['global.csv', 'App_Version', 'text', 'Build of the application that produced this dataset.'],
   ['global.csv', 'Dossiers_Version', 'text', 'Fingerprint of the dossier content served. Changes whenever rules or case texts change, so datasets from different material can be told apart.'],
 
-  ['full_experiment.csv', '(row per case)', '-', 'One row per experimental case, 36 for a participant who finished; the warmup is left out. The data of each dossier is repeated on its three cases, so the file can be analysed as it is, without reshaping, e.g. df.groupby("Condition")["Mental_Effort"].mean(). A column with the same name as in cases.csv or dossiers.csv means the same; the renamed ones are explained below. Everything else (the signal-detection counts Hits .. Correct_Rejections, rule by rule, laps, NASA-TLX weights, the questionnaire, the akin sentences, Case_Performance) stays in the other files: join on Participant_ID and Case_Number.'],
+  ['full_experiment.csv', '(row per case)', '-', 'One row per experimental case, 36 for a participant who finished; the warmup is left out. The data of each dossier is repeated on its three cases, so the file can be analysed as it is, without reshaping, e.g. df.groupby("Condition")["Mental_Effort"].mean(). A column with the same name as in cases.csv or dossiers.csv means the same, except Correct_Rules, Total_Rules and Time_Ms, which are those of the case, not of its dossier; they and the renamed ones are explained below. Everything else (the signal-detection counts Hits .. Correct_Rejections, rule by rule, laps, NASA-TLX weights, the questionnaire, the akin sentences) stays in the other files: join on Participant_ID and Case_Number.'],
   ['full_experiment.csv', 'Dossier_Order', 'integer 1..12', 'Rank of the dossier among the experimental ones by Session_Started_At: the order the participant lived them. Presentation_Order in the other files also counts the warmup dossiers. Empty for a dossier never started.'],
   ['full_experiment.csv', 'Trial_Number', 'integer 1..36', 'Running index of the case among the experimental ones, in the order the participant met them. Trial_Number in the other files also counts the warmup cases. Empty, like Dossier_Order, for the cases of a dossier never started, which come last.'],
   ['full_experiment.csv', 'Decision_Correct', 'TRUE | FALSE', 'DecisionCorrect of cases.csv: Decision matches Correct_Decision.'],
@@ -276,11 +277,8 @@ export function buildReadme(participantId: string, generatedAt: string, partial 
     '  Lists of rule ids are ";"-separated.',
     '  Join on Participant_ID + Dossier_OrderIndex + Case_Number.',
     '',
-    'TWO THINGS TO WATCH',
+    'ONE THING TO WATCH',
     '  - Dossier_OrderIndex is the seed order, not the order the participant',
-    '    worked in. Use Presentation_Order.',
-    '  - Case_Performance (and Global_Performance) divide accuracy by time, so',
-    '    they reward speed far more than correctness. They exist for the',
-    '    leaderboard. For analysis use Case_Accuracy and TimeSpent_Ms separately.'
+    '    worked in. Use Presentation_Order.'
   ].join('\n')
 }

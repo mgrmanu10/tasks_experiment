@@ -318,8 +318,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     userMarks: data.ruleMarks,
     availableRuleIds,
     correctDecision: caseRecord.correctDecision,
-    failedRule: caseRecord.failedRule,
-    timeSpentSeconds: data.timeSpent
+    failedRule: caseRecord.failedRule
   })
 
   const responsePayload = {
@@ -332,8 +331,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     isCorrect: evaluation.isCorrect,
     correctRulesCount: evaluation.correctRulesCount,
     totalRulesCount: evaluation.totalRulesCount,
-    caseAccuracy: evaluation.caseAccuracy,
-    casePerformance: evaluation.casePerformance
+    caseAccuracy: evaluation.caseAccuracy
   }
 
   await prisma.$transaction(async (tx) => {
@@ -694,7 +692,7 @@ export async function submitNasaTlx(data: {
           ...dossier.cases.flatMap(c => [
             `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
             `${c.caseNumber}_Mental_Effort`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
-            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
+            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`,
             `${c.caseNumber}_Laps_Count`,
             ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
             `${c.caseNumber}_DecisionCorrect`, `${c.caseNumber}_RulesCorrect`, `${c.caseNumber}_IsCorrect`, `${c.caseNumber}_Interrupted`,
@@ -739,7 +737,6 @@ export async function submitNasaTlx(data: {
               dec?.correctRulesCount ?? '',
               dec?.totalRulesCount ?? '',
               fmt(dec?.caseAccuracy),
-              fmt(dec?.casePerformance),
               caseLaps.length,
               ...Array.from({ length: maxLaps }, (_, i) => {
                 const lap = caseLaps[i]

@@ -140,7 +140,6 @@ model DossierCaseResponse {
   correctRulesCount Int   @default(0)
   totalRulesCount   Int   @default(0)
   caseAccuracy      Float @default(0)
-  casePerformance   Float @default(0)
 
   createdAt DateTime @default(now())
 

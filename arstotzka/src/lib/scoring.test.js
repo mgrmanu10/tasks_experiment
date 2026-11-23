@@ -3,25 +3,32 @@ process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', modu
 require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert')
-const { rankUserScores, isUserEligibleForLeaderboard, computeDossierPerformance, computeGlobalPerformance, scoreUserResponses } = require('./scoring')
+const { rankUserScores, isUserEligibleForLeaderboard, scoreUserResponses } = require('./scoring')
 
-test('rank ranks higher performance first', () => {
+// ADR 0005: correct rules and time apart. The leaderboard orders by the first, and the
+// second only breaks ties.
+test('the leaderboard puts whoever got more rules right first, however long they took', () => {
   const scores = [
-    { userId: 'a', globalPerformance: 0.01, experimentFinishedAt: new Date('2025-01-01') },
-    { userId: 'b', globalPerformance: 0.02, experimentFinishedAt: new Date('2025-01-02') }
+    { userId: 'fast', totalCorrectRules: 120, totalTimeMs: 600000, experimentFinishedAt: new Date('2026-01-01') },
+    { userId: 'careful', totalCorrectRules: 150, totalTimeMs: 1500000, experimentFinishedAt: new Date('2026-01-02') }
   ]
-  const ranked = rankUserScores(scores)
-  assert.equal(ranked[0].userId, 'b')
-  assert.equal(ranked[1].userId, 'a')
+  assert.deepEqual(rankUserScores(scores).map(s => s.userId), ['careful', 'fast'])
 })
 
-test('rank tiebreak by earlier finish', () => {
+test('with as many rules right, whoever took less time on the cases goes first', () => {
   const scores = [
-    { userId: 'a', globalPerformance: 0.05, experimentFinishedAt: new Date('2025-01-02') },
-    { userId: 'b', globalPerformance: 0.05, experimentFinishedAt: new Date('2025-01-01') }
+    { userId: 'slow', totalCorrectRules: 150, totalTimeMs: 1200000, experimentFinishedAt: new Date('2026-01-01') },
+    { userId: 'quick', totalCorrectRules: 150, totalTimeMs: 900000, experimentFinishedAt: new Date('2026-01-02') }
   ]
-  const ranked = rankUserScores(scores)
-  assert.equal(ranked[0].userId, 'b')
+  assert.deepEqual(rankUserScores(scores).map(s => s.userId), ['quick', 'slow'])
+})
+
+test('with as many rules right and the same time, whoever finished first goes first', () => {
+  const scores = [
+    { userId: 'later', totalCorrectRules: 150, totalTimeMs: 900000, experimentFinishedAt: new Date('2026-01-02') },
+    { userId: 'earlier', totalCorrectRules: 150, totalTimeMs: 900000, experimentFinishedAt: new Date('2026-01-01') }
+  ]
+  assert.deepEqual(rankUserScores(scores).map(s => s.userId), ['earlier', 'later'])
 })
 
 test('eligible requires finished and all completed', () => {
@@ -43,41 +50,37 @@ test('eligible requires finished and all completed', () => {
   }), false)
 })
 
-test('dossier performance is the mean', () => {
-  assert.equal(computeDossierPerformance([0.02, 0.04, 0.06]), 0.04)
-  assert.equal(computeDossierPerformance([]), 0)
-})
-
-test('global performance is mean of all cases', () => {
-  assert.equal(computeGlobalPerformance([0.01, 0.02, 0.03, 0.04]), 0.025)
-  assert.equal(computeGlobalPerformance([]), 0)
-})
-
-test('global performance treats missing responses as zero', () => {
-  // 3 cases, one with missing response represented as 0
-  assert.equal(computeGlobalPerformance([0.04, 0, 0.02]), 0.02)
-})
-
-// The warm-up is practice: it keeps its row per dossier, but the global figures (the
-// leaderboard score, global accuracy, total time) cover the 12 experimental dossiers only.
-test('the global figures leave the warm-up out; its dossiers keep their own row', () => {
+// ADR 0005: what the participant sees, the PDF and the CSV files give the same two
+// figures, rules judged correctly and time on the cases. The time is the sum of the
+// laps in milliseconds, as TimeSpent_Ms of cases.csv. The warm-up is practice: its
+// dossiers keep their own row, but the totals cover the experimental dossiers only.
+test('each dossier gives its correct rules, its rules and the time of its laps; the totals leave the warm-up out', () => {
   const dossiers = [
     { id: 'w', name: 'W_T_1', displayName: 'Exp 10-001 LibExt', orderIndex: 0, cases: [{ id: 'w1' }] },
-    { id: 'e', name: '1_E_NI_International Mobility (Ph.D.)', displayName: null, orderIndex: 3, cases: [{ id: 'e1' }, { id: 'e2' }] }
+    { id: 'e', name: '1_E_NI_International Mobility (Ph.D.)', displayName: 'Exp 24-Marten IntPhD', orderIndex: 5, cases: [{ id: 'e1' }, { id: 'e2' }] },
+    { id: 'd', name: '1_D_NI_International Mobility (Ph.D.)', displayName: null, orderIndex: 4, cases: [{ id: 'd1' }] }
   ]
   const responses = [
-    { caseId: 'w1', isCorrect: true, timeSpent: 50, casePerformance: 0.75, correctRulesCount: 1, totalRulesCount: 1 },
-    { caseId: 'e1', isCorrect: true, timeSpent: 30, casePerformance: 0.5, correctRulesCount: 3, totalRulesCount: 3 },
-    { caseId: 'e2', isCorrect: false, timeSpent: 20, casePerformance: 0.25, correctRulesCount: 1, totalRulesCount: 3 }
+    { caseId: 'w1', isCorrect: true, correctRulesCount: 1, totalRulesCount: 1 },
+    { caseId: 'e1', isCorrect: true, correctRulesCount: 3, totalRulesCount: 3 },
+    { caseId: 'e2', isCorrect: false, correctRulesCount: 1, totalRulesCount: 3 },
+    { caseId: 'd1', isCorrect: false, correctRulesCount: 5, totalRulesCount: 6 }
+  ]
+  const laps = [
+    { caseId: 'w1', sessionTimeMs: 50000 },
+    // e1 was interrupted once: two laps.
+    { caseId: 'e1', sessionTimeMs: 5200 },
+    { caseId: 'e1', sessionTimeMs: 7280 },
+    { caseId: 'e2', sessionTimeMs: 20640 },
+    { caseId: 'd1', sessionTimeMs: 31005 }
   ]
 
-  const score = scoreUserResponses(dossiers, responses)
+  const score = scoreUserResponses(dossiers, responses, laps)
 
-  assert.ok(Math.abs(score.globalPerformance - 0.375) < 1e-9)
-  assert.strictEqual(score.totalTimeSeconds, 50)
-  assert.strictEqual(score.totalCorrectRules, 4)
-  assert.strictEqual(score.totalRules, 6)
-  assert.ok(Math.abs(score.globalAccuracy - 4 / 6) < 1e-9)
-  assert.deepStrictEqual(score.perDossier.map(d => [d.dossierName, d.timeSeconds, d.dossierPerformance]),
-    [['Exp 10-001 LibExt', 50, 0.75], ['1_E_NI_International Mobility (Ph.D.)', 50, 0.375]])
+  assert.deepEqual(score.perDossier.map(d => [d.dossierName, d.correctRules, d.totalRules, d.timeMs]), [
+    ['Exp 10-001 LibExt', 1, 1, 50000],
+    ['Exp 24-Marten IntPhD', 4, 6, 33120],
+    ['1_D_NI_International Mobility (Ph.D.)', 5, 6, 31005]
+  ])
+  assert.deepEqual([score.totalCorrectRules, score.totalRules, score.totalTimeMs, score.globalAccuracy], [9, 12, 64125, 0.75])
 })

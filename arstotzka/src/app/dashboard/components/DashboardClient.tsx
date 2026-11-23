@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision, submitNasaTlx } from '../actions'
 import type { UserScore } from '@/lib/scoring'
+import { formatMinutesSeconds, formatRulesOf, formatRulesWithShare } from '@/lib/score-format'
 import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
 import TutorialModal from './TutorialModal'
 import { logoutUser } from '@/app/actions'
@@ -1300,35 +1301,34 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
             {experimentScores && (
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3 text-center">{language === 'es' ? 'Puntuación por expediente' : 'Score per dossier'}</h3>
+                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3 text-center">{t.resultsBreakdownTitle}</h3>
+                {/* ADR 0005: the rules judged correctly and the time on the cases, apart. */}
                 <table className="w-full border-collapse text-sm">
                   <thead className="bg-slate-100 text-left text-slate-600">
                     <tr>
                       <th className="px-3 py-2 text-xs font-semibold uppercase">{t.resultsColumnDossier}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnCorrect}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnCorrectRules}</th>
                       <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnTime}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierAccuracy}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierPerformance}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {experimentScores.perDossier.map(d => {
-                      const m = Math.floor(d.timeSeconds / 60)
-                      const s = d.timeSeconds % 60
-                      const timeStr = `${m}:${s.toString().padStart(2, '0')}`
-                      const accuracyStr = `${(d.dossierAccuracy * 100).toFixed(1)}%`
-                      const perfStr = d.dossierPerformance.toFixed(4)
-                      return (
-                        <tr key={d.dossierId} className="border-t text-slate-700">
-                          <td className="px-3 py-2 text-xs">{d.dossierName}</td>
-                          <td className="px-3 py-2 text-center text-xs">{d.correctCases}/{d.totalCases}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono">{timeStr}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono">{accuracyStr}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono font-semibold">{perfStr}</td>
-                        </tr>
-                      )
-                    })}
+                    {experimentScores.perDossier.map(d => (
+                      <tr key={d.dossierId} className="border-t text-slate-700">
+                        <td className="px-3 py-2 text-xs">{d.dossierName}</td>
+                        <td className="px-3 py-2 text-center text-xs">{formatRulesOf(t.resultsRulesOf, d.correctRules, d.totalRules)}</td>
+                        <td className="px-3 py-2 text-center text-xs font-mono">{formatMinutesSeconds(d.timeMs)}</td>
+                      </tr>
+                    ))}
                   </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-300 font-semibold text-slate-800">
+                      <td className="px-3 py-2 text-xs">{t.resultsTotalLabel}</td>
+                      <td className="px-3 py-2 text-center text-xs">
+                        {formatRulesWithShare(t.resultsRulesOf, experimentScores.totalCorrectRules, experimentScores.totalRules)}
+                      </td>
+                      <td className="px-3 py-2 text-center text-xs font-mono">{formatMinutesSeconds(experimentScores.totalTimeMs)}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             )}

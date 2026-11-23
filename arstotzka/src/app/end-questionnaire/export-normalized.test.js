@@ -39,7 +39,6 @@ function makeCase (caseNumber, opts = {}) {
     correctRulesCount: 2,
     totalRulesCount: 3,
     caseAccuracy: opts.accuracy ?? 0.6667,
-    casePerformance: 0.0534,
     lapsCount: opts.laps?.length ?? 1,
     laps: opts.laps ?? [{ lapNumber: 1, sessionTimeMs: 12480, sessionTimeSecs: 12 }],
     decisionCorrect: true,
@@ -70,8 +69,9 @@ function makeInput (version = 'A') {
       timeSinceCaffeine: '', timeSinceAlcohol: '', timeSinceActivity: '', timeSinceStress: ''
     },
     globalAccuracy: 0.5683,
-    globalPerformance: 0.1492,
-    totalTimeSecs: 900,
+    totalCorrectRules: 6,
+    totalRules: 9,
+    totalTimeMs: 37440,
     experimentFinishedAt: '2026-01-01T12:00:00.000Z',
     appVersion: 'abc1234',
     dossiersVersion: 'def5678',
@@ -85,6 +85,9 @@ function makeInput (version = 'A') {
         startedAt: '2026-01-01T09:00:00.000Z',
         finishedAt: '2026-01-01T09:00:30.000Z',
         remainingTime: 150,
+        correctRules: 2,
+        totalRules: 3,
+        timeMs: 12480,
         cases: [makeCase('W1.1')],
         nasaTlx: nasa
       },
@@ -99,7 +102,9 @@ function makeInput (version = 'A') {
         finishedAt: '2026-01-01T10:02:00.000Z',
         remainingTime: 60,
         dossierAccuracy: 0.3333,
-        dossierPerformance: 0.05,
+        correctRules: 4,
+        totalRules: 6,
+        timeMs: 24960,
         cases: [
           makeCase('1_E_I_1.1', {
             interrupted: true,
@@ -129,7 +134,9 @@ function makeInput (version = 'A') {
         finishedAt: '2026-01-01T11:03:00.000Z',
         remainingTime: 0,
         dossierAccuracy: 0,
-        dossierPerformance: 0.02,
+        correctRules: 2,
+        totalRules: 3,
+        timeMs: 12480,
         cases: [makeCase('1_D_NI_1.1', { accuracy: 0.5 })],
         nasaTlx: nasa
       }
@@ -390,6 +397,13 @@ test('global.csv separates pooled from balanced rule accuracy', () => {
   assert.equal(row.Dossiers_Version, 'def5678')
 })
 
+test('global.csv gives the correct rules, the rules and the time in milliseconds of the experimental cases', () => {
+  const csv = buildGlobalCsv(makeInput())
+  const row = parseCsv(csv)[0]
+  assert.deepEqual([row.Correct_Rules, row.Total_Rules, row.Total_Time_Ms], ['6', '9', '37440'])
+  assert.ok(!csvHeaders(csv).includes('Total_Time_Secs'), 'Total_Time_Secs added up truncated seconds')
+})
+
 test('NASA-TLX exports weighted subscales and a rounded overall score', () => {
   const files = buildAllNormalizedCsvs(makeInput(), 'p1')
   const rows = parseCsv(files.nasaTlx.content)
@@ -587,6 +601,16 @@ test('dossiers.csv records whether the dossier clock ran out', () => {
   assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Timed_Out, 'FALSE')
 })
 
+// ADR 0005: each level with its two figures, the rules judged correctly and the time on the cases.
+test('dossiers.csv gives the correct rules, the rules and the time on the cases of each dossier', () => {
+  const rows = parseCsv(buildDossiersCsv(makeInput()))
+  assert.deepEqual(rows.map(r => [r.Dossier_Key, r.Correct_Rules, r.Total_Rules, r.Time_Ms]), [
+    ['W_T_1', '2', '3', '12480'],
+    ['1_E_I_International Mobility (Ph.D.)', '4', '6', '24960'],
+    ['1_D_NI_International Mobility (Ph.D.)', '2', '3', '12480']
+  ])
+})
+
 // The questionnaire asks Performance as success, from low to high (NasaTlxModal), the
 // other way round from the other five subscales: the scores reverse-code it.
 test('nasa_tlx.csv reports RTLX with Performance reverse-coded, alongside the weighted score', () => {
@@ -759,8 +783,7 @@ test('the guide gathers the times of every file first: when dossiers, laps, mark
   ]) {
     assert.ok(times.includes(time), `${time} is not among the times`)
   }
-  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is:
-  // a rate per second, such as Case_Performance, is not a time.
+  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is.
   const namedAsTimes = guideEntries(guide).filter(e => /(At|_Ms|_Secs)$/.test(e.column)).map(e => `${e.file} ${e.column}`)
   assert.deepEqual([...times].sort(), namedAsTimes.sort())
 })
@@ -947,4 +970,26 @@ test('full_experiment.csv gives no verdict time nor duration to a case left with
   input.dossiers[1].cases[1] = c
   const row = parseCsv(buildFullExperimentCsv(input)).find(r => r.Case_Number === '1_E_I_1.2')
   assert.deepEqual([row.Case_Started_At, row.Case_Finished_At, row.Case_Duration_Ms], ['2026-01-01T10:00:00.000Z', '', ''])
+})
+
+// ADR 0005: performance, accuracy divided by seconds, is gone. The NASA-TLX subscale of
+// that name is another thing and stays.
+test('no exported column is a performance score: the only Performance is the NASA-TLX subscale', () => {
+  const files = [
+    ...Object.values(buildAllNormalizedCsvs(makeInput(), 'p1')),
+    { name: 'p1_full_experiment.csv', content: buildFullExperimentCsv(makeInput()) }
+  ]
+  const performance = files.flatMap(({ name, content }) =>
+    csvHeaders(content).filter(header => /performance/i.test(header)).map(header => `${name.slice('p1_'.length)} ${header}`))
+  assert.deepEqual(performance.sort(), [
+    'full_experiment.csv NASA_Performance',
+    'nasa_tlx.csv Performance', 'nasa_tlx.csv PerformanceWeight', 'nasa_tlx.csv PerformanceWeighted'
+  ])
+})
+
+test('the codebook and the README explain no performance score, nor warn about one', () => {
+  const { buildReadme } = require('./export-codebook')
+  const scores = codebookRows().filter(row => /(Case|Dossier|Mean|Global)_Performance|accuracy\/second/.test(row.join(' ')))
+  assert.deepEqual(scores, [])
+  assert.doesNotMatch(buildReadme('p1', '2026-01-01T12:00:00.000Z'), /Performance/)
 })

@@ -1,7 +1,8 @@
 type DossierChartData = {
   name: string
-  accuracy?: number
-  performance?: number
+  /** The rules judged correctly in the dossier and its rules (ADR 0005): the bar is their ratio. */
+  correctRules?: number
+  totalRules?: number
   /** Null when the dossier has no NASA-TLX: it gets no bar, rather than a bar at 0. */
   nasaTlx: {
     mentalDemand: number
@@ -25,17 +26,12 @@ async function createCanvas(width: number, height: number) {
   return { canvas, ctx }
 }
 
-function formatPct(value: number | undefined | null): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return 'N/A'
-  return `${(value * 100).toFixed(1)}%`
-}
-
-function formatNum(value: number | undefined | null, digits = 4): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return 'N/A'
-  return value.toFixed(digits)
-}
-
-export async function generateDossierAccuracyBarChart(
+/**
+ * The correct rules of each dossier: each bar is the share of its rules judged correctly,
+ * so an Easy dossier (9 rules) and a Difficult one (18) read on the same scale, and its
+ * label gives the rules themselves, "7/9".
+ */
+export async function generateCorrectRulesBarChart(
   dossiers: DossierChartData[],
   width = 600,
   height = 400
@@ -54,14 +50,14 @@ export async function generateDossierAccuracyBarChart(
   ctx.fillStyle = '#0f172a'
   ctx.font = 'bold 14px sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText('Dossier Accuracy (%)', width / 2, margin.top - 8)
+  ctx.fillText('Correct rules (% of the rules of the dossier)', width / 2, margin.top - 8)
   ctx.textAlign = 'start'
 
   // Draw bars
   dossiers.forEach((d, i) => {
     const y = margin.top + i * (chartH / dossiers.length) + (chartH / dossiers.length - barH) / 2
-    const acc = d.accuracy ?? 0
-    const barW = (acc * chartW)
+    const known = d.correctRules !== undefined && d.totalRules !== undefined && d.totalRules > 0
+    const barW = known ? (d.correctRules! / d.totalRules!) * chartW : 0
     const color = BAR_COLORS[i % BAR_COLORS.length]
 
     // Dossier name
@@ -78,7 +74,7 @@ export async function generateDossierAccuracyBarChart(
     // Value label
     ctx.fillStyle = '#0f172a'
     ctx.font = 'bold 10px sans-serif'
-    ctx.fillText(formatPct(d.accuracy), margin.left + Math.max(barW, 2) + 6, y + barH / 2 + 4)
+    ctx.fillText(known ? `${d.correctRules}/${d.totalRules}` : 'N/A', margin.left + Math.max(barW, 2) + 6, y + barH / 2 + 4)
   })
 
   // Grid lines
@@ -94,67 +90,6 @@ export async function generateDossierAccuracyBarChart(
     ctx.font = '9px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(`${i * 25}%`, x, margin.top + chartH + 14)
-    ctx.textAlign = 'start'
-  }
-
-  return canvas.toBuffer('image/png')
-}
-
-export async function generateDossierPerformanceBarChart(
-  dossiers: DossierChartData[],
-  width = 600,
-  height = 400
-): Promise<Buffer> {
-  const { canvas, ctx } = await createCanvas(width, height)
-
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, width, height)
-
-  const margin = { top: 30, right: 60, bottom: 30, left: 140 }
-  const chartW = width - margin.left - margin.right
-  const chartH = height - margin.top - margin.bottom
-  const barH = Math.min(28, chartH / dossiers.length - 6)
-
-  const maxPerf = Math.max(...dossiers.map(d => d.performance ?? 0), 0.001)
-
-  ctx.fillStyle = '#0f172a'
-  ctx.font = 'bold 14px sans-serif'
-  ctx.textAlign = 'center'
-  ctx.fillText('Dossier Performance', width / 2, margin.top - 8)
-  ctx.textAlign = 'start'
-
-  dossiers.forEach((d, i) => {
-    const y = margin.top + i * (chartH / dossiers.length) + (chartH / dossiers.length - barH) / 2
-    const perf = d.performance ?? 0
-    const barW = (perf / maxPerf) * chartW
-    const color = BAR_COLORS[i % BAR_COLORS.length]
-
-    ctx.fillStyle = '#1e293b'
-    ctx.font = '11px sans-serif'
-    ctx.textAlign = 'right'
-    ctx.fillText(d.name, margin.left - 8, y + barH / 2 + 4)
-    ctx.textAlign = 'start'
-
-    ctx.fillStyle = color
-    ctx.fillRect(margin.left, y, Math.max(barW, 2), barH)
-
-    ctx.fillStyle = '#0f172a'
-    ctx.font = 'bold 10px sans-serif'
-    ctx.fillText(formatNum(d.performance), margin.left + Math.max(barW, 2) + 6, y + barH / 2 + 4)
-  })
-
-  ctx.strokeStyle = '#e2e8f0'
-  ctx.lineWidth = 0.5
-  for (let i = 0; i <= 4; i++) {
-    const x = margin.left + (chartW * i) / 4
-    ctx.beginPath()
-    ctx.moveTo(x, margin.top)
-    ctx.lineTo(x, margin.top + chartH)
-    ctx.stroke()
-    ctx.fillStyle = '#94a3b8'
-    ctx.font = '9px sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText(formatNum(maxPerf * i / 4, 3), x, margin.top + chartH + 14)
     ctx.textAlign = 'start'
   }
 
@@ -241,13 +176,14 @@ export async function generateNasaTlxBarChart(
   return canvas.toBuffer('image/png')
 }
 
+/**
+ * The card of the global summary: the two figures of the experiment (ADR 0005), already
+ * written as the report writes them, and when it finished.
+ */
 export async function generateGlobalSummaryCard(
-  globalAccuracy: number | undefined,
-  globalPerformance: number | undefined,
-  totalTimeSecs: number | undefined,
-  experimentFinishedAt: string | undefined,
+  summary: { correctRulesText?: string; totalTimeText?: string; experimentFinishedAt?: string },
   width = 480,
-  height = 180
+  height = 152
 ): Promise<Buffer> {
   const { canvas, ctx } = await createCanvas(width, height)
 
@@ -267,14 +203,14 @@ export async function generateGlobalSummaryCard(
   ctx.textAlign = 'start'
 
   const items = [
-    { label: 'Global Accuracy', value: formatPct(globalAccuracy) },
-    { label: 'Global Performance', value: formatNum(globalPerformance, 6) },
-    { label: 'Total Time (secs)', value: totalTimeSecs !== undefined ? String(totalTimeSecs) : 'N/A' },
-    { label: 'Finished At', value: experimentFinishedAt ?? 'N/A' }
+    { label: 'Correct rules', value: summary.correctRulesText ?? 'N/A' },
+    { label: 'Total time', value: summary.totalTimeText ?? 'N/A' },
+    { label: 'Finished At', value: summary.experimentFinishedAt || 'N/A' }
   ]
 
   items.forEach((item, i) => {
     const y = 52 + i * 28
+    // The two figures stand out; the time it finished does not.
     const color = i < 2 ? '#2563eb' : '#1e293b'
 
     ctx.fillStyle = '#475569'

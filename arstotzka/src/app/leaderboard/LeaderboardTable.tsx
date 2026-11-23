@@ -3,23 +3,14 @@
 import { useEffect, useRef } from 'react'
 import type { UserScore } from '@/lib/scoring'
 import type { TRANSLATIONS } from '@/lib/i18n'
+import { formatMinutesSeconds, formatRulesWithShare } from '@/lib/score-format'
 
 type Translations = Record<keyof typeof TRANSLATIONS['en'], string>
 
-function formatSeconds(total: number): string {
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
-function formatAccuracy(a: number): string {
-  return `${(a * 100).toFixed(1)}%`
-}
-
-function formatPerformance(p: number): string {
-  return p.toFixed(4)
-}
-
+/**
+ * The leaderboard, in the order of rankUserScores (ADR 0005): the most correct rules
+ * first and, on a tie, the least time on the cases.
+ */
 export default function LeaderboardTable({
   scores,
   currentUserId,
@@ -50,9 +41,8 @@ export default function LeaderboardTable({
             <tr>
               <th className="px-4 py-2">{t.leaderboardColumnRank}</th>
               <th className="px-4 py-2">{t.leaderboardColumnParticipant}</th>
-              <th className="px-4 py-2">{t.leaderboardColumnGlobalAccuracy}</th>
+              <th className="px-4 py-2 font-semibold">{t.leaderboardColumnCorrectRules}</th>
               <th className="px-4 py-2">{t.leaderboardColumnTotalTime}</th>
-              <th className="px-4 py-2 font-semibold">{t.leaderboardColumnGlobalPerformance}</th>
             </tr>
           </thead>
           <tbody>
@@ -69,9 +59,8 @@ export default function LeaderboardTable({
                 >
                   <td className="px-4 py-2">{i + 1}</td>
                   <td className="px-4 py-2">{s.username}</td>
-                  <td className="px-4 py-2">{formatAccuracy(s.globalAccuracy)}</td>
-                  <td className="px-4 py-2">{formatSeconds(s.totalTimeSeconds)}</td>
-                  <td className="px-4 py-2 font-semibold">{formatPerformance(s.globalPerformance)}</td>
+                  <td className="px-4 py-2 font-semibold">{formatRulesWithShare(t.resultsRulesOf, s.totalCorrectRules, s.totalRules)}</td>
+                  <td className="px-4 py-2 font-mono">{formatMinutesSeconds(s.totalTimeMs)}</td>
                 </tr>
               )
             })}

@@ -124,7 +124,6 @@ async function main() {
             correctRulesCount: isActuallyCorrect ? rulesCount : 0,
             totalRulesCount: rulesCount,
             caseAccuracy: isActuallyCorrect ? 1.0 : 0.0,
-            casePerformance: isActuallyCorrect ? Number((10 / (8 + Math.floor(Math.random() * 25))).toFixed(4)) : 0.0,
             interruptionFlag: false,
           }
         });

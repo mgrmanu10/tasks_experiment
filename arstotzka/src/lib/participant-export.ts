@@ -126,7 +126,9 @@ export async function loadDossierExports(
       remainingTime: session?.remainingTime ?? 0,
       timedOut: session?.timedOut ?? false,
       dossierAccuracy: dScore?.dossierAccuracy,
-      dossierPerformance: dScore?.dossierPerformance,
+      correctRules: dScore?.correctRules,
+      totalRules: dScore?.totalRules,
+      timeMs: dScore?.timeMs,
       cases: dossier.cases.map(c => {
         const decision = decisions.find(d => d.caseId === c.id)
         const verdictColumns = formatVerdictExportColumns({
@@ -169,7 +171,6 @@ export async function loadDossierExports(
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
-          casePerformance: decision?.casePerformance,
           lapsCount,
           laps,
           decisionCorrect: decision?.decisionCorrect ?? false,
@@ -307,8 +308,9 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     participantId: user.username,
     version,
     globalAccuracy: userScore?.globalAccuracy,
-    globalPerformance: userScore?.globalPerformance,
-    totalTimeSecs: userScore?.totalTimeSeconds,
+    totalCorrectRules: userScore?.totalCorrectRules,
+    totalRules: userScore?.totalRules,
+    totalTimeMs: userScore?.totalTimeMs,
     experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
     baselineQuestionnaire: { ...baselineQuestionnaire, motherLanguage: baseline.motherLanguage },
     dossiers: dossierData,
@@ -357,8 +359,9 @@ export async function buildParticipantExport(userId: string): Promise<Participan
         dossiers: dossierData,
         language,
         globalAccuracy: userScore?.globalAccuracy,
-        globalPerformance: userScore?.globalPerformance,
-        totalTimeSecs: userScore?.totalTimeSeconds,
+        totalCorrectRules: userScore?.totalCorrectRules,
+        totalRules: userScore?.totalRules,
+        totalTimeMs: userScore?.totalTimeMs,
         experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
         events: fullInput.events,
         partial

@@ -5,15 +5,20 @@ import { isExperimentalDossier } from './experiment-factors'
 
 export type RankableScore = {
   userId: string
-  globalPerformance: number
+  totalCorrectRules: number
+  totalTimeMs: number
   experimentFinishedAt: Date
 }
 
+/**
+ * The leaderboard order (ADR 0005): whoever got the most rules right first; on a tie,
+ * whoever took the least time on the cases; on a tie again, whoever finished first.
+ */
 export function rankUserScores<T extends RankableScore>(scores: readonly T[]): T[] {
-  return [...scores].sort((a, b) => {
-    if (a.globalPerformance !== b.globalPerformance) return b.globalPerformance - a.globalPerformance
-    return a.experimentFinishedAt.getTime() - b.experimentFinishedAt.getTime()
-  })
+  return [...scores].sort((a, b) =>
+    b.totalCorrectRules - a.totalCorrectRules
+    || a.totalTimeMs - b.totalTimeMs
+    || a.experimentFinishedAt.getTime() - b.experimentFinishedAt.getTime())
 }
 
 export function isUserEligibleForLeaderboard(args: {
@@ -28,46 +33,36 @@ export function isUserEligibleForLeaderboard(args: {
   return true
 }
 
-/**
- * Mean of per-case performances within a dossier.
- */
-export function computeDossierPerformance(casePerformances: readonly number[]): number {
-  if (casePerformances.length === 0) return 0
-  return casePerformances.reduce((sum, p) => sum + p, 0) / casePerformances.length
-}
-
-/**
- * Mean of per-case performances across all cases (the leaderboard metric).
- * Higher is better.
- */
-export function computeGlobalPerformance(allCasePerformances: readonly number[]): number {
-  if (allCasePerformances.length === 0) return 0
-  return allCasePerformances.reduce((sum, p) => sum + p, 0) / allCasePerformances.length
-}
-
 // ---------- DB-touching aggregations ----------
 
+/**
+ * The two figures of a dossier (ADR 0005), rules judged correctly and time on the
+ * cases, as the participant sees them, the PDF reports them and dossiers.csv exports them.
+ */
 export type DossierBreakdown = {
   dossierId: string
   dossierName: string
   orderIndex: number
-  correctCases: number
-  totalCases: number
-  timeSeconds: number
+  /** Rules judged correctly in the answered cases of the dossier. */
+  correctRules: number
+  /** Rules of the answered cases: 9 in an Easy dossier, 18 in a Difficult one. */
+  totalRules: number
+  /** Time on the cases: the sum of their laps, in milliseconds. */
+  timeMs: number
   /** Fraction of fully-correct cases (case-level), not a rule-level mean. */
   dossierAccuracy: number
-  dossierPerformance: number
 }
 
 export type UserScore = {
   userId: string
   username: string
   experimentFinishedAt: Date
-  totalTimeSeconds: number
+  /** The totals cover the experimental dossiers only: the warm-up is practice. */
   totalCorrectRules: number
   totalRules: number
+  totalTimeMs: number
+  /** totalCorrectRules / totalRules. */
   globalAccuracy: number
-  globalPerformance: number
   perDossier: DossierBreakdown[]
 }
 
@@ -82,77 +77,76 @@ type ScoredDossier = {
 type ScoredResponse = {
   caseId: string
   isCorrect: boolean
-  timeSpent: number
-  casePerformance: number
   correctRulesCount: number
   totalRulesCount: number
+}
+
+/** A continuous stretch of work on a case. The time of a case is the sum of its laps. */
+type ScoredLap = {
+  caseId: string
+  sessionTimeMs: number
 }
 
 export type ResponsesScore = Omit<UserScore, 'userId' | 'username' | 'experimentFinishedAt'>
 
 /**
  * The score of a participant's answers. Every dossier gets its own row, the warm-up's
- * included; the global figures (the leaderboard score, global accuracy and total time)
- * cover the experimental dossiers only, since the warm-up is practice.
+ * included; the totals (correct rules, rules, time and global accuracy) cover the
+ * experimental dossiers only, since the warm-up is practice.
  */
-export function scoreUserResponses(dossiers: readonly ScoredDossier[], responses: readonly ScoredResponse[]): ResponsesScore {
+export function scoreUserResponses(
+  dossiers: readonly ScoredDossier[],
+  responses: readonly ScoredResponse[],
+  laps: readonly ScoredLap[]
+): ResponsesScore {
   const responseByCase = new Map(responses.map(r => [r.caseId, r]))
+  const timeByCase = new Map<string, number>()
+  for (const lap of laps) {
+    timeByCase.set(lap.caseId, (timeByCase.get(lap.caseId) ?? 0) + lap.sessionTimeMs)
+  }
 
-  let totalTimeSeconds = 0
   let totalCorrectRules = 0
   let totalRules = 0
-  const allCasePerformances: number[] = []
+  let totalTimeMs = 0
   const perDossier: DossierBreakdown[] = []
 
   for (const d of dossiers) {
-    const inGlobal = isExperimentalDossier(d.name)
-    let dossierTime = 0
+    let correctRules = 0
+    let rules = 0
+    let timeMs = 0
     let correctCases = 0
-    const dossierPerformances: number[] = []
 
     for (const c of d.cases) {
+      timeMs += timeByCase.get(c.id) ?? 0
       const r = responseByCase.get(c.id)
-      if (r) {
-        dossierTime += r.timeSpent
-        if (r.isCorrect) correctCases++
-        dossierPerformances.push(r.casePerformance)
-        if (inGlobal) {
-          allCasePerformances.push(r.casePerformance)
-          totalCorrectRules += r.correctRulesCount
-          totalRules += r.totalRulesCount
-        }
-      } else {
-        // Missing response: count zero performance for fairness
-        dossierPerformances.push(0)
-        if (inGlobal) allCasePerformances.push(0)
-      }
+      if (!r) continue
+      correctRules += r.correctRulesCount
+      rules += r.totalRulesCount
+      if (r.isCorrect) correctCases++
     }
 
-    if (inGlobal) totalTimeSeconds += dossierTime
-    const dossierAccuracy = d.cases.length > 0 ? correctCases / d.cases.length : 0
-    const dossierPerformance = computeDossierPerformance(dossierPerformances)
+    if (isExperimentalDossier(d.name)) {
+      totalCorrectRules += correctRules
+      totalRules += rules
+      totalTimeMs += timeMs
+    }
 
     perDossier.push({
       dossierId: d.id,
       dossierName: d.displayName || d.name,
       orderIndex: d.orderIndex,
-      correctCases,
-      totalCases: d.cases.length,
-      timeSeconds: dossierTime,
-      dossierAccuracy,
-      dossierPerformance
+      correctRules,
+      totalRules: rules,
+      timeMs,
+      dossierAccuracy: d.cases.length > 0 ? correctCases / d.cases.length : 0
     })
   }
 
-  const globalAccuracy = totalRules > 0 ? totalCorrectRules / totalRules : 0
-  const globalPerformance = computeGlobalPerformance(allCasePerformances)
-
   return {
-    totalTimeSeconds,
     totalCorrectRules,
     totalRules,
-    globalAccuracy,
-    globalPerformance,
+    totalTimeMs,
+    globalAccuracy: totalRules > 0 ? totalCorrectRules / totalRules : 0,
     perDossier
   }
 }
@@ -174,18 +168,21 @@ export async function computeUserScore(userId: string): Promise<UserScore | null
     select: {
       caseId: true,
       isCorrect: true,
-      timeSpent: true,
-      casePerformance: true,
       correctRulesCount: true,
       totalRulesCount: true
     }
+  })
+
+  const laps = await prisma.caseTimeLap.findMany({
+    where: { userId },
+    select: { caseId: true, sessionTimeMs: true }
   })
 
   return {
     userId: user.id,
     username: user.username,
     experimentFinishedAt: user.experimentFinishedAt,
-    ...scoreUserResponses(dossiers, responses)
+    ...scoreUserResponses(dossiers, responses, laps)
   }
 }
 
