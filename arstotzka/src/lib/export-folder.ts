@@ -11,6 +11,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { buildFullExperimentExportPaths } from '../app/end-questionnaire/export'
+import { createZip } from './zip'
 
 export const PARTIAL_SUFFIX = '_partial'
 
@@ -28,6 +29,25 @@ export function exportFileNames(folderName: string) {
     pdf: `${folderName}_full_experiment.pdf`,
     zip: `${folderName}_full_experiment.zip`,
     codebook: `${folderName}_codebook.csv`
+  }
+}
+
+/**
+ * The participant's folder: `files` and, after them, the ZIP named `zipName` that holds
+ * all of them. Whatever is in `files` goes into the ZIP, the PDF included, so the ZIP is
+ * the whole folder in one file. If the ZIP cannot be built, the folder goes out without it
+ * and `zip` is null.
+ */
+export async function withArchive(
+  files: ExportFile[],
+  zipName: string
+): Promise<{ zip: ExportFile | null; files: ExportFile[] }> {
+  try {
+    const zip: ExportFile = { name: zipName, content: await createZip(files) }
+    return { zip, files: [...files, zip] }
+  } catch (err) {
+    console.error('❌ Could not create the ZIP', zipName, err)
+    return { zip: null, files }
   }
 }
 

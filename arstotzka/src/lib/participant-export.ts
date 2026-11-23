@@ -6,7 +6,7 @@ import { buildFullExperimentCsv, buildFullExperimentXlsx, type DossierExport } f
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
 import { caseItemProperties } from '@/lib/item-properties'
-import { exportFileNames, exportFolderName, writeExportFolder, type ExportFile } from '@/lib/export-folder'
+import { exportFileNames, exportFolderName, withArchive, writeExportFolder, type ExportFile } from '@/lib/export-folder'
 import path from 'node:path'
 
 /**
@@ -257,7 +257,7 @@ export type ParticipantExport = {
   csv: ExportFile
   /** Null when the PDF could not be built. */
   pdf: ExportFile | null
-  /** Every CSV, the .xlsx, the codebook and the README; null when the archive could not be built. */
+  /** Every other file of the folder, the PDF included; null when the archive could not be built. */
   zip: ExportFile | null
   /** Everything the participant's folder holds. */
   files: ExportFile[]
@@ -265,10 +265,10 @@ export type ParticipantExport = {
 
 /**
  * Builds the whole export of a participant from the database: the wide CSV and its
- * .xlsx, the normalised CSVs, the codebook, the README, the ZIP and the PDF. A participant who
- * has not finished is exported all the same, marked as partial. Null when there is
- * nothing to export yet: an unknown participant, or one without a baseline
- * questionnaire, which comes before any dossier.
+ * .xlsx, the normalised CSVs, the codebook, the README, the PDF and the ZIP that holds
+ * them all. A participant who has not finished is exported all the same, marked as
+ * partial. Null when there is nothing to export yet: an unknown participant, or one
+ * without a baseline questionnaire, which comes before any dossier.
  */
 export async function buildParticipantExport(userId: string): Promise<ParticipantExport | null> {
   const user = await prisma.user.findUnique({
@@ -346,14 +346,6 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     { name: 'README.txt', content: buildReadme(user.username, new Date().toISOString(), partial) }
   ]
 
-  let zip: ExportFile | null = null
-  try {
-    const { createZip } = await import('@/lib/zip')
-    zip = { name: names.zip, content: await createZip(archived) }
-  } catch (err) {
-    console.error('❌ Could not create the ZIP of', user.username, err)
-  }
-
   let pdf: ExportFile | null = null
   try {
     const { buildFullExperimentPdf } = await import('@/app/end-questionnaire/pdf')
@@ -380,6 +372,9 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     console.error('❌ Could not create the PDF of', user.username, err)
   }
 
+  // The ZIP goes last, so it holds the whole folder: the PDF too, when there is one.
+  const { zip, files } = await withArchive([...archived, ...(pdf ? [pdf] : [])], names.zip)
+
   return {
     username: user.username,
     finishedAt: user.experimentFinishedAt,
@@ -389,7 +384,7 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     csv,
     pdf,
     zip,
-    files: [...archived, ...(zip ? [zip] : []), ...(pdf ? [pdf] : [])]
+    files
   }
 }
 

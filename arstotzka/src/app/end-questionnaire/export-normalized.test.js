@@ -1109,26 +1109,17 @@ test('the README says the .xlsx is for looking and the CSVs for analysing, and h
   assert.match(readme, /with comma as the delimiter/)
 })
 
-/**
- * The text files inside a ZIP, as an .xlsx is, by name. Walks the central directory
- * (APPNOTE.TXT 4.3.12 and 4.3.16): the end record gives the entry count (+10) and the
- * directory offset (+16); each entry, its method (+10), compressed size (+20), name,
- * extra and comment lengths (+28, +30, +32), local header offset (+42) and name (+46).
- */
+test('README.txt lists the PDF and says the ZIP holds every other file of the folder', () => {
+  const { buildReadme } = require('./export-codebook')
+  const readme = buildReadme('p1', '2026-01-01T12:00:00.000Z')
+  assert.match(readme, /full_experiment\.pdf\s+readable report/)
+  assert.match(readme, /full_experiment\.zip\s+every other file of the folder, this README and the PDF\s+included/)
+})
+
+/** The text files inside a ZIP, as an .xlsx is, by name. */
 function unzipText (zip) {
-  const zlib = require('node:zlib')
-  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
-  const files = {}
-  for (let i = 0, at = zip.readUInt32LE(end + 16); i < zip.readUInt16LE(end + 10); i++) {
-    const nameLength = zip.readUInt16LE(at + 28)
-    const name = zip.toString('utf8', at + 46, at + 46 + nameLength)
-    const local = zip.readUInt32LE(at + 42)
-    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28)
-    const data = zip.subarray(start, start + zip.readUInt32LE(at + 20))
-    files[name] = (zip.readUInt16LE(at + 10) === 8 ? zlib.inflateRawSync(data) : data).toString('utf8')
-    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32)
-  }
-  return files
+  const { unzip } = require('../../lib/unzip-fixture')
+  return Object.fromEntries(Object.entries(unzip(zip)).map(([name, data]) => [name, data.toString('utf8')]))
 }
 
 test('full_experiment.xlsx keeps the header row in view and has filters on it, to sort and filter', async () => {

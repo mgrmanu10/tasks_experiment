@@ -27,9 +27,13 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_full_experiment.csv  36 filas  una por caso experimental, lo esencial para analizar
 ├── <prefijo>_full_experiment.xlsx 36 filas  las mismas, para mirarlas en Excel con doble clic
 ├── <prefijo>_full_experiment.pdf            informe legible
-├── <prefijo>_full_experiment.zip            todo lo anterior comprimido
+├── <prefijo>_full_experiment.zip            los demás ficheros de la carpeta comprimidos, PDF y README incluidos
 └── README.txt                               guía corta dentro de la propia carpeta
 ```
+
+**El ZIP es la carpeta entera en un solo fichero**: lleva todos los demás ficheros,
+el PDF incluido. Si el PDF no se puede generar, la carpeta y el ZIP salen sin él y
+el error queda en el registro del servidor.
 
 El recuento de filas asume un participante que completa los 12 dossiers experimentales.
 Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`), salvo
