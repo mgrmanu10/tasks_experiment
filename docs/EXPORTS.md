@@ -105,7 +105,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 `Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
 
-### `dossiers.csv` — 25 columnas, 1 fila por expediente
+### `dossiers.csv` — 27 columnas, 1 fila por expediente
 
 | Columna | Unidad | Qué es |
 |---|---|---|
@@ -115,7 +115,8 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
 | `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
 | `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
-| `Dossier_Performance` | acc/s | Media de las 3 `Case_Performance` |
+| `Correct_Rules` / `Total_Rules` | entero | Reglas acertadas / reglas de los casos respondidos: de 9 en Fácil y de 18 en Difícil (3 y 24 en los dos de calentamiento) |
+| `Time_Ms` | ms | Tiempo en los casos: la suma de sus tramos, es decir, de sus `TimeSpent_Ms` |
 | `Cases_Interrupted` | 0–3 | Casos suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
 | `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
 | `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
@@ -123,7 +124,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 47 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 46 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -180,7 +181,6 @@ en un caso sin oraciones afines con sentido (material sembrado antes de #60).
 |---|---|
 | `Correct_Rules_Count` / `Total_Rules_Count` | Reglas acertadas / total del dossier |
 | `Case_Accuracy` | `Correct_Rules_Count / Total_Rules_Count` |
-| `Case_Performance` | `Case_Accuracy / max(TimeSpent_Secs, 1)` — ver aviso en §4 |
 | `Hits` | Reglas incumplidas correctamente marcadas DENIED |
 | `Misses` | Reglas incumplidas que dejó en PASS (**error por omisión**) |
 | `False_Alarms` | Reglas correctas marcadas DENIED (**falsa alarma**) |
@@ -336,12 +336,12 @@ cuestionarios que faltaban. Se detectan fácilmente: un NASA-TLX real siempre ti
 `Weights_Sum = 15`, así que **cualquier fila con `Weights_Sum = 0` es un cuestionario
 perdido**, no una respuesta. Trátala como dato ausente.
 
-### `conditions.csv` — 20 columnas, 1 fila por celda del 2×2
+### `conditions.csv` — 19 columnas, 1 fila por celda del 2×2
 
 Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` de sus
 expedientes (los tres de una celda comparten set). Agregado sobre las tres
 convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
-`Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
+`Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`,
 `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Mental_Effort` (media de
 los casos valorados, de 1 a 9; los que no tienen valoración no cuentan como 0),
 `Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
@@ -350,15 +350,15 @@ cuentan como 0), `Cases_Interrupted`.
 Es la tabla que describe el diseño; útil para una inspección rápida, pero para
 contrastes estadísticos conviene partir de `cases.csv`.
 
-### `global.csv` — 9 columnas, 1 fila
+### `global.csv` — 10 columnas, 1 fila
 
 | Columna | Qué es |
 |---|---|
 | `Version` | Versión de contrabalanceo del participante (§2) |
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
-| `Global_Performance` | Métrica del *leaderboard* |
-| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de los casos respondidos de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, no la duración del experimento |
+| `Correct_Rules` / `Total_Rules` | Reglas acertadas / reglas de los 36 casos experimentales, sin el calentamiento: de 162 para quien terminó. La clasificación ordena por la primera (§4) |
+| `Total_Time_Ms` | Suma de los `Time_Ms` de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, en milisegundos, no la duración del experimento. Sustituye a `Total_Time_Secs`, que sumaba segundos truncados |
 | `Experiment_Finished_At` | Hora del servidor a la que terminó el experimento; da nombre a la carpeta. `EXPERIMENT_FINISHED`, en `events.csv`, es el mismo instante con el reloj del navegador |
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
@@ -379,8 +379,9 @@ df.groupby("Condition")["Mental_Effort"].mean()
 ```
 
 El calentamiento queda fuera (sigue en los demás ficheros, con `Phase = WARMUP`). Una
-columna con el mismo nombre que en `cases.csv` o `dossiers.csv` significa lo mismo; la
-tabla dice de qué columna sale cada una cuando el nombre cambia.
+columna con el mismo nombre que en `cases.csv` o `dossiers.csv` significa lo mismo, salvo
+`Correct_Rules`, `Total_Rules` y `Time_Ms`, que son las del caso y no las de su
+expediente; la tabla dice de qué columna sale cada una cuando el nombre cambia.
 
 | # | Columnas | De dónde salen |
 |---|---|---|
@@ -411,9 +412,8 @@ Lo demás sigue en su fichero normalizado y se une por `Participant_ID` y `Case_
 si hace falta: los recuentos de detección de señales, `Hits`, `Misses`, `False_Alarms`
 y `Correct_Rejections` (`cases.csv`), el detalle regla a regla (`case_rules.csv`), cada tramo y sus horas
 (`case_laps.csv`), los pesos del NASA-TLX y sus aportaciones (`nasa_tlx.csv`), el estado,
-las horas y la precisión del expediente (`dossiers.csv`), el cuestionario inicial
-(`baseline.csv`), las oraciones afines (`cases.csv`) y las métricas de la clasificación,
-`Case_Performance` y `Global_Performance`.
+las horas, la precisión, las reglas acertadas y el tiempo del expediente (`dossiers.csv`),
+el cuestionario inicial (`baseline.csv`) y las oraciones afines (`cases.csv`).
 
 ---
 
@@ -424,16 +424,10 @@ las horas y la precisión del expediente (`dossiers.csv`), el cuestionario inici
 **`Case_Accuracy`** — `Correct_Rules_Count / Total_Rules_Count`, rango 0–1.
 Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
 
-**`Case_Performance`** — `Case_Accuracy / max(TimeSpent_Secs, 1)`.
-
-> ⚠️ **Está dominada por el tiempo.** Responder en 2 s con un 50 % de aciertos da
-> 0,25; responder en 40 s con un 100 % da 0,025 — diez veces peor por acertarlo todo.
-> Además usa segundos enteros con un suelo de 1 s, y los casos duran 2–40 s, así que
-> la cuantización se come buena parte de la señal.
->
-> Existe porque alimenta el *leaderboard* y así lo ven los participantes. **Para
-> analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
-> estándar del §5.
+**`TimeSpent_Ms`** — suma de los tramos del caso: el tiempo trabajando en él, sin el que
+estuvo suspendido. `Time_Ms` de `dossiers.csv` y `Total_Time_Ms` de `global.csv` suman el
+de sus casos, y son los tiempos que ve el participante. Las reglas acertadas y el tiempo
+se dan siempre por separado (ADR 0005); para combinarlos, los compuestos estándar del §5.
 
 **`Resumption_Lag_Ms`** — media, sobre los tramos que reanudan el caso tras un cambio de expediente (no tras una recarga ni un cierre de sesión), del tiempo hasta la primera
 acción. Es la medida habitual en la literatura de interrupciones: cuánto tarda alguien en
@@ -469,6 +463,10 @@ ver un incumplimiento; una `FALSE_ALARM` es desconfiar de algo correcto.
 > `Dossier_Case_Accuracy` 0,19 frente a 0,56 de `Case_Accuracy`. **Prefiere
 > `Dossier_Rule_Accuracy`.**
 
+**`Correct_Rules` y `Time_Ms`** — las dos cifras del expediente que ve el participante: las
+reglas acertadas en sus 3 casos, de 9 o de 18 (`Total_Rules`), y la suma de su tiempo. Con
+los 3 casos respondidos, `Correct_Rules / Total_Rules` es `Dossier_Rule_Accuracy`.
+
 **NASA-TLX** — 6 subescalas 0–100 y 6 pesos 0–5 obtenidos por comparación de pares,
 que suman 15.
 
@@ -492,14 +490,17 @@ versión sin pesos; tenerla permite comparar con otros estudios sin recalcular.
 **`Global_Rule_Accuracy`** — reglas acertadas ÷ reglas totales de todo el experimento.
 
 > ⚠️ **Pondera mal.** Cada dossier Difficult aporta 18 juicios de regla y cada Easy
-> solo 9, así que la métrica pesa el doble el rendimiento en Difficult.
+> solo 9, así que la métrica pesa el doble los juicios de Difficult.
 
 **`Global_Rule_Accuracy_Balanced`** — media de las medias por dossier, de modo que cada
 celda del diseño cuenta lo mismo. Es la que conviene reportar.
 
-**`Global_Performance`** — media de las 36 `Case_Performance` de los expedientes experimentales; el calentamiento no cuenta. Métrica del
-*leaderboard* (mayor es mejor; empate → gana quien terminó antes). Mismo aviso que
-`Case_Performance`.
+**Clasificación** — el participante ve dos cifras por separado, las reglas acertadas y el
+tiempo en los casos, en cada expediente y en total (ADR 0005). La clasificación pone
+primero a quien más reglas acierta (`Correct_Rules` de `global.csv`); a igualdad, a quien
+menos tarda (`Total_Time_Ms`), y a igualdad, a quien terminó antes
+(`Experiment_Finished_At`). Solo entran quienes terminaron todos los expedientes, y el
+calentamiento no cuenta.
 
 ---
 
@@ -545,7 +546,7 @@ definida si la accuracy es 0.
 ### Calibración metacognitiva
 
 `Calibration_r`: correlación de Pearson intra-sujeto entre `Mental_Effort` (esfuerzo
-mental declarado) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como
+mental declarado) y `Case_Accuracy` (precisión real), sobre los casos de esa celda. Como
 la valoración mide esfuerzo, **se espera negativa**: más esfuerzo, menos acierto.
 Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
 menos 3 casos con varianza en ambas variables.
@@ -564,16 +565,20 @@ inglés, para que todos los informes se lean igual independientemente del idioma
 corrió el participante.
 
 1. **Portada** — participante, fecha y **tabla resumen del 2×2**: por cada celda,
-   reglas, casos, accuracy, tiempo medio, misses, falsas alarmas y NASA-TLX.
-2. **How metrics are calculated** — glosario con las fórmulas y sus advertencias.
+   reglas, casos, accuracy, tiempo medio (de los milisegundos, como
+   `Mean_TimeSpent_Ms` de `conditions.csv`), misses, falsas alarmas y NASA-TLX.
+2. **How metrics are calculated** — glosario con las fórmulas, el tiempo y el orden de
+   la clasificación.
 3. **Baseline questionnaire**.
 4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
    real**, encabezadas `3. Exp 24-Lynx IntPhD — Difficult / Not interleaved`. Por cada
    una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
-   casos interrumpidos; luego caso por caso con el detalle regla a regla en verde o
+   reglas acertadas y tiempo en los casos (m:ss), casos interrumpidos; luego caso por
+   caso, con su tiempo en segundos con un decimal y el detalle regla a regla en verde o
    rojo, la **línea de tiempo** del expediente y su NASA-TLX.
-5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
-6. **Global summary**.
+5. **Charts** — reglas acertadas y NASA-TLX por convocatoria.
+6. **Global summary** — reglas acertadas, precisión global y tiempo total, como en la
+   pantalla de resultados.
 7. **How to read this report** — qué significa cada tiempo y cada campo de la
    exportación. Primero, los tiempos de todos los ficheros (horas ISO 8601 UTC y
    duraciones), cada uno con su fichero; después, los demás campos, fichero a fichero.
@@ -611,7 +616,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 3. **Usa `TimeSpent_Ms`, no `TimeSpent_Secs`.**
 4. **Prefiere `Dossier_Rule_Accuracy` y `Global_Rule_Accuracy_Balanced`** a sus
    equivalentes todo-o-nada o mal ponderados.
-5. **`Case_Performance` y `Global_Performance` son métricas de juego, no de análisis.**
+5. **Las exportaciones anteriores al 23 de noviembre de 2026 llevan el «rendimiento»**
+   (`Case_Performance`, `Dossier_Performance`, `Mean_Performance`, `Global_Performance`)
+   y `Total_Time_Secs`, y les faltan las reglas acertadas y el tiempo de `dossiers.csv` y
+   `global.csv` (ADR 0005). Sus cabeceras de `cases.csv`, `dossiers.csv`,
+   `conditions.csv` y `global.csv` no coinciden con las nuevas, así que
+   `npm run aggregate` deja fuera de esas tablas a los participantes cuya cabecera no es
+   la del primero. No mezcles las dos tandas.
 6. **Decide qué hacer con `Timed_Out == TRUE`** antes de mirar los resultados.
 7. **`Resumption_Lag_Ms` solo existe para sesiones posteriores a la introducción del
    registro de eventos.** Los participantes anteriores lo tendrán vacío. Lo mismo pasa
@@ -670,7 +681,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
 | `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; los nombres de carpeta y fichero, en `src/app/end-questionnaire/export.ts` |
-| Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
+| Accuracy, reglas acertadas, tiempo y orden de la clasificación | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts`; cómo se escriben en pantalla y en el PDF, `src/lib/score-format.ts` |
 | Barajado determinista del panel | `src/lib/shuffle.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
 | Agregador entre participantes | `scripts/aggregate-exports.js` |

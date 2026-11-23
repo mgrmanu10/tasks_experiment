@@ -103,7 +103,7 @@ Cada nota mezcla oraciones de evidencia y oraciones afines, en orden desordenado
 4. Línea base en reposo: vídeo de un acuario a pantalla completa durante 120 s.
 5. Tutorial interactivo de diez pasos y calentamiento: dos expedientes de práctica, uno con una sola regla y otro con ocho. Sus datos se excluyen del análisis.
 6. Los cuatro bloques experimentales.
-7. Resultados y clasificación.
+7. Resultados y clasificación: el participante ve cuántas reglas acertó y cuánto tardó, en cada expediente y en los 36 casos experimentales. La clasificación pone primero a quien más reglas acierta; a igualdad, a quien menos tiempo pasó en los casos, y después a quien terminó antes (ADR 0005).
 8. Entrevista final.
 
 Todo **[Hecho]**, salvo el formato y los temas de la entrevista final **[Pendiente]**.

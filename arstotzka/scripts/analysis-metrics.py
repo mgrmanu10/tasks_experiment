@@ -11,9 +11,9 @@ that the app does not store:
                        plausibly do the second, and that is the interesting result.
 
   IES and RCS          speed-accuracy composites with a standard definition, in
-                       milliseconds. Case_Performance in the app divides accuracy by
-                       whole seconds with a 1s floor, which makes it mostly a speed
-                       measure; it stays as the leaderboard score.
+                       milliseconds. The app itself never combines the two: it shows
+                       the participant the correct rules and the time apart, and the
+                       leaderboard ranks by the first (ADR 0005).
 
   calibration          within-participant correlation between the 1-9 mental-effort
                        rating and the accuracy actually achieved. Do interruptions

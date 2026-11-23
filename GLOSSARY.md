@@ -65,7 +65,7 @@ _Evitar_: sesión
 Grupo de contrabalanceo de un participante (A o B), que determina en qué set de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
 
 **Calentamiento**:
-Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales. No cuentan en la puntuación.
+Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales. No cuentan en los totales de reglas acertadas y de tiempo, ni en la clasificación.
 _Evitar_: warmup
 
 **Línea base**:
@@ -180,6 +180,17 @@ Cuestionario de carga de trabajo que el participante responde al terminar cada e
 **Precisión**:
 Proporción de reglas, o de casos, juzgados correctamente.
 _Evitar_: puntuación
+
+**Reglas acertadas**:
+Reglas cuya marca coincide con la verdad de referencia: de 3 o de 6 en un caso, de 9 o de 18 en un expediente y de 162 en los 36 casos experimentales. Comprende los aciertos (`HIT`) y los rechazos correctos (`CORRECT_REJECTION`). Es lo que ve el participante, siempre por reglas y nunca por casos enteros, junto con el tiempo en los casos (ADR 0005).
+_Evitar_: acierto (es solo `HIT`), rendimiento (es una subescala del NASA-TLX), puntuación, casos acertados
+
+**Tiempo en los casos**:
+Suma de los tramos de un caso, en milisegundos (`TimeSpent_Ms`, `Time_Ms`): el tiempo trabajando en él, sin el que estuvo suspendido. El de un expediente suma sus 3 casos, y el total, los 36 casos experimentales. No es el reloj del experimento.
+
+**Clasificación**:
+Orden de los participantes que han terminado todos los expedientes: primero quien más reglas acierta; a igualdad, quien menos tiempo pasa en los casos, y a igualdad, quien terminó antes (ADR 0005).
+_Evitar_: leaderboard, ranking
 
 **Resultado de una marca**:
 Clasificación de cada marca frente a la verdad de referencia (`Outcome`): acierto (regla incumplida marcada fallida, `HIT`), incumplimiento no detectado (marcada apta, `MISS`), falsa alarma (regla cumplida marcada fallida, `FALSE_ALARM`) o rechazo correcto (marcada apta, `CORRECT_REJECTION`).
