@@ -647,6 +647,95 @@ test('Trial_Number runs 1..n in the order the participant met the cases', () => 
   ])
 })
 
+/**
+ * The interrupted Easy block of the simulated session of 23 November (version A): the
+ * participant leaves IntPhD at its case 2, works through Prof and SpinOff, and comes
+ * back to Prof 3 and then IntPhD 3.
+ */
+function makeInterruptedBlock () {
+  const input = makeInput()
+  const at = minute => `2026-01-01T10:${String(minute).padStart(2, '0')}:00.000Z`
+  const opened = (caseNumber, minute) => makeCase(caseNumber, {
+    laps: [{ lapNumber: 1, sessionTimeMs: 12480, sessionTimeSecs: 12, startedAt: at(minute), endedAt: at(minute + 1) }],
+    markEvents: [{ ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 1800, sinceResumeMs: 1800, lapNumber: 1, isRevision: false }]
+  })
+  const dossier = (orderIndex, call, label, minute, cases) => ({
+    ...input.dossiers[1],
+    orderIndex,
+    dossierKey: `${call}_E_I_${label}`,
+    dossierName: `Exp 24-00${call} ${label}`,
+    startedAt: at(minute),
+    cases
+  })
+  input.dossiers = [
+    input.dossiers[0],
+    dossier(5, 1, 'IntPhD', 1, [opened('1_E_I_1.1', 1), opened('1_E_I_1.2', 3), opened('1_E_I_1.3', 41)]),
+    dossier(6, 2, 'Prof', 5, [opened('2_E_I_2.1', 5), opened('2_E_I_2.2', 7), opened('2_E_I_2.3', 37)]),
+    dossier(7, 3, 'SpinOff', 9, [opened('3_E_I_3.1', 9), opened('3_E_I_3.2', 11), opened('3_E_I_3.3', 13)])
+  ]
+  return input
+}
+
+test('in a block with interruptions Trial_Number follows when each case was first opened, not the order of the dossiers', () => {
+  const rows = parseCsv(buildFullExperimentCsv(makeInterruptedBlock()))
+  assert.deepEqual(
+    rows.map(r => [r.Case_Number, r.Dossier_Order, r.Trial_Number]),
+    [
+      ['1_E_I_1.1', '1', '1'], ['1_E_I_1.2', '1', '2'],
+      ['2_E_I_2.1', '2', '3'], ['2_E_I_2.2', '2', '4'],
+      ['3_E_I_3.1', '3', '5'], ['3_E_I_3.2', '3', '6'], ['3_E_I_3.3', '3', '7'],
+      ['2_E_I_2.3', '2', '8'],
+      ['1_E_I_1.3', '1', '9']
+    ]
+  )
+  // cases.csv and rule_events.csv count the warmup case too, which came first.
+  const cases = parseCsv(buildCasesCsv(makeInterruptedBlock()))
+  assert.equal(cases.find(r => r.Case_Number === 'W1.1').Trial_Number, '1')
+  assert.equal(cases.find(r => r.Case_Number === '2_E_I_2.3').Trial_Number, '9')
+  assert.equal(cases.find(r => r.Case_Number === '1_E_I_1.3').Trial_Number, '10')
+  const marks = parseCsv(buildRuleEventsCsv(makeInterruptedBlock()))
+  assert.ok(marks.length > 0)
+  for (const r of marks) {
+    assert.equal(r.Trial_Number, cases.find(c => c.Case_Number === r.Case_Number).Trial_Number)
+  }
+})
+
+test('the cases of the dossiers never started come last, dossier by dossier, whatever their laps say', () => {
+  const input = makeInterruptedBlock()
+  input.dossiers[2].startedAt = ''
+  input.dossiers[3].startedAt = ''
+  const rows = parseCsv(buildCasesCsv(input))
+  assert.deepEqual(
+    rows.map(r => [r.Case_Number, Number(r.Trial_Number)]).sort((a, b) => a[1] - b[1]).map(([c]) => c),
+    ['W1.1', '1_E_I_1.1', '1_E_I_1.2', '1_E_I_1.3',
+      '2_E_I_2.1', '2_E_I_2.2', '2_E_I_2.3', '3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3']
+  )
+})
+
+test('a first case without a lap time goes just before the next case of its dossier', () => {
+  const input = makeInterruptedBlock()
+  // SpinOff 1 has no lap time; the dossier start, by another clock, is not used.
+  input.dossiers[3].cases[0] = makeCase('3_E_I_3.1')
+  input.dossiers[3].startedAt = '2026-01-01T09:00:00.000Z'
+  const rows = parseCsv(buildFullExperimentCsv(input))
+  assert.deepEqual(
+    rows.map(r => r.Case_Number).slice(4, 7),
+    ['3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3']
+  )
+})
+
+test('a case never opened in a started dossier comes right after the case before it', () => {
+  const input = makeInterruptedBlock()
+  // Prof 3 was never opened: no laps, no time.
+  input.dossiers[2].cases[2] = makeCase('2_E_I_2.3', { laps: [] })
+  const rows = parseCsv(buildFullExperimentCsv(input))
+  assert.deepEqual(
+    rows.map(r => r.Case_Number),
+    ['1_E_I_1.1', '1_E_I_1.2', '2_E_I_2.1', '2_E_I_2.2', '2_E_I_2.3',
+      '3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3', '1_E_I_1.3']
+  )
+})
+
 test('events.csv lists the events in time order, each in its dossier, case and lap', () => {
   const input = makeInput()
   input.events = [

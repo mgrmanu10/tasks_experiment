@@ -222,22 +222,54 @@ const FACTOR_HEADERS = [
   'Rules_Count', 'Presentation_Order'
 ]
 
+/** Start of the first lap of the case (ISO 8601 UTC, browser clock): Case_Started_At. */
+function firstLapStartedAt(c: Pick<DossierCase, 'laps'>): string {
+  const first = [...c.laps].sort((a, b) => a.lapNumber - b.lapNumber)[0]
+  return first?.startedAt ?? ''
+}
+
+/** Milliseconds of an ISO time, or undefined when it is missing or unreadable. */
+function msOf(iso: string | undefined): number | undefined {
+  const ms = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(ms) ? ms : undefined
+}
+
 /**
  * Running 1..n index of the cases in the order the participant met them, across the
- * whole session. Presentation_Order alone only orders dossiers.
+ * whole session: by the start of the first lap of each case. In a block with
+ * interruptions that is not the order of the dossiers, since a case left at the change
+ * of dossier is met before the cases of the dossier that interrupted it are finished.
+ * What happens to the case afterwards is not its order: Interrupted,
+ * Resumption_Lag_Ms, Suspensions and Time_Ms measure that.
+ *
+ * A case without a lap time (never opened, or recorded before lap times existed) goes
+ * right after the case before it in its dossier, or right before the next one if it
+ * has none before it. A dossier with no lap time at all goes by its own start, as
+ * Presentation_Order: data without lap times keeps the order of the dossiers. The cases
+ * of the dossiers never started come last, dossier by dossier.
  */
 function trialNumbers(dossiers: DossierExport[], order: Map<number, number | ''>): Map<string, number> {
-  const trials = new Map<string, number>()
-  let n = 0
-  for (const d of [...dossiers].sort((a, b) => {
-    const ra = order.get(a.orderIndex)
-    const rb = order.get(b.orderIndex)
-    return (typeof ra === 'number' ? ra : Number.MAX_SAFE_INTEGER)
-      - (typeof rb === 'number' ? rb : Number.MAX_SAFE_INTEGER)
-  })) {
-    for (const c of d.cases) trials.set(c.caseNumber, ++n)
+  type Entry = { caseNumber: string; metAt: number; rank: number; position: number }
+  const met: Entry[] = []
+  const neverStarted: string[] = []
+  for (const d of dossiers) {
+    const rank = order.get(d.orderIndex)
+    if (typeof rank !== 'number') {
+      neverStarted.push(...d.cases.map(c => c.caseNumber))
+      continue
+    }
+    const lapStarts = d.cases.map(c => msOf(firstLapStartedAt(c)))
+    // Before the first case with a lap time: that case's time, or, with none in the
+    // dossier, the dossier start. Never the dossier start against lap times, which are
+    // read from another clock.
+    let metAt = lapStarts.find(t => t !== undefined) ?? msOf(d.startedAt) ?? Number.MAX_SAFE_INTEGER
+    d.cases.forEach((c, position) => {
+      metAt = lapStarts[position] ?? metAt
+      met.push({ caseNumber: c.caseNumber, metAt, rank, position })
+    })
   }
-  return trials
+  met.sort((a, b) => (a.metAt - b.metAt) || (a.rank - b.rank) || (a.position - b.position))
+  return new Map([...met.map(e => e.caseNumber), ...neverStarted].map((caseNumber, i) => [caseNumber, i + 1]))
 }
 
 function factorCells(d: DossierExport, order: Map<number, number | ''>, version: Version): unknown[] {
@@ -324,7 +356,7 @@ function resumptionTiming(c: DossierCase, laps: Laps) {
  */
 function caseClock(c: DossierCase, laps: Laps) {
   const ordered = [...c.laps].sort((a, b) => a.lapNumber - b.lapNumber)
-  const startedAt = ordered[0]?.startedAt ?? ''
+  const startedAt = firstLapStartedAt(c)
   const finishedAt = hasVerdict(c) ? (ordered[ordered.length - 1]?.endedAt ?? '') : ''
   const durationMs = startedAt && finishedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : NaN
   const resumptions = laps.interrupted(c) ? ordered.filter(l => laps.isResumption(c.caseNumber, l.lapNumber)) : []

@@ -86,12 +86,26 @@ tener que cruzarlo con otro.
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
 | `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
-| `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
+| `Trial_Number` | 1..n | Índice del caso en toda la sesión, en el orden vivido: por el inicio del primer tramo de cada caso (`Case_Started_At` de `full_experiment.csv`). En los bloques con interrupciones no sigue el orden de los expedientes |
 
 **`Presentation_Order` y `Trial_Number` son las covariables de aprendizaje y fatiga.**
 El supervisor reparte las tareas en orden barajado, así que `Dossier_OrderIndex` no
 dice nada sobre la secuencia que experimentó el participante. Ejemplo real: un
 participante hizo los dossiers de índice 3, 5, 9, 4, 7, 6, 8, 10, 11, 12, 14, 13.
+
+`Trial_Number` cuenta los casos por el **primer contacto** con cada uno: el inicio de su
+primer tramo, no el veredicto. En un bloque con interrupciones el participante deja un
+caso a medias, hace los de otro expediente y vuelve, así que los casos no salen
+expediente a expediente. Ejemplo (bloque E_I, interrumpido en IntPhD 2 y en Prof 2):
+IntPhD 1 → 1, IntPhD 2 → 2, Prof 1 → 3, Prof 2 → 4, SpinOff 1–3 → 5–7, Prof 3 → 8,
+IntPhD 3 → 9. Con el orden del veredicto, un caso interrumpido pasaría a ser tardío *por
+haber sido interrumpido*, y la covariable quedaría mezclada con la condición; lo que le
+pasa al caso después ya lo miden `Interrupted`, `Resumption_Lag_Ms`, `Suspensions` y
+`Time_Ms`. Quien quiera el orden por veredicto lo saca de `Case_Finished_At`. Un caso sin
+hora de tramo (sin abrir, o en datos anteriores a las horas de los tramos) va detrás del
+caso anterior de su expediente, o delante del siguiente si es el primero: sin horas de
+tramo se mantiene el orden de los expedientes. Los casos de los expedientes que no se
+llegaron a empezar van al final, expediente a expediente.
 
 ---
 
