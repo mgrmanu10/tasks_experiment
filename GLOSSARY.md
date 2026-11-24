@@ -177,6 +177,10 @@ _Evitar_: valoración 0–10 (la escala anterior), likert, puntuación, carga co
 **NASA-TLX**:
 Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración del esfuerzo mental, que es de cada caso y va de 1 a 9; los deslizadores del NASA-TLX van de 0 a 10.
 
+**Ponderación**:
+Parte 2 del NASA-TLX: en cada uno de los 15 pares de subescalas, el participante elige la que más pesó en la carga de trabajo, y el peso de cada subescala es cuántas veces la eligió (0 a 5; suman 15). Desde el segundo expediente experimental puede cargar la ponderación anterior, la del último NASA-TLX experimental que envió en la página; el calentamiento se pondera siempre a mano. Lo que se guarda son los pesos, no las 15 elecciones.
+_Evitar_: pesos (para el cuestionario; son su resultado), comparaciones
+
 **Precisión**:
 Proporción de reglas, o de casos, juzgados correctamente.
 _Evitar_: puntuación

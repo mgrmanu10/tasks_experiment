@@ -5,6 +5,7 @@ import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, sav
 import type { UserScore } from '@/lib/scoring'
 import { formatMinutesSeconds, formatRulesOf, formatRulesWithShare } from '@/lib/score-format'
 import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
+import { offersPreviousTlxWeighting, previousTlxWeightingAfter, type TlxWeighting } from '@/lib/tlx-weighting'
 import TutorialModal from './TutorialModal'
 import { logoutUser } from '@/app/actions'
 import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
@@ -161,6 +162,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   const [currentSession, setCurrentSession] = useState<TaskSession | null>(initialSession)
   const [showCompletionModal, setShowCompletionModal] = useState(false)
   const [nasaTlxTarget, setNasaTlxTarget] = useState<NasaTlxTarget | null>(null)
+  // The weighting of the last experimental NASA-TLX sent, for the button that loads it in
+  // the next one (#79). Only kept in the page: a reload starts again without it.
+  const [previousTlxWeighting, setPreviousTlxWeighting] = useState<TlxWeighting | null>(null)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
   // A confirmation in flight: a second click must not open the dossier twice.
@@ -224,6 +228,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       label: dossier.displayName || dossier.name
     }
   }
+
+  /** The internal name of a dossier, which says whether it is a warm-up one. */
+  const dossierNameOf = (dossierId: string): string => dossiers.find(d => d.id === dossierId)?.name ?? ''
 
   /**
    * Shows the marks of the case in progress. A case left unfinished resumes with the
@@ -881,8 +888,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }))
   }
 
-  const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress) => {
+  const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress, weighting: TlxWeighting) => {
     setNasaTlxTarget(null)
+    setPreviousTlxWeighting(prev => previousTlxWeightingAfter(prev, dossierNameOf(target.place.dossierId), weighting))
     setSessions(prev => prev.map(s => (s.dossierId === target.place.dossierId ? { ...s, status: 'COMPLETED' } : s)))
 
     // The server, not this page's view of the sessions, says what is still owed. A
@@ -1275,7 +1283,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           taskName={nasaTlxTarget.label}
           language={language}
           submit={submitNasaTlxFor(nasaTlxTarget)}
-          onComplete={progress => handleNasaTlxComplete(nasaTlxTarget, progress)}
+          onComplete={(progress, weighting) => handleNasaTlxComplete(nasaTlxTarget, progress, weighting)}
+          offersPreviousWeighting={offersPreviousTlxWeighting(dossierNameOf(nasaTlxTarget.place.dossierId))}
+          previousWeighting={previousTlxWeighting}
         />
       )}
 

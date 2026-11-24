@@ -2,28 +2,20 @@
 
 import { useState } from 'react'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { TLX_PAIRS, isTlxWeightingComplete, type TlxSubscale, type TlxWeighting } from '@/lib/tlx-weighting'
 
-type DimensionKey = 'mental' | 'physical' | 'temporal' | 'performance' | 'effort' | 'frustration'
 
 type TlxTranslationKey =
   | 'tlxMental' | 'tlxPhysical' | 'tlxTemporal' | 'tlxPerformance' | 'tlxEffort' | 'tlxFrustration'
   | 'tlxMentalDesc' | 'tlxPhysicalDesc' | 'tlxTemporalDesc' | 'tlxPerformanceDesc' | 'tlxEffortDesc' | 'tlxFrustrationDesc'
 
-const DIMENSIONS: { id: DimensionKey; labelKey: TlxTranslationKey; descKey: TlxTranslationKey }[] = [
+const DIMENSIONS: { id: TlxSubscale; labelKey: TlxTranslationKey; descKey: TlxTranslationKey }[] = [
   { id: 'mental', labelKey: 'tlxMental', descKey: 'tlxMentalDesc' },
   { id: 'physical', labelKey: 'tlxPhysical', descKey: 'tlxPhysicalDesc' },
   { id: 'temporal', labelKey: 'tlxTemporal', descKey: 'tlxTemporalDesc' },
   { id: 'performance', labelKey: 'tlxPerformance', descKey: 'tlxPerformanceDesc' },
   { id: 'effort', labelKey: 'tlxEffort', descKey: 'tlxEffortDesc' },
   { id: 'frustration', labelKey: 'tlxFrustration', descKey: 'tlxFrustrationDesc' }
-]
-
-const PAIRWISE_COMPARISONS: [DimensionKey, DimensionKey][] = [
-  ['mental', 'physical'], ['mental', 'temporal'], ['mental', 'performance'], ['mental', 'effort'], ['mental', 'frustration'],
-  ['physical', 'temporal'], ['physical', 'performance'], ['physical', 'effort'], ['physical', 'frustration'],
-  ['temporal', 'performance'], ['temporal', 'effort'], ['temporal', 'frustration'],
-  ['performance', 'effort'], ['performance', 'frustration'],
-  ['effort', 'frustration']
 ]
 
 type Props = {
@@ -36,17 +28,17 @@ export default function WarmupNasaTlxModal({ taskName, language, onComplete }: P
   const [phase, setPhase] = useState<1 | 2>(1)
   const t = TRANSLATIONS[language]
 
-  const [ratings, setRatings] = useState<Record<DimensionKey, number>>({
+  const [ratings, setRatings] = useState<Record<TlxSubscale, number>>({
     mental: 5, physical: 5, temporal: 5, performance: 5, effort: 5, frustration: 5
   })
 
-  const [comparisons, setComparisons] = useState<Record<number, DimensionKey | null>>({})
+  const [comparisons, setComparisons] = useState<TlxWeighting>({})
 
-  const handleRatingChange = (dim: DimensionKey, value: number) => {
+  const handleRatingChange = (dim: TlxSubscale, value: number) => {
     setRatings(prev => ({ ...prev, [dim]: value }))
   }
 
-  const handleComparisonChange = (index: number, winner: DimensionKey) => {
+  const handleComparisonChange = (index: number, winner: TlxSubscale) => {
     setComparisons(prev => ({ ...prev, [index]: winner }))
   }
 
@@ -56,8 +48,7 @@ export default function WarmupNasaTlxModal({ taskName, language, onComplete }: P
   }
 
   const handleSubmit = () => {
-    const allAnswered = PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])
-    if (!allAnswered) {
+    if (!isTlxWeightingComplete(comparisons)) {
       alert(t.tlxAlertAll)
       return
     }
@@ -134,7 +125,7 @@ export default function WarmupNasaTlxModal({ taskName, language, onComplete }: P
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {PAIRWISE_COMPARISONS.map((pair, index) => {
+                {TLX_PAIRS.map((pair, index) => {
                   const dimA = DIMENSIONS.find(d => d.id === pair[0])!
                   const dimB = DIMENSIONS.find(d => d.id === pair[1])!
                   const selected = comparisons[index]
@@ -171,7 +162,7 @@ export default function WarmupNasaTlxModal({ taskName, language, onComplete }: P
                   </button>
                   <button
                     onClick={handleSubmit}
-                    disabled={!PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])}
+                    disabled={!isTlxWeightingComplete(comparisons)}
                     className="w-2/3 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors"
                   >
                     {t.tlxSubmit}

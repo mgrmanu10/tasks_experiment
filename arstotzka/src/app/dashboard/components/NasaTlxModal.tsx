@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import type { submitNasaTlx } from '../actions'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { TLX_PAIRS, isTlxWeightingComplete, loadPreviousTlxWeighting, tlxWeights, type TlxSubscale, type TlxWeighting } from '@/lib/tlx-weighting'
 
-type DimensionKey = 'mental' | 'physical' | 'temporal' | 'performance' | 'effort' | 'frustration'
 
 type TlxTranslationKey =
   | 'tlxMental'
@@ -22,22 +22,13 @@ type TlxTranslationKey =
 
 const RATING_KEYS = ['mental', 'physical', 'temporal', 'performance', 'effort', 'frustration'] as const
 
-const DIMENSIONS: { id: DimensionKey; labelKey: TlxTranslationKey; descKey: TlxTranslationKey }[] = [
+const DIMENSIONS: { id: TlxSubscale; labelKey: TlxTranslationKey; descKey: TlxTranslationKey }[] = [
   { id: 'mental', labelKey: 'tlxMental', descKey: 'tlxMentalDesc' },
   { id: 'physical', labelKey: 'tlxPhysical', descKey: 'tlxPhysicalDesc' },
   { id: 'temporal', labelKey: 'tlxTemporal', descKey: 'tlxTemporalDesc' },
   { id: 'performance', labelKey: 'tlxPerformance', descKey: 'tlxPerformanceDesc' },
   { id: 'effort', labelKey: 'tlxEffort', descKey: 'tlxEffortDesc' },
   { id: 'frustration', labelKey: 'tlxFrustration', descKey: 'tlxFrustrationDesc' }
-]
-
-// Todas las 15 comparaciones posibles (combinaciones únicas de las 6 dimensiones)
-const PAIRWISE_COMPARISONS: [DimensionKey, DimensionKey][] = [
-  ['mental', 'physical'], ['mental', 'temporal'], ['mental', 'performance'], ['mental', 'effort'], ['mental', 'frustration'],
-  ['physical', 'temporal'], ['physical', 'performance'], ['physical', 'effort'], ['physical', 'frustration'],
-  ['temporal', 'performance'], ['temporal', 'effort'], ['temporal', 'frustration'],
-  ['performance', 'effort'], ['performance', 'frustration'],
-  ['effort', 'frustration']
 ]
 
 /** What is still owed once a questionnaire is stored, as the server sees it. */
@@ -57,28 +48,33 @@ type NasaTlxModalProps = {
    * submission and sends its events along.
    */
   submit: (answers: NasaTlxAnswers) => ReturnType<typeof submitNasaTlx>
-  onComplete: (progress: NasaTlxProgress) => void
+  /** Called once the questionnaire is stored, with the weighting that was sent. */
+  onComplete: (progress: NasaTlxProgress, weighting: TlxWeighting) => void
+  /** Whether Part 2 has the button that loads the previous weighting (not in the warm-up). */
+  offersPreviousWeighting: boolean
+  /** The weighting of the last experimental NASA-TLX sent in this page; null disables the button. */
+  previousWeighting: TlxWeighting | null
 }
 
-export default function NasaTlxModal({ taskName, language, submit, onComplete }: NasaTlxModalProps) {
+export default function NasaTlxModal({ taskName, language, submit, onComplete, offersPreviousWeighting, previousWeighting }: NasaTlxModalProps) {
   const [phase, setPhase] = useState<1 | 2>(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const t = TRANSLATIONS[language]
   
   // Fase 1: Puntuaciones (0 a 10)
-  const [ratings, setRatings] = useState<Record<DimensionKey, number>>({
+  const [ratings, setRatings] = useState<Record<TlxSubscale, number>>({
     mental: 5, physical: 5, temporal: 5, performance: 5, effort: 5, frustration: 5
   })
 
   // Fase 2: Ponderaciones (Qué dimensión fue más importante en cada uno de los 15 pares)
   // Guardaremos el ID de la dimensión ganadora para cada índice (0 al 14)
-  const [comparisons, setComparisons] = useState<Record<number, DimensionKey | null>>({})
+  const [comparisons, setComparisons] = useState<TlxWeighting>({})
 
-  const handleRatingChange = (dim: DimensionKey, value: number) => {
+  const handleRatingChange = (dim: TlxSubscale, value: number) => {
     setRatings(prev => ({ ...prev, [dim]: value }))
   }
 
-  const handleComparisonChange = (index: number, winner: DimensionKey) => {
+  const handleComparisonChange = (index: number, winner: TlxSubscale) => {
     setComparisons(prev => ({ ...prev, [index]: winner }))
   }
 
@@ -90,8 +86,7 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete }:
 
   const handleSubmit = async () => {
     // 1. Validate all pairwise comparisons answered
-    const allAnswered = PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])
-    if (!allAnswered) {
+    if (!isTlxWeightingComplete(comparisons)) {
       alert(t.tlxAlertAll)
       return
     }
@@ -109,16 +104,11 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete }:
     setIsSubmitting(true)
 
     // 3. Compute weights (each in [0, 5], sum must be 15)
-    const weights: Record<DimensionKey, number> = {
-      mental: 0, physical: 0, temporal: 0, performance: 0, effort: 0, frustration: 0,
-    }
-    Object.values(comparisons).forEach((winner) => {
-      if (winner) weights[winner] += 1
-    })
+    const weights = tlxWeights(comparisons)
 
     // 4. Compute Overall Workload Score (0–100)
     //    formula: Σ(rating_0_100 × weight) / 15
-    const ratingsTo100: Record<DimensionKey, number> = {
+    const ratingsTo100: Record<TlxSubscale, number> = {
       mental: ratings.mental * 10,
       physical: ratings.physical * 10,
       temporal: ratings.temporal * 10,
@@ -161,7 +151,7 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete }:
       onComplete({
         awaitingNasaTlxDossierIds: response?.awaitingNasaTlxDossierIds ?? [],
         allDossiersCompleted: response?.allDossiersCompleted ?? false
-      })
+      }, comparisons)
     } catch (error) {
       console.error('Error submitting NASA-TLX:', error)
       alert(t.tlxSubmitError + ' ' + (error as Error).message)
@@ -239,8 +229,19 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete }:
                 <strong>{t.tlxPart2}</strong> {t.tlxPart2Body}
               </p>
 
+              {offersPreviousWeighting && (
+                <button
+                  type="button"
+                  onClick={() => previousWeighting && setComparisons(loadPreviousTlxWeighting(previousWeighting))}
+                  disabled={!previousWeighting}
+                  className="w-full bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 font-medium py-2.5 rounded-md transition-colors disabled:opacity-50 disabled:hover:bg-white disabled:cursor-not-allowed"
+                >
+                  {t.tlxLoadPreviousWeighting}
+                </button>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {PAIRWISE_COMPARISONS.map((pair, index) => {
+                {TLX_PAIRS.map((pair, index) => {
                   const dimA = DIMENSIONS.find(d => d.id === pair[0])!
                   const dimB = DIMENSIONS.find(d => d.id === pair[1])!
                   const selected = comparisons[index]
@@ -277,7 +278,7 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete }:
                   </button>
                   <button 
                     onClick={handleSubmit}
-                    disabled={isSubmitting || !PAIRWISE_COMPARISONS.every((_, i) => comparisons[i])}
+                    disabled={isSubmitting || !isTlxWeightingComplete(comparisons)}
                     className="w-2/3 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium py-3 rounded-md transition-colors"
                   >
                     {isSubmitting ? t.tlxSaving : t.tlxSubmit}
