@@ -3,19 +3,62 @@ type DossierChartData = {
   /** The rules judged correctly in the dossier and its rules (ADR 0005): the bar is their ratio. */
   correctRules?: number
   totalRules?: number
-  /** Null when the dossier has no NASA-TLX: it gets no bar, rather than a bar at 0. */
-  nasaTlx: {
-    mentalDemand: number
-    physicalDemand: number
-    temporalDemand: number
-    performance: number
-    effort: number
-    frustration: number
-    overallScore: number
-  } | null
 }
 
-type NasaTlxValues = NonNullable<DossierChartData['nasaTlx']>
+type NasaTlxValues = {
+  mentalDemand: number
+  physicalDemand: number
+  temporalDemand: number
+  performance: number
+  effort: number
+  frustration: number
+  overallScore: number
+}
+
+const NASA_TLX_KEYS: (keyof NasaTlxValues)[] = [
+  'mentalDemand', 'physicalDemand', 'temporalDemand', 'performance', 'effort', 'frustration', 'overallScore'
+]
+
+/** The four cells of the design, in the order of the 2x2 summary. */
+const CONDITIONS = ['E_NI', 'E_I', 'D_NI', 'D_I'] as const
+type Condition = typeof CONDITIONS[number]
+
+/** One colour per condition: blues for Easy, oranges for Difficult, the darker one interleaved. */
+const CONDITION_COLORS: Record<Condition, string> = {
+  E_NI: '#60a5fa',
+  E_I: '#1d4ed8',
+  D_NI: '#fb923c',
+  D_I: '#c2410c'
+}
+
+type ConditionNasaTlx = {
+  condition: Condition
+  /** The mean of each subscale over the dossiers of the cell that have a NASA-TLX; null when none has. */
+  nasaTlx: NasaTlxValues | null
+  /** The dossiers of the cell, and how many of them have a NASA-TLX. */
+  dossiers: number
+  withNasaTlx: number
+}
+
+/**
+ * The NASA-TLX of each condition the participant lived (#69): the mean of its dossiers.
+ * `condition` is the one of the participant's version, as `parseExperimentFactors` gives
+ * it; a warm-up dossier has none and stays out. A dossier without NASA-TLX stays out of
+ * the mean, never counting as a 0.
+ */
+export function nasaTlxByCondition(
+  dossiers: { condition: string; nasaTlx: NasaTlxValues | null }[]
+): ConditionNasaTlx[] {
+  return CONDITIONS.map(condition => {
+    const cell = dossiers.filter(d => d.condition === condition)
+    const answered = cell.flatMap(d => (d.nasaTlx ? [d.nasaTlx] : []))
+    const nasaTlx = answered.length
+      ? Object.fromEntries(NASA_TLX_KEYS.map(key =>
+          [key, answered.reduce((sum, v) => sum + v[key], 0) / answered.length])) as NasaTlxValues
+      : null
+    return { condition, nasaTlx, dossiers: cell.length, withNasaTlx: answered.length }
+  })
+}
 
 const BAR_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#16a34a']
 
@@ -96,10 +139,21 @@ export async function generateCorrectRulesBarChart(
   return canvas.toBuffer('image/png')
 }
 
+/** How the legend names a condition: with an asterisk, as in the 2x2 summary, when some dossier lacks its NASA-TLX. */
+export function conditionLegendLabel(cell: ConditionNasaTlx): string {
+  if (!cell.nasaTlx) return `${cell.condition} (no NASA-TLX)`
+  if (cell.withNasaTlx < cell.dossiers) return `${cell.condition}* (${cell.withNasaTlx} of ${cell.dossiers})`
+  return cell.condition
+}
+
+/**
+ * The NASA-TLX of each condition (#69): for each subscale, one bar per condition, the mean
+ * of its dossiers. The NASA-TLX of each dossier is in its own section of the report.
+ */
 export async function generateNasaTlxBarChart(
-  dossiers: DossierChartData[],
+  cells: ConditionNasaTlx[],
   width = 700,
-  height = 450
+  height = 420
 ): Promise<Buffer> {
   const { canvas, ctx } = await createCanvas(width, height)
 
@@ -107,53 +161,54 @@ export async function generateNasaTlxBarChart(
   ctx.fillRect(0, 0, width, height)
 
   const dimensions = ['Mental', 'Physical', 'Temporal', 'Perf.', 'Effort', 'Frustr.']
-  const dimColors = ['#3b82f6', '#22c55e', '#eab308', '#ef4444', '#a855f7', '#f97316']
-  const keys: (keyof NasaTlxValues)[] = [
-    'mentalDemand', 'physicalDemand', 'temporalDemand', 'performance', 'effort', 'frustration'
-  ]
 
-  const margin = { top: 30, right: 20, bottom: 140, left: 50 }
+  const margin = { top: 30, right: 20, bottom: 85, left: 50 }
   const chartW = width - margin.left - margin.right
   const chartH = height - margin.top - margin.bottom
   const groupW = chartW / dimensions.length
-  const barW = Math.min(20, (groupW * 0.8) / dossiers.length)
+  const gap = 3
+  const barW = Math.min(20, (groupW * 0.8) / cells.length - gap)
+  const barsW = cells.length * (barW + gap) - gap
 
   ctx.fillStyle = '#0f172a'
   ctx.font = 'bold 14px sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText('NASA-TLX by Dossier', width / 2, margin.top - 8)
+  ctx.fillText('NASA-TLX by Condition', width / 2, margin.top - 8)
   ctx.textAlign = 'start'
 
   dimensions.forEach((dim, di) => {
-    const groupX = margin.left + di * groupW + groupW * 0.1
-    dossiers.forEach((d, i) => {
-      if (!d.nasaTlx) return
-      const value = d.nasaTlx[keys[di]] ?? 0
-      const barH2 = (value / 100) * chartH
-      const x = groupX + i * (barW + 2)
-      const y = margin.top + chartH - barH2
-
-      ctx.fillStyle = dimColors[di % dimColors.length]
-      ctx.fillRect(x, y, barW, barH2)
+    const groupX = margin.left + di * groupW + (groupW - barsW) / 2
+    cells.forEach((cell, i) => {
+      if (!cell.nasaTlx) return
+      const barH = (cell.nasaTlx[NASA_TLX_KEYS[di]] / 100) * chartH
+      ctx.fillStyle = CONDITION_COLORS[cell.condition]
+      ctx.fillRect(groupX + i * (barW + gap), margin.top + chartH - barH, barW, barH)
     })
 
     ctx.fillStyle = '#1e293b'
     ctx.font = 'bold 10px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(dim, groupX + groupW * 0.4, margin.top + chartH + 12)
+    ctx.fillText(dim, groupX + barsW / 2, margin.top + chartH + 14)
     ctx.textAlign = 'start'
   })
 
-  // Legend
-  const legendY = margin.top + chartH + 35
-  dossiers.forEach((d, i) => {
-    const lx = margin.left + (i * (width - margin.left - margin.right)) / dossiers.length
-    ctx.fillStyle = BAR_COLORS[i % BAR_COLORS.length]
+  // Legend: the four conditions, one row, each in a quarter of the width.
+  const legendY = margin.top + chartH + 32
+  cells.forEach((cell, i) => {
+    const lx = margin.left + (i * chartW) / cells.length
+    ctx.fillStyle = CONDITION_COLORS[cell.condition]
     ctx.fillRect(lx, legendY, 12, 12)
     ctx.fillStyle = '#334155'
-    ctx.font = '9px sans-serif'
-    ctx.fillText(d.nasaTlx ? d.name : `${d.name} (no NASA-TLX)`, lx + 16, legendY + 10)
+    ctx.font = '11px sans-serif'
+    ctx.fillText(conditionLegendLabel(cell), lx + 18, legendY + 10)
   })
+
+  ctx.fillStyle = '#64748b'
+  ctx.font = '9px sans-serif'
+  const note = 'Each bar: mean of the dossiers of the condition (warm-up excluded).'
+  ctx.fillText(cells.some(c => c.nasaTlx && c.withNasaTlx < c.dossiers)
+    ? `${note} * = NASA-TLX missing for some dossier; the mean leaves it out.`
+    : note, margin.left, legendY + 34)
 
   // Y axis labels
   ctx.fillStyle = '#94a3b8'
@@ -225,4 +280,4 @@ export async function generateGlobalSummaryCard(
   return canvas.toBuffer('image/png')
 }
 
-export { type DossierChartData }
+export { type DossierChartData, type NasaTlxValues, type ConditionNasaTlx }

@@ -82,7 +82,7 @@ test('no line of text is drawn over an image, and no image over another', async 
 
 test('each chart comes whole, right under its title, on the same page', async () => {
   const all = await pages()
-  for (const title of ['Correct Rules by Dossier', 'NASA-TLX by Dossier']) {
+  for (const title of ['Correct Rules by Dossier', 'NASA-TLX by Condition']) {
     const { page, line } = lineOf(all, title)
     const chart = imageBelow(page, line.y)
     assert.ok(chart, `"${title}" has no chart under it on its page`)

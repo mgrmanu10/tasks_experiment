@@ -3,6 +3,7 @@ import {
   generateCorrectRulesBarChart,
   generateNasaTlxBarChart,
   generateGlobalSummaryCard,
+  nasaTlxByCondition,
   type DossierChartData
 } from './charts'
 import { parseExperimentFactors, type Version } from '../../lib/experiment-factors'
@@ -39,7 +40,7 @@ const PDF_LABELS = {
     locusSection: 'INTERNAL LOCUS OF CONTROL',
     chartsSection: 'CHARTS',
     correctRulesChart: 'Correct Rules by Dossier',
-    nasaTlxChart: 'NASA-TLX by Dossier',
+    nasaTlxChart: 'NASA-TLX by Condition',
     globalSummarySection: 'GLOBAL SUMMARY',
     score: 'Score',
     decision: 'Decision',
@@ -134,7 +135,7 @@ const PDF_LABELS = {
     locusSection: 'LOCUS DE CONTROL INTERNO',
     chartsSection: 'GRÁFICOS',
     correctRulesChart: 'Reglas acertadas por expediente',
-    nasaTlxChart: 'NASA-TLX por Expediente',
+    nasaTlxChart: 'NASA-TLX por Condición',
     globalSummarySection: 'RESUMEN GLOBAL',
     score: 'Puntuación',
     decision: 'Decisión',
@@ -229,7 +230,7 @@ const PDF_LABELS = {
     locusSection: 'INTERNALE KONTROLLÜBERZEUGUNG',
     chartsSection: 'DIAGRAMME',
     correctRulesChart: 'Korrekte Regeln pro Vorgang',
-    nasaTlxChart: 'NASA-TLX pro Vorgang',
+    nasaTlxChart: 'NASA-TLX pro Bedingung',
     globalSummarySection: 'GLOBALE ZUSAMMENFASSUNG',
     score: 'Punktzahl',
     decision: 'Entscheidung',
@@ -324,7 +325,7 @@ const PDF_LABELS = {
     locusSection: 'LOCUS DI CONTROLLO INTERNO',
     chartsSection: 'GRAFICI',
     correctRulesChart: 'Regole corrette per fascicolo',
-    nasaTlxChart: 'NASA-TLX per Fascicolo',
+    nasaTlxChart: 'NASA-TLX per Condizione',
     globalSummarySection: 'RIEPILOGO GLOBALE',
     score: 'Punteggio',
     decision: 'Decisione',
@@ -419,7 +420,7 @@ const PDF_LABELS = {
     locusSection: 'LOCUS DE CONTRÔLE INTERNE',
     chartsSection: 'GRAPHIQUES',
     correctRulesChart: 'Règles correctes par dossier',
-    nasaTlxChart: 'NASA-TLX par Dossier',
+    nasaTlxChart: 'NASA-TLX par Condition',
     globalSummarySection: 'RÉSUMÉ GLOBAL',
     score: 'Score',
     decision: 'Décision',
@@ -1092,7 +1093,11 @@ export async function buildFullExperimentPdf(input: {
   const chartData: DossierChartData[] = input.dossiers.map(d => ({
     name: d.dossierName,
     correctRules: d.correctRules,
-    totalRules: d.totalRules,
+    totalRules: d.totalRules
+  }))
+  // #69: by condition, as the 2x2 summary; the NASA-TLX of each dossier is in its section.
+  const nasaTlxCells = nasaTlxByCondition(input.dossiers.map(d => ({
+    condition: factorsOf(d).condition,
     nasaTlx: d.nasaTlx
       ? {
           mentalDemand: d.nasaTlx.mentalDemand,
@@ -1104,7 +1109,7 @@ export async function buildFullExperimentPdf(input: {
           overallScore: d.nasaTlx.overallScore
         }
       : null
-  }))
+  })))
 
   let correctRulesChartPng: Buffer | null = null
   let nasaTlxChartPng: Buffer | null = null
@@ -1112,7 +1117,7 @@ export async function buildFullExperimentPdf(input: {
 
   try {
     correctRulesChartPng = await generateCorrectRulesBarChart(chartData)
-    nasaTlxChartPng = await generateNasaTlxBarChart(chartData)
+    nasaTlxChartPng = await generateNasaTlxBarChart(nasaTlxCells)
     globalCardPng = await generateGlobalSummaryCard({
       correctRulesText: input.totalCorrectRules !== undefined && input.totalRules !== undefined
         ? formatRulesWithShare(PL.rulesOf, input.totalCorrectRules, input.totalRules)
