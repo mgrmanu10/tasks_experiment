@@ -169,3 +169,30 @@ test('an interrupted case lists its laps as laps, with its interruptions in the 
     ['Lap 1: 7.0s', 'Lap 2: 8.0s', 'Lap 1: 5.0s', 'Lap 2: 6.0s', 'Lap 3: 4.5s'])
   assert.deepEqual(lines.filter(line => /^\s*Session \d+:/.test(line)), [])
 })
+
+// #73: the NASA-TLX title of a dossier goes to the next page with its table rather than stay
+// alone at the foot of a page. Each rule detail of a case is one more line before the title,
+// so adding them one by one brings the title down to the foot of the page, and over to the next.
+test('the NASA-TLX title of a dossier never stays alone at the foot of a page', async () => {
+  const [first, ...rest] = pdfInput.dossiers
+  const [firstCase, secondCase, lastCase] = first.cases
+  for (const nasaTlx of [first.nasaTlx, null]) {
+    let movedToNextPage = false
+    for (let ruleCount = 0; ruleCount <= 30; ruleCount++) {
+      const ruleResults = Array.from({ length: ruleCount }, (_, i) => ({ ruleId: `R${i + 1}`, userMark: 'PASS', correctMark: 'PASS', isCorrect: true }))
+      const input = { ...pdfInput, dossiers: [{ ...first, nasaTlx, cases: [firstCase, secondCase, { ...lastCase, ruleResults }] }, ...rest] }
+      const all = pagesOf(await buildFullExperimentPdf(input))
+      // The dossier pages: the 2x2 summary before them has a NASA-TLX column of its own.
+      const dossierPages = all.slice(all.indexOf(lineOf(all, 'EXPERIMENT DOSSIERS').page), all.indexOf(lineOf(all, 'CHARTS').page))
+      for (const page of dossierPages.filter(p => p.texts.some(t => t.text === 'NASA-TLX'))) {
+        const title = page.texts.find(t => t.text === 'NASA-TLX')
+        const next = page.texts.filter(t => t.y > title.y && !t.text.startsWith('Page ')).sort((a, b) => a.y - b.y)[0]
+        assert.ok(next, `with ${ruleCount} rule details${nasaTlx ? '' : ' and no NASA-TLX'}, the NASA-TLX title is alone at the foot of its page`)
+        assert.match(next.text, /^(Mental demand|Not submitted)/)
+        // At the top margin, 42 pt, and the first line of the page.
+        if (title.y < 52) movedToNextPage = true
+      }
+    }
+    assert.ok(movedToNextPage, `no number of rule details${nasaTlx ? '' : ' with no NASA-TLX'} takes the title to the foot of a page`)
+  }
+})

@@ -768,16 +768,37 @@ export async function buildFullExperimentPdf(input: {
     doc.y = y + height
   }
 
+  /** What sits right above a table, such as a title or a note, and the height it takes. */
+  type TableHeading = { height: number; draw: () => void }
+
+  /**
+   * How many rows of a key-value table go to the next page with its heading when they don't
+   * fit: a few, so that the heading never has a single row under it.
+   */
+  const KEY_VALUE_ROWS_WITH_HEADING = 3
+
+  /**
+   * Rows of a label and its value, under `heading` if given. The heading goes to the next
+   * page with the first rows rather than stay alone at the foot of a page.
+   */
   const drawKeyValueTable = (rows: { label: string; value: string }[], options?: {
     valueColor?: string
     labelWidth?: number
+    heading?: TableHeading
   }) => {
     const colLabelWidth = options?.labelWidth ?? 200
-    rows.forEach(({ label, value }) => {
-      ensureRoom(Math.max(
-        doc.font('Helvetica-Bold').fontSize(10).heightOfString(label, { width: colLabelWidth }),
-        doc.font('Helvetica').fontSize(10).heightOfString(value || '-', { width: 320 })
-      ))
+    const heightOf = ({ label, value }: { label: string; value: string }) => Math.max(
+      doc.font('Helvetica-Bold').fontSize(10).heightOfString(label, { width: colLabelWidth }),
+      doc.font('Helvetica').fontSize(10).heightOfString(value || '-', { width: 320 })
+    )
+    if (options?.heading) {
+      ensureRoom(options.heading.height + rows.slice(0, KEY_VALUE_ROWS_WITH_HEADING)
+        .reduce((height, row) => height + heightOf(row) + doc.currentLineHeight(true) * 0.2, 0))
+      options.heading.draw()
+    }
+    rows.forEach(row => {
+      const { label, value } = row
+      ensureRoom(heightOf(row))
       const startY = doc.y
       doc.font('Helvetica-Bold').fontSize(10).fillColor('#1e293b')
         .text(label, doc.page.margins.left, startY, { width: colLabelWidth })
@@ -793,8 +814,6 @@ export async function buildFullExperimentPdf(input: {
 
   type TableColumn = { header: string; width: number; align?: 'left' | 'right'; bold?: boolean }
   type TableRow = { cells: string[]; color?: string; bold?: boolean }
-  /** What sits right above a table, such as a title or a note, and the height it takes. */
-  type TableHeading = { height: number; draw: () => void }
 
   /**
    * A table in small print under its heading, its rows placed at absolute heights: each row
@@ -1258,12 +1277,20 @@ export async function buildFullExperimentPdf(input: {
 
     // NASA-TLX within dossier
     doc.moveDown(0.4)
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx)
-    doc.moveDown(0.2)
+    const printableWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right
+    const tlxHeading: TableHeading = {
+      height: doc.font('Helvetica-Bold').fontSize(11).heightOfString(PL.nasaTlx, { width: printableWidth }) + doc.currentLineHeight(true) * 0.2,
+      draw: () => {
+        doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx, doc.page.margins.left, doc.y, { width: printableWidth })
+        doc.moveDown(0.2)
+      }
+    }
     const tlx = dossier.nasaTlx
     if (!tlx) {
-      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c')
-        .text('Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.')
+      const notSubmitted = 'Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.'
+      ensureRoom(tlxHeading.height + doc.font('Helvetica').fontSize(10).heightOfString(notSubmitted, { width: printableWidth }))
+      tlxHeading.draw()
+      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c').text(notSubmitted, { width: printableWidth })
       doc.fillColor('#0f172a')
       return
     }
@@ -1281,7 +1308,7 @@ export async function buildFullExperimentPdf(input: {
       { label: 'Effort weight', value: String(tlx.effortWeight) },
       { label: 'Frustration weight', value: String(tlx.frustrationWeight) },
       { label: PL.overallScore, value: tlx.overallScore.toFixed(2) }
-    ])
+    ], { heading: tlxHeading })
   })
 
   // --- Charts section ---
