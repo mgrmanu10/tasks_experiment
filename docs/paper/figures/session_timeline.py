@@ -2,8 +2,8 @@
 """
 Figure 1b of the paper: timeline of a session.
 
-Draws the start of the session (resting baseline with the aquarium video,
-tutorial and warm-up), the two block templates (non-interleaved and
+Draws the start of the session (tutorial, warm-up and resting baseline with
+the aquarium video), the two block templates (non-interleaved and
 interleaved) and the counterbalancing of the case sets by version (ADR 0003).
 Standard library only:
 
@@ -118,13 +118,12 @@ class Section:
             svg.extend(layer)
 
 
-# --- Start of session: resting baseline, tutorial, warm-up -------------------
+# --- Start of session: tutorial, warm-up, resting baseline -------------------
 heading(24, "Start of session",
-        ": resting baseline, tutorial and warm-up with two practice dossiers in fixed order "
-        "(excluded from analysis)")
+        ": tutorial, warm-up with two practice dossiers in fixed order (excluded from analysis) "
+        "and resting baseline")
 s = Section(50, ["Warm-up 1 (1 rule)", "Warm-up 2 (8 rules)"])
-x = s.rest(162, BASELINE_W, "Resting baseline (2 min)")
-tut_x = x + 6
+tut_x = 162
 tut_top, tut_bottom = s.y[0] - BOX_H / 2, s.y[-1] + BOX_H / 2
 s.boxes.append(rect_el(tut_x, tut_top, 64, tut_bottom - tut_top))
 s.boxes.append(text_el(tut_x + 32, (tut_top + tut_bottom) / 2 + 4.5, "Tutorial", 13, anchor="middle"))
@@ -134,6 +133,8 @@ x = s.dossier(0, x + 2)
 x = s.rest(x)
 s.message(x, "M2")
 x = s.dossier(1, x + 2)
+# Right after the NASA-TLX of the second practice dossier.
+x = s.rest(x, BASELINE_W, "Resting baseline (2 min)")
 # Then the experimental blocks.
 yc = (s.y[0] + s.y[-1]) / 2
 ax0, ax1 = x + 14, x + 44
