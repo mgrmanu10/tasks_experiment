@@ -140,12 +140,12 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Total_Elapsed_Time_Secs` | segundos | Tiempo acumulado. El límite son 180 s |
 | `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | Hora del servidor en que se abrió el expediente por primera vez / en que se envió su NASA-TLX y quedó cerrado |
 | `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
-| `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
-| `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
-| `Correct_Rules` / `Total_Rules` | entero | Reglas acertadas / reglas de los casos respondidos: de 9 en Fácil y de 18 en Difícil (3 y 24 en los dos de calentamiento) |
+| `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ casos del expediente (3, o 2 en el calentamiento) |
+| `Dossier_Rule_Accuracy` | 0–1 | Media de las `Case_Accuracy` de sus casos (3, o 2 en el calentamiento) |
+| `Correct_Rules` / `Total_Rules` | entero | Reglas acertadas / reglas de los casos respondidos: de 9 en Fácil y de 18 en Difícil (2 y 16 en los dos de calentamiento) |
 | `Time_Ms` | ms | Tiempo en los casos: la suma de sus tramos, es decir, de sus `TimeSpent_Ms` |
-| `Cases_Interrupted` | 0–3 | Casos suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
-| `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
+| `Cases_Interrupted` | 0–3 | Casos (de 3, o de 2 en el calentamiento) suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
+| `Total_Laps` | entero | Tramos continuos sumando los casos del expediente (3, o 2 en el calentamiento) |
 | `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
 
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano

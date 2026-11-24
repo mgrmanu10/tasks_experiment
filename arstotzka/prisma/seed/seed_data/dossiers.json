@@ -64,28 +64,6 @@
         "failedRules": [
           "rule_1"
         ]
-      },
-      {
-        "caseNumber": "W1.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The applicant is an external researcher visiting the campus for a conference. They are not enrolled as a student and are requesting temporary library access during their stay.",
-            "value_es": "El solicitante es un investigador externo que visita el campus por un congreso. No está matriculado como estudiante y solicita acceso temporal a la biblioteca durante su estancia.",
-            "value_de": "Der Antragsteller ist ein externer Forscher, der den Campus für eine Konferenz besucht. Er ist nicht als Student eingeschrieben und beantragt vorübergehenden Bibliothekszugang während seines Aufenthalts.",
-            "value_it": "Il richiedente è un ricercatore esterno in visita al campus per un convegno. Non è iscritto come studente e chiede accesso temporaneo alla biblioteca durante il suo soggiorno.",
-            "value_fr": "Le demandeur est un chercheur externe visitant le campus pour une conférence. Il n'est pas inscrit comme étudiant et sollicite un accès temporaire à la bibliothèque pendant son séjour.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_1"
-        ]
       }
     ]
   },
@@ -212,32 +190,6 @@
         ],
         "correctDecision": "APPROVE",
         "failedRules": []
-      },
-      {
-        "caseNumber": "W2.3",
-        "visibleData": [
-          {
-            "label": "Note",
-            "label_es": "Nota",
-            "label_de": "Notiz",
-            "label_it": "Nota",
-            "label_fr": "Note",
-            "value": "The applicant is finishing her Master's degree in the area of natural language processing and works part-time as a research assistant in the robotics lab, where she is known among her peers for her strong programming skills. She is requesting funding to present her poster at the IEEE Symposium on Language Technologies, whose proceedings are published through the IEEE Xplore platform. The symposium will be held from 20 to 24 September 2026 and the social programme includes a guided walking tour of the host city. The registration fee is 620 EUR, flights came to 840 EUR, and accommodation is quoted at 145 EUR per night for the four nights of the stay, bringing the total estimated cost to 2,040 EUR. She attended a workshop in Lisbon in April 2026, five months before this symposium, with financial support from the department, and she typically books all her academic trips through a student discount aggregator. The reimbursement form carries her supervisor's signature, though the department chair has been on medical leave this semester and routine paperwork has been accumulating. The symposium will take place in Stockholm. She volunteers at a local animal shelter on weekends.",
-            "value_es": "La solicitante está terminando su máster en el área de procesamiento del lenguaje natural y trabaja a tiempo parcial como ayudante de investigación en el laboratorio de robótica, donde es conocida entre sus compañeros por su gran habilidad para la programación. Solicita financiación para presentar su póster en el IEEE Symposium on Language Technologies, cuyas actas se publican a través de la plataforma IEEE Xplore. El simposio se celebrará del 20 al 24 de septiembre de 2026 y el programa social incluye una visita guiada a pie por la ciudad anfitriona. La cuota de inscripción es de 620 EUR, los vuelos costaron 840 EUR y el alojamiento está cotizado a 145 EUR por noche durante las cuatro noches de la estancia, lo que eleva el coste total estimado a 2.040 EUR. Asistió a un taller en Lisboa en abril de 2026, cinco meses antes de este simposio, con apoyo financiero del departamento, y suele reservar todos sus viajes académicos a través de un agregador de descuentos para estudiantes. El formulario de reembolso lleva la firma de su supervisor, aunque el director del departamento ha estado de baja médica este semestre y el papeleo rutinario se ha ido acumulando. El simposio tendrá lugar en Estocolmo. Hace voluntariado en un refugio de animales local los fines de semana.",
-            "value_de": "Die Antragstellerin schließt ihr Masterstudium im Bereich Sprachverarbeitung ab und arbeitet als Teilzeit-Forschungshilfskraft im Robotiklabor, wo sie unter ihren Kollegen für ihre starken Programmierfähigkeiten bekannt ist. Sie beantragt Fördermittel, um ihr Poster auf dem IEEE Symposium on Language Technologies vorzustellen, dessen Tagungsbände über die IEEE Xplore-Plattform veröffentlicht werden. Das Symposium findet vom 20. bis 24. September 2026 statt und das Rahmenprogramm umfasst einen geführten Rundgang durch die Gastgeberstadt. Die Anmeldegebühr beträgt 620 EUR, die Flüge kosteten 840 EUR und die Unterkunft ist mit 145 EUR pro Nacht für die vier Nächte des Aufenthalts angegeben, was die geschätzten Gesamtkosten auf 2.040 EUR bringt. Sie nahm im April 2026, fünf Monate vor diesem Symposium, an einem Workshop in Lissabon teil, mit finanzieller Unterstützung des Fachbereichs, und bucht ihre akademischen Reisen üblicherweise über ein Studentenrabattportal. Das Erstattungsformular trägt die Unterschrift ihres Betreuers, allerdings ist der Fachbereichsleiter in diesem Semester krankgeschrieben und die routinemäßigen Formalitäten haben sich angestaut. Das Symposium findet in Stockholm statt. Sie engagiert sich an Wochenenden ehrenamtlich in einem örtlichen Tierheim.",
-            "value_it": "La richiedente sta terminando la laurea magistrale nell'area del trattamento del linguaggio naturale e lavora part-time come assistente di ricerca nel laboratorio di robotica, dove è nota tra i colleghi per le sue forti capacità di programmazione. Richiede un finanziamento per presentare il suo poster all'IEEE Symposium on Language Technologies, i cui atti sono pubblicati attraverso la piattaforma IEEE Xplore. Il simposio si terrà dal 20 al 24 settembre 2026 e il programma sociale include una visita guidata a piedi della città ospitante. La quota di iscrizione è di 620 EUR, i voli sono costati 840 EUR e l'alloggio è quotato a 145 EUR a notte per le quattro notti del soggiorno, portando il costo totale stimato a 2.040 EUR. Ha partecipato a un workshop a Lisbona ad aprile 2026, cinque mesi prima di questo simposio, con il supporto finanziario del dipartimento, e di solito prenota tutti i suoi viaggi accademici tramite un aggregatore di sconti per studenti. Il modulo di rimborso porta la firma del suo supervisore, sebbene il direttore di dipartimento sia stato in congedo medico questo semestre e le pratiche ordinarie si siano accumulate. Il simposio si terrà a Stoccolma. Fa volontariato in un rifugio per animali locale nei fine settimana.",
-            "value_fr": "La demanderesse termine son Master dans le domaine du traitement du langage naturel et travaille à temps partiel comme assistante de recherche au laboratoire de robotique, où elle est connue parmi ses pairs pour ses solides compétences en programmation. Elle sollicite un financement pour présenter son poster à l'IEEE Symposium on Language Technologies, dont les actes sont publiés via la plateforme IEEE Xplore. Le symposium se tiendra du 20 au 24 septembre 2026 et le programme social inclut une visite guidée à pied de la ville hôte. Les frais d'inscription s'élèvent à 620 EUR, les vols ont coûté 840 EUR et l'hébergement est indiqué à 145 EUR par nuit pour les quatre nuits du séjour, ce qui porte le coût total estimé à 2 040 EUR. Elle a participé à un atelier à Lisbonne en avril 2026, cinq mois avant ce symposium, avec le soutien financier du département, et elle réserve habituellement tous ses voyages académiques via un agrégateur de réductions pour étudiants. Le formulaire de remboursement porte la signature de son directeur de thèse, bien que le directeur de département ait été en congé maladie ce semestre et que les tâches administratives courantes se soient accumulées. Le symposium aura lieu à Stockholm. Elle est bénévole dans un refuge animalier local les week-ends.",
-            "fullWidth": true
-          }
-        ],
-        "correctDecision": "REJECT",
-        "failedRules": [
-          "rule_1",
-          "rule_2",
-          "rule_3",
-          "rule_6",
-          "rule_7"
-        ]
       }
     ]
   },

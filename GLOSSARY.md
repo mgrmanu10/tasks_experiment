@@ -65,7 +65,7 @@ _Evitar_: sesión
 Grupo de contrabalanceo de un participante (A o B), que determina en qué set de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
 
 **Calentamiento**:
-Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales. No cuentan en los totales de reglas acertadas y de tiempo, ni en la clasificación.
+Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales, de dos casos cada uno: uno que se aprueba y otro que se rechaza. No cuentan en los totales de reglas acertadas y de tiempo, ni en la clasificación.
 _Evitar_: warmup
 
 **Línea base**:

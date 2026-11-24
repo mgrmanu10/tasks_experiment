@@ -10,8 +10,16 @@ function loadAllDossiers () {
   return JSON.parse(fs.readFileSync(dossiersPath, 'utf8'))
 }
 
+function isWarmup (d) {
+  return d.name.startsWith('W_T_')
+}
+
 function experimentalDossiers () {
-  return loadAllDossiers().filter(d => !d.name.startsWith('W_T_'))
+  return loadAllDossiers().filter(d => !isWarmup(d))
+}
+
+function warmupDossiers () {
+  return loadAllDossiers().filter(isWarmup)
 }
 
 // The baseline identity task (B_T_Identities) is not part of the experiment: the
@@ -31,6 +39,19 @@ test('each experimental dossier has 3 cases', () => {
   const dossiers = experimentalDossiers()
   for (const d of dossiers) {
     assert.equal(d.cases.length, 3, `dossier ${d.name} should have 3 cases`)
+  }
+})
+
+// The warm-up only needs each verdict once: one case to approve and one to reject.
+test('each warm-up dossier has 2 cases, one to approve and one to reject', () => {
+  const warmup = warmupDossiers()
+  assert.equal(warmup.length, 2)
+  for (const d of warmup) {
+    assert.deepEqual(
+      d.cases.map(c => c.correctDecision).sort(),
+      ['APPROVE', 'REJECT'],
+      `warm-up dossier ${d.name} should have one case to approve and one to reject`
+    )
   }
 })
 
