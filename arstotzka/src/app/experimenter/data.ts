@@ -4,7 +4,7 @@
  */
 import prisma from '@/lib/prisma'
 import { loadDossierExports } from '@/lib/participant-export'
-import { canSetVersion, toVersion, type Version } from '@/lib/experiment-factors'
+import { canSetVersion, nextVersion, toVersion, type Version } from '@/lib/experiment-factors'
 import { computeCompleteness, type Completeness } from './completeness'
 import { buildCodeNameTable, type CodeNameRow } from './code-names'
 
@@ -20,7 +20,18 @@ export type ParticipantRow = {
   completeness: Completeness
 }
 
-export async function loadExperimenterPanel(): Promise<{ participants: ParticipantRow[]; codeNames: CodeNameRow[] }> {
+export type ExperimenterPanel = {
+  participants: ParticipantRow[]
+  /**
+   * The version the next participant to sign up will get: signups alternate A and B
+   * by their count, test signups included. The experimenter reads it before the
+   * session and passes it to messages.py.
+   */
+  nextSignupVersion: Version
+  codeNames: CodeNameRow[]
+}
+
+export async function loadExperimenterPanel(): Promise<ExperimenterPanel> {
   const [users, dossiers] = await Promise.all([
     prisma.user.findMany({
       orderBy: { createdAt: 'asc' },
@@ -53,5 +64,6 @@ export async function loadExperimenterPanel(): Promise<{ participants: Participa
     })
   }
 
-  return { participants, codeNames: buildCodeNameTable(dossiers) }
+  // Every user, as the signup counts them.
+  return { participants, nextSignupVersion: nextVersion(users.length), codeNames: buildCodeNameTable(dossiers) }
 }
