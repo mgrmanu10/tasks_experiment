@@ -294,10 +294,17 @@ Each I block therefore contains two interruptions, resolved in last-in,
 first-out order. The two urgent messages are sent while the participant is
 working on case~2 of the dossier in progress, right after the first rule mark
 on that case, so the interrupted case is left unfinished. Each non-urgent
-message that follows a finished dossier is sent 60~s after its NASA-TLX. To
-time the messages, the experimenter follows the participant's screen on a
-second monitor and uses a stopwatch for the 60~s; the platform does not record
-when a message is sent. Switching to another dossier suspends the current one:
+message of the experimental blocks, the first message of every block after the
+first included, is sent 60~s after the NASA-TLX of the dossier finished last;
+in the warm-up and right after the resting baseline there is no fixed wait.
+The experimenter follows the participant's screen from a second computer and
+times the 60~s with a stopwatch. On that computer, the message generator shows
+each message with the moment it is due and what the participant should do
+after reading it (open, suspend or resume a dossier), puts its text on the
+clipboard, and logs the time at which the experimenter marks it as sent, by
+the clock of that computer, which is synchronised with the experiment computer
+before each session. The platform itself does not record when a message is
+sent. Switching to another dossier suspends the current one:
 its status, its remaining time, the case in progress, the time already spent on
 that case and the rule marks entered so far are stored. When the participant
 returns, the dossier reopens at the interrupted case exactly as it was left:
@@ -638,6 +645,8 @@ protocol below.
   \item \textbf{Device setup.} The experimenter fits and checks the
     physiological sensors and calibrates the eye tracker
     (Section~\ref{subsubsec:devices_calibration}), and starts all recordings.
+    The clocks of the experiment computer and of the experimenter's computer
+    are synchronised.
   \item \textbf{Baseline questionnaire.} The participant logs in with a
     pseudonymous participant code, which registers them on the platform and
     assigns their version (Section~\ref{subsec:design}), and completes the
@@ -647,10 +656,11 @@ protocol below.
   \item \textbf{Resting baseline.} Right after the NASA-TLX of the second
     practice dossier, the participant watches the aquarium video full screen
     for 120~s.
-  \item \textbf{Experimental blocks.} The experimenter generates the message
-    sequence for the participant's version and sends each message by hand
-    through Microsoft Teams, at the moments set in
-    Section~\ref{subsec:design}. Overall, the participant completes 12
+  \item \textbf{Experimental blocks.} From a second computer, the experimenter
+    generates the message sequence for the participant's version and sends
+    each message by hand through Microsoft Teams, at the moments set in
+    Section~\ref{subsec:design}, and the message generator logs when each one
+    is sent. Overall, the participant completes 12
     dossiers and 36 cases, and provides 36 mental-effort ratings and 12
     NASA-TLX questionnaires.
   \item \textbf{Results.} The application exports the data and shows the
@@ -662,4 +672,6 @@ protocol below.
 \paragraph{Limitations.}
 Because the experimenter sends the messages by hand, the rest between dossiers
 depends on when the experimenter sends the next message, although it targets
-60~s.
+60~s. The logged sending times carry the error of the clock synchronisation
+between the two computers and the delay until the experimenter marks each
+message as sent.
