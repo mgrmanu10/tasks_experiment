@@ -13,6 +13,7 @@ import { ratingPrompt } from '@/lib/rating-prompt'
 import { readTypedMentalEffort } from '@/lib/mental-effort'
 import MentalEffortModal from '@/components/MentalEffortModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
+import { isBaselineDue } from '../baseline'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
 import { canChooseDossier, canLogOut, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
@@ -142,7 +143,10 @@ type DashboardClientProps = {
   initialCurrentCaseMarkEvents?: RuleMarkEventInput[]
   language: Language
   authUserId: string
+  /** A reload during the resting baseline, which follows the warmup, shows it again. */
   showBaselineVideo: boolean
+  /** Just after the baseline questionnaire: the tutorial opens before the warmup. */
+  showTutorialOnStart: boolean
   /** The end of the experiment (finish time and total time) is stored on the server. */
   experimentEndSaved: boolean
 }
@@ -150,7 +154,7 @@ type DashboardClientProps = {
 /** Waits between attempts to save the end of the experiment, until it is stored (#58). */
 const SAVE_END_RETRY_DELAYS_MS: [number, ...number[]] = [2_000, 5_000, 10_000, 30_000]
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, experimentEndSaved }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, showTutorialOnStart, experimentEndSaved }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
@@ -193,7 +197,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   )
   const baselineIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
-  const [showTutorial, setShowTutorial] = useState(false)
+  const [showTutorial, setShowTutorial] = useState(showTutorialOnStart && !showBaselineVideo)
   const t = TRANSLATIONS[language]
   // The events every action records wait here until the server has stored them.
   const outbox = useEventOutbox(authUserId)
@@ -451,9 +455,18 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }, [])
 
+  // After the 2 min of the baseline, back to the dossier list: the boss's Teams message
+  // then assigns the first experimental dossier.
   const handleMinimizeClick = useCallback(() => {
     setBaselinePhase('done')
-    setShowTutorial(true)
+  }, [])
+
+  const closeTutorial = useCallback(() => {
+    setShowTutorial(false)
+    // The tutorial after the questionnaire is shown once: a reload does not bring it back.
+    if (new URLSearchParams(window.location.search).has('tutorial')) {
+      window.history.replaceState({}, '', '/dashboard')
+    }
   }, [])
 
   useEffect(() => {
@@ -878,6 +891,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const next = progress.awaitingNasaTlxDossierIds.map(nasaTlxTargetFor).find(t => t !== null)
     if (next) {
       setNasaTlxTarget(next)
+      return
+    }
+
+    // The NASA-TLX of the last warmup dossier: the resting baseline follows at once,
+    // over the dossier list, with no completion window in between.
+    const completedIds = sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId)
+    if (!progress.allDossiersCompleted && isBaselineDue(dossiers, completedIds, target.place.dossierId)) {
+      handleCloseModal()
+      setBaselinePhase('counting')
+      // A reload during the 2 min shows the video again, from the start.
+      window.history.replaceState({}, '', '/dashboard?baselineVideo=1')
       return
     }
 
@@ -1419,7 +1443,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       <TutorialModal
         show={showTutorial}
         language={language}
-        onClose={() => setShowTutorial(false)}
+        onClose={closeTutorial}
       />
     </div>
   )

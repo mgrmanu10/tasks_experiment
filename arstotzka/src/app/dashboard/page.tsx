@@ -9,8 +9,9 @@ import TutorialButton from './components/TutorialButton'
 import { getExperimentData } from './actions'
 import { TRANSLATIONS, normalizeLanguage } from '@/lib/i18n'
 
-export default async function DashboardPage({ searchParams }: { searchParams: { baselineVideo?: string } }) {
+export default async function DashboardPage({ searchParams }: { searchParams: { baselineVideo?: string; tutorial?: string } }) {
   const showBaselineVideo = searchParams.baselineVideo === '1'
+  const showTutorialOnStart = searchParams.tutorial === '1'
   const cookieStore = cookies()
   const authUserId = cookieStore.get('auth_user_id')?.value
 
@@ -72,6 +73,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         language={language}
         authUserId={authUserId}
         showBaselineVideo={showBaselineVideo}
+        showTutorialOnStart={showTutorialOnStart}
         experimentEndSaved={user.experimentFinishedAt !== null}
       />
       
