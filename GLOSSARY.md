@@ -69,7 +69,7 @@ Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experime
 _Evitar_: warmup
 
 **Línea base**:
-Los minutos de reposo, con el vídeo del acuario, antes de empezar las tareas.
+Los dos minutos de reposo, con el vídeo del acuario a pantalla completa, entre el calentamiento y el primer expediente experimental. Empieza en cuanto se envía el NASA-TLX del segundo expediente de calentamiento; al acabar, el participante vuelve a la lista de expedientes y espera el mensaje del jefe.
 _Evitar_: baseline
 
 **Experimentador**:
