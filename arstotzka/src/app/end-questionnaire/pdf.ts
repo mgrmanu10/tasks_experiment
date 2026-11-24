@@ -71,6 +71,7 @@ const PDF_LABELS = {
     accuracy: 'Accuracy',
     totalElapsed: 'Total elapsed (secs)',
     remaining: 'Remaining (secs)',
+    timedOut: 'Timed out',
     startedAt: 'Started at',
     finishedAt: 'Finished at',
     failedRule: 'Failed rule',
@@ -165,6 +166,7 @@ const PDF_LABELS = {
     accuracy: 'Accuracy',
     totalElapsed: 'Tiempo total (segs)',
     remaining: 'Restante (segs)',
+    timedOut: 'Tiempo agotado',
     startedAt: 'Iniciado el',
     finishedAt: 'Finalizado el',
     failedRule: 'Regla fallada',
@@ -259,6 +261,7 @@ const PDF_LABELS = {
     accuracy: 'Genauigkeit',
     totalElapsed: 'Gesamtzeit (Sek.)',
     remaining: 'Verbleibend (Sek.)',
+    timedOut: 'Zeit abgelaufen',
     startedAt: 'Gestartet am',
     finishedAt: 'Abgeschlossen am',
     failedRule: 'Fehlgeschlagene Regel',
@@ -353,6 +356,7 @@ const PDF_LABELS = {
     accuracy: 'Accuratezza',
     totalElapsed: 'Tempo totale (sec)',
     remaining: 'Rimanente (sec)',
+    timedOut: 'Tempo scaduto',
     startedAt: 'Iniziato il',
     finishedAt: 'Completato il',
     failedRule: 'Regola fallita',
@@ -447,6 +451,7 @@ const PDF_LABELS = {
     accuracy: 'Précision',
     totalElapsed: 'Temps total (sec)',
     remaining: 'Restant (sec)',
+    timedOut: 'Temps écoulé',
     startedAt: 'Commencé le',
     finishedAt: 'Terminé le',
     failedRule: 'Règle échouée',
@@ -531,6 +536,8 @@ type DossierSnapshot = {
   startedAt: string
   finishedAt: string
   remainingTime: number
+  /** The 180 s dossier clock reached zero, as Timed_Out of dossiers.csv. */
+  timedOut?: boolean
   dossierAccuracy?: number
   /** The two figures of the dossier (ADR 0005), as scoring gives them: the rules judged
    *  correctly, the rules, and the time on its cases in milliseconds. */
@@ -1195,6 +1202,7 @@ export async function buildFullExperimentPdf(input: {
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: PL.totalElapsed, value: String(dossier.elapsedTimeSecs) },
       { label: PL.remaining, value: String(dossier.remainingTime) },
+      { label: PL.timedOut, value: dossier.timedOut ? PL.yes : PL.no },
       { label: PL.startedAt, value: dossier.startedAt || '-' },
       { label: PL.finishedAt, value: dossier.finishedAt || '-' },
       { label: 'Rule accuracy (mean of cases)', value: formatPct(meanRuleAccuracy) },

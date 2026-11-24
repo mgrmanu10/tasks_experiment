@@ -196,3 +196,11 @@ test('the NASA-TLX title of a dossier never stays alone at the foot of a page', 
     assert.ok(movedToNextPage, `no number of rule details${nasaTlx ? '' : ' with no NASA-TLX'} takes the title to the foot of a page`)
   }
 })
+
+// #71: the summary of a dossier says whether its 180 s clock reached zero, as Timed_Out of
+// dossiers.csv: those dossiers are not comparable.
+test('the summary of each dossier says whether its time ran out', async () => {
+  const input = { ...pdfInput, dossiers: pdfInput.dossiers.map((d, i) => i === 2 ? { ...d, remainingTime: 0, timedOut: true } : d) }
+  const timedOut = valuesOf(pagesOf(await buildFullExperimentPdf(input)), 'Timed out')
+  assert.deepEqual(timedOut, ['No', 'No', 'Yes', ...Array(9).fill('No')])
+})
