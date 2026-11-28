@@ -22,4 +22,4 @@ El marcado en orden no supone 3 o 6 reglas: el calentamiento se marca igual, con
 - En las sesiones recogidas con el material anterior, el panel sí estaba barajado por (participante, caso) y se marcaba en cualquier orden. Sus exportaciones de entonces dan el hueco barajado; una exportación nueva de una de esas sesiones daría el orden guardado, que no es el que vio el participante. No hay que mezclarlas en un análisis de posición.
 - En el material actual, el orden guardado es el que escribió `generate_dossiers.js`, barajado por expediente. El material de las reglas encadenadas las guardará en el orden de la cadena.
 - No cambian el registro de eventos de marca, la puntuación ni el veredicto. Una marca cambiada sigue registrándose como revisión de marca (`Mark_Revisions`).
-- El paso 3 del tutorial deja de decir que las reglas se muestran en un orden distinto en cada caso.
+- El paso 3 del tutorial en español deja de decir que las reglas se muestran en un orden distinto en cada caso. Los demás idiomas siguen diciéndolo hasta la traducción.
