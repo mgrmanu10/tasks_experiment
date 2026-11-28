@@ -1,7 +1,6 @@
 import prisma from '@/lib/prisma'
 import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore, type UserScore } from '@/lib/scoring'
-import { hashSeed, seededShuffle } from '@/lib/shuffle'
 import { buildFullExperimentCsv, buildFullExperimentXlsx, type DossierExport } from '@/app/end-questionnaire/export-normalized'
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
@@ -100,9 +99,8 @@ export async function loadDossierExports(
     const tlx = nasaTlxSubmissions.find(t => t.dossierId === dossier.id)
     const dScore = perDossierScore.get(dossier.id)
 
-    // Panel order is reshuffled per (participant, case), so the slot a rule occupied
-    // is not stored anywhere: recompute it from the same deterministic seed the UI
-    // uses, otherwise position effects are unanalysable after the fact.
+    // The panel shows the rules in the order they are stored in the material, the
+    // same for every participant and case (ADR 0006), so that order is the slot.
     const dossierRuleIds: string[] = (() => {
       try {
         return (JSON.parse(dossier.rules) as { id: string }[]).map(r => r.id)
@@ -110,10 +108,7 @@ export async function loadDossierExports(
         return []
       }
     })()
-    const panelPositionFor = (caseId: string) => {
-      const shuffled = seededShuffle(dossierRuleIds, hashSeed(`${userId}:${caseId}`))
-      return new Map(shuffled.map((ruleId, index) => [ruleId, index + 1]))
-    }
+    const panelPositions = new Map(dossierRuleIds.map((ruleId, index) => [ruleId, index + 1]))
 
     return {
       orderIndex: dossier.orderIndex,
@@ -138,7 +133,6 @@ export async function loadDossierExports(
         })
         const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const panelPositions = panelPositionFor(c.id)
         const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
         const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
         const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()

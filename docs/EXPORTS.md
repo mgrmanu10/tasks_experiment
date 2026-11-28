@@ -242,10 +242,17 @@ dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra
 `Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
 «Oraciones afines de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
-`Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
-caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
-posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
-(b) demostrar en el artículo que la aleatorización funcionó.
+`Panel_Position` es el orden en que la regla está guardada en el material, empezando
+en 1: el panel muestra las reglas en ese orden, igual para todos los participantes y
+todos los casos, y **se marca en orden**: una regla solo se puede marcar cuando todas
+las anteriores tienen marca, y una marca ya puesta se puede revisar en cualquier
+momento (ADR 0006).
+
+> **Material anterior.** En las sesiones recogidas con el material anterior a las
+> reglas encadenadas, el panel sí estaba barajado por (participante, caso) con una
+> semilla determinista y se podía marcar en cualquier orden. En esas exportaciones
+> `Panel_Position` es el hueco barajado, y una exportación nueva de una de esas
+> sesiones daría el orden guardado, que no es el que vio el participante.
 
 ### `case_laps.csv` — 22 columnas, 1 fila por tramo continuo
 
@@ -719,7 +726,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | `full_experiment.xlsx` | `buildFullExperimentXlsx`, de la misma tabla que el CSV, en `src/app/end-questionnaire/export-normalized.ts`; la hoja, la cabecera fija y los filtros, en `src/lib/xlsx.ts` |
 | Nombres de los ficheros de la carpeta | `exportFileNames`, en `src/lib/export-folder.ts` |
 | Accuracy, reglas acertadas, tiempo y orden de la clasificación | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts`; cómo se escriben en pantalla y en el PDF, `src/lib/score-format.ts` |
-| Barajado determinista del panel | `src/lib/shuffle.ts` |
+| Qué reglas se pueden marcar (marcado en orden) | `canMarkRule` y `nextRuleToMark`, en `src/lib/rule-mark-events.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
 | Agregador entre participantes | `scripts/aggregate-exports.js` |
 | Métricas derivadas | `scripts/analysis-metrics.py` |

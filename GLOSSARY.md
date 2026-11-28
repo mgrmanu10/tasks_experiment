@@ -132,7 +132,7 @@ Una regla falla tanto si la nota la contradice como si no aporta el dato que la 
 ### Trabajo sobre los expedientes
 
 **Panel de reglas**:
-Columna de la pantalla con las reglas activas, barajadas por participante y caso. La posición de cada regla queda en `Panel_Position`.
+Columna de la pantalla con las reglas activas, en el orden en que están guardadas en el material, igual para todos los participantes y casos. Se marca en orden: una regla solo se puede marcar cuando todas las anteriores tienen marca, y una marca ya puesta se puede revisar. La posición de cada regla queda en `Panel_Position`.
 
 **Marca**:
 Juicio del participante sobre una regla en un caso: apta o fallida (`PASS` o `DENIED`).

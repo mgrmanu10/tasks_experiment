@@ -10,6 +10,7 @@ import { useCaseTimer, formatCaseTime } from '../../dashboard/hooks/useCaseTimer
 import { ratingPrompt } from '@/lib/rating-prompt'
 import { readTypedMentalEffort } from '@/lib/mental-effort'
 import MentalEffortModal from '@/components/MentalEffortModal'
+import { canMarkRule, nextRuleToMark } from '@/lib/rule-mark-events'
 
 type Labels = Record<keyof typeof TRANSLATIONS['en'], string>
 
@@ -84,6 +85,9 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
     ? activeDossier.cases[activeState.currentCaseIndex] ?? null
     : null
 
+  const activeRuleIds = useMemo(() => activeDossier?.rules.map(r => r.id) ?? [], [activeDossier])
+  const ruleToMark = nextRuleToMark(activeRuleIds, ruleMarks)
+
   const allRulesMarked = activeDossier
     ? activeDossier.rules.every(r => ruleMarks[r.id])
     : false
@@ -111,6 +115,8 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
   }
 
   const handleRuleMark = (ruleId: string, mark: 'PASS' | 'DENIED') => {
+    // Marked in order, as in the experimental dossiers (ADR 0006).
+    if (!canMarkRule(activeRuleIds, ruleMarks, ruleId)) return
     setRuleMarks(prev => ({ ...prev, [ruleId]: mark }))
   }
 
@@ -198,7 +204,11 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
               <h3 className="font-medium text-slate-900 mb-3">{activeDossier.name} {t.dashboardRules}</h3>
               <div className="space-y-3">
                 {activeDossier.rules.map((rule, idx) => (
-                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
+                  <div
+                    key={rule.id}
+                    aria-current={rule.id === ruleToMark ? 'step' : undefined}
+                    className={`p-3 rounded text-base text-slate-700 shadow-sm ${rule.id === ruleToMark ? 'bg-amber-50 border-2 border-amber-400' : 'bg-blue-50 border border-blue-100'}`}
+                  >
                     <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}
@@ -253,8 +263,16 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                       </tr>
                     </thead>
                     <tbody>
-                      {activeDossier.rules.map((rule, idx) => (
-                        <tr key={rule.id} className="border-t border-slate-100">
+                      {activeDossier.rules.map((rule, idx) => {
+                        // Marked in order (ADR 0006): a locked rule keeps its row, with the controls off.
+                        const locked = !canMarkRule(activeRuleIds, ruleMarks, rule.id)
+                        const isNext = rule.id === ruleToMark
+                        return (
+                        <tr
+                          key={rule.id}
+                          aria-current={isNext ? 'step' : undefined}
+                          className={`border-t border-slate-100 ${isNext ? 'bg-amber-50 outline outline-2 -outline-offset-2 outline-amber-400' : ''}`}
+                        >
                           <td className="px-3 py-3 text-slate-700">
                             <span className="font-semibold mr-2">{idx + 1}.</span>{rule.text}
                           </td>
@@ -263,9 +281,10 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                               type="radio"
                               name={`rule-${rule.id}`}
                               checked={ruleMarks[rule.id] === 'PASS'}
+                              disabled={locked}
                               onChange={() => handleRuleMark(rule.id, 'PASS')}
                               aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                              className="h-6 w-6 text-green-600 focus:ring-green-500"
+                              className="h-6 w-6 text-green-600 focus:ring-green-500 disabled:opacity-30 disabled:cursor-not-allowed"
                             />
                           </td>
                           <td className="text-center">
@@ -273,13 +292,15 @@ export default function WarmupClient({ language, labels: t, dossiers }: WarmupCl
                               type="radio"
                               name={`rule-${rule.id}`}
                               checked={ruleMarks[rule.id] === 'DENIED'}
+                              disabled={locked}
                               onChange={() => handleRuleMark(rule.id, 'DENIED')}
                               aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                              className="h-6 w-6 text-red-600 focus:ring-red-500"
+                              className="h-6 w-6 text-red-600 focus:ring-red-500 disabled:opacity-30 disabled:cursor-not-allowed"
                             />
                           </td>
                         </tr>
-                      ))}
+                        )
+                      })}
                     </tbody>
                   </table>
                 </div>
