@@ -7,7 +7,7 @@ import {
 } from '../../lib/experiment-factors'
 import { inTimeOrder } from '../../lib/participant-events'
 import { lapsOf, type Laps } from '../../lib/lap-ends'
-import type { AkinLure, BreachType, LogicalForm } from '../../lib/item-properties'
+import type { AkinLure, BreachType, InheritedValueType, LogicalForm } from '../../lib/item-properties'
 import type { XlsxValue } from '../../lib/xlsx'
 
 type BaselineQuestionnaire = {
@@ -40,6 +40,13 @@ type RuleResult = {
   breachType?: BreachType
   /** Only when an akin noise sentence of the note points to the rule: the sense it lures in. */
   akinLure?: AkinLure
+  /** Only for material with a chain (#94): the link of the rule in the chain of its call. */
+  chainPosition?: number
+  /** The rules that produce the inherited values this rule uses. */
+  inheritsFrom?: string[]
+  /** The case's solution of the inherited value this rule produces, and its type. */
+  producedValue?: string
+  producedValueType?: InheritedValueType
 }
 
 type RuleMarkEvent = {
@@ -612,7 +619,8 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
-    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'Akin_Lure', 'IsCorrect', 'Outcome'
+    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'Akin_Lure', 'IsCorrect', 'Outcome',
+    'Chain_Position', 'Inherits_From', 'Produced_Value', 'Produced_Value_Type'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -622,7 +630,8 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
           ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
           rr.ruleId, rr.logicalForm ?? '', rr.panelPosition ?? '', rr.userMark, rr.correctMark,
-          rr.breachType ?? '', rr.akinLure ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
+          rr.breachType ?? '', rr.akinLure ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark),
+          rr.chainPosition ?? '', (rr.inheritsFrom ?? []).join(';'), rr.producedValue ?? '', rr.producedValueType ?? ''
         ])
       }
     }

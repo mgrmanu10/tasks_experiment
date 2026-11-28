@@ -221,7 +221,7 @@ después del veredicto y con los relojes parados; vacía si el caso no tiene val
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 28 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -233,6 +233,10 @@ veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 | `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+| `Chain_Position` | Posición 1..6 de la regla en la cadena de su convocatoria |
+| `Inherits_From` | Reglas que producen los valores heredados que usa, separadas por `;` |
+| `Produced_Value` | Solución, en este caso, del valor heredado que produce la regla |
+| `Produced_Value_Type` | `QUANTITY` \| `CATEGORY` \| `IDENTITY` \| `DATE_OR_PERIOD`: tipo de ese valor |
 
 `Logical_Form` permite analizar la precisión por forma lógica. Cada tríada es una
 conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una negación
@@ -247,6 +251,15 @@ en 1: el panel muestra las reglas en ese orden, igual para todos los participant
 todos los casos, y **se marca en orden**: una regla solo se puede marcar cuando todas
 las anteriores tienen marca, y una marca ya puesta se puede revisar en cualquier
 momento (ADR 0006).
+
+Las cuatro columnas de la **cadena** describen la regla dentro de su convocatoria: las
+seis reglas forman una cadena y al juzgar cada una se obtiene un valor heredado que
+necesita la siguiente (ver «Cadena» y «Valor heredado» en `GLOSSARY.md`). `Chain_Position`
+es también la profundidad de la regla en la cadena. `Inherits_From` es la regla anterior,
+y además `rule_1` en `rule_5`. `Produced_Value` va vacío cuando ninguna regla activa del
+expediente usa ese valor (la última del expediente), y `Produced_Value_Type` cuando la
+regla no produce ninguno (`rule_6`). En el material sin cadena (el calentamiento y el
+material anterior a las reglas encadenadas) las cuatro van vacías.
 
 > **Material anterior.** En las sesiones recogidas con el material anterior a las
 > reglas encadenadas, el panel sí estaba barajado por (participante, caso) con una
@@ -687,7 +700,8 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
-    recoger datos.
+    recoger datos. Lo mismo vale para las columnas de la cadena de `case_rules.csv`, que
+    necesitan la columna `chainSolutions` de los casos.
 11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
     (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
     columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en

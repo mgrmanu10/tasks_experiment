@@ -107,6 +107,20 @@ _Evitar_: tipo de regla
 Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
 _Evitar_: subconjunto de reglas
 
+**Cadena**:
+Las seis reglas de una convocatoria, una tras otra: al juzgar cada regla, de R1 a R5, se obtiene un valor heredado que necesita la regla siguiente, y R5 usa además el de R1. Se monta sobre las tríadas: un expediente Fácil usa R1–R3 y uno Difícil, R1–R6. Cada regla declara su posición (`chainPosition`), el valor que produce (`produces`) y los que usa (`uses`).
+_Evitar_: secuencia, dependencia entre reglas
+
+**Valor heredado**:
+Dato que la nota no dice y que se obtiene al juzgar una regla de la cadena, se cumpla o no, para juzgar una regla posterior (V1–V5). Es de uno de cuatro tipos: cantidad (`QUANTITY`), categoría (`CATEGORY`), identidad (`IDENTITY`) o fecha o periodo (`DATE_OR_PERIOD`). Cada caso guarda su solución: el valor, su tipo y sus expresiones prohibidas (`chainSolutions`).
+_Evitar_: dato intermedio, resultado de la regla
+
+**Valor pendiente**:
+Valor heredado ya obtenido que una regla activa posterior aún necesita. Lo que la cadena carga en la memoria de trabajo es cuántos hay a la vez: como mucho uno en Fácil y dos en Difícil.
+
+**Expresión prohibida**:
+Forma de escribir un valor heredado que no puede aparecer en la nota de su caso, porque daría el valor sin deducirlo: la cifra con su unidad en una cantidad («5 meses», «cinco meses»), o la frase que diría directamente quién es en una identidad.
+
 **Nota**:
 Texto libre de un caso en el que el participante busca la evidencia de cada regla.
 _Evitar_: solicitud (para el texto), value

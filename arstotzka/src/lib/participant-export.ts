@@ -4,7 +4,7 @@ import { computeUserScore, type UserScore } from '@/lib/scoring'
 import { buildFullExperimentCsv, buildFullExperimentXlsx, type DossierExport } from '@/app/end-questionnaire/export-normalized'
 import { toVersion, type Version } from '@/lib/experiment-factors'
 import { loadEventsForExport } from '@/lib/participant-events'
-import { caseItemProperties } from '@/lib/item-properties'
+import { caseItemProperties, ruleItemProperties } from '@/lib/item-properties'
 import { exportFileNames, exportFolderName, withArchive, writeExportFolder, type ExportFile } from '@/lib/export-folder'
 import path from 'node:path'
 
@@ -30,6 +30,8 @@ export type DossierWithCases = {
     failedRule: string | null
     /** Null in a database seeded before #49: the export then leaves Breach_Type empty. */
     breachTypes: string | null
+    /** Null for a case without a chain (the warmup, a database seeded before #94). */
+    chainSolutions: string | null
   }[]
 }
 
@@ -134,7 +136,7 @@ export async function loadDossierExports(
         const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
         const markEvents = allMarkEvents.filter(e => e.caseId === c.id)
-        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes, chainSolutions: c.chainSolutions })
         const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -179,9 +181,7 @@ export async function loadDossierExports(
             correctMark: rr.correctMark,
             isCorrect: rr.isCorrect,
             panelPosition: panelPositions.get(rr.ruleId),
-            logicalForm: items.logicalForms[rr.ruleId],
-            breachType: items.breachTypes[rr.ruleId],
-            akinLure: items.akinLures[rr.ruleId]
+            ...ruleItemProperties(items, rr.ruleId)
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList

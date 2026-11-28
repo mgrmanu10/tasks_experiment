@@ -337,6 +337,35 @@ test('case_rules.csv gives the logical form of each rule, and the breach type on
   })
 })
 
+// #94: the link of each rule in the chain of its call, on each rule judgement.
+test('case_rules.csv gives the chain position of each rule, the rules it inherits from, and the solution and type of the value it produces', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 1, inheritsFrom: [], producedValue: '5 meses completos', producedValueType: 'QUANTITY' },
+    { ruleId: 'rule_2', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 2, inheritsFrom: ['rule_1'], producedValue: 'la Dra. Ruiz', producedValueType: 'IDENTITY' },
+    { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 3, inheritsFrom: ['rule_2', 'rule_1'], producedValueType: 'IDENTITY' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  const byRule = Object.fromEntries(rows.map(r => [r.Rule_ID, [r.Chain_Position, r.Inherits_From, r.Produced_Value, r.Produced_Value_Type]]))
+  assert.deepEqual(byRule, {
+    rule_1: ['1', '', '5 meses completos', 'QUANTITY'],
+    rule_2: ['2', 'rule_1', 'la Dra. Ruiz', 'IDENTITY'],
+    rule_3: ['3', 'rule_2;rule_1', '', 'IDENTITY']
+  })
+  // A case without a chain (the warmup, the material before #94) leaves the four columns empty.
+  const other = parseCsv(buildCaseRulesCsv(input)).find(r => r.Case_Number !== '1_E_I_1.1')
+  assert.deepEqual([other.Chain_Position, other.Inherits_From, other.Produced_Value, other.Produced_Value_Type], ['', '', '', ''])
+})
+
+test('the codebook explains the chain columns of case_rules.csv', () => {
+  const explained = codebookRows().filter(r => r[0] === 'case_rules.csv').map(r => r[1])
+  for (const column of ['Chain_Position', 'Inherits_From', 'Produced_Value', 'Produced_Value_Type']) {
+    assert.ok(explained.includes(column), `codebook lacks ${column}`)
+    assert.ok(csvHeaders(buildCaseRulesCsv(makeInput())).includes(column), `case_rules.csv lacks ${column}`)
+  }
+})
+
 // So that false alarms can be traced to the akin noise of the note (#48), by the sense in
 // which each akin lures (#60).
 test('cases.csv names the rules the two akin sentences point to, the breach one and the compliance one, with their logical forms', () => {
