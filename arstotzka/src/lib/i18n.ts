@@ -1,9 +1,17 @@
 export type Language = 'en' | 'es' | 'de' | 'it' | 'fr'
 
-export const DEFAULT_LANGUAGE: Language = 'en'
 export const LANGUAGE_COOKIE_NAME = 'arstotzka_lang'
 
-export const SUPPORTED_LANGUAGES: Language[] = ['en', 'es', 'de', 'it', 'fr']
+/** The languages the interface is translated into. Their texts stay for when the material is translated. */
+export const TRANSLATED_LANGUAGES: readonly Language[] = ['en', 'es', 'de', 'it', 'fr']
+
+/**
+ * The languages a participant can use: the one place that decides it. Only Spanish
+ * until the new material is translated (#100); add the others back here then.
+ */
+export const ALLOWED_LANGUAGES: readonly Language[] = ['es']
+
+export const DEFAULT_LANGUAGE: Language = 'es'
 
 export const TRANSLATIONS = {
   en: {
@@ -1683,11 +1691,12 @@ export const TRANSLATIONS = {
 export type TranslationKey = keyof typeof TRANSLATIONS.en
 
 export function isLanguage(value: unknown): value is Language {
-  return value === 'en' || value === 'es' || value === 'de' || value === 'it' || value === 'fr'
+  return (TRANSLATED_LANGUAGES as readonly unknown[]).includes(value)
 }
 
+/** The language to use for a saved or received one: itself if allowed, the default otherwise. */
 export function normalizeLanguage(value: string | null | undefined): Language {
-  return isLanguage(value) ? value : DEFAULT_LANGUAGE
+  return isLanguage(value) && ALLOWED_LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE
 }
 
 export function getLanguageFromCookie(value: string | null | undefined): Language {
@@ -1695,10 +1704,9 @@ export function getLanguageFromCookie(value: string | null | undefined): Languag
 }
 
 // Returns the language stored for the authenticated user in DB.
-// Falls back to default if user not found.
+// Falls back to default if user not found or the stored language is not allowed.
 export async function getUserLanguage(userId: string): Promise<Language> {
   const { default: prisma } = await import('./prisma')
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { language: true } })
-  const lang = user?.language
-  return lang === 'es' || lang === 'en' || lang === 'de' || lang === 'it' || lang === 'fr' ? lang : DEFAULT_LANGUAGE
+  return normalizeLanguage(user?.language)
 }

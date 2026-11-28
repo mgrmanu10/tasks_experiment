@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, SUPPORTED_LANGUAGES, type Language, type TranslationKey } from '@/lib/i18n'
+import { LANGUAGE_COOKIE_NAME, TRANSLATIONS, ALLOWED_LANGUAGES, type Language, type TranslationKey } from '@/lib/i18n'
 import Image from 'next/image'
 import gbFlag from '@/app/gb.png'
 import esFlag from '@/app/es.png'
@@ -39,7 +39,7 @@ export default function LanguageSwitcher({ currentLanguage }: Props) {
 
   return (
     <div className="inline-flex rounded-full border border-slate-300 bg-white p-1 shadow-sm">
-      {SUPPORTED_LANGUAGES.map(lang => (
+      {ALLOWED_LANGUAGES.map(lang => (
         <button
           key={lang}
           type="button"

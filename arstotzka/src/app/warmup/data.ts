@@ -1,5 +1,6 @@
 import allDossierData from '../../../prisma/seed/seed_data/dossiers.json'
 import type { Language } from '@/lib/i18n'
+import { pickLocalized } from '../../lib/dossier-localization'
 
 export type WarmupRule = { id: string; text: string }
 export type WarmupVisibleField = { label: string; value: string; fullWidth?: boolean }
@@ -43,28 +44,20 @@ type RawDossier = {
   cases: RawCase[]
 }
 
-const pick = (en: string, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
-  if (lang === 'es' && es) return es
-  if (lang === 'de' && de) return de
-  if (lang === 'it' && it) return it
-  if (lang === 'fr' && fr) return fr
-  return en
-}
-
 export function localizeWarmupDossier(raw: RawDossier, lang: Language): WarmupDossier {
   return {
     orderIndex: raw.orderIndex,
-    name: pick(raw.name, raw.name_es, raw.name_de, raw.name_it, raw.name_fr, lang),
+    name: pickLocalized(raw.name, raw.name_es, raw.name_de, raw.name_it, raw.name_fr, lang),
     displayName: raw.displayName,
-    description: pick(raw.description, raw.description_es, raw.description_de, raw.description_it, raw.description_fr, lang),
-    rules: raw.rules.map(r => ({ id: r.id, text: pick(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) })),
+    description: pickLocalized(raw.description, raw.description_es, raw.description_de, raw.description_it, raw.description_fr, lang),
+    rules: raw.rules.map(r => ({ id: r.id, text: pickLocalized(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) })),
     cases: raw.cases.map(c => ({
       caseNumber: c.caseNumber,
       correctDecision: c.correctDecision,
       failedRules: c.failedRules,
       visibleData: c.visibleData.map(f => ({
-        label: pick(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
-        value: pick(f.value, f.value_es, f.value_de, f.value_it, f.value_fr, lang),
+        label: pickLocalized(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
+        value: pickLocalized(f.value, f.value_es, f.value_de, f.value_it, f.value_fr, lang),
         fullWidth: f.fullWidth
       }))
     }))

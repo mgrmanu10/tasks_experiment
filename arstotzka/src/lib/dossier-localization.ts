@@ -48,16 +48,19 @@ export const joinSentences = (sentences: NoteSentence[]): string => sentences.ma
 export type LocalizedRule = { id: string; text: string }
 export type LocalizedVisibleField = { label: string; value: string; fullWidth?: boolean }
 
-const pick = (en: string, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
-  if (lang === 'es' && es) return es
-  if (lang === 'de' && de) return de
-  if (lang === 'it' && it) return it
-  if (lang === 'fr' && fr) return fr
-  return en
+/**
+ * The text of a material field in `lang`. The field without suffix is the English one.
+ * When `lang` has no text, the Spanish is shown, never the field without suffix: that
+ * field is the English of the earlier material, stale once a call is rewritten in
+ * Spanish only (#100). It is the last resort only when there is no Spanish either.
+ */
+export const pickLocalized = (en: string, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
+  const inLang = { en, es, de, it, fr }[lang]
+  return inLang || es || en
 }
 
 export function localizeRules(rules: RawRule[], lang: Language): LocalizedRule[] {
-  return rules.map(r => ({ id: r.id, text: pick(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) }))
+  return rules.map(r => ({ id: r.id, text: pickLocalized(r.text, r.text_es, r.text_de, r.text_it, r.text_fr, lang) }))
 }
 
 export function localizeVisibleData(
@@ -65,8 +68,8 @@ export function localizeVisibleData(
   lang: Language
 ): LocalizedVisibleField[] {
   return fields.map(f => ({
-    label: pick(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
-    value: pick(f.value, f.sentences_es ? joinSentences(f.sentences_es) : f.value_es, f.value_de, f.value_it, f.value_fr, lang),
+    label: pickLocalized(f.label, f.label_es, f.label_de, f.label_it, f.label_fr, lang),
+    value: pickLocalized(f.value, f.sentences_es ? joinSentences(f.sentences_es) : f.value_es, f.value_de, f.value_it, f.value_fr, lang),
     fullWidth: f.fullWidth
   }))
 }
