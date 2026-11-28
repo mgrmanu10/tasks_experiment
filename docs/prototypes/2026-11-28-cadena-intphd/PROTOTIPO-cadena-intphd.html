@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTIPO · Cadena de reglas para movilidad doctoral</title>
+<style>
+  :root { --tinta:#1f2328; --gris:#59636e; --linea:#d1d9e0; --fondo:#f6f8fa; --acento:#0b5cad; --ok:#1a7f37; --mal:#b3261e; --aviso:#9a6700; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, "Segoe UI", sans-serif; color:var(--tinta); background:#fff; }
+  header { padding:20px 24px 12px; border-bottom:1px solid var(--linea); background:var(--fondo); }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:4px 0; max-width:95ch; color:var(--gris); }
+  .sello { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--aviso); border:1px solid var(--aviso); border-radius:4px; padding:1px 6px; margin-right:8px; }
+  nav { display:flex; gap:4px; padding:0 24px; border-bottom:1px solid var(--linea); flex-wrap:wrap; }
+  nav button { border:0; background:none; padding:12px 14px; font:inherit; cursor:pointer; color:var(--gris); border-bottom:3px solid transparent; }
+  nav button[aria-selected="true"] { color:var(--acento); border-bottom-color:var(--acento); font-weight:600; }
+  main { padding:20px 24px 60px; max-width:1200px; }
+  h2 { font-size:18px; margin:24px 0 8px; }
+  h2:first-child { margin-top:0; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 16px; font-size:15px; }
+  th, td { border:1px solid var(--linea); padding:6px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--fondo); font-weight:600; }
+  .dos { display:grid; grid-template-columns: 1fr 1fr; gap:24px; align-items:start; }
+  @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } }
+  .nota { border:1px solid var(--linea); border-radius:6px; padding:14px 16px; background:#fff; font-size:17px; line-height:1.6; }
+  .nota.oculta { color:var(--gris); font-size:15px; background:var(--fondo); }
+  .regla { border:1px solid var(--linea); border-radius:6px; padding:10px 12px; margin-bottom:8px; }
+  .regla.toca { border-color:var(--acento); box-shadow:0 0 0 2px #0b5cad22; }
+  .regla.bloqueada { background:var(--fondo); }
+  .regla .num { font-weight:700; margin-right:6px; }
+  .regla .botones { margin-top:8px; display:flex; gap:8px; align-items:center; }
+  button.marca { font:inherit; padding:4px 14px; border:1px solid var(--linea); border-radius:5px; background:#fff; cursor:pointer; }
+  button.marca:disabled { cursor:not-allowed; color:#9aa4ae; background:var(--fondo); }
+  button.marca.apta.puesta { background:var(--ok); border-color:var(--ok); color:#fff; }
+  button.marca.fallida.puesta { background:var(--mal); border-color:var(--mal); color:#fff; }
+  button.accion { font:inherit; padding:7px 16px; border:1px solid var(--acento); border-radius:5px; background:var(--acento); color:#fff; cursor:pointer; }
+  button.accion.sec { background:#fff; color:var(--acento); }
+  button.accion:disabled { opacity:.45; cursor:not-allowed; }
+  .barra { display:flex; gap:12px; align-items:center; margin:0 0 12px; flex-wrap:wrap; }
+  .reloj { font:600 22px/1 ui-monospace, Consolas, monospace; min-width:80px; }
+  .reloj.pasado { color:var(--mal); }
+  .pista { color:var(--gris); font-size:14px; }
+  .etq { display:inline-block; font-size:11px; font-weight:700; border-radius:3px; padding:0 5px; margin-right:5px; vertical-align:2px; color:#fff; }
+  .etq.evidencia { background:var(--acento); } .etq.afin { background:var(--aviso); } .etq.contexto { background:#8b949e; }
+  .bien { color:var(--ok); font-weight:600; } .malo { color:var(--mal); font-weight:600; }
+  .caja { border-left:4px solid var(--acento); background:var(--fondo); padding:10px 14px; margin:10px 0; }
+  .caja.aviso { border-left-color:var(--aviso); }
+  li { margin-bottom:6px; }
+  code { background:var(--fondo); padding:0 4px; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="sello">PROTOTIPO</span>Cadena de reglas para movilidad doctoral (IntPhD)</h1>
+  <p><strong>Pregunta que responde:</strong> ¿cómo queda una cadena real de seis reglas, en español, con una nota Fácil (R1 a R3) y una nota Difícil (R1 a R6), si se aplican todas las condiciones de la especificación «Material de reglas encadenadas»?</p>
+  <p>Es un borrador para reaccionar, no material definitivo. Las dos notas son el caso 2 (el caso interrumpido) de un expediente Fácil y de uno Difícil. Se puede jugar cada caso con cronómetro y marcado en orden, o ir directamente a la solución.</p>
+</header>
+
+<nav id="pestanas"></nav>
+<main id="vista"></main>
+
+<!-- ====================================================================
+     MODELO: datos y lógica pura. No toca el DOM. Es lo único reutilizable.
+     ==================================================================== -->
+<script id="modelo">
+const CADENA = [
+  { id: 'R1', forma: 'conjunción',
+    texto: 'La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.',
+    usa: [], produce: { id: 'V1', nombre: 'meses completos de la estancia', tipo: 'cantidad' },
+    comoSeDeduce: 'Se cuentan los meses completos entre las dos fechas.',
+    datoQuePuedeFaltar: 'El visto bueno de la comisión académica (no interviene en V1).' },
+  { id: 'R2', forma: 'disyunción',
+    texto: 'El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.',
+    usa: ['V1'], produce: { id: 'V2', nombre: 'quién dirige la tesis', tipo: 'identidad' },
+    comoSeDeduce: 'Es la persona que firma el permiso de ausencia. La nota no dice que dirija la tesis.',
+    datoQuePuedeFaltar: null },
+  { id: 'R3', forma: 'negación',
+    texto: 'Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.',
+    usa: ['V2'], produce: { id: 'V3', nombre: 'quién dirige el grupo de destino', tipo: 'identidad' },
+    comoSeDeduce: 'Es la persona que firma la carta de aceptación. La nota no dice que dirija el grupo.',
+    datoQuePuedeFaltar: null },
+  { id: 'R4', forma: 'conjunción',
+    texto: 'Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.',
+    usa: ['V3'], produce: { id: 'V4', nombre: 'meses completos de acceso al equipo', tipo: 'cantidad' },
+    comoSeDeduce: 'Se cuentan los meses completos entre las dos fechas de la autorización.',
+    datoQuePuedeFaltar: 'El curso de seguridad (no interviene en V4).' },
+  { id: 'R5', forma: 'disyunción',
+    texto: 'El solicitante pide tantas mensualidades como meses completos dura la estancia, o tantas como meses completos tiene acceso al equipo.',
+    usa: ['V4', 'V1'], produce: { id: 'V5', nombre: 'mensualidades pedidas', tipo: 'cantidad' },
+    comoSeDeduce: 'Se cuentan los meses que enumera la petición. La nota no da el número.',
+    datoQuePuedeFaltar: null },
+  { id: 'R6', forma: 'negación',
+    texto: 'El solicitante no pide más mensualidades de las que avala su universidad de origen.',
+    usa: ['V5'], produce: null, comoSeDeduce: null, datoQuePuedeFaltar: null },
+];
+
+const CONVENCIONES = [
+  'Mes completo: va de un día al mismo día del mes siguiente. Del 3 de marzo al 15 de julio hay 4 meses completos (el quinto se cumpliría el 3 de agosto).',
+  '«Cubre» quiere decir «dura al menos tanto como».',
+];
+
+// Para cada regla activa: qué valores quedan pendientes al terminar de juzgarla.
+// Un valor está pendiente desde que se produce hasta que se juzga la última
+// regla activa que lo usa.
+function pendientesPorRegla(cadena, nActivas) {
+  const activas = cadena.slice(0, nActivas);
+  return activas.map((regla, i) => {
+    const producidos = activas.slice(0, i + 1).filter(r => r.produce).map(r => r.produce.id);
+    const posteriores = activas.slice(i + 1);
+    return { regla: regla.id, pendientes: producidos.filter(v => posteriores.some(r => r.usa.includes(v))) };
+  });
+}
+
+function maximoPendiente(cadena, nActivas) {
+  return Math.max(...pendientesPorRegla(cadena, nActivas).map(p => p.pendientes.length));
+}
+
+// Marcado en orden: se puede marcar o revisar toda regla ya marcada y la primera sin marca.
+function sePuedenMarcar(idsEnOrden, marcas) {
+  const primeraSinMarca = idsEnOrden.findIndex(id => !marcas[id]);
+  const hasta = primeraSinMarca === -1 ? idsEnOrden.length : primeraSinMarca + 1;
+  return idsEnOrden.slice(0, hasta);
+}
+
+function veredicto(idsEnOrden, marcas) {
+  if (idsEnOrden.some(id => !marcas[id])) return null;
+  return idsEnOrden.every(id => marcas[id] === 'apta') ? 'aprobar' : 'rechazar';
+}
+
+function contarPalabras(oraciones) {
+  return oraciones.map(o => o.t).join(' ').split(/\s+/).filter(Boolean).length;
+}
+
+function expresionesProhibidasPresentes(caso) {
+  const texto = caso.oraciones.map(o => o.t).join(' ').toLowerCase();
+  return Object.values(caso.valores).flatMap(v => v.prohibidas).filter(e => texto.includes(e.toLowerCase()));
+}
+
+const CASOS = {
+  facil: {
+    titulo: 'Fácil',
+    expediente: 'Exp 24-Marten IntPhD (1_E_NI), caso 2',
+    activas: 3,
+    incumplimientos: 'R1 por omisión + R3 por contradicción',
+    oraciones: [
+      { t: 'El centro de destino está en un campus tranquilo y bien comunicado.', rol: 'contexto' },
+      { t: 'La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses.', rol: 'evidencia', reglas: ['R2'] },
+      { t: 'La estancia empieza el 3 de marzo de 2028 y termina el 15 de julio de 2028.', rol: 'evidencia', reglas: ['R1'] },
+      { t: 'Mi contrato de alquiler en la ciudad de destino cubre seis meses.', rol: 'afin', regla: 'R2', sentido: 'sugiere que se cumple' },
+      { t: 'El edificio del laboratorio tiene una sala común con mucha luz natural.', rol: 'contexto' },
+      { t: 'La carta de aceptación del centro lleva la firma de la profesora Okafor.', rol: 'evidencia', reglas: ['R3'] },
+      { t: 'La escuela de doctorado me ha concedido una licencia de cinco meses.', rol: 'evidencia', reglas: ['R2'] },
+      { t: 'La profesora Okafor formó parte de un tribunal de tesis en el centro de destino.', rol: 'afin', regla: 'R3', sentido: 'sugiere que se incumple' },
+      { t: 'La biblioteca del campus abre también los fines de semana.', rol: 'contexto' },
+      { t: 'En la planta baja hay una cafetería.', rol: 'contexto' },
+    ],
+    valores: {
+      V1: { valor: '4', como: 'Del 3 de marzo al 3 de julio son 4 meses; el 15 de julio no llega al 3 de agosto.', prohibidas: ['4 meses', 'cuatro meses'] },
+      V2: { valor: 'Okafor', como: 'Firma el permiso de ausencia.', prohibidas: ['directora', 'dirige mi tesis', 'dirige la tesis'] },
+      V3: { valor: 'Okafor', como: 'Firma la carta de aceptación. En Fácil nadie lo usa después.', prohibidas: ['dirige el grupo'] },
+    },
+    solucion: {
+      R1: { marca: 'fallida', tipo: 'omisión', porque: 'Están las dos fechas, pero la nota no menciona el visto bueno de la comisión académica. V1 se deduce igual: 4.' },
+      R2: { marca: 'apta', tipo: null, porque: 'El permiso (3 meses) no cubre los 4 meses, pero la licencia (5 meses) sí. Al leer el permiso se ve quién dirige la tesis: Okafor.' },
+      R3: { marca: 'fallida', tipo: 'contradicción', porque: 'La carta de aceptación la firma Okafor, que es quien dirige la tesis.' },
+    },
+  },
+  dificil: {
+    titulo: 'Difícil',
+    expediente: 'Exp 24-Lynx IntPhD (1_D_NI), caso 2',
+    activas: 6,
+    incumplimientos: 'R4 por omisión + R5 por contradicción + R6 por contradicción',
+    oraciones: [
+      { t: 'La carta de aceptación del centro lleva la firma de la doctora Lindström.', rol: 'evidencia', reglas: ['R3'] },
+      { t: 'La estancia empieza el 10 de enero de 2028 y termina el 28 de junio de 2028.', rol: 'evidencia', reglas: ['R1'] },
+      { t: 'El profesor Varga hizo su propio doctorado en el centro de destino.', rol: 'afin', regla: 'R3', sentido: 'sugiere que se incumple' },
+      { t: 'Solicito las mensualidades de enero, febrero, marzo y abril.', rol: 'evidencia', reglas: ['R5'] },
+      { t: 'El profesor Varga ha firmado mi permiso de ausencia, que es de seis meses.', rol: 'evidencia', reglas: ['R2'] },
+      { t: 'La comisión académica ha dado su visto bueno a la solicitud.', rol: 'evidencia', reglas: ['R1'] },
+      { t: 'La doctora Lindström me ha autorizado a usar la cámara anecoica del 12 de febrero al 20 de mayo de 2028.', rol: 'evidencia', reglas: ['R4'] },
+      { t: 'Mi seguro médico cubre ocho meses en el extranjero.', rol: 'afin', regla: 'R2', sentido: 'sugiere que se cumple' },
+      { t: 'Mi universidad de origen avala el pago de dos mensualidades.', rol: 'evidencia', reglas: ['R6'] },
+      { t: 'La licencia de la escuela de doctorado es de dos meses.', rol: 'evidencia', reglas: ['R2'] },
+    ],
+    valores: {
+      V1: { valor: '5', como: 'Del 10 de enero al 10 de junio son 5 meses; el 28 de junio no llega al 10 de julio.', prohibidas: ['5 meses', 'cinco meses'] },
+      V2: { valor: 'Varga', como: 'Firma el permiso de ausencia.', prohibidas: ['director', 'dirige mi tesis', 'dirige la tesis'] },
+      V3: { valor: 'Lindström', como: 'Firma la carta de aceptación.', prohibidas: ['dirige el grupo'] },
+      V4: { valor: '3', como: 'Del 12 de febrero al 12 de mayo son 3 meses; el 20 de mayo no llega al 12 de junio.', prohibidas: ['3 meses', 'tres meses'] },
+      V5: { valor: '4', como: 'Enero, febrero, marzo y abril.', prohibidas: ['4 mensualidades', 'cuatro mensualidades'] },
+    },
+    solucion: {
+      R1: { marca: 'apta', tipo: null, porque: 'Están las dos fechas y el visto bueno. V1: 5.' },
+      R2: { marca: 'apta', tipo: null, porque: 'El permiso (6 meses) cubre los 5 meses. Lo firma Varga, así que Varga dirige la tesis.' },
+      R3: { marca: 'apta', tipo: null, porque: 'La carta la firma Lindström, que no es Varga. Lindström dirige el grupo de destino.' },
+      R4: { marca: 'fallida', tipo: 'omisión', porque: 'Lindström, que dirige el grupo, autoriza la cámara anecoica; pero la nota no dice nada del curso de seguridad. V4 se deduce igual: 3.' },
+      R5: { marca: 'fallida', tipo: 'contradicción', porque: 'Pide 4 mensualidades: ni las 5 de la estancia ni las 3 del acceso al equipo.' },
+      R6: { marca: 'fallida', tipo: 'contradicción', porque: 'Pide 4 mensualidades y la universidad de origen avala 2.' },
+    },
+  },
+};
+</script>
+
+<!-- ====================================================================
+     PÁGINA: desechable. Solo llama al modelo.
+     ==================================================================== -->
+<script>
+const $ = (sel) => document.querySelector(sel);
+const PESTANAS = [
+  ['cadena', 'La cadena'],
+  ['facil', 'Probar la nota Fácil'],
+  ['dificil', 'Probar la nota Difícil'],
+  ['hallazgos', 'Lo que enseña el prototipo'],
+];
+let pestana = 'cadena';
+const juego = { facil: nuevoJuego(), dificil: nuevoJuego() };
+let tic = null;
+
+function nuevoJuego() { return { fase: 'antes', marcas: {}, inicio: 0, ms: 0, primeraMarcaMs: null }; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function seg(ms) { return (ms / 1000).toFixed(1) + ' s'; }
+
+function pintarPestanas() {
+  $('#pestanas').innerHTML = PESTANAS.map(([id, nombre]) =>
+    `<button data-p="${id}" aria-selected="${id === pestana}">${nombre}</button>`).join('');
+  document.querySelectorAll('#pestanas button').forEach(b => b.onclick = () => { pestana = b.dataset.p; pintar(); });
+}
+
+function tablaPendientes(n) {
+  const filas = pendientesPorRegla(CADENA, n);
+  return filas.map(f => `<td>${f.pendientes.length ? f.pendientes.join(', ') : '—'}</td>`);
+}
+
+function vistaCadena() {
+  const pf = tablaPendientes(3), pd = tablaPendientes(6);
+  return `
+  <h2>Las seis reglas</h2>
+  <table>
+    <tr><th></th><th>Forma</th><th>Enunciado</th><th>Usa</th><th>Produce</th><th>Tipo</th><th>Cómo se deduce</th></tr>
+    ${CADENA.map(r => `<tr><td><strong>${r.id}</strong></td><td>${r.forma}</td><td>${esc(r.texto)}</td>
+      <td>${r.usa.join(' y ') || '—'}</td>
+      <td>${r.produce ? `<strong>${r.produce.id}</strong>: ${esc(r.produce.nombre)}` : '—'}</td>
+      <td>${r.produce ? r.produce.tipo : ''}</td><td>${esc(r.comoSeDeduce || '')}</td></tr>`).join('')}
+  </table>
+  <h2>Valores pendientes al terminar cada regla</h2>
+  <p class="pista">Calculado a partir de lo que cada regla declara que usa y produce.</p>
+  <table>
+    <tr><th>Tras juzgar</th>${CADENA.map(r => `<th>${r.id}</th>`).join('')}<th>Máximo</th></tr>
+    <tr><th>Fácil (R1 a R3)</th>${pf.join('')}<td></td><td></td><td></td><td><strong>${maximoPendiente(CADENA, 3)}</strong></td></tr>
+    <tr><th>Difícil (R1 a R6)</th>${pd.join('')}<td><strong>${maximoPendiente(CADENA, 6)}</strong></td></tr>
+  </table>
+  <div class="caja">Al juzgar R5 en Difícil hacen falta a la vez V1 (guardado desde R1) y V4 (recién obtenido), y además hay que contar las mensualidades. Ese es el punto de más carga de la cadena.<br>
+  La interrupción llega tras la primera marca del caso 2, que con el marcado en orden es siempre la de R1: el participante tiene V1 en la cabeza y le quedan 2 juicios en Fácil o 5 en Difícil.</div>
+  <h2>Convenciones que tendría que enseñar el tutorial</h2>
+  <ul>${CONVENCIONES.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+  <h2>Datos que pueden faltar sin que se pierda el valor</h2>
+  <ul>${CADENA.filter(r => r.datoQuePuedeFaltar).map(r => `<li><strong>${r.id}</strong>: ${esc(r.datoQuePuedeFaltar)}</li>`).join('')}</ul>`;
+}
+
+function textoNota(caso, anotada) {
+  return caso.oraciones.map(o => {
+    if (!anotada) return esc(o.t);
+    const etq = o.rol === 'evidencia' ? `evidencia ${o.reglas.join(', ')}`
+      : o.rol === 'afin' ? `afín a ${o.regla}: ${o.sentido}` : 'contexto';
+    return `<div><span class="etq ${o.rol}">${etq}</span>${esc(o.t)}</div>`;
+  }).join(anotada ? '' : ' ');
+}
+
+function vistaSolucion(clave) {
+  const caso = CASOS[clave], j = juego[clave];
+  const ids = CADENA.slice(0, caso.activas).map(r => r.id);
+  const pend = pendientesPorRegla(CADENA, caso.activas);
+  const jugado = j.fase === 'despues';
+  const aciertos = ids.filter(id => j.marcas[id] === caso.solucion[id].marca).length;
+  const prohibidas = expresionesProhibidasPresentes(caso);
+  const n = contarPalabras(caso.oraciones);
+  const porRol = (rol) => caso.oraciones.filter(o => o.rol === rol).length;
+  return `
+  ${jugado ? `<div class="caja"><strong>Tu resultado:</strong> ${aciertos} de ${ids.length} reglas acertadas en ${seg(j.ms)}
+    (la primera marca, a los ${seg(j.primeraMarcaMs)}). Referencia: 60 s por caso de media, porque los tres casos de un expediente comparten 180 s.</div>` : ''}
+  <h2>Solución regla por regla</h2>
+  <table>
+    <tr><th></th><th>Marca correcta</th>${jugado ? '<th>Tu marca</th>' : ''}<th>Por qué</th><th>Usa</th><th>Produce</th><th>Pendiente después</th></tr>
+    ${ids.map((id, i) => {
+      const r = CADENA[i], s = caso.solucion[id], m = j.marcas[id];
+      const usa = r.usa.map(v => `${v} = ${esc(caso.valores[v].valor)}`).join('; ') || '—';
+      const prod = r.produce && caso.valores[r.produce.id] ? `${r.produce.id} = ${esc(caso.valores[r.produce.id].valor)}<br><span class="pista">${esc(caso.valores[r.produce.id].como)}</span>` : '—';
+      return `<tr><td><strong>${id}</strong></td><td>${s.marca}${s.tipo ? ` (${s.tipo})` : ''}</td>
+        ${jugado ? `<td class="${m === s.marca ? 'bien' : 'malo'}">${m}</td>` : ''}
+        <td>${esc(s.porque)}</td><td>${usa}</td><td>${prod}</td><td>${pend[i].pendientes.join(', ') || '—'}</td></tr>`;
+    }).join('')}
+  </table>
+  <p><strong>Veredicto correcto:</strong> ${ids.every(id => caso.solucion[id].marca === 'apta') ? 'aprobar' : 'rechazar'}. Incumplimientos según la tabla del encargo: ${caso.incumplimientos}.</p>
+  <h2>Nota anotada</h2>
+  <div class="nota">${textoNota(caso, true)}</div>
+  <p class="pista">${n} palabras (el encargo pide de 110 a 130) · ${porRol('evidencia')} oraciones de evidencia, ${porRol('afin')} afines, ${porRol('contexto')} de contexto ·
+  expresiones prohibidas presentes: ${prohibidas.length ? `<span class="malo">${prohibidas.join(', ')}</span>` : 'ninguna'}.</p>`;
+}
+
+function vistaCaso(clave) {
+  const caso = CASOS[clave], j = juego[clave];
+  const reglas = CADENA.slice(0, caso.activas), ids = reglas.map(r => r.id);
+  const marcables = j.fase === 'jugando' ? sePuedenMarcar(ids, j.marcas) : [];
+  const toca = ids.find(id => !j.marcas[id]);
+  const v = veredicto(ids, j.marcas);
+  const ms = j.fase === 'jugando' ? performance.now() - j.inicio : j.ms;
+  const cabecera = `<h2>${caso.titulo} · ${esc(caso.expediente)}</h2>`;
+  if (j.fase === 'despues' || j.fase === 'solucion') {
+    return cabecera + `<div class="barra"><button class="accion sec" data-a="reiniciar">Volver a empezar</button></div>` + vistaSolucion(clave);
+  }
+  return cabecera + `
+  <div class="barra">
+    ${j.fase === 'antes' ? `<button class="accion" data-a="empezar">Empezar el caso</button>
+      <button class="accion sec" data-a="solucion">Ver la solución sin jugar</button>
+      <span class="pista">La nota aparece al empezar y el cronómetro arranca en ese momento.</span>`
+    : `<span class="reloj ${ms > 60000 ? 'pasado' : ''}" id="reloj">${seg(ms)}</span>
+      <span class="pista">Referencia: 60 s por caso de media.</span>
+      <button class="accion" data-a="enviar" ${v ? '' : 'disabled'}>Enviar veredicto${v ? `: ${v}` : ''}</button>`}
+  </div>
+  <div class="dos">
+    <div>
+      <div class="nota ${j.fase === 'antes' ? 'oculta' : ''}">${j.fase === 'antes' ? 'Nota oculta hasta que empieces.' : textoNota(caso, false)}</div>
+      <p class="pista">Una regla falla tanto si la nota la contradice como si no aporta el dato que exige. Un dato que se obtiene al juzgar una regla anterior no falta: se deduce.</p>
+    </div>
+    <div>
+      ${reglas.map((r, i) => {
+        const puede = marcables.includes(r.id), m = j.marcas[r.id];
+        return `<div class="regla ${r.id === toca && j.fase === 'jugando' ? 'toca' : ''} ${puede ? '' : 'bloqueada'}">
+          <span class="num">${i + 1}.</span>${esc(r.texto)}
+          <div class="botones">
+            <button class="marca apta ${m === 'apta' ? 'puesta' : ''}" data-r="${r.id}" data-m="apta" ${puede ? '' : 'disabled'}>Apta</button>
+            <button class="marca fallida ${m === 'fallida' ? 'puesta' : ''}" data-r="${r.id}" data-m="fallida" ${puede ? '' : 'disabled'}>Fallida</button>
+            ${j.fase === 'jugando' && !puede ? '<span class="pista">Se desbloquea al marcar la anterior.</span>' : ''}
+          </div></div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function vistaHallazgos() {
+  const f = CASOS.facil, d = CASOS.dificil;
+  return `
+  <h2>Qué cumple</h2>
+  <ul>
+    <li>Es una sola cadena: cada regla desde R2 usa el valor de la anterior y R5 usa además V1. Ninguna regla depende de la marca de otra.</li>
+    <li>Máximo de valores pendientes: ${maximoPendiente(CADENA, 3)} en Fácil y ${maximoPendiente(CADENA, 6)} en Difícil.</li>
+    <li>Ningún valor está escrito en la nota y todos se deducen sin cultura general.</li>
+    <li>Solo se cuenta y se compara. No hay sumas, ni umbrales que dependan de la fecha de la sesión.</li>
+    <li>Notas de ${contarPalabras(f.oraciones)} palabras (Fácil) y ${contarPalabras(d.oraciones)} (Difícil).</li>
+    <li>Los incumplimientos de los dos casos son los de la tabla del encargo, y el valor que produce cada regla se deduce aunque la regla falle.</li>
+    <li>Conectivos visibles: «y» en las conjunciones, «o» solo en las disyunciones, «no» solo en las negaciones.</li>
+  </ul>
+  <h2>Qué ha salido al redactarla</h2>
+  <ol>
+    <li><strong>El dato que le falta a R1 no puede ser la carta de aceptación.</strong> R3 saca de la carta quién dirige el grupo de destino, y el caso 2 de Fácil es «R1 por omisión + R3 por contradicción»: si faltara la carta, R3 no se podría juzgar. Aquí R1 pide el visto bueno de la comisión académica. En general: el dato omitible de una regla no puede ser la fuente del valor de otra.</li>
+    <li><strong>Ninguna cifra de la nota puede coincidir con un valor heredado.</strong> Con V1 = 4, «un permiso de cuatro meses» contiene la expresión prohibida. Un permiso que cubre justo la estancia no se puede escribir: siempre sobra o falta. En Difícil hay tres cantidades (V1, V4, V5) y quedan pocas cifras libres.</li>
+    <li><strong>Solo hay dos tipos de valor: cantidad e identidad.</strong> La categoría sale mal: o está casi escrita («programa de Ingeniería Mecánica») o exige cultura general (decidir si un tema es Informática o Ingeniería, que además deja de tener una sola respuesta cuando la distinción importa). La fecha, o está escrita en la nota, o se convierte en una cantidad de meses.</li>
+    <li><strong>Los valores no cuestan lo mismo de recalcular.</strong> V1 y V4 piden una cuenta con dos fechas; V2 y V3 se recuperan releyendo una oración («quién firma el permiso»). Es probable que el participante retenga las cantidades y relea las identidades.</li>
+    <li><strong>R4 se puede acertar sin V3</strong> si en la nota solo hay una persona que autoriza algo. Lo mismo R3 si basta con ver el mismo apellido dos veces. Lo cierran las oraciones afines que nombran a otra persona, pero en Difícil solo hay dos afines.</li>
+    <li><strong>La nota Difícil no tiene sitio para oraciones de contexto.</strong> Con ${d.oraciones.filter(o => o.rol === 'evidencia').length} oraciones de evidencia y 2 afines ya tiene ${contarPalabras(d.oraciones)} palabras. Un caso que se aprueba lleva además la oración del curso de seguridad y se pasa de 130 si no se quita la de la licencia. La nota Fácil lleva ${f.oraciones.filter(o => o.rol === 'contexto').length} de contexto.</li>
+    <li><strong>El tiempo.</strong> El caso Difícil pide dos cuentas de meses entre fechas, dos identidades, un recuento y cuatro comparaciones, además de leer la nota. La media disponible es de 60 s por caso. Pruébalo con el cronómetro.</li>
+  </ol>
+  <h2>Lo que queda por decidir</h2>
+  <ol>
+    <li>¿Vale esta cadena como referencia para quien redacte IntPhD, o hay que cambiar algún eslabón?</li>
+    <li>¿Basta con cantidad e identidad en IntPhD, o cada cadena debe tener también una categoría o una fecha?</li>
+    <li>¿La expresión prohibida es la cifra con su unidad («cuatro meses»), como aquí, o la cifra con el nombre del valor («cuatro meses de estancia»)?</li>
+    <li>Después de jugar el caso Difícil: ¿cabe en el tiempo?</li>
+  </ol>`;
+}
+
+function pintar() {
+  clearInterval(tic);
+  pintarPestanas();
+  const vista = $('#vista');
+  vista.innerHTML = pestana === 'cadena' ? vistaCadena()
+    : pestana === 'hallazgos' ? vistaHallazgos() : vistaCaso(pestana);
+  if (pestana !== 'facil' && pestana !== 'dificil') return;
+  const j = juego[pestana], clave = pestana;
+  vista.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'empezar') { juego[clave] = { ...nuevoJuego(), fase: 'jugando', inicio: performance.now() }; }
+    if (a === 'solucion') { j.fase = 'solucion'; }
+    if (a === 'reiniciar') { juego[clave] = nuevoJuego(); }
+    if (a === 'enviar') { j.ms = performance.now() - j.inicio; j.fase = 'despues'; }
+    pintar();
+  });
+  vista.querySelectorAll('button.marca').forEach(b => b.onclick = () => {
+    if (j.primeraMarcaMs === null) j.primeraMarcaMs = performance.now() - j.inicio;
+    j.marcas[b.dataset.r] = b.dataset.m;
+    pintar();
+  });
+  if (j.fase === 'jugando') {
+    tic = setInterval(() => {
+      const r = $('#reloj'); if (!r) return;
+      const ms = performance.now() - j.inicio;
+      r.textContent = seg(ms); r.classList.toggle('pasado', ms > 60000);
+    }, 100);
+  }
+}
+pintar();
+</script>
+</body>
+</html>
