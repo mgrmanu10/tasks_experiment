@@ -35,6 +35,10 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 el PDF incluido. Si el PDF no se puede generar, la carpeta y el ZIP salen sin él y
 el error queda en el registro del servidor.
 
+Al terminar, el navegador del participante descarga solo la ZIP. En el panel del
+experimentador, los botones CSV, PDF y ZIP vuelven a generar la exportación de
+cualquier participante desde la base.
+
 El recuento de filas asume un participante que completa los 12 dossiers experimentales.
 Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`), salvo
 `full_experiment.csv` y `full_experiment.xlsx`, que dejan fuera los expedientes de

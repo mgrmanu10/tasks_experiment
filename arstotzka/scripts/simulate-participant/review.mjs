@@ -8,8 +8,8 @@
  *   node scripts/simulate-participant/review.mjs --export <participant export folder>
  *     [--sim media/Simulation] [--previous <folder of earlier exports>]
  *
- * --sim is the --out of simulate.mjs: scenario.json, the files the participant's browser
- * downloaded and those downloaded from the panel. --previous lists the Dossiers_Version
+ * --sim is the --out of simulate.mjs: scenario.json, the file the participant's browser
+ * downloaded (the ZIP alone) and those downloaded from the panel. --previous lists the Dossiers_Version
  * of earlier exports, which must differ when the rules have changed.
  *
  * The expected chain columns are worked out again from dossiers.json, the way
@@ -341,9 +341,20 @@ if (fs.existsSync(path.join(DIR, zipName))) {
   check(badDates.length === 0, 'the files in the ZIP are dated on the day of the export',
     badDates.slice(0, 1).map(e => `${e.name} ${e.year}-${e.month}-${e.day} ${e.hour}:${e.minute}`).join(''))
 }
-const downloaded = path.join(SIM, 'downloads', `${prefix}_full_experiment.csv`)
-if (fs.existsSync(downloaded)) {
-  check(hasBom(fs.readFileSync(downloaded)), "the CSV downloaded by the participant's browser has a BOM")
+const downloadsDir = path.join(SIM, 'downloads')
+if (fs.existsSync(downloadsDir)) {
+  const downloads = fs.readdirSync(downloadsDir)
+  check(downloads.length === 1 && downloads[0] === zipName, "the participant's browser downloads the ZIP alone", downloads.join(', '))
+  if (downloads.includes(zipName)) {
+    // The panel downloads afterwards export again: the PDF, the .xlsx and the README
+    // carry the time they were generated, so only the CSVs are compared byte for byte.
+    const entries = unzip(fs.readFileSync(path.join(downloadsDir, zipName)))
+    const others = files.filter(f => f !== zipName).sort()
+    check(JSON.stringify(entries.map(e => e.name).sort()) === JSON.stringify(others), "the downloaded ZIP holds every other file of the folder")
+    const csvs = entries.filter(e => e.name.endsWith('.csv'))
+    const differing = csvs.filter(e => !(hasBom(e.content) && fs.existsSync(path.join(DIR, e.name)) && fs.readFileSync(path.join(DIR, e.name)).equals(e.content)))
+    check(csvs.length > 0 && differing.length === 0, "each CSV in the downloaded ZIP has a BOM and equals the folder one", differing.map(e => e.name).join(', '))
+  }
 }
 const fromPanel = path.join(SIM, 'panel', `download_${prefix}_full_experiment.csv`)
 if (fs.existsSync(fromPanel) && fs.existsSync(fileOf('full_experiment.csv'))) {

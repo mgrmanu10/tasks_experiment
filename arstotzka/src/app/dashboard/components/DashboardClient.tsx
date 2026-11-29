@@ -840,27 +840,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       const results = await getExperimentResults()
       setExperimentScores(results.scores)
 
-      if (results.csvContent && results.csvFileName) {
-        const csvBlob = new Blob([results.csvContent], { type: 'text/csv;charset=utf-8;' })
-        const csvUrl = URL.createObjectURL(csvBlob)
-        const a = document.createElement('a')
-        a.href = csvUrl
-        a.download = results.csvFileName
-        a.click()
-        URL.revokeObjectURL(csvUrl)
-      }
-
-      if (results.pdfBase64 && results.pdfFileName) {
-        const pdfBytes = Uint8Array.from(atob(results.pdfBase64), c => c.charCodeAt(0))
-        const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' })
-        const pdfUrl = URL.createObjectURL(pdfBlob)
-        const a = document.createElement('a')
-        a.href = pdfUrl
-        a.download = results.pdfFileName
-        a.click()
-        URL.revokeObjectURL(pdfUrl)
-      }
-
+      // The ZIP alone: it holds the whole folder, the CSVs and the PDF included (#109).
       if (results.zipBase64 && results.zipFileName) {
         const zipBytes = Uint8Array.from(atob(results.zipBase64), c => c.charCodeAt(0))
         const zipBlob = new Blob([zipBytes], { type: 'application/zip' })

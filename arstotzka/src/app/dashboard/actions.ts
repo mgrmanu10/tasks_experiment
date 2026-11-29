@@ -653,10 +653,6 @@ export async function getExperimentResults() {
 
   return {
     scores: result.scores,
-    csvContent: String(result.csv.content),
-    csvFileName: result.csv.name,
-    pdfBase64: result.pdf ? Buffer.from(result.pdf.content).toString('base64') : '',
-    pdfFileName: result.pdf?.name ?? '',
     zipBase64: result.zip ? Buffer.from(result.zip.content).toString('base64') : '',
     zipFileName: result.zip?.name ?? ''
   }
