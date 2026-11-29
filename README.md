@@ -39,6 +39,9 @@ to dossiers and cases that no longer exist.
 npm run dev
 ```
 
+For the sessions with participants, the platform is built and run with `npm run build`
+and `npm run start`, at `http://localhost:3000`: see [`docs/SESION.md`](docs/SESION.md).
+
 Checkout packages.json to see more commands
 
 ## Experimenter panel
@@ -76,16 +79,8 @@ each block hands out: version A gets set 1 without interruptions and set 2 with
 them, version B the reverse. The seed fixes the order of the four blocks and of the
 messages within the blocks without interruptions.
 
-Before each session:
-
-1. On the participant's laptop, open the experimenter panel: its header says the
-   version of the next signup (`Next signup: version B`). That is the version to give
-   `messages.py`.
-2. Sync the clock of both computers (Windows: Settings → Time & language → Sync now),
-   so the times in the log line up with the UI log.
-3. Use the language the participant will choose on the home page. Until the new
-   material is translated, the home page only offers Spanish (`es`); the list of
-   allowed languages is `ALLOWED_LANGUAGES` in `arstotzka/src/lib/i18n.ts`.
+The steps before, during and after each session are in
+[`docs/SESION.md`](docs/SESION.md) (in Spanish).
 
 During the session, each message shows when to send it (`CUANDO`), what the
 participant should do after reading it (`DEBE`) and its text, already copied to the
