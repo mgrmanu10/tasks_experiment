@@ -13,7 +13,9 @@
     "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts",
     "db:reset": "npx prisma db push --force-reset --accept-data-loss && npx prisma db seed",
     "aggregate": "node scripts/aggregate-exports.js",
-    "analysis": "python scripts/analysis-metrics.py"
+    "analysis": "python scripts/analysis-metrics.py",
+    "simulate": "node scripts/simulate-participant/simulate.mjs",
+    "simulate:review": "node scripts/simulate-participant/review.mjs"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed/seed.ts"
@@ -36,6 +38,7 @@
     "@types/react-dom": "^18",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "playwright-core": "1.49.1",
     "postcss": "^8",
     "prisma": "^5.21.1",
     "read-excel-file": "^9.3.20",
