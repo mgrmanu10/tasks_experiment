@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * The chained material against the brief of #92: the checks of src/lib/chain-material.ts
- * on every dossier that declares a chain, and the table of breaches of the brief. A call
- * joins as it is rewritten: IntPhD (#95) first, then Prof (#96) and SpinOff (#97). What is
+ * on every dossier that declares a chain, and the table of breaches of the brief. The three
+ * calls joined as they were rewritten: IntPhD (#95), Prof (#96) and SpinOff (#97). What is
  * particular to the chain of one call (how each of its values is deduced) has its own
- * file: src/chain-intphd.test.js and src/chain-prof.test.js.
+ * file: src/chain-intphd.test.js, src/chain-prof.test.js and src/chain-spinoff.test.js.
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -20,8 +20,8 @@ const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data
 const chained = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name)).filter(declaresChain)
 const isEasy = d => keyOf(d).includes('_E_')
 
-// The calls rewritten with chained rules so far: 1 is IntPhD and 2 is Prof.
-const CHAINED_CALLS = ['1', '2']
+// The calls rewritten with chained rules: 1 is IntPhD, 2 is Prof and 3 is SpinOff.
+const CHAINED_CALLS = ['1', '2', '3']
 
 test('the four dossiers of each call rewritten with chained rules declare a chain, and no other dossier does', () => {
   const expected = CHAINED_CALLS.flatMap(call => ['D_I', 'D_NI', 'E_I', 'E_NI'].map(rest => `${call}_${rest}`))
@@ -66,7 +66,7 @@ test('each case of a chained dossier stores the solutions of its inherited value
 // the earlier material, and in the Easy dossiers of set 2, which go from R4–R6 to R1–R3,
 // each rule gives way to the one in its place in the triad. Case 2 of IntPhD and Prof is
 // the interrupted case (ADR 0003). As in the table, `o` is a breach by omission and `c`
-// one by contradiction. The rows of SpinOff wait for its call to be rewritten.
+// one by contradiction.
 const o = 'OMISSION'
 const c = 'CONTRADICTION'
 const BRIEF_BREACHES = {

@@ -4062,30 +4062,43 @@
     "rules": [
       {
         "id": "rule_1",
-        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
-        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
-        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
-        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
-        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_3",
-        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
-        "text_es": "La propuesta no cuenta con menos de dos socios externos a la universidad.",
-        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
-        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
-        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université.",
-        "logicalForm": "NEGATION"
+        "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "quién es la persona promotora con más participaciones",
+          "type": "IDENTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta incluye al menos una forma de protección de la tecnología: una solicitud de patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién es el titular de la tecnología",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_3",
+        "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "cuántos socios externos tiene la propuesta",
+          "type": "QUANTITY"
+        }
       }
     ],
     "cases": [
@@ -4098,47 +4111,43 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal has two external partners: the electricity distribution company Iberdrola and the CIRCE technology centre. The campus technology transfer office is located in the rectorate building. A patent has been filed for the electrical consumption disaggregation algorithm. The proposal describes a minimum viable product consisting of a mobile application that monitors household appliance energy consumption using wireless sensors. The promoting team is composed of three researchers from the Electrical Engineering department.",
             "sentences_es": [
               {
-                "text": "La propuesta cuenta con dos socios externos: la empresa de distribución eléctrica Iberdrola y el centro tecnológico EnerLab.",
+                "text": "Los socios externos de la propuesta son la empresa Veleta y la cooperativa Brisal.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "La empresa que fabrica los sensores inalámbricos no ha patentado su diseño.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Se ha solicitado una patente para el algoritmo de desagregación de consumos eléctricos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "La propuesta describe un producto mínimo viable consistente en una aplicación móvil que monitoriza el consumo energético de electrodomésticos mediante sensores inalámbricos.",
+                "text": "Promueven la nueva empresa la doctora Aguirre, con cinco participaciones, y el profesor Beltrán, con tres.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "El equipo promotor está formado por tres investigadores del departamento de Ingeniería Eléctrica.",
+                "text": "El profesor Beltrán tiene pendiente el registro de la marca comercial.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "La cooperativa Brisal presta sus instalaciones sin pedir derechos sobre la tecnología.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_3",
                 "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El instituto Candil presenta la solicitud de patente, cuyas inventoras son la doctora Aguirre y la profesora Infante.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Der Vorschlag verfügt über zwei externe Partner: den Stromverteiler Iberdrola und das Technologiezentrum CIRCE. Das Technologietransferbüro des Campus befindet sich im Rektoratsgebäude. Für den Algorithmus zur Aufschlüsselung des Stromverbrauchs wurde ein Patent angemeldet. Der Vorschlag beschreibt ein Minimum Viable Product in Form einer mobilen Anwendung, die den Energieverbrauch von Haushaltsgeräten mittels drahtloser Sensoren überwacht. Das Förderteam besteht aus drei Forschenden des Fachbereichs Elektrotechnik.",
-            "value_it": "La proposta conta due partner esterni: l'azienda di distribuzione elettrica Iberdrola e il centro tecnologico CIRCE. L'ufficio di trasferimento tecnologico del campus si trova nell'edificio del rettorato. È stato depositato un brevetto per l'algoritmo di disaggregazione dei consumi elettrici. La proposta descrive un prodotto minimo funzionante consistente in un'applicazione mobile che monitora il consumo energetico degli elettrodomestici mediante sensori wireless. Il team promotore è composto da tre ricercatori del dipartimento di Ingegneria Elettrica.",
-            "value_fr": "La proposition compte deux partenaires externes : l'entreprise de distribution électrique Iberdrola et le centre technologique CIRCE. Le bureau de transfert technologique du campus se trouve dans le bâtiment du rectorat. Un brevet a été déposé pour l'algorithme de désagrégation des consommations électriques. La proposition décrit un produit minimum viable consistant en une application mobile qui surveille la consommation énergétique des appareils électroménagers grâce à des capteurs sans fil. L'équipe promotrice est composée de trois chercheurs du département de Génie Électrique.",
             "fullWidth": true
           }
         ],
@@ -4148,6 +4157,49 @@
         ],
         "breachTypes": {
           "rule_1": "OMISSION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "la doctora Aguirre",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "el instituto Candil",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
         }
       },
       {
@@ -4159,47 +4211,50 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal includes a description of a minimum viable product based on a drone for critical infrastructure inspection with an integrated thermal camera. The research institute building has a wind tunnel for aerodynamic testing. The proposal has one external partner: the civil engineering company Acciona. The department meeting room is decorated with models of past projects. The business plan envisages an annual subscription model for maintenance companies.",
             "sentences_es": [
               {
-                "text": "La propuesta incluye la descripción de un producto mínimo viable basado en un dron para inspección de infraestructuras críticas con cámara térmica integrada.",
+                "text": "La propuesta lleva el plan de negocio.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "El grupo universitario que desarrolló el dron rara vez colabora con empresas.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "La propuesta cuenta con un socio externo: la empresa de ingeniería civil Acciona.",
+                "text": "La solicitud de patente la ha presentado la fundación Albora.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Uno de los promotores cursó un máster en Administración de Empresas.",
+                "text": "Las personas promotoras son el doctor Durán, con dos participaciones, el profesor Esteban, con seis, y la doctora Fuentes, con cuatro.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La doctora Fuentes ha diseñado el logotipo de la nueva empresa.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El plan de negocio contempla un modelo de suscripción anual para empresas de mantenimiento.",
+                "text": "Los socios externos de la propuesta son el centro Tekna, la fundación Albora y la empresa Verdia.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_3"
                 ]
+              },
+              {
+                "text": "La empresa Verdia ha ofrecido comprar la tecnología.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               }
             ],
-            "value_de": "Der Vorschlag enthält die Beschreibung eines Minimum Viable Product auf Basis einer Drohne zur Inspektion kritischer Infrastrukturen mit integrierter Wärmebildkamera. Das Forschungsinstitut verfügt über einen Windkanal für aerodynamische Tests. Der Vorschlag hat einen externen Partner: das Bauingenieurunternehmen Acciona. Der Besprechungsraum des Fachbereichs ist mit Modellen vergangener Projekte dekoriert. Der Geschäftsplan sieht ein jährliches Abonnementmodell für Wartungsunternehmen vor.",
-            "value_it": "La proposta include la descrizione di un prodotto minimo funzionante basato su un drone per l'ispezione di infrastrutture critiche con telecamera termica integrata. L'edificio dell'istituto di ricerca dispone di una galleria del vento per prove aerodinamiche. La proposta ha un partner esterno: l'azienda di ingegneria civile Acciona. La sala riunioni del dipartimento è decorata con modelli di progetti passati. Il piano aziendale prevede un modello di abbonamento annuale per le imprese di manutenzione.",
-            "value_fr": "La proposition inclut la description d'un produit minimum viable basé sur un drone pour l'inspection d'infrastructures critiques avec caméra thermique intégrée. Le bâtiment de l'institut de recherche dispose d'une soufflerie pour les essais aérodynamiques. La proposition compte un partenaire externe : l'entreprise de génie civil Acciona. La salle de réunion du département est décorée de maquettes de projets anciens. Le plan d'affaires prévoit un modèle d'abonnement annuel pour les entreprises de maintenance.",
             "fullWidth": true
           }
         ],
@@ -4211,6 +4266,49 @@
         "breachTypes": {
           "rule_2": "OMISSION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el profesor Esteban",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la fundación Albora",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
         }
       },
       {
@@ -4222,60 +4320,106 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The prototype was presented at the international AquaExpo 2025 trade fair. The laboratory where the prototype was developed was financed with ERDF funds. The firmware source code of the device has been registered with the Intellectual Property Registry. The proposal describes a minimum viable product consisting of a portable water quality analysis device for aquaculture. The proposal has two external partners: the fish farm AcuiNova and the environmental consultancy BlueTech. The business plan projects a revenue of 1.2 million EUR in the third year of commercial operation.",
             "sentences_es": [
               {
-                "text": "El equipo consultó una base de datos de patentes para conocer el estado de la técnica.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "La oficina de transferencia recomendó al equipo ampliar el apartado económico de la propuesta.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Se ha registrado el código fuente del firmware del dispositivo en el Registro de la Propiedad Intelectual.",
+                "text": "La empresa Umbral presenta la solicitud de patente, que tiene como inventor al doctor Ibáñez.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "La propuesta describe un producto mínimo viable consistente en un dispositivo portátil de análisis de calidad de agua para acuicultura.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
+                "text": "El examen formal de la patente se superó sin reparos.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
               },
               {
-                "text": "La propuesta cuenta con dos socios externos: la piscifactoría AcuiNova y la consultora ambiental BlueTech.",
+                "text": "Los socios externos de la propuesta son la asociación Mareva, el instituto Trazo y la empresa Faro.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "El plan de negocio proyecta un volumen de ingresos de 1,2 millones EUR en el tercer año de operación comercial.",
+                "text": "El profesor Gil promueve la nueva empresa con cuatro participaciones, y la doctora Hidalgo, con siete.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Los autores del registro de software son la doctora Hidalgo y el profesor Luján.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El profesor Gil tiene en borrador el plan de comunicación de la nueva empresa.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "El plan de negocio va con la propuesta.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               }
             ],
-            "value_de": "Der Prototyp wurde auf der internationalen Messe AquaExpo 2025 präsentiert. Das Labor, in dem der Prototyp entwickelt wurde, wurde mit EFRE-Mitteln finanziert. Der Quellcode der Geräte-Firmware wurde beim Amt für geistiges Eigentum registriert. Der Vorschlag beschreibt ein Minimum Viable Product in Form eines tragbaren Wasserqualitätsanalysegeräts für die Aquakultur. Der Vorschlag verfügt über zwei externe Partner: die Fischzucht AcuiNova und die Umweltberatung BlueTech. Der Geschäftsplan prognostiziert einen Umsatz von 1,2 Millionen EUR im dritten Jahr des kommerziellen Betriebs.",
-            "value_it": "Il prototipo è stato presentato alla fiera internazionale AquaExpo 2025. Il laboratorio dove è stato sviluppato il prototipo è stato finanziato con fondi FESR. Il codice sorgente del firmware del dispositivo è stato registrato presso il Registro della Proprietà Intellettuale. La proposta descrive un prodotto minimo funzionante consistente in un dispositivo portatile di analisi della qualità dell'acqua per l'acquacoltura. La proposta conta due partner esterni: l'azienda ittica AcuiNova e la consulenza ambientale BlueTech. Il piano aziendale prevede un fatturato di 1,2 milioni di EUR nel terzo anno di attività commerciale.",
-            "value_fr": "Le prototype a été présenté au salon international AquaExpo 2025. Le laboratoire où le prototype a été développé a été financé par des fonds FEDER. Le code source du micrologiciel du dispositif a été enregistré auprès du Registre de la Propriété Intellectuelle. La proposition décrit un produit minimum viable consistant en un dispositif portable d'analyse de la qualité de l'eau pour l'aquaculture. La proposition compte deux partenaires externes : la pisciculture AcuiNova et le cabinet de conseil environnemental BlueTech. Le plan d'affaires prévoit un chiffre d'affaires de 1,2 million d'EUR la troisième année d'exploitation commerciale.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "la doctora Hidalgo",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la empresa Umbral",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
+        }
       }
     ]
   },
@@ -4290,58 +4434,82 @@
     "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
     "rules": [
       {
-        "id": "rule_6",
-        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante).",
-        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
-        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
-        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "NEGATION"
-      },
-      {
         "id": "rule_1",
-        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
-        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
-        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
-        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
-        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_3",
-        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
-        "text_es": "La propuesta no cuenta con menos de dos socios externos a la universidad.",
-        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
-        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
-        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université.",
-        "logicalForm": "NEGATION"
-      },
-      {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "quién es la persona promotora con más participaciones",
+          "type": "IDENTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta incluye al menos una forma de protección de la tecnología: una solicitud de patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién es el titular de la tecnología",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_3",
+        "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "cuántos socios externos tiene la propuesta",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_4",
+        "text_es": "El informe que firma quien dirige las pruebas del producto recoge al menos tantas pruebas como socios externos hay, y la propuesta describe una ventaja frente a un competidor.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "quién dirige las pruebas del producto",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "Se hace responsable del plan de contratación la persona promotora con más participaciones o quien dirige las pruebas del producto.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "cuántas contrataciones prevé el plan de contratación",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_6",
+        "text_es": "El plan de contratación no prevé más contrataciones que mesas cede la incubadora a la nueva empresa.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -4354,68 +4522,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal identifies the Swedish company Diaverum as a competitor. At weekends the technology park complex remains closed. The proposal has two external partners: La Paz university hospital and the RenalCare foundation. The business plan envisages a direct sales model to regional hospitals. The market is quantified at 800 units per year as potential clients within the national health system. The hiring plan envisages the recruitment of three postdoctoral researchers and one scientific director. The proposal describes a minimum viable product based on a portable haemodialysis device for patients in rural areas. The pilot manufacturing plant is located in the industrial estate near the campus.",
             "sentences_es": [
               {
-                "text": "La propuesta identifica a la empresa sueca Diaverum como competidora.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Otra empresa del sector rechazó participar como socia en la propuesta.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "La propuesta cuenta con dos socios externos: la red de clínicas NefroSalud y la fundación RenalCare.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "El plan de negocio contempla un modelo de venta directa a hospitales comarcales.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "El mercado se cuantifica en 300 hospitales comarcales como clientes potenciales en el sistema nacional de salud.",
+                "text": "El doctor Arroyo se hace responsable del plan de contratación.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
               },
               {
-                "text": "El plan de contratación prevé la incorporación de tres investigadores postdoctorales y un catedrático de Nefrología.",
+                "text": "Los socios externos de la propuesta son la fundación Zarza, la empresa Sotillo y el centro Umbría.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_3"
                 ]
               },
               {
-                "text": "La propuesta describe un producto mínimo viable basado en un dispositivo de hemodiálisis portátil para pacientes en zonas rurales.",
+                "text": "El plan de negocio está entre los documentos de la propuesta.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "El equipo presentó un prototipo del dispositivo en una feria de tecnología médica.",
+                "text": "La empresa Sotillo ha pedido una opción de compra sobre la tecnología.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "La cooperativa Espliego presenta la solicitud de patente.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Promueven la nueva empresa la profesora Montes, con cuatro participaciones, y el doctor Arroyo, con seis.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El plan de contratación prevé dos doctorandas, un técnico y un administrativo.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La profesora Montes ha añadido a la propuesta un vídeo de presentación.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La doctora Cabrera firma el informe de pruebas del producto, que recoge cuatro pruebas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La incubadora cede tres mesas de trabajo a la nueva empresa.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
               }
             ],
-            "value_de": "Der Vorschlag nennt das schwedische Unternehmen Diaverum als Wettbewerber. An Wochenenden bleibt der Technologiepark-Komplex geschlossen. Der Vorschlag verfügt über zwei externe Partner: das Universitätskrankenhaus La Paz und die RenalCare-Stiftung. Der Geschäftsplan sieht ein Direktvertriebsmodell an Kreiskrankenhäuser vor. Der Markt wird auf 800 Einheiten pro Jahr als potenzielle Kunden im nationalen Gesundheitssystem beziffert. Der Einstellungsplan sieht die Einstellung von drei Postdoktoranden und einem wissenschaftlichen Direktor vor. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis eines tragbaren Hämodialysegeräts für Patienten in ländlichen Gebieten. Die Pilotfertigungsanlage befindet sich im Industriegebiet in Campusnähe.",
-            "value_it": "La proposta identifica l'azienda svedese Diaverum come concorrente. Nei fine settimana il complesso del parco tecnologico rimane chiuso. La proposta conta due partner esterni: l'ospedale universitario La Paz e la fondazione RenalCare. Il piano aziendale prevede un modello di vendita diretta agli ospedali regionali. Il mercato è quantificato in 800 unità annue come clienti potenziali nel sistema sanitario nazionale. Il piano di assunzione prevede l'inserimento di tre ricercatori post-dottorato e un direttore scientifico. La proposta descrive un prodotto minimo funzionante basato su un dispositivo di emodialisi portatile per pazienti in aree rurali. L'impianto pilota di produzione si trova nella zona industriale vicino al campus.",
-            "value_fr": "La proposition identifie l'entreprise suédoise Diaverum comme concurrente. Le week-end, le complexe du parc technologique reste fermé. La proposition compte deux partenaires externes : l'hôpital universitaire La Paz et la fondation RenalCare. Le plan d'affaires prévoit un modèle de vente directe aux hôpitaux régionaux. Le marché est quantifié à 800 unités par an comme clients potentiels dans le système de santé national. Le plan de recrutement prévoit l'embauche de trois chercheurs postdoctoraux et d'un directeur scientifique. La proposition décrit un produit minimum viable basé sur un dispositif d'hémodialyse portable pour les patients en zones rurales. L'usine pilote de fabrication est située dans la zone industrielle proche du campus.",
             "fullWidth": true
           }
         ],
@@ -4429,6 +4607,99 @@
           "rule_2": "OMISSION",
           "rule_4": "OMISSION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el doctor Arroyo",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la cooperativa Espliego",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "3 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 socios externos",
+              "tres socios externos",
+              "3 socios",
+              "tres socios",
+              "3 entidades",
+              "tres entidades",
+              "3 entidades socias",
+              "tres entidades socias",
+              "los tres socios",
+              "tercer socio",
+              "socios en total"
+            ]
+          },
+          "V4": {
+            "value": "la doctora Cabrera",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "4 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 contrataciones",
+              "cuatro contrataciones",
+              "4 personas",
+              "cuatro personas",
+              "4 incorporaciones",
+              "cuatro incorporaciones",
+              "4 contratos",
+              "cuatro contratos",
+              "4 empleados",
+              "cuatro empleados",
+              "las cuatro contrataciones",
+              "contrataciones en total"
+            ]
+          }
         }
       },
       {
@@ -4440,81 +4711,194 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The research centre lobby features a ceramic mural donated by a local artist. The building lifts were renovated during the past summer. The proposal has two external partners: the Neurovital rehabilitation centre and the medical device company Medtronic. The business plan establishes a monthly subscription model for physiotherapy clinics. The hiring plan includes one postdoctoral researcher, two doctoral students, and one software developer. The proposal describes a minimum viable product based on a tele-rehabilitation platform with motion sensors for patients with neuromuscular injuries. The market is quantified at 6.5 million EUR in projected annual revenue by the third year. The exercise tracking software has been registered with the Intellectual Property Registry. The proposal identifies the German company RehaTech as a competitor, compared to which our platform differentiates itself by offering real-time postural correction through artificial intelligence.",
             "sentences_es": [
               {
-                "text": "Los dos fundadores son catedráticos con más de veinte años de experiencia.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_6",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "La propuesta destaca que la población europea mayor de 65 años crecerá en las próximas décadas.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_5",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "La propuesta cuenta con dos socios externos: el centro de rehabilitación Neurovital y la empresa de dispositivos médicos Medtronic.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "El plan de negocio establece un modelo de suscripción mensual para clínicas de fisioterapia.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "El plan de contratación incluye un investigador postdoctoral, dos doctorandos y un desarrollador de software.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "La propuesta describe un producto mínimo viable basado en una plataforma de tele-rehabilitación con sensores de movimiento para pacientes con lesiones neuromusculares.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "El mercado se cuantifica en 6,5 millones EUR de ingresos anuales proyectados para el tercer año.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Se ha registrado el software de seguimiento de ejercicios en el Registro de la Propiedad Intelectual.",
+                "text": "El autor del registro de software es el profesor Segura.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "La propuesta identifica a la empresa alemana RehaTech como competidora, frente a la cual nuestra plataforma se diferencia por ofrecer corrección postural en tiempo real mediante inteligencia artificial.",
+                "text": "El producto tiene una ventaja frente al de la empresa Almena, su competidora: cuesta menos.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
+              },
+              {
+                "text": "La incubadora cede cuatro mesas a la nueva empresa.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "Las personas promotoras son la doctora Pastor, con ocho participaciones, la profesora Luna, con tres, y el doctor Rojas, con cuatro.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El doctor Rojas comparte despacho en la facultad por falta de sitio.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "El plan de contratación prevé un doctorando, dos técnicas y una contable.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La solicitud de patente, que presenta el centro Encinar, tiene como inventores a la doctora Pastor y al profesor Segura.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El servicio de personal de la universidad ha dado el visto bueno a los contratos.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Los socios externos de la propuesta son la empresa Solera y la fundación Jara.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "El informe de pruebas del producto, que firma el profesor Crespo, recoge dos pruebas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Acompaña a la propuesta el plan de negocio.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El profesor Crespo se hace responsable del plan de contratación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
               }
             ],
-            "value_de": "Das Foyer des Forschungszentrums zeigt ein von einem lokalen Künstler gestiftetes Keramikwandbild. Die Gebäudeaufzüge wurden im vergangenen Sommer renoviert. Der Vorschlag verfügt über zwei externe Partner: das Rehabilitationszentrum Neurovital und das Medizingeräteunternehmen Medtronic. Der Geschäftsplan sieht ein monatliches Abonnementmodell für Physiotherapiepraxen vor. Der Einstellungsplan umfasst einen Postdoktoranden, zwei Doktoranden und einen Softwareentwickler. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer Telerehabilitationsplattform mit Bewegungssensoren für Patienten mit neuromuskulären Verletzungen. Der Markt wird auf 6,5 Millionen EUR prognostizierten Jahresumsatz bis zum dritten Jahr beziffert. Die Übungsverfolgungssoftware wurde beim Amt für geistiges Eigentum registriert. Der Vorschlag nennt das deutsche Unternehmen RehaTech als Wettbewerber, gegenüber dem sich unsere Plattform durch Echtzeit-Haltungskorrektur mittels künstlicher Intelligenz differenziert.",
-            "value_it": "L'atrio del centro di ricerca ospita un murale in ceramica donato da un artista locale. Gli ascensori dell'edificio sono stati rinnovati la scorsa estate. La proposta conta due partner esterni: il centro di riabilitazione Neurovital e l'azienda di dispositivi medici Medtronic. Il piano aziendale stabilisce un modello di abbonamento mensile per le cliniche di fisioterapia. Il piano di assunzione include un ricercatore post-dottorato, due dottorandi e uno sviluppatore di software. La proposta descrive un prodotto minimo funzionante basato su una piattaforma di tele-riabilitazione con sensori di movimento per pazienti con lesioni neuromuscolari. Il mercato è quantificato in 6,5 milioni di EUR di fatturato annuo previsto entro il terzo anno. Il software di monitoraggio degli esercizi è stato registrato presso il Registro della Proprietà Intellettuale. La proposta identifica l'azienda tedesca RehaTech come concorrente, rispetto alla quale la nostra piattaforma si differenzia per offrire la correzione posturale in tempo reale tramite intelligenza artificiale.",
-            "value_fr": "Le hall du centre de recherche présente une fresque murale en céramique offerte par un artiste local. Les ascenseurs du bâtiment ont été rénovés au cours de l'été dernier. La proposition compte deux partenaires externes : le centre de réadaptation Neurovital et l'entreprise de dispositifs médicaux Medtronic. Le plan d'affaires établit un modèle d'abonnement mensuel pour les cliniques de kinésithérapie. Le plan de recrutement inclut un chercheur postdoctoral, deux doctorants et un développeur de logiciels. La proposition décrit un produit minimum viable basé sur une plateforme de télé-réadaptation avec capteurs de mouvement pour les patients atteints de lésions neuromusculaires. Le marché est quantifié à 6,5 millions d'EUR de chiffre d'affaires annuel projeté pour la troisième année. Le logiciel de suivi des exercices a été enregistré auprès du Registre de la Propriété Intellectuelle. La proposition identifie l'entreprise allemande RehaTech comme concurrente, par rapport à laquelle notre plateforme se différencie en offrant une correction posturale en temps réel grâce à l'intelligence artificielle.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "la doctora Pastor",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "el centro Encinar",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "2 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 socios externos",
+              "dos socios externos",
+              "2 socios",
+              "dos socios",
+              "2 entidades",
+              "dos entidades",
+              "2 entidades socias",
+              "dos entidades socias",
+              "los dos socios",
+              "segundo socio",
+              "socios en total",
+              "ambos socios",
+              "ambas entidades",
+              "un par de socios"
+            ]
+          },
+          "V4": {
+            "value": "el profesor Crespo",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "4 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 contrataciones",
+              "cuatro contrataciones",
+              "4 personas",
+              "cuatro personas",
+              "4 incorporaciones",
+              "cuatro incorporaciones",
+              "4 contratos",
+              "cuatro contratos",
+              "4 empleados",
+              "cuatro empleados",
+              "las cuatro contrataciones",
+              "contrataciones en total"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "3_D_I_3.3",
@@ -4525,61 +4909,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "A patent has been filed for the sensor biocompatibility mechanism. The proposal has one external partner: the BioAragon health research institute. The health sciences building cafeteria closes at five in the afternoon. The proposal identifies the US company DexCom as a competitor, compared to which our sensor offers a service life of twelve months versus the competitor's ten days. The hiring plan includes two postdoctoral researchers and three doctoral students. The laboratory staff receive biosafety training every two years. The proposal describes a minimum viable product consisting of an implantable biosensor for continuous glucose monitoring.",
             "sentences_es": [
               {
-                "text": "Se ha solicitado una patente para el mecanismo de biocompatibilidad del sensor.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "La propuesta cuenta con un socio externo: el instituto de investigación sanitaria BioAragón.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "El laboratorio de origen del biosensor es titular de otras dos patentes.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "La propuesta identifica a la compañía estadounidense DexCom como competidora, frente a la cual nuestro sensor ofrece una vida útil de doce meses frente a los diez días del competidor.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "El plan de contratación incluye dos investigadores postdoctorales y tres doctorandos.",
+                "text": "Para la nueva empresa, la incubadora cede cinco mesas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "La propuesta admite que el sensor de la competencia tiene un precio inferior.",
+                "text": "La asociación Retama presenta la solicitud de patente, cuyo inventor es el doctor Espinosa.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La oficina de patentes ha dado por superado el examen formal.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El plan de contratación prevé tres doctorandos y dos técnicos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El informe de pruebas del producto, que firma la profesora Guerrero, recoge cuatro pruebas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Como promotores, el profesor Bermejo tendrá dos participaciones de la nueva empresa, el doctor Delgado, cinco, y la doctora Carrasco, siete.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El doctor Delgado admite que el producto de la competencia es más barato.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_4",
                 "akinLure": "BREACH"
               },
               {
-                "text": "La propuesta describe un producto mínimo viable consistente en un biosensor implantable para la monitorización continua de glucosa.",
+                "text": "El registro de software tiene como autores a la doctora Carrasco y al doctor Espinosa.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Los socios externos de la propuesta son la empresa Gavia, el centro Noria, la asociación Retama y la cooperativa Majada.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "El producto tiene una ventaja frente al de la empresa Tolva, su competidora: dura más.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
                 ]
               }
             ],
-            "value_de": "Für den Biokompatibilitätsmechanismus des Sensors wurde ein Patent angemeldet. Der Vorschlag hat einen externen Partner: das Gesundheitsforschungsinstitut BioAragon. Die Cafeteria des Gesundheitswissenschaftsgebäudes schließt um fünf Uhr nachmittags. Der Vorschlag nennt das US-Unternehmen DexCom als Wettbewerber, gegenüber dem unser Sensor eine Lebensdauer von zwölf Monaten im Vergleich zu zehn Tagen des Wettbewerbers bietet. Der Einstellungsplan umfasst zwei Postdoktoranden und drei Doktoranden. Das Laborpersonal erhält alle zwei Jahre eine Biosicherheitsschulung. Der Vorschlag beschreibt ein Minimum Viable Product in Form eines implantierbaren Biosensors zur kontinuierlichen Glukoseüberwachung.",
-            "value_it": "È stato depositato un brevetto per il meccanismo di biocompatibilità del sensore. La proposta ha un partner esterno: l'istituto di ricerca sanitaria BioAragon. La caffetteria dell'edificio di scienze della salute chiude alle cinque del pomeriggio. La proposta identifica l'azienda statunitense DexCom come concorrente, rispetto alla quale il nostro sensore offre una durata di dodici mesi contro i dieci giorni del concorrente. Il piano di assunzione include due ricercatori post-dottorato e tre dottorandi. Il personale di laboratorio riceve una formazione sulla biosicurezza ogni due anni. La proposta descrive un prodotto minimo funzionante consistente in un biosensore impiantabile per il monitoraggio continuo della glicemia.",
-            "value_fr": "Un brevet a été déposé pour le mécanisme de biocompatibilité du capteur. La proposition a un partenaire externe : l'institut de recherche en santé BioAragon. La cafétéria du bâtiment des sciences de la santé ferme à cinq heures de l'après-midi. La proposition identifie l'entreprise américaine DexCom comme concurrente, par rapport à laquelle notre capteur offre une durée de vie de douze mois contre dix jours pour le concurrent. Le plan de recrutement inclut deux chercheurs postdoctoraux et trois doctorants. Le personnel du laboratoire reçoit une formation à la biosécurité tous les deux ans. La proposition décrit un produit minimum viable consistant en un biocapteur implantable pour la surveillance continue de la glycémie.",
             "fullWidth": true
           }
         ],
@@ -4593,6 +4994,99 @@
           "rule_1": "OMISSION",
           "rule_3": "CONTRADICTION",
           "rule_5": "OMISSION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "la doctora Carrasco",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la asociación Retama",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "4 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 socios externos",
+              "cuatro socios externos",
+              "4 socios",
+              "cuatro socios",
+              "4 entidades",
+              "cuatro entidades",
+              "4 entidades socias",
+              "cuatro entidades socias",
+              "los cuatro socios",
+              "cuarto socio",
+              "socios en total"
+            ]
+          },
+          "V4": {
+            "value": "la profesora Guerrero",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "5 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 contrataciones",
+              "cinco contrataciones",
+              "5 personas",
+              "cinco personas",
+              "5 incorporaciones",
+              "cinco incorporaciones",
+              "5 contratos",
+              "cinco contratos",
+              "5 empleados",
+              "cinco empleados",
+              "las cinco contrataciones",
+              "contrataciones en total"
+            ]
+          }
         }
       }
     ]
@@ -4608,31 +5102,44 @@
     "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
     "rules": [
       {
-        "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur.",
-        "logicalForm": "CONJUNCTION"
+        "id": "rule_1",
+        "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "quién es la persona promotora con más participaciones",
+          "type": "IDENTITY"
+        }
       },
       {
-        "id": "rule_6",
-        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante).",
-        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
-        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
-        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "NEGATION"
+        "id": "rule_2",
+        "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién es el titular de la tecnología",
+          "type": "IDENTITY"
+        }
       },
       {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels.",
-        "logicalForm": "DISJUNCTION"
+        "id": "rule_3",
+        "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "cuántos socios externos tiene la propuesta",
+          "type": "QUANTITY"
+        }
       }
     ],
     "cases": [
@@ -4645,58 +5152,104 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal estimates a target market of 4,500 potential clients in the southern European agricultural sector. The approved initial budget amounts to 180,000 EUR for the first year. The hiring plan envisages the recruitment of three postdoctoral researchers and a full professor specialised in precision agriculture. The team uses a cloud-based collaboration platform for project management. The proposal identifies EcoSensor as the main competitor, a company that markets a similar crop monitoring device.",
             "sentences_es": [
               {
-                "text": "La propuesta estima un mercado objetivo de 4.500 clientes potenciales en el sector agrícola del sur de Europa.",
+                "text": "Los socios externos de la propuesta son la cooperativa Peral y el centro Ribazo.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_3"
                 ]
               },
               {
-                "text": "La propuesta menciona que el sector agrícola del sur de Europa invierte cada vez más en digitalización.",
+                "text": "Las personas promotoras son la profesora Lara, con tres participaciones, el doctor Marín, con dos, y el profesor Nieto, con seis.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La profesora Lara ha registrado ya el nombre comercial del producto.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_2",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El plan de contratación contempla la incorporación de tres investigadores postdoctorales y un catedrático especializado en agricultura de precisión.",
+                "text": "La cooperativa Peral presenta la solicitud de patente, cuya inventora es la doctora Olmos.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_2"
                 ]
               },
               {
-                "text": "El asesor científico de la spin-off es un catedrático jubilado de la universidad.",
+                "text": "El centro Ribazo ha pedido una licencia exclusiva de la tecnología.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
+                "akinRule": "rule_3",
                 "akinLure": "BREACH"
               },
               {
-                "text": "La propuesta identifica como competidor principal a la empresa EcoSensor, que comercializa un dispositivo similar de monitorización de cultivos.",
+                "text": "El registro de software tiene como autores al profesor Nieto y a la doctora Olmos.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_2"
                 ]
               }
             ],
-            "value_de": "Der Vorschlag schätzt einen Zielmarkt von 4.500 potenziellen Kunden im südeuropäischen Agrarsektor. Das bewilligte Anfangsbudget beläuft sich auf 180.000 EUR für das erste Jahr. Der Einstellungsplan sieht die Einstellung von drei Postdoktoranden und einer ordentlichen Professorin mit Spezialisierung auf Präzisionslandwirtschaft vor. Das Team nutzt eine cloudbasierte Kollaborationsplattform für das Projektmanagement. Der Vorschlag nennt als Hauptwettbewerber das Unternehmen EcoSensor, das ein ähnliches Gerät zur Pflanzenüberwachung vermarktet.",
-            "value_it": "La proposta stima un mercato obiettivo di 4.500 clienti potenziali nel settore agricolo dell'Europa meridionale. Il budget iniziale approvato ammonta a 180.000 EUR per il primo anno. Il piano di assunzione prevede l'inserimento di tre ricercatori post-dottorato e un professore ordinario specializzato in agricoltura di precisione. Il team utilizza una piattaforma di collaborazione in cloud per la gestione del progetto. La proposta identifica come concorrente principale l'azienda EcoSensor, che commercializza un dispositivo simile di monitoraggio delle colture.",
-            "value_fr": "La proposition estime un marché cible de 4.500 clients potentiels dans le secteur agricole du sud de l'Europe. Le budget initial approuvé s'élève à 180.000 EUR pour la première année. Le plan de recrutement prévoit l'embauche de trois chercheurs postdoctoraux et d'un professeur titulaire spécialisé en agriculture de précision. L'équipe utilise une plateforme de collaboration en nuage pour la gestion du projet. La proposition identifie comme concurrent principal l'entreprise EcoSensor, qui commercialise un dispositif similaire de surveillance des cultures.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_4",
-          "rule_6"
+          "rule_1",
+          "rule_3"
         ],
         "breachTypes": {
-          "rule_4": "OMISSION",
-          "rule_6": "CONTRADICTION"
+          "rule_1": "OMISSION",
+          "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el profesor Nieto",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la cooperativa Peral",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
         }
       },
       {
@@ -4708,60 +5261,99 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The prototype runs on long-life rechargeable lithium batteries. The planned team includes two postdoctoral researchers, one doctoral student, and one laboratory technician. The proposal quantifies the market at 1.8 million EUR projected annual revenue by the fifth year. The proposal identifies HydroSense as a competitor, whose system requires monthly manual calibration. Our differentiating advantage lies in automatic calibration via a self-learning algorithm, which reduces maintenance by 80 percent. The testing laboratory is located in the basement of the research building.",
             "sentences_es": [
               {
-                "text": "La propuesta identifica como proveedor a la firma ElectroSur, que suministrará los sensores.",
+                "text": "Promueven la nueva empresa la doctora Pardo, con ocho participaciones, y el profesor Quintana, con cuatro.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Los socios externos de la propuesta son la empresa Marisma, el instituto Cierzo y la asociación Ribera.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "El profesor Quintana ha añadido a la propuesta un calendario de actividades.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4",
+                "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El plan de contratación incluye dos investigadores postdoctorales, un doctorando y un técnico de laboratorio.",
+                "text": "La fundación Nubia presenta la solicitud de patente, cuyas inventoras son la doctora Pardo y la doctora Rey.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_2"
                 ]
               },
               {
-                "text": "La propuesta cuantifica el mercado en 1,8 millones EUR de ingresos anuales proyectados para el quinto año.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "La propuesta identifica como competidor a la empresa HydroSense, cuyo sistema requiere calibración manual mensual.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Nuestra ventaja diferenciadora radica en la calibración automática mediante un algoritmo de autoaprendizaje, que reduce el mantenimiento en un 80 por ciento.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "La propuesta advierte de que apenas existen datos oficiales sobre el sector.",
+                "text": "El nombre comercial del producto está aún sin registrar.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_2",
                 "akinLure": "BREACH"
+              },
+              {
+                "text": "A la propuesta se adjunta el plan de negocio.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
               }
             ],
-            "value_de": "Der Prototyp läuft mit langlebigen wiederaufladbaren Lithiumbatterien. Das geplante Team umfasst zwei Postdoktoranden, einen Doktoranden und einen Labortechniker. Der Vorschlag beziffert den Markt auf 1,8 Millionen EUR prognostizierten Jahresumsatz im fünften Jahr. Der Vorschlag nennt HydroSense als Wettbewerber, dessen System eine monatliche manuelle Kalibrierung erfordert. Unser differenzierender Vorteil liegt in der automatischen Kalibrierung durch einen selbstlernenden Algorithmus, der die Wartung um 80 Prozent reduziert. Das Testlabor befindet sich im Untergeschoss des Forschungsgebäudes.",
-            "value_it": "Il prototipo funziona con batterie ricaricabili al litio di lunga durata. Il team previsto include due ricercatori post-dottorato, un dottorando e un tecnico di laboratorio. La proposta quantifica il mercato in 1,8 milioni di EUR di fatturato annuo previsto entro il quinto anno. La proposta identifica come concorrente l'azienda HydroSense, il cui sistema richiede una calibrazione manuale mensile. Il nostro vantaggio differenziante risiede nella calibrazione automatica tramite un algoritmo di autoapprendimento, che riduce la manutenzione dell'80 per cento. Il laboratorio di prova si trova nel seminterrato dell'edificio di ricerca.",
-            "value_fr": "Le prototype fonctionne avec des batteries au lithium rechargeables longue durée. L'équipe prévue comprend deux chercheurs postdoctoraux, un doctorant et un technicien de laboratoire. La proposition quantifie le marché à 1,8 million d'EUR de chiffre d'affaires annuel projeté pour la cinquième année. La proposition identifie HydroSense comme concurrent, dont le système nécessite un étalonnage manuel mensuel. Notre avantage différenciateur réside dans l'étalonnage automatique grâce à un algorithme d'auto-apprentissage, qui réduit la maintenance de 80 pour cent. Le laboratoire d'essais se trouve au sous-sol du bâtiment de recherche.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "la doctora Pardo",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la fundación Nubia",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "3_E_I_3.3",
@@ -4772,56 +5364,109 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The university entrepreneurship centre offers mentoring to spin-offs during the first year. The planned team includes one postdoctoral researcher, two doctoral students, and one project manager. The spin-off logo was designed by a Fine Arts student. The proposal identifies AgriTech Solutions as a competitor, compared to which our solution offers a 40 percent lower implementation cost thanks to the use of low-cost sensors and open-source software. No quantitative estimate of the target market has been carried out at this stage of the project.",
             "sentences_es": [
               {
-                "text": "La universidad cede al proyecto un técnico de laboratorio a tiempo parcial.",
+                "text": "El plan de marketing se entregará más adelante.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "El plan de contratación incluye un investigador postdoctoral, dos doctorandos y un gestor de proyectos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Un distribuidor consultado por el equipo no conoce productos similares en el mercado.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
+                "akinRule": "rule_1",
                 "akinLure": "BREACH"
               },
               {
-                "text": "La propuesta identifica como competidora a la firma AgriTech Solutions, frente a la cual nuestra solución ofrece un coste de implantación un 40 por ciento inferior gracias al uso de sensores de bajo coste y software de código abierto.",
+                "text": "La solicitud de patente, que presenta el centro Meseta, tiene como inventores a la doctora Salas y al doctor Urrutia.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_2"
                 ]
               },
               {
-                "text": "La propuesta aplaza la cuantificación del mercado objetivo a una segunda fase del proyecto.",
+                "text": "Los socios externos de la propuesta son la empresa Dehesa y la fundación Peñal.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_3"
                 ]
+              },
+              {
+                "text": "La propuesta incluye el plan de negocio.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La autora del registro de software es la profesora Vega.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La doctora Salas promueve la nueva empresa con tres participaciones, y el profesor Tapia, con cinco.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La fundación Peñal colabora sin pedir derechos sobre la tecnología.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
               }
             ],
-            "value_de": "Das universitäre Gründerzentrum bietet Spin-offs im ersten Jahr Mentoring an. Das geplante Team umfasst einen Postdoktoranden, zwei Doktoranden und einen Projektmanager. Das Logo der Spin-off wurde von einem Kunststudenten entworfen. Der Vorschlag nennt AgriTech Solutions als Wettbewerber, gegenüber dem unsere Lösung dank des Einsatzes kostengünstiger Sensoren und Open-Source-Software um 40 Prozent niedrigere Einführungskosten bietet. In dieser Projektphase wurde noch keine quantitative Schätzung des Zielmarktes vorgenommen.",
-            "value_it": "Il centro per l'imprenditorialità dell'università offre tutoraggio alle spin-off durante il primo anno. Il team previsto include un ricercatore post-dottorato, due dottorandi e un project manager. Il logo della spin-off è stato disegnato da uno studente di Belle Arti. La proposta identifica come concorrente l'azienda AgriTech Solutions, rispetto alla quale la nostra soluzione offre un costo di implementazione inferiore del 40 per cento grazie all'uso di sensori a basso costo e software open source. Non è stata effettuata una stima quantitativa del mercato obiettivo in questa fase del progetto.",
-            "value_fr": "Le centre d'entrepreneuriat de l'université offre du mentorat aux spin-offs durant la première année. L'équipe prévue comprend un chercheur postdoctoral, deux doctorants et un chef de projet. Le logo de la spin-off a été conçu par un étudiant en Beaux-Arts. La proposition identifie l'entreprise AgriTech Solutions comme concurrente, par rapport à laquelle notre solution offre un coût de mise en œuvre inférieur de 40 pour cent grâce à l'utilisation de capteurs à faible coût et de logiciels open source. Aucune estimation quantitative du marché cible n'a été réalisée à ce stade du projet.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_5"
+          "rule_2"
         ],
         "breachTypes": {
-          "rule_5": "CONTRADICTION"
+          "rule_2": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el profesor Tapia",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "el centro Meseta",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          }
         }
       }
     ]
@@ -4837,58 +5482,82 @@
     "description_fr": "Évaluer les propositions de transfert de technologie et de spin-off.",
     "rules": [
       {
-        "id": "rule_3",
-        "text": "The applicant must not submit the proposal with fewer than two strategic partners external to the university.",
-        "text_es": "La propuesta no cuenta con menos de dos socios externos a la universidad.",
-        "text_de": "Der Antragsteller darf den Vorschlag nicht mit weniger als zwei strategischen Partnern außerhalb der Universität einreichen.",
-        "text_it": "Il richiedente non deve presentare la proposta con meno di due partner strategici esterni all'università.",
-        "text_fr": "Le demandeur ne doit pas soumettre la proposition avec moins de deux partenaires stratégiques externes à l'université.",
-        "logicalForm": "NEGATION"
-      },
-      {
-        "id": "rule_5",
-        "text": "The proposal quantifies the target market either in terms of annual revenue or number of potential clients.",
-        "text_es": "La propuesta cuantifica el mercado objetivo en términos de ingresos anuales o número de clientes potenciales.",
-        "text_de": "Der Vorschlag beziffert den Zielmarkt entweder in Form von Jahresumsatz oder Anzahl potenzieller Kunden.",
-        "text_it": "La proposta quantifica il mercato obiettivo in termini di fatturato annuo o di numero di clienti potenziali.",
-        "text_fr": "La proposition quantifie le marché cible soit en termes de chiffre d'affaires annuel, soit en nombre de clients potentiels.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
         "id": "rule_1",
-        "text": "The proposal includes both a description of the minimum viable product and a business plan.",
-        "text_es": "La propuesta incluye tanto una descripción del producto mínimo viable como un plan de negocio.",
-        "text_de": "Der Vorschlag umfasst sowohl eine Beschreibung des Minimum Viable Product als auch einen Geschäftsplan.",
-        "text_it": "La proposta include sia una descrizione del prodotto minimo funzionante che un piano aziendale.",
-        "text_fr": "La proposition inclut à la fois une description du produit minimum viable et un plan d'affaires.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_6",
-        "text": "The hiring plan must include at least one junior profile (predoctoral level or below).",
-        "text_es": "El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante).",
-        "text_de": "Der Einstellungsplan muss mindestens ein Nachwuchsprofil (Prädoktorandenniveau oder darunter) umfassen.",
-        "text_it": "Il piano di assunzione deve includere almeno un profilo junior (livello pre-dottorato o inferiore).",
-        "text_fr": "Le plan de recrutement doit inclure au moins un profil junior (niveau prédoctoral ou inférieur).",
-        "logicalForm": "NEGATION"
+        "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "quién es la persona promotora con más participaciones",
+          "type": "IDENTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposal must include at least one form of industrial property protection: a patent or a software registration.",
-        "text_es": "La propuesta incluye al menos una forma de protección de la tecnología: una solicitud de patente o un registro de software.",
-        "text_de": "Der Vorschlag muss mindestens eine Form des gewerblichen Rechtsschutzes enthalten: ein Patent oder eine Software-Registrierung.",
-        "text_it": "La proposta deve includere almeno una forma di protezione della proprietà industriale: un brevetto o una registrazione di software.",
-        "text_fr": "La proposition doit inclure au moins une forme de protection de la propriété industrielle : un brevet ou un enregistrement de logiciel.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién es el titular de la tecnología",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_3",
+        "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "cuántos socios externos tiene la propuesta",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_4",
-        "text": "The proposal identifies at least one competitor and describes a differentiating advantage.",
-        "text_es": "La propuesta identifica al menos un competidor y describe una ventaja diferenciadora.",
-        "text_de": "Der Vorschlag nennt mindestens einen Wettbewerber und beschreibt einen differenzierenden Vorteil.",
-        "text_it": "La proposta identifica almeno un concorrente e descrive un vantaggio differenziante.",
-        "text_fr": "La proposition identifie au moins un concurrent et décrit un avantage différenciateur.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "El informe que firma quien dirige las pruebas del producto recoge al menos tantas pruebas como socios externos hay, y la propuesta describe una ventaja frente a un competidor.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "quién dirige las pruebas del producto",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "Se hace responsable del plan de contratación la persona promotora con más participaciones o quien dirige las pruebas del producto.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "cuántas contrataciones prevé el plan de contratación",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_6",
+        "text_es": "El plan de contratación no prevé más contrataciones que mesas cede la incubadora a la nueva empresa.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -4901,68 +5570,71 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The field trials were carried out during the 2024 grape harvest. The target market is estimated at 3,200 winegrowers as potential clients in the Mediterranean corridor. The proposal identifies VitiTech as a competitor. The proposal describes a minimum viable product consisting of an optical sensor system for pest detection in vineyards. The team used commercial drones for multispectral image capture. The proposal has one external partner: the cooperative winery VinaSur. The hiring plan includes one postdoctoral researcher and one doctoral student. A patent has been filed for the spectral vegetation analysis method.",
             "sentences_es": [
               {
-                "text": "Las estadísticas agrarias de la región están desactualizadas desde 2019.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_5",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "El mercado objetivo se estima en 3.200 viticultores como clientes potenciales en el corredor mediterráneo.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "La propuesta identifica como competidor a la empresa VitiTech.",
+                "text": "El informe de pruebas del producto, que firma la doctora Quiroga, recoge cuatro pruebas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
               },
               {
-                "text": "La propuesta describe un producto mínimo viable consistente en un sistema de sensores ópticos para la detección de plagas en viñedos.",
+                "text": "Promueven la nueva empresa el doctor Campos, con nueve participaciones, y la profesora Zamora, con cuatro.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Una estudiante de máster realiza sus prácticas en el laboratorio del proyecto.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_6",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "La propuesta cuenta con un socio externo: la bodega cooperativa ViñaSur.",
+                "text": "Los socios externos de la propuesta son el instituto Cumbre, la cooperativa Tormes y la empresa Borela.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "El plan de contratación incluye un investigador postdoctoral y un doctorando.",
+                "text": "La profesora Zamora se encarga de las prácticas de estudiantes.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "El plan de contratación prevé dos doctorandos, dos técnicas y un contable.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La empresa Borela presenta la solicitud de patente, cuyos inventores son el doctor Campos y la profesora Varela.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La incubadora cede a la nueva empresa cinco mesas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "Se ha solicitado una patente para el método de análisis espectral de la vegetación.",
+                "text": "La incubadora dispone, además, de una sala de reuniones para doce personas.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La doctora Quiroga se hace responsable del plan de contratación.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_2"
+                  "rule_5"
                 ]
               }
             ],
-            "value_de": "Die Feldversuche wurden während der Weinlese 2024 durchgeführt. Der Zielmarkt wird auf 3.200 Winzer als potenzielle Kunden im Mittelmeerkorridor geschätzt. Der Vorschlag nennt VitiTech als Wettbewerber. Der Vorschlag beschreibt ein Minimum Viable Product in Form eines optischen Sensorsystems zur Schädlingserkennung in Weinbergen. Das Team setzte handelsübliche Drohnen zur multispektralen Bildaufnahme ein. Der Vorschlag hat einen externen Partner: die Genossenschaftskellerei VinaSur. Der Einstellungsplan umfasst einen Postdoktoranden und einen Doktoranden. Für das Verfahren der spektralen Vegetationsanalyse wurde ein Patent angemeldet.",
-            "value_it": "Le prove sul campo sono state effettuate durante la vendemmia 2024. Il mercato obiettivo è stimato in 3.200 viticoltori come clienti potenziali nel corridoio mediterraneo. La proposta identifica VitiTech come concorrente. La proposta descrive un prodotto minimo funzionante consistente in un sistema di sensori ottici per il rilevamento di parassiti nei vigneti. Il team ha utilizzato droni commerciali per l'acquisizione di immagini multispettrali. La proposta ha un partner esterno: la cantina cooperativa VinaSur. Il piano di assunzione include un ricercatore post-dottorato e un dottorando. È stato depositato un brevetto per il metodo di analisi spettrale della vegetazione.",
-            "value_fr": "Les essais sur le terrain ont été réalisés pendant les vendanges 2024. Le marché cible est estimé à 3.200 viticulteurs comme clients potentiels dans le corridor méditerranéen. La proposition identifie VitiTech comme concurrent. La proposition décrit un produit minimum viable consistant en un système de capteurs optiques pour la détection des parasites dans les vignobles. L'équipe a utilisé des drones commerciaux pour la capture d'images multispectrales. La proposition a un partenaire externe : la cave coopérative VinaSur. Le plan de recrutement inclut un chercheur postdoctoral et un doctorant. Un brevet a été déposé pour la méthode d'analyse spectrale de la végétation.",
             "fullWidth": true
           }
         ],
@@ -4976,6 +5648,99 @@
           "rule_1": "OMISSION",
           "rule_3": "CONTRADICTION",
           "rule_4": "OMISSION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el doctor Campos",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la empresa Borela",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "3 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 socios externos",
+              "tres socios externos",
+              "3 socios",
+              "tres socios",
+              "3 entidades",
+              "tres entidades",
+              "3 entidades socias",
+              "tres entidades socias",
+              "los tres socios",
+              "tercer socio",
+              "socios en total"
+            ]
+          },
+          "V4": {
+            "value": "la doctora Quiroga",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "5 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 contrataciones",
+              "cinco contrataciones",
+              "5 personas",
+              "cinco personas",
+              "5 incorporaciones",
+              "cinco incorporaciones",
+              "5 contratos",
+              "cinco contratos",
+              "5 empleados",
+              "cinco empleados",
+              "las cinco contrataciones",
+              "contrataciones en total"
+            ]
+          }
         }
       },
       {
@@ -4987,81 +5752,191 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal has three external partners: the wind turbine manufacturer Gamesa, the technology centre Tecnalia, and the maintenance company EoloRenova. The proposal identifies the Danish company NanoCoat as a competitor, compared to which our coating offers 30 percent greater durability under marine salinity conditions. The building terrace has a bee colony maintained by the Biology department. The target market is quantified at 12 million EUR in potential annual revenue. The hiring plan includes two postdoctoral researchers, three doctoral students, and one sales representative. The wear simulation software has been registered with the Intellectual Property Registry. The proposal describes a minimum viable product based on a self-healing nanotechnological coating for wind turbine blades. The nanotechnology laboratory was inaugurated by the rector in 2022. The business plan envisages commercialisation through licence agreements with wind turbine manufacturers.",
             "sentences_es": [
               {
-                "text": "La propuesta cuenta con tres socios externos: el fabricante eólico Gamesa, el centro tecnológico Tecnalia y la empresa de mantenimiento EoloRenova.",
+                "text": "Los socios externos de la propuesta son el centro Rambla, la empresa Pinar, el instituto Barbecho y la cooperativa Jaral.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "La propuesta identifica a la empresa danesa NanoCoat como competidora, frente a la cual nuestro recubrimiento ofrece un 30 por ciento más de durabilidad en condiciones de salinidad marina.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Un fabricante de pinturas industriales ha mostrado interés en el recubrimiento.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "El mercado objetivo se cuantifica en 12 millones EUR de ingresos anuales potenciales.",
+                "text": "El plan de contratación prevé un doctorando y dos técnicos.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
               },
               {
-                "text": "El plan de contratación incluye dos investigadores postdoctorales, tres doctorandos y un comercial.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Se ha registrado el software de simulación de desgaste en el Registro de la Propiedad Intelectual.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "La propuesta describe un producto mínimo viable basado en un recubrimiento nanotecnológico autorreparable para palas de aerogeneradores.",
+                "text": "Las personas promotoras son la doctora Rubio, con tres participaciones, el doctor Cuesta, con dos, y la profesora Peña, con siete.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "La propuesta descarta registrar la marca comercial en esta fase.",
+                "text": "La doctora Rubio tiene en trámite el registro de la marca del producto.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_2",
                 "akinLure": "BREACH"
               },
               {
-                "text": "El plan de negocio prevé la comercialización mediante contratos de licencia con fabricantes de aerogeneradores.",
+                "text": "La fundación Trigal presenta la solicitud de patente, cuya inventora es la profesora Arias.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La incubadora cede a la nueva empresa tres mesas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "El doctor Vera firma el informe de pruebas del producto, que recoge cuatro pruebas.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Las autoras del registro de software son la profesora Peña y la profesora Arias.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El plan de negocio figura entre los documentos de la propuesta.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
+              },
+              {
+                "text": "El centro Rambla presta sus aparatos sin pedir derechos sobre la tecnología.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El producto tiene una ventaja frente al de la empresa Zarco, su competidora: consume menos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La profesora Peña se hace responsable del plan de contratación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
               }
             ],
-            "value_de": "Der Vorschlag verfügt über drei externe Partner: den Windkraftanlagenhersteller Gamesa, das Technologiezentrum Tecnalia und das Wartungsunternehmen EoloRenova. Der Vorschlag nennt das dänische Unternehmen NanoCoat als Wettbewerber, gegenüber dem unsere Beschichtung eine um 30 Prozent höhere Haltbarkeit unter marinen Salzgehaltsbedingungen bietet. Die Dachterrasse des Gebäudes beherbergt eine vom Fachbereich Biologie betreute Bienenvölker. Der Zielmarkt wird auf 12 Millionen EUR potenziellen Jahresumsatz beziffert. Der Einstellungsplan umfasst zwei Postdoktoranden, drei Doktoranden und einen Vertriebsmitarbeiter. Die Verschleißsimulationssoftware wurde beim Amt für geistiges Eigentum registriert. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer selbstheilenden nanotechnologischen Beschichtung für Windturbinenblätter. Das Nanotechnologielabor wurde 2022 vom Rektor eingeweiht. Der Geschäftsplan sieht die Vermarktung über Lizenzverträge mit Windturbinenherstellern vor.",
-            "value_it": "La proposta conta tre partner esterni: il produttore eolico Gamesa, il centro tecnologico Tecnalia e l'azienda di manutenzione EoloRenova. La proposta identifica l'azienda danese NanoCoat come concorrente, rispetto alla quale il nostro rivestimento offre una durata superiore del 30 per cento in condizioni di salinità marina. La terrazza dell'edificio ospita una colonia di api gestita dal dipartimento di Biologia. Il mercato obiettivo è quantificato in 12 milioni di EUR di fatturato annuo potenziale. Il piano di assunzione include due ricercatori post-dottorato, tre dottorandi e un agente commerciale. Il software di simulazione dell'usura è stato registrato presso il Registro della Proprietà Intellettuale. La proposta descrive un prodotto minimo funzionante basato su un rivestimento nanotecnologico autoriparante per pale di aerogeneratori. Il laboratorio di nanotecnologia è stato inaugurato dal rettore nel 2022. Il piano aziendale prevede la commercializzazione tramite contratti di licenza con i produttori di aerogeneratori.",
-            "value_fr": "La proposition compte trois partenaires externes : le fabricant d'éoliennes Gamesa, le centre technologique Tecnalia et l'entreprise de maintenance EoloRenova. La proposition identifie l'entreprise danoise NanoCoat comme concurrente, par rapport à laquelle notre revêtement offre une durabilité supérieure de 30 pour cent en conditions de salinité marine. La terrasse du bâtiment abrite une colonie d'abeilles entretenue par le département de Biologie. Le marché cible est quantifié à 12 millions d'EUR de chiffre d'affaires annuel potentiel. Le plan de recrutement inclut deux chercheurs postdoctoraux, trois doctorants et un commercial. Le logiciel de simulation d'usure a été enregistré auprès du Registre de la Propriété Intellectuelle. La proposition décrit un produit minimum viable basé sur un revêtement nanotechnologique auto-cicatrisant pour pales d'éoliennes. Le laboratoire de nanotechnologie a été inauguré par le recteur en 2022. Le plan d'affaires prévoit la commercialisation via des contrats de licence avec les fabricants d'éoliennes.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "la profesora Peña",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "la fundación Trigal",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "4 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 socios externos",
+              "cuatro socios externos",
+              "4 socios",
+              "cuatro socios",
+              "4 entidades",
+              "cuatro entidades",
+              "4 entidades socias",
+              "cuatro entidades socias",
+              "los cuatro socios",
+              "cuarto socio",
+              "socios en total"
+            ]
+          },
+          "V4": {
+            "value": "el doctor Vera",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "3 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 contrataciones",
+              "tres contrataciones",
+              "3 personas",
+              "tres personas",
+              "3 incorporaciones",
+              "tres incorporaciones",
+              "3 contratos",
+              "tres contratos",
+              "3 empleados",
+              "tres empleados",
+              "las tres contrataciones",
+              "contrataciones en total"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "3_D_NI_3.3",
@@ -5072,61 +5947,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The proposal has two external partners: the logistics company Seur and the mobility consultancy Moventia. The proposal describes a minimum viable product based on a route optimisation software for urban delivery fleets. The development server is hosted in the university data centre. The university servers are upgraded every three years. The business plan establishes a pay-per-use model with a monthly fee per managed vehicle. The hiring plan envisages the recruitment of two postdoctoral researchers and one technology transfer manager. The proposal identifies RouteOpt as a competitor, compared to which our solution differentiates itself by incorporating real-time traffic data.",
             "sentences_es": [
               {
-                "text": "La propuesta cuenta con dos socios externos: la empresa de logística Seur y la consultora de movilidad Moventia.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "La propuesta describe un producto mínimo viable basado en un software de optimización de rutas para flotas de reparto urbano.",
+                "text": "Con la propuesta va el plan de negocio.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Los promotores probaron durante un mes la aplicación de un competidor.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "El equipo asistió a un taller sobre cómo redactar un plan de negocio organizado por la universidad.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "El plan de negocio establece un modelo de pago por uso con una tarifa mensual por vehículo gestionado.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "El plan de contratación contempla la incorporación de dos investigadores postdoctorales y una investigadora sénior en optimización logística.",
+                "text": "La incubadora cede tres mesas a la nueva empresa.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "La propuesta identifica a la empresa RouteOpt como competidora, frente a la cual nuestra solución se diferencia por incorporar datos de tráfico en tiempo real.",
+                "text": "La solicitud de patente la ha presentado el instituto Tomillo.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El producto tiene una ventaja frente al de la empresa Bruma, su competidora: pesa menos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "El producto de la competencia lleva años sin mejoras.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Los socios externos de la propuesta son la empresa Carrizo y la asociación Ladera.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Como promotores, la doctora Roldán tendrá cinco participaciones de la nueva empresa, el profesor Sierra, seis, y la profesora Lorca, dos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La profesora Lorca tiene todavía en borrador el plan de ventas.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "El plan de contratación prevé tres doctorandos y un técnico.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El informe de pruebas del producto, que firma la profesora Ferrer, recoge dos pruebas.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
               }
             ],
-            "value_de": "Der Vorschlag verfügt über zwei externe Partner: das Logistikunternehmen Seur und die Mobilitätsberatung Moventia. Der Vorschlag beschreibt ein Minimum Viable Product auf Basis einer Routenoptimierungssoftware für städtische Lieferflotten. Der Entwicklungsserver ist im universitären Rechenzentrum untergebracht. Die Universitätsserver werden alle drei Jahre aktualisiert. Der Geschäftsplan sieht ein Pay-per-Use-Modell mit einer monatlichen Gebühr pro verwaltetem Fahrzeug vor. Der Einstellungsplan sieht die Einstellung von zwei Postdoktoranden und einem Technologietransfermanager vor. Der Vorschlag nennt RouteOpt als Wettbewerber, gegenüber dem sich unsere Lösung durch die Einbindung von Echtzeit-Verkehrsdaten differenziert.",
-            "value_it": "La proposta conta due partner esterni: l'azienda di logistica Seur e la consulenza di mobilità Moventia. La proposta descrive un prodotto minimo funzionante basato su un software di ottimizzazione dei percorsi per flotte di consegna urbana. Il server di sviluppo è ospitato nel centro dati dell'università. I server dell'università vengono aggiornati ogni tre anni. Il piano aziendale stabilisce un modello a consumo con una tariffa mensile per veicolo gestito. Il piano di assunzione prevede l'inserimento di due ricercatori post-dottorato e un responsabile del trasferimento tecnologico. La proposta identifica RouteOpt come concorrente, rispetto al quale la nostra soluzione si differenzia per l'integrazione di dati sul traffico in tempo reale.",
-            "value_fr": "La proposition compte deux partenaires externes : l'entreprise de logistique Seur et le cabinet de conseil en mobilité Moventia. La proposition décrit un produit minimum viable basé sur un logiciel d'optimisation d'itinéraires pour les flottes de livraison urbaine. Le serveur de développement est hébergé dans le centre de données de l'université. Les serveurs de l'université sont mis à jour tous les trois ans. Le plan d'affaires établit un modèle de paiement à l'usage avec un tarif mensuel par véhicule géré. Le plan de recrutement prévoit l'embauche de deux chercheurs postdoctoraux et d'un responsable du transfert technologique. La proposition identifie RouteOpt comme concurrent, par rapport auquel notre solution se différencie en intégrant des données de trafic en temps réel.",
             "fullWidth": true
           }
         ],
@@ -5140,6 +6032,102 @@
           "rule_2": "OMISSION",
           "rule_5": "OMISSION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "el profesor Sierra",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "más participaciones",
+              "mayor número de participaciones",
+              "mayoría de las participaciones",
+              "la mayor parte de las participaciones",
+              "socio mayoritario",
+              "socia mayoritaria",
+              "mayoritario",
+              "mayoritaria",
+              "accionista principal",
+              "principal promotor",
+              "principal promotora",
+              "promotor principal",
+              "promotora principal"
+            ]
+          },
+          "V2": {
+            "value": "el instituto Tomillo",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "titular",
+              "titularidad",
+              "propietaria de la tecnología",
+              "propietario de la tecnología",
+              "dueña de la tecnología",
+              "dueño de la tecnología",
+              "la tecnología pertenece a",
+              "propiedad de",
+              "posee",
+              "a nombre de",
+              "es de la empresa",
+              "es del centro",
+              "es del instituto",
+              "es de la fundación",
+              "es de la cooperativa",
+              "es de la asociación"
+            ]
+          },
+          "V3": {
+            "value": "2 socios externos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 socios externos",
+              "dos socios externos",
+              "2 socios",
+              "dos socios",
+              "2 entidades",
+              "dos entidades",
+              "2 entidades socias",
+              "dos entidades socias",
+              "los dos socios",
+              "segundo socio",
+              "socios en total",
+              "ambos socios",
+              "ambas entidades",
+              "un par de socios"
+            ]
+          },
+          "V4": {
+            "value": "la profesora Ferrer",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige las pruebas",
+              "dirigió las pruebas",
+              "ha dirigido las pruebas",
+              "director de las pruebas",
+              "directora de las pruebas",
+              "responsable de las pruebas",
+              "al frente de las pruebas",
+              "coordina las pruebas",
+              "pruebas dirigidas por"
+            ]
+          },
+          "V5": {
+            "value": "4 contrataciones",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 contrataciones",
+              "cuatro contrataciones",
+              "4 personas",
+              "cuatro personas",
+              "4 incorporaciones",
+              "cuatro incorporaciones",
+              "4 contratos",
+              "cuatro contratos",
+              "4 empleados",
+              "cuatro empleados",
+              "las cuatro contrataciones",
+              "contrataciones en total"
+            ]
+          }
         }
       }
     ]
