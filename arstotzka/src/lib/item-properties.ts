@@ -18,7 +18,8 @@ export type BreachType = 'OMISSION' | 'CONTRADICTION'
 export type AkinLure = 'BREACH' | 'COMPLIANCE'
 
 /** The four types of inherited value (#92). */
-export type InheritedValueType = 'QUANTITY' | 'CATEGORY' | 'IDENTITY' | 'DATE_OR_PERIOD'
+export const INHERITED_VALUE_TYPES = ['QUANTITY', 'CATEGORY', 'IDENTITY', 'DATE_OR_PERIOD'] as const
+export type InheritedValueType = typeof INHERITED_VALUE_TYPES[number]
 
 /**
  * The link of a rule in the chain of its call, as the material declares it: its position,
@@ -29,6 +30,13 @@ export type RuleChainLink = {
   produces?: { id: string; name: string; type: InheritedValueType }
   uses?: string[]
 }
+
+/** Whether a rule declares a link in a chain. The warmup and the material before the chained rules declare none. */
+export const declaresChainLink = (rule: RuleChainLink): boolean =>
+  rule.chainPosition !== undefined || !!rule.produces || !!rule.uses
+
+/** A rule of a dossier as the material stores it, as far as the properties of the items go. */
+export type MaterialRule = { id: string; logicalForm?: LogicalForm } & RuleChainLink
 
 /**
  * The solution of an inherited value in a case: the value, its type and the forbidden
@@ -90,7 +98,7 @@ const parse = <T>(json: string | null, fallback: T): T => {
  * it gives none either.
  */
 export function caseItemProperties(stored: StoredCase): CaseItemProperties {
-  const parsedRules = parse<({ id: string; logicalForm?: LogicalForm } & RuleChainLink)[]>(stored.rules, [])
+  const parsedRules = parse<MaterialRule[]>(stored.rules, [])
   const rules = Array.isArray(parsedRules) ? parsedRules : []
   const logicalForms: Record<string, LogicalForm> = {}
   for (const r of rules) {
@@ -121,11 +129,11 @@ export function caseItemProperties(stored: StoredCase): CaseItemProperties {
 }
 
 /** The chain properties of the rules that declare a link in the chain. */
-function chainProperties(rules: ({ id: string } & RuleChainLink)[], solutions: Record<string, ChainSolution>): Record<string, RuleChainProperties> {
+function chainProperties(rules: MaterialRule[], solutions: Record<string, ChainSolution>): Record<string, RuleChainProperties> {
   const producerOf = new Map(rules.filter(r => r.produces).map(r => [r.produces!.id, r.id]))
   const chain: Record<string, RuleChainProperties> = {}
   for (const r of rules) {
-    if (r.chainPosition === undefined && !r.produces && !r.uses) continue
+    if (!declaresChainLink(r)) continue
     const solution = r.produces ? solutions?.[r.produces.id] : undefined
     chain[r.id] = {
       chainPosition: r.chainPosition,

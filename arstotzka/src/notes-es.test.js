@@ -11,6 +11,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 
 const { localizeVisibleData } = require('./lib/dossier-localization')
+const { declaresChain } = require('./lib/chain-material')
 
 const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json'))
 const experimental = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name))
@@ -86,22 +87,33 @@ test('each note has exactly two noise sentences, both akin to active rules: one 
 })
 
 // So that the akin noise lures no more towards a logical form, a rule or a sense than
-// another, in either difficulty (#60, decision 5): in each call, each rule has one akin of
-// each sense in Easy and one of each in Difficult. Each logical form has 24 akins, 12 in
-// each sense, and each dossier three in each sense.
-test('in each call and difficulty, each rule has one akin that suggests a breach and one that suggests compliance', () => {
+// another, in either difficulty (#60, decision 5): in each call and difficulty, each active
+// rule has as many akins of one sense as of the other. In a call with chained rules the two
+// Easy dossiers use rule_1 to rule_3 (#92), so each of the three has two akins of each
+// sense; in Difficult, and in the Easy dossiers of a call not yet rewritten, which are
+// spread over the two triads, each of the six rules has one of each. Either way each
+// logical form has 24 akins, 12 in each sense, and each dossier three in each sense.
+test('in each call and difficulty, each active rule has the same number of akins of each sense: two of each in the Easy dossiers of a chained call, one of each elsewhere', () => {
   for (const call of ['1', '2', '3']) {
     for (const difficulty of ['E', 'D']) {
+      const casesOfLevel = cases.filter(x => x.dossier.name.startsWith(`${call}_${difficulty}_`))
+      const active = [...new Set(casesOfLevel.flatMap(x => x.dossier.rules.map(r => r.id)))].sort()
+      const chainedEasy = difficulty === 'E' && casesOfLevel.every(x => declaresChain(x.dossier))
+      assert.deepEqual(active, Object.keys(TRIAD_FORMS).slice(0, chainedEasy ? 3 : 6), `${call}_${difficulty}`)
       const counts = {}
-      for (const x of cases.filter(x => x.dossier.name.startsWith(`${call}_${difficulty}_`))) {
+      for (const x of casesOfLevel) {
         for (const { sentence } of akinsOf(x)) {
           const key = `${sentence.akinRule} ${sentence.akinLure}`
           counts[key] = (counts[key] ?? 0) + 1
         }
       }
-      const once = Object.fromEntries(Object.keys(TRIAD_FORMS).flatMap(id => LURES.map(lure => [`${id} ${lure}`, 1])))
-      assert.deepEqual(counts, once, `${call}_${difficulty}`)
+      const balanced = Object.fromEntries(active.flatMap(id => LURES.map(lure => [`${id} ${lure}`, chainedEasy ? 2 : 1])))
+      assert.deepEqual(counts, balanced, `${call}_${difficulty}`)
     }
+  }
+  for (const form of FORMS) {
+    const ofForm = cases.flatMap(akinsOf).filter(({ rule }) => rule.logicalForm === form)
+    assert.deepEqual(LURES.map(lure => ofForm.filter(a => a.sentence.akinLure === lure).length), [12, 12], form)
   }
 })
 
@@ -226,17 +238,15 @@ test('a breach by contradiction has a sentence that contradicts the rule', () =>
 
 // A breach of an affirmative rule is told by what the application does, not by a negated
 // sentence no applicant would write («No me comprometo a ningún entregable…»), which gave
-// the breach away (#60). The evidence of R4 and R6 of IntPhD is negative by nature: the
-// resource is not available at the home university, there are no joint publications.
+// the breach away (#60). R4 and R6 of IntPhD, whose evidence was negative by nature, went
+// with the chained rules (#95): an omission is told by what the note leaves out, and a
+// contradiction by a figure or a name that does not fit the inherited value.
 const NEGATED = /\b(no|nunca|jamás|ningún|ninguna|ninguno|nada|nadie|tampoco)\b/i
-const NOT_A_NEGATION = ['no tripulados'] // part of a term (IntPhD R2)
 
-test('only the evidence of R4 and R6 of IntPhD is a negated sentence', () => {
-  for (const { dossier, case: c, note } of cases) {
+test('no evidence sentence is a negated sentence', () => {
+  for (const { case: c, note } of cases) {
     for (const s of note.sentences_es.filter(s => s.role === 'EVIDENCE')) {
-      const text = NOT_A_NEGATION.reduce((t, term) => t.replaceAll(term, ''), s.text)
-      if (!NEGATED.test(text)) continue
-      assert.ok(dossier.name.startsWith('1_') && s.rules.every(r => r === 'rule_4' || r === 'rule_6'), `${c.caseNumber}: «${s.text}»`)
+      assert.doesNotMatch(s.text, NEGATED, `${c.caseNumber}: «${s.text}»`)
     }
   }
 })
@@ -353,16 +363,19 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
 
 // Dates must not give the verdict away while the data are being collected (#60,
 // decisions 2 and 3): no stay of IntPhD starts before the end of the collection, and no
-// funding that makes R4 of Prof hold comes near the limit of the last five years.
+// funding that makes R4 of Prof hold comes near the limit of the last five years. R1 of
+// IntPhD gives the dates of the stay, and its other evidence (the approval of the academic
+// committee) has no date; R4 gives the dates of the access to the equipment.
 const yearsIn = text => (text.match(/\b(19|20)\d\d\b/g) ?? []).map(Number)
 
 test('the stays of IntPhD are in 2028 or later, and the funding that makes R4 of Prof hold is from 2024 or later', () => {
   for (const { dossier, case: c, note } of cases) {
     const evidence = rule => note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule))
     if (dossier.name.startsWith('1_')) {
-      for (const s of evidence('rule_1')) {
-        const years = yearsIn(s.text)
-        assert.ok(years.length > 0 && years.every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
+      const stay = evidence('rule_1').flatMap(s => yearsIn(s.text))
+      assert.ok(stay.length > 0, `${c.caseNumber}: the stay has no year`)
+      for (const s of note.sentences_es) {
+        assert.ok(yearsIn(s.text).every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
       }
     }
     if (dossier.name.startsWith('2_') && dossier.rules.some(r => r.id === 'rule_4') && !c.failedRules.includes('rule_4')) {
@@ -376,8 +389,11 @@ test('the stays of IntPhD are in 2028 or later, and the funding that makes R4 of
 // notes: the participant cannot answer by position instead of by reading.
 const annotatedEvidenceOrder = note => [...new Set(note.sentences_es.flatMap(s => s.role === 'EVIDENCE' ? s.rules : []))].join(',')
 
-test('the evidence order of a Spanish note is neither the panel order nor ascending rule order', () => {
-  for (const { dossier, case: c, note } of cases) {
+// Only in the calls not yet rewritten with chained rules: the brief of #92 asks a chained
+// call for an evidence order that differs between the three cases of a dossier, the next
+// test, and no longer for one that differs from the panel (ADR 0006). It goes with #99.
+test('the evidence order of a Spanish note of a call not yet rewritten is neither the panel order nor ascending rule order', () => {
+  for (const { dossier, case: c, note } of cases.filter(x => !declaresChain(x.dossier))) {
     const panel = dossier.rules.map(r => r.id)
     const ascending = [...panel].sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1]))
     for (const order of [panel, ascending]) {
@@ -402,8 +418,9 @@ test('the participant reads the sentences joined, and never their roles', () => 
   const { note } = cases.find(x => x.case.caseNumber === '1_E_NI_1.2')
   const [shown] = localizeVisibleData([note], 'es')
   assert.equal(shown.value, note.sentences_es.map(s => s.text).join(' '))
-  assert.ok(shown.value.startsWith('El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen. Mi tesis doctoral'))
+  assert.ok(shown.value.startsWith('La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses. La estancia empieza'))
   assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
-  // The other languages keep their own text.
-  assert.equal(localizeVisibleData([note], 'en')[0].value, note.value)
+  // A call not yet rewritten keeps its own text in the other languages.
+  const { note: earlier } = cases.find(x => x.case.caseNumber === '2_E_NI_2.2')
+  assert.equal(localizeVisibleData([earlier], 'en')[0].value, earlier.value)
 })

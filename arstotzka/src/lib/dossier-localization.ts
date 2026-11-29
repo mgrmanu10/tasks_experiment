@@ -2,14 +2,17 @@
 import type { Language } from './i18n'
 
 // ── Raw shapes (as stored in DB / JSON) ──────────────────────────────────────
-export type RawRule = { id: string; text: string; text_es?: string; text_de?: string; text_it?: string; text_fr?: string }
+// A call rewritten with chained rules (#92) is in Spanish only until it is translated: its
+// rules have `text_es` and no other `text`, and its notes `sentences_es` and no `value`.
+// Only the label of the note keeps its translations.
+export type RawRule = { id: string; text?: string; text_es?: string; text_de?: string; text_it?: string; text_fr?: string }
 export type RawVisibleField = {
   label: string
   label_es?: string
   label_de?: string
   label_it?: string
   label_fr?: string
-  value: string
+  value?: string
   value_es?: string
   value_de?: string
   value_it?: string
@@ -51,12 +54,12 @@ export type LocalizedVisibleField = { label: string; value: string; fullWidth?: 
 /**
  * The text of a material field in `lang`. The field without suffix is the English one.
  * When `lang` has no text, the Spanish is shown, never the field without suffix: that
- * field is the English of the earlier material, stale once a call is rewritten in
- * Spanish only (#100). It is the last resort only when there is no Spanish either.
+ * field is the English of the earlier material, which a call rewritten in Spanish only
+ * no longer has (#100). It is the last resort only when there is no Spanish either.
  */
-export const pickLocalized = (en: string, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
+export const pickLocalized = (en: string | undefined, es: string | undefined, de: string | undefined, it: string | undefined, fr: string | undefined, lang: Language): string => {
   const inLang = { en, es, de, it, fr }[lang]
-  return inLang || es || en
+  return inLang || es || en || ''
 }
 
 export function localizeRules(rules: RawRule[], lang: Language): LocalizedRule[] {

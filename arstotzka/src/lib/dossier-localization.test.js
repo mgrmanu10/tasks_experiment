@@ -29,6 +29,18 @@ test('a rule with no text in the requested language is shown in Spanish', () => 
   }
 })
 
+// A call rewritten in Spanish only (#92) has no field without suffix.
+test('a rule and a note with Spanish text only are shown in Spanish in every language', () => {
+  const rewritten = { id: 'rule_1', text_es: 'Regla en español' }
+  const rewrittenNote = { label: 'Note', label_es: 'Nota', sentences_es: note.sentences_es }
+  for (const language of ['en', 'es', 'de', 'it', 'fr']) {
+    assert.equal(localizeRules([rewritten], language)[0].text, 'Regla en español', language)
+    assert.equal(localizeVisibleData([rewrittenNote], language)[0].value, 'Primera frase. Segunda frase.', language)
+  }
+  // With no text at all there is nothing to show; the last test of this file keeps the material from getting there.
+  assert.equal(localizeRules([{ id: 'rule_1' }], 'es')[0].text, '')
+})
+
 test('a rule keeps its own text in a language that has one', () => {
   assert.equal(localizeRules([rule], 'de')[0].text, 'Deutsche Regel')
   assert.equal(localizeRules([rule], 'es')[0].text, 'Regla en español')

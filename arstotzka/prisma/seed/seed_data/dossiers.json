@@ -204,58 +204,82 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación disponible en la institución de destino y no disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur.",
-        "logicalForm": "CONJUNCTION"
+        "id": "rule_1",
+        "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "meses completos de la estancia",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposed research topic belongs to Computer Science or Engineering.",
-        "text_es": "La tesis doctoral del solicitante pertenece al ámbito de la Informática o al de la Ingeniería.",
-        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
-        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
-        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
-        "id": "rule_5",
-        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
-        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
-        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
-        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
-        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién dirige la tesis",
+          "type": "IDENTITY"
+        }
       },
       {
         "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no está compuesto exclusivamente por investigadores de instituciones de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays.",
-        "logicalForm": "NEGATION"
+        "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "quién dirige el grupo de destino",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_4",
+        "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "meses completos de acceso al equipo",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "El solicitante pide tantas mensualidades como meses completos dura la estancia, o tantas como meses completos tiene acceso al equipo.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "mensualidades pedidas",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_6",
-        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
-        "text_es": "El solicitante no tiene publicaciones previas en coautoría con miembros del grupo de destino.",
-        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
-        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
-        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande.",
-        "logicalForm": "NEGATION"
-      },
-      {
-        "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "El solicitante no pide más mensualidades de las que avala su universidad de origen.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -268,88 +292,141 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The department seminars are recorded and published openly. The host research group includes researchers from institutions in Portugal, Spain, and Brazil. The host institution has a real-time electrical network simulator with capacity for dynamic modelling. The campus has a botanical garden that houses native species of the region. The stay will begin on 1 February 2026. This simulator is not available at my home university. I have not previously collaborated on any publication with the researchers of the host group. The work plan establishes that the stay will end on 31 May 2026. My doctoral thesis focuses on the development of genetic algorithms for the optimisation of urban electricity distribution networks. As a result of the stay, a joint publication on smart grid optimisation will be produced.",
             "sentences_es": [
               {
-                "text": "La beca de movilidad no exige presentar resultados al final de la estancia.",
+                "text": "Solicito que se me paguen las mensualidades de mayo y junio.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El grupo de destino aún no ha fijado la fecha de su seminario anual.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_1",
                 "akinLure": "BREACH"
               },
               {
-                "text": "El grupo de investigación de destino incluye investigadores de instituciones de Portugal, España y Brasil.",
+                "text": "El inicio de la estancia está fijado para el 17 de abril de 2028 y el final para el 4 de agosto de 2028.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El profesor Eriksen ha firmado mi carta de aceptación.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "La institución de destino dispone de un simulador de redes eléctricas con capacidad de modelado en tiempo real.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "La institución de destino ofrece a los investigadores visitantes acceso a su biblioteca digital.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "La estancia comenzará el 1 de febrero de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Dicho simulador no está disponible en mi universidad de origen.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Hasta la fecha no he firmado ningún trabajo con miembros del grupo de destino.",
+                "text": "Cuento con el aval de mi universidad de origen para cuatro mensualidades.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de mayo de 2028.",
+                "text": "Superé hace poco el curso de seguridad del espectrómetro de masas.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_4"
                 ]
               },
               {
-                "text": "Mi tesis doctoral se centra en el desarrollo de algoritmos genéticos para la optimización de redes de distribución eléctrica en entornos urbanos.",
+                "text": "Mi permiso de ausencia es de cinco meses y lo firma la doctora Salvi.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Como resultado de la estancia se elaborará una publicación sobre optimización de redes inteligentes.",
+                "text": "Un compañero de mi grupo pidió las mismas mensualidades el año pasado y se las concedieron.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El profesor Eriksen me autoriza a usar el espectrómetro de masas entre el 24 de abril y el 10 de julio de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La comisión académica dio su visto bueno a la solicitud la semana pasada.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La escuela de doctorado me ha dado una licencia de un mes.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
                 ]
               }
             ],
-            "value_de": "Die Fachbereichsseminare werden aufgezeichnet und öffentlich zugänglich gemacht. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Portugal, Spanien und Brasilien. Die Gasteinrichtung verfügt über einen Echtzeit-Stromnetzsimulator mit dynamischer Modellierungsfähigkeit. Der Campus besitzt einen botanischen Garten, der einheimische Arten der Region beherbergt. Der Aufenthalt beginnt am 1. Februar 2026. Dieser Simulator ist an meiner Heimathochschule nicht verfügbar. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Mai 2026 endet. Meine Doktorarbeit befasst sich mit der Entwicklung genetischer Algorithmen zur Optimierung städtischer Stromverteilungsnetze. Als Ergebnis des Aufenthalts wird eine gemeinsame Publikation zur Optimierung intelligenter Netze erstellt.",
-            "value_it": "I seminari del dipartimento vengono registrati e pubblicati apertamente. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Portogallo, Spagna e Brasile. L'istituzione ospitante dispone di un simulatore di reti elettriche in tempo reale con capacità di modellazione dinamica. Il campus possiede un giardino botanico che ospita specie autoctone della regione. Il soggiorno inizierà il 1° febbraio 2026. Tale simulatore non è disponibile presso la mia università di origine. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il piano di lavoro stabilisce che il soggiorno terminerà il 31 maggio 2026. La mia tesi di dottorato si concentra sullo sviluppo di algoritmi genetici per l'ottimizzazione delle reti di distribuzione elettrica in ambienti urbani. Come risultato del soggiorno sarà elaborata una pubblicazione congiunta sull'ottimizzazione delle reti intelligenti.",
-            "value_fr": "Les séminaires du département sont enregistrés et publiés en libre accès. Le groupe de recherche d'accueil comprend des chercheurs d'institutions au Portugal, en Espagne et au Brésil. L'institution d'accueil dispose d'un simulateur de réseaux électriques en temps réel avec capacité de modélisation dynamique. Le campus possède un jardin botanique qui abrite des espèces autochtones de la région. Le séjour débutera le 1er février 2026. Ce simulateur n'est pas disponible dans mon université d'origine. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le plan de travail établit que le séjour se terminera le 31 mai 2026. Ma thèse de doctorat porte sur le développement d'algorithmes génétiques pour l'optimisation des réseaux de distribution électrique en milieux urbains. Comme résultat du séjour, une publication conjointe sur l'optimisation des réseaux intelligents sera élaborée.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "3 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 meses",
+              "tres meses"
+            ]
+          },
+          "V2": {
+            "value": "la doctora Salvi",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "el profesor Eriksen",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "2 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 meses",
+              "dos meses"
+            ]
+          },
+          "V5": {
+            "value": "2 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 mensualidades",
+              "dos mensualidades"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "1_D_I_1.2",
@@ -360,75 +437,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I do not commit to any concrete deliverable during the stay period. The corridors of the research building are decorated with historical photographs of the university. The host institution has an electron beam fusion 3D printer for experimentation with titanium alloys. The work plan establishes that the stay will end on 30 September 2026. My doctoral thesis focuses on the design of predictive control systems for additive manufacturing processes in the aerospace industry. The stay will begin on 1 April 2026. The department canteen has a terrace overlooking the lake. The host research group includes researchers from institutions in Sweden, Denmark, and Norway. At the ICRA 2025 conference I presented a paper co-authored with Dr Svensson, a member of the host group.",
             "sentences_es": [
               {
-                "text": "La estancia tendrá como único resultado una memoria de actividades para la comisión académica del doctorado.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Antes de empezar el doctorado cursé un grado en Filosofía.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "La institución de destino dispone de una impresora 3D de fusión por haz de electrones para experimentación con aleaciones de titanio.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "La fecha de finalización de la estancia es el 30 de septiembre de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Mi tesis doctoral se centra en el diseño de sistemas de control predictivo para procesos de fabricación aditiva en la industria aeroespacial.",
+                "text": "He obtenido de la escuela de doctorado una licencia de seis meses.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "El plan de trabajo fija el inicio de la estancia el 1 de abril de 2028.",
+                "text": "El aval de mi universidad de origen es de tres mensualidades.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "La profesora Marchetti y el grupo de destino trabajan en países distintos.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Tengo previsto iniciar la estancia el 8 de enero de 2029 y finalizarla el 20 de mayo de 2029.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Ya he reservado los vuelos de ida y vuelta para la estancia.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "COMPLIANCE"
+                "text": "El doctor Bauer me ha autorizado a usar el láser de alta potencia del 1 de febrero al 12 de abril de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
               },
               {
-                "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Austria, Hungría y Chequia.",
+                "text": "La comisión académica de mi programa ha dado el visto bueno a la solicitud.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Mi carta de aceptación lleva la firma del doctor Bauer.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Publiqué en las actas del congreso ICRA 2025 un artículo en coautoría con el Dr. Horváth, miembro del grupo de destino.",
+                "text": "Mi petición incluye las mensualidades de enero, febrero, marzo, abril y mayo.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_5"
                 ]
+              },
+              {
+                "text": "El permiso de ausencia, de tres meses, lleva la firma de la profesora Marchetti.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Mi abono de transporte en la ciudad de destino solo dura un mes.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "BREACH"
               }
             ],
-            "value_de": "Ich verpflichte mich zu keinem konkreten Ergebnis während des Aufenthaltszeitraums. Die Flure des Forschungsgebäudes sind mit historischen Fotografien der Universität geschmückt. Die Gasteinrichtung verfügt über einen Elektronenstrahl-Schmelz-3D-Drucker für Experimente mit Titanlegierungen. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. September 2026 endet. Meine Doktorarbeit befasst sich mit dem Entwurf prädiktiver Steuerungssysteme für additive Fertigungsprozesse in der Luft- und Raumfahrtindustrie. Der Aufenthalt beginnt am 1. April 2026. Die Fachbereichskantine hat eine Terrasse mit Seeblick. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Schweden, Dänemark und Norwegen. Auf der Konferenz ICRA 2025 präsentierte ich einen Artikel in Koautorenschaft mit Dr. Svensson, einem Mitglied der Gastgruppe.",
-            "value_it": "Non mi impegno a nessun risultato concreto durante il periodo di soggiorno. I corridoi dell'edificio di ricerca sono decorati con fotografie storiche dell'università. L'istituzione ospitante dispone di una stampante 3D a fusione a fascio di elettroni per la sperimentazione con leghe di titanio. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 settembre 2026. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo predittivo per processi di fabbricazione additiva nell'industria aerospaziale. Il soggiorno inizierà il 1° aprile 2026. La mensa del dipartimento ha una terrazza con vista sul lago. Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Svezia, Danimarca e Norvegia. Durante il congresso ICRA 2025 ho presentato un lavoro in co-autorialità con il Dr. Svensson, membro del gruppo ospitante.",
-            "value_fr": "Je ne m'engage à aucun livrable concret durant la période de séjour. Les couloirs du bâtiment de recherche sont décorés de photographies historiques de l'université. L'institution d'accueil dispose d'une imprimante 3D à fusion par faisceau d'électrons pour l'expérimentation avec des alliages de titane. Le plan de travail établit que le séjour se terminera le 30 septembre 2026. Ma thèse de doctorat porte sur la conception de systèmes de commande prédictive pour les procédés de fabrication additive dans l'industrie aérospatiale. Le séjour débutera le 1er avril 2026. La cantine du département a une terrasse avec vue sur le lac. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Suède, au Danemark et en Norvège. Lors de la conférence ICRA 2025, j'ai présenté un travail en co-rédaction avec le Dr Svensson, membre du groupe d'accueil.",
             "fullWidth": true
           }
         ],
@@ -442,6 +522,56 @@
           "rule_4": "OMISSION",
           "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "4 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 meses",
+              "cuatro meses"
+            ]
+          },
+          "V2": {
+            "value": "la profesora Marchetti",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "el doctor Bauer",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "2 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 meses",
+              "dos meses"
+            ]
+          },
+          "V5": {
+            "value": "5 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 mensualidades",
+              "cinco mensualidades"
+            ]
+          }
         }
       },
       {
@@ -453,82 +583,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "My doctoral thesis analyses the evolution of troubadour poetry in the 12th-century Occitan courts, based on the comparative study of songbooks and manuscripts. The researchers' residence organises themed dinners on the last Friday of every month. The host institution holds a database of digitised medieval manuscripts. This database is not accessible from my home university. As a result of the stay, a publication will be produced with the critical edition of twenty unpublished poems. I have not previously collaborated on any publication with the researchers of the host group. The host research group is formed by a team of French researchers. The faculty building dates from 1905 and is listed as architectural heritage. The stay will begin on 15 May 2026. The work plan establishes that the stay will end on 30 November 2026.",
             "sentences_es": [
               {
-                "text": "Mi tesis doctoral analiza la evolución de la poesía trovadoresca en las cortes occitanas del siglo XII, a partir del estudio comparado de cancioneros y manuscritos.",
+                "text": "La estancia va del 5 de septiembre de 2028 al 19 de febrero de 2029.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_2"
+                  "rule_1"
                 ]
               },
               {
-                "text": "Nunca he coincidido en un congreso con los miembros del grupo de destino.",
+                "text": "El curso de seguridad del difractómetro de rayos X ya lo he superado.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "El grupo de destino avala el coste de mi alojamiento.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_6",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "La institución de destino dispone de una base de datos de manuscritos medievales digitalizados.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Dicha base de datos no está accesible desde mi universidad de origen.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Como resultado de la estancia se elaborará una publicación con la edición crítica de veinte poemas inéditos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Ninguna de mis publicaciones tiene como coautor a un miembro del grupo de destino.",
+                "text": "Mi universidad de origen avala el pago de seis mensualidades.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones francesas.",
+                "text": "El doctor Lemaire ha firmado un permiso de ausencia de dos meses a mi nombre.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Mi universidad de origen cuenta con un centro de cálculo abierto a todos sus doctorandos.",
+                "text": "Pido las mensualidades de septiembre, octubre, noviembre, diciembre y enero.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La doctora Hoffmann, del grupo de destino, aún no me ha entregado la tarjeta de acceso al edificio.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_4",
                 "akinLure": "BREACH"
               },
               {
-                "text": "La fecha de inicio de la estancia es el 15 de mayo de 2028.",
+                "text": "El doctor Lemaire es quien firma la carta de aceptación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Podré usar el difractómetro de rayos X del 2 de octubre de 2028 al 15 de enero de 2029, con autorización del doctor Lemaire.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "El visto bueno de la comisión académica acompaña a la solicitud.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "La estancia concluirá el 30 de noviembre de 2028.",
+                "text": "La licencia que tengo de la escuela de doctorado es de un mes.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_2"
                 ]
               }
             ],
-            "value_de": "Meine Doktorarbeit analysiert die Entwicklung der Troubadourdichtung an den okzitanischen Höfen des 12. Jahrhunderts anhand der vergleichenden Untersuchung von Liederbüchern und Handschriften. Die Forscherresidenz veranstaltet am letzten Freitag jeden Monats thematische Abendessen. Die Gasteinrichtung verfügt über eine Datenbank digitalisierter mittelalterlicher Handschriften. Diese Datenbank ist von meiner Heimathochschule aus nicht zugänglich. Als Ergebnis des Aufenthalts wird eine Publikation mit der kritischen Edition von zwanzig unveröffentlichten Gedichten erstellt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Die Gastforschungsgruppe besteht aus einem Team französischer Forschender. Das Fakultätsgebäude stammt aus dem Jahr 1905 und ist als architektonisches Erbe gelistet. Der Aufenthalt beginnt am 15. Mai 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 30. November 2026 endet.",
-            "value_it": "La mia tesi di dottorato analizza l'evoluzione della poesia trobadorica nelle corti occitane del XII secolo, a partire dallo studio comparato di canzonieri e manoscritti. La residenza per ricercatori organizza cene a tema l'ultimo venerdì di ogni mese. L'istituzione ospitante dispone di una banca dati di manoscritti medievali digitalizzati. Tale banca dati non è accessibile dalla mia università di origine. Come risultato del soggiorno sarà elaborata una pubblicazione con l'edizione critica di venti poesie inedite. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il gruppo di ricerca ospitante è formato da un team di ricercatori francese. L'edificio della facoltà risale al 1905 ed è catalogato come patrimonio architettonico. Il soggiorno inizierà il 15 maggio 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 30 novembre 2026.",
-            "value_fr": "Ma thèse de doctorat analyse l'évolution de la poésie troubadour dans les cours occitanes du XIIe siècle, à partir de l'étude comparée de chansonniers et de manuscrits. La résidence des chercheurs organise des dîners à thème le dernier vendredi de chaque mois. L'institution d'accueil dispose d'une base de données de manuscrits médiévaux numérisés. Cette base de données n'est pas accessible depuis mon université d'origine. Comme résultat du séjour, une publication avec l'édition critique de vingt poèmes inédits sera élaborée. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le groupe de recherche d'accueil est formé par une équipe de chercheurs français. Le bâtiment de la faculté date de 1905 et est classé au patrimoine architectural. Le séjour débutera le 15 mai 2026. Le plan de travail établit que le séjour se terminera le 30 novembre 2026.",
             "fullWidth": true
           }
         ],
@@ -540,6 +673,56 @@
         "breachTypes": {
           "rule_2": "CONTRADICTION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "5 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 meses",
+              "cinco meses"
+            ]
+          },
+          "V2": {
+            "value": "el doctor Lemaire",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "el doctor Lemaire",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "3 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 meses",
+              "tres meses"
+            ]
+          },
+          "V5": {
+            "value": "5 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 mensualidades",
+              "cinco mensualidades"
+            ]
+          }
         }
       }
     ]
@@ -556,57 +739,81 @@
     "rules": [
       {
         "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación disponible en la institución de destino y no disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "meses completos de la estancia",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposed research topic belongs to Computer Science or Engineering.",
-        "text_es": "La tesis doctoral del solicitante pertenece al ámbito de la Informática o al de la Ingeniería.",
-        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
-        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
-        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
-        "id": "rule_5",
-        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
-        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
-        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
-        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
-        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién dirige la tesis",
+          "type": "IDENTITY"
+        }
       },
       {
         "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no está compuesto exclusivamente por investigadores de instituciones de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays.",
-        "logicalForm": "NEGATION"
+        "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "quién dirige el grupo de destino",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_4",
+        "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "meses completos de acceso al equipo",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "El solicitante pide tantas mensualidades como meses completos dura la estancia, o tantas como meses completos tiene acceso al equipo.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "mensualidades pedidas",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_6",
-        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
-        "text_es": "El solicitante no tiene publicaciones previas en coautoría con miembros del grupo de destino.",
-        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
-        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
-        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande.",
-        "logicalForm": "NEGATION"
+        "text_es": "El solicitante no pide más mensualidades de las que avala su universidad de origen.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -619,75 +826,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 31 December 2026. The institute canteen serves vegetarian menus on Tuesdays. The host research group is formed by a team of Italian researchers. The host institution holds a digitised database of 16th-century literary manuscripts that is not accessible from my home university. The stay will begin on 1 September 2026. As a result of the stay, a dataset will be produced with the transcription and annotation of two hundred unpublished literary texts. My doctoral thesis analyses the representation of the merchant figure in Italian literature of the late Renaissance, drawing on a corpus of comedies and moral treatises of the period. The historical archive where I will work was recently restored with European funding.",
             "sentences_es": [
               {
-                "text": "La fecha de finalización de la estancia es el 31 de diciembre de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Mi director de tesis prepara una monografía sobre el teatro del Renacimiento que se publicará el próximo año.",
+                "text": "En mi solicitud anterior, las mensualidades que pedí no coincidían con los meses de la estancia.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_5",
-                "akinLure": "COMPLIANCE"
+                "akinLure": "BREACH"
               },
               {
-                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones italianas.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "Ninguna de mis publicaciones tiene como coautor a un miembro del grupo de destino.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "La institución de destino dispone de una base de datos digitalizada de manuscritos literarios del siglo XVI que no está accesible desde mi universidad de origen.",
+                "text": "La profesora Weiss me ha autorizado a usar el microscopio electrónico del 15 de marzo al 2 de junio de 2029.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
               },
               {
-                "text": "La estancia comenzará el 1 de septiembre de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Como resultado de la estancia se elaborará un conjunto de datos con la transcripción y anotación de doscientos textos literarios inéditos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Mi tesis doctoral analiza la representación de la figura del mercader en la literatura italiana del Renacimiento tardío, a partir de un corpus de comedias y tratados morales de la época.",
+                "text": "Mi licencia de la escuela de doctorado dura un mes.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "El grupo de destino citó mi trabajo en uno de sus artículos recientes.",
+                "text": "La estancia se desarrollará entre el 6 de marzo de 2029 y el 22 de septiembre de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Mi universidad de origen avala tres mensualidades.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "La carta de aceptación que adjunto la firma la profesora Weiss.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "He superado el curso de seguridad del microscopio electrónico.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La profesora Weiss firma mi permiso de ausencia, que dura tres meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El doctor Haas, del grupo de destino, me dio un curso de manejo del microscopio en una visita anterior.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
-                "akinLure": "BREACH"
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Pido las mensualidades de marzo y abril.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La solicitud tiene ya el visto bueno de la comisión académica.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
               }
             ],
-            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Dezember 2026 endet. Die Institutskantine serviert dienstags vegetarische Menüs. Die Gastforschungsgruppe besteht aus einem Team italienischer Forschender. Die Gasteinrichtung verfügt über eine digitalisierte Datenbank literarischer Handschriften des 16. Jahrhunderts, die von meiner Heimathochschule aus nicht zugänglich ist. Der Aufenthalt beginnt am 1. September 2026. Als Ergebnis des Aufenthalts wird ein Datensatz mit der Transkription und Annotation von zweihundert unveröffentlichten literarischen Texten erstellt. Meine Doktorarbeit analysiert die Darstellung der Kaufmannsfigur in der italienischen Literatur der Spätrenaissance anhand eines Korpus von Komödien und moralischen Traktaten der Epoche. Das historische Archiv, in dem ich arbeiten werde, wurde kürzlich mit europäischen Fördermitteln restauriert.",
-            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 31 dicembre 2026. La mensa dell'istituto serve menù vegetariani il martedì. Il gruppo di ricerca ospitante è formato da un team di ricercatori italiano. L'istituzione ospitante dispone di una banca dati digitalizzata di manoscritti letterari del XVI secolo che non è accessibile dalla mia università di origine. Il soggiorno inizierà il 1° settembre 2026. Come risultato del soggiorno sarà elaborato un insieme di dati con la trascrizione e l'annotazione di duecento testi letterari inediti. La mia tesi di dottorato analizza la rappresentazione della figura del mercante nella letteratura italiana del tardo Rinascimento, a partire da un corpus di commedie e trattati morali dell'epoca. L'archivio storico dove lavorerò è stato restaurato di recente con fondi europei.",
-            "value_fr": "Le plan de travail établit que le séjour se terminera le 31 décembre 2026. La cantine de l'institut sert des menus végétariens le mardi. Le groupe de recherche d'accueil est formé par une équipe de chercheurs italiens. L'institution d'accueil dispose d'une base de données numérisée de manuscrits littéraires du XVIe siècle qui n'est pas accessible depuis mon université d'origine. Le séjour débutera le 1er septembre 2026. Comme résultat du séjour, un ensemble de données sera produit avec la transcription et l'annotation de deux cents textes littéraires inédits. Ma thèse de doctorat analyse la représentation de la figure du marchand dans la littérature italienne de la Renaissance tardive, à partir d'un corpus de comédies et de traités moraux de l'époque. Les archives historiques où je travaillerai ont été récemment restaurées grâce à des fonds européens.",
             "fullWidth": true
           }
         ],
@@ -699,6 +916,56 @@
         "breachTypes": {
           "rule_2": "CONTRADICTION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "6 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "6 meses",
+              "seis meses"
+            ]
+          },
+          "V2": {
+            "value": "la profesora Weiss",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "la profesora Weiss",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "2 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 meses",
+              "dos meses"
+            ]
+          },
+          "V5": {
+            "value": "2 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 mensualidades",
+              "dos mensualidades"
+            ]
+          }
         }
       },
       {
@@ -710,75 +977,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The campus offers an electric bicycle rental service for visitors. The host institution has a computing cluster with 256 GPUs for model training. The work plan establishes that the stay will end on 15 July 2026. I do not commit to any concrete deliverable during the stay period. The stay will begin on 3 March 2026. My doctoral thesis focuses on the optimisation of convolutional neural networks for medical image processing on low-power devices. The research building has a very quiet centralised air conditioning system. The host research group includes researchers from institutions in Sweden, Denmark, and Finland. At the NeurIPS 2025 conference I presented an article co-authored with Dr Lindström, principal investigator of the host group.",
             "sentences_es": [
               {
-                "text": "Mi director de tesis aún no ha confirmado las fechas de su propia estancia en el extranjero.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "La institución de destino dispone de un clúster de computación con 256 GPUs para entrenamiento de modelos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "La fecha de finalización de la estancia es el 15 de julio de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Como único resultado, la estancia se cerrará con una presentación oral ante el grupo de destino.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "El plan de trabajo fija el inicio de la estancia el 3 de marzo de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Mi tesis doctoral se centra en la optimización de redes neuronales convolucionales para el procesamiento de imágenes médicas en dispositivos de bajo consumo.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "El inglés es la lengua de trabajo habitual en el instituto de destino.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "El grupo de investigación de destino incluye investigadores de instituciones de Suecia, Dinamarca y Finlandia.",
+                "text": "La carta de aceptación del centro lleva la firma de la doctora Lindström.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Durante el congreso NeurIPS 2025 presenté un artículo en coautoría con la Dra. Lindström, investigadora principal del grupo de destino.",
+                "text": "La estancia empieza el 10 de enero de 2028 y termina el 28 de junio de 2028.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El profesor Varga hizo su propio doctorado en el centro de destino.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "Solicito las mensualidades de enero, febrero, marzo y abril.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El profesor Varga ha firmado mi permiso de ausencia, que es de seis meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La comisión académica ha dado su visto bueno a la solicitud.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La doctora Lindström me ha autorizado a usar la cámara anecoica del 12 de febrero al 20 de mayo de 2028.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Mi seguro médico cubre ocho meses en el extranjero.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Mi universidad de origen avala el pago de dos mensualidades.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
+              },
+              {
+                "text": "La licencia de la escuela de doctorado es de dos meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Der Campus bietet einen Verleihdienst für Elektrofahrräder für Besucher an. Die Gasteinrichtung verfügt über ein Rechencluster mit 256 GPUs für das Modelltraining. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. Juli 2026 endet. Ich verpflichte mich zu keinem konkreten Ergebnis während des Aufenthaltszeitraums. Der Aufenthalt beginnt am 3. März 2026. Meine Doktorarbeit befasst sich mit der Optimierung von Convolutional Neural Networks für die medizinische Bildverarbeitung auf energiearmen Geräten. Das Forschungsgebäude verfügt über eine sehr leise zentrale Klimaanlage. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Schweden, Dänemark und Finnland. Auf der Konferenz NeurIPS 2025 präsentierte ich einen Artikel in Koautorenschaft mit Dr. Lindström, Hauptforscherin der Gastgruppe.",
-            "value_it": "Il campus offre un servizio di noleggio di biciclette elettriche per i visitatori. L'istituzione ospitante dispone di un cluster di calcolo con 256 GPU per l'addestramento di modelli. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 luglio 2026. Non mi impegno a nessun risultato concreto durante il periodo di soggiorno. Il soggiorno inizierà il 3 marzo 2026. La mia tesi di dottorato si concentra sull'ottimizzazione delle reti neurali convoluzionali per l'elaborazione di immagini mediche su dispositivi a basso consumo. L'edificio di ricerca dispone di un sistema di climatizzazione centralizzata molto silenzioso. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Svezia, Danimarca e Finlandia. Durante il congresso NeurIPS 2025 ho presentato un articolo in co-autorialità con la Dott.ssa Lindström, ricercatrice principale del gruppo ospitante.",
-            "value_fr": "Le campus propose un service de location de vélos électriques pour les visiteurs. L'institution d'accueil dispose d'un cluster de calcul avec 256 GPU pour l'entraînement de modèles. Le plan de travail établit que le séjour se terminera le 15 juillet 2026. Je ne m'engage à aucun livrable concret durant la période de séjour. Le séjour débutera le 3 mars 2026. Ma thèse de doctorat porte sur l'optimisation des réseaux de neurones convolutionnels pour le traitement d'images médicales sur des appareils à faible consommation. Le bâtiment de recherche dispose d'un système de climatisation centralisée très silencieux. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Suède, au Danemark et en Finlande. Lors de la conférence NeurIPS 2025, j'ai présenté un article en co-rédaction avec le Dr Lindström, chercheuse principale du groupe d'accueil.",
             "fullWidth": true
           }
         ],
@@ -792,6 +1062,56 @@
           "rule_4": "OMISSION",
           "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "5 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 meses",
+              "cinco meses"
+            ]
+          },
+          "V2": {
+            "value": "el profesor Varga",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "la doctora Lindström",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "3 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 meses",
+              "tres meses"
+            ]
+          },
+          "V5": {
+            "value": "4 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 mensualidades",
+              "cuatro mensualidades"
+            ]
+          }
         }
       },
       {
@@ -803,81 +1123,141 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 30 September 2026. The researchers in the group organise a chess tournament on Fridays at midday. My doctoral thesis focuses on the design of federated learning algorithms for intrusion detection in industrial IoT networks. The host research group includes researchers from institutions in France, Switzerland, and Canada. As a deliverable of the stay, a labelled dataset of network traffic in industrial environments will be published, with at least ten documented attack types. The visitor residence overlooks a protected natural park. The stay will begin on 1 April 2026. The host institution houses an industrial cybersecurity laboratory with real SCADA system testbeds, a resource that does not exist at my home university.",
             "sentences_es": [
               {
-                "text": "La estancia concluirá el 30 de septiembre de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Mi universidad de origen tiene convenios de intercambio exclusivamente con universidades europeas.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Mi tesis doctoral se centra en el diseño de algoritmos de aprendizaje federado para la detección de intrusiones en redes IoT industriales.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
+                "text": "Mi universidad de origen avala hasta cinco mensualidades.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Francia, Suiza y Canadá.",
+                "text": "El doctor Ferrand me ha firmado un permiso de ausencia de dos meses.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Como entregable de la estancia se publicará un conjunto de datos etiquetado de tráfico de red en entornos industriales, con al menos diez tipos de ataques documentados.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Imparto prácticas de programación en el grado de Ingeniería Informática.",
+                "text": "Las fechas de mi estancia ya figuran en el calendario del grupo de destino.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_2",
+                "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "La fecha de inicio de la estancia es el 1 de abril de 2028.",
+                "text": "Tengo autorización de la profesora Nakamura para usar el túnel de viento desde el 20 de octubre de 2028 hasta el 27 de enero de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Solicito una estancia que empieza el 2 de octubre de 2028 y acaba el 18 de febrero de 2029.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "La institución de destino alberga un laboratorio de ciberseguridad industrial con bancos de pruebas de sistemas SCADA reales, un recurso que no existe en mi universidad de origen.",
+                "text": "Las mensualidades que solicito son las de octubre, noviembre, diciembre y enero.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "La escuela de doctorado me ha concedido una licencia de seis meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Quien firma mi carta de aceptación es la profesora Nakamura.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Presento la solicitud con el visto bueno de la comisión académica.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Ya tengo superado el curso de seguridad del túnel de viento.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
+              },
+              {
+                "text": "Mi banco solo me adelantaría dos mensualidades.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
               }
             ],
-            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 30. September 2026 endet. Die Forschenden der Gruppe veranstalten freitags mittags ein Schachturnier. Meine Doktorarbeit befasst sich mit dem Entwurf föderierter Lernalgorithmen zur Erkennung von Eindringversuchen in industriellen IoT-Netzwerken. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Frankreich, der Schweiz und Kanada. Als Ergebnis des Aufenthalts wird ein gelabelter Datensatz zum Netzwerkverkehr in industriellen Umgebungen veröffentlicht, mit mindestens zehn dokumentierten Angriffsarten. Die Besucherresidenz bietet Ausblick auf ein geschütztes Naturgebiet. Der Aufenthalt beginnt am 1. April 2026. Die Gasteinrichtung beherbergt ein Labor für industrielle Cybersicherheit mit realen SCADA-Systemprüfständen, eine Ressource, die es an meiner Heimathochschule nicht gibt.",
-            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 30 settembre 2026. I ricercatori del gruppo organizzano un torneo di scacchi il venerdì a mezzogiorno. La mia tesi di dottorato si concentra sulla progettazione di algoritmi di apprendimento federato per il rilevamento di intrusioni in reti IoT industriali. Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Francia, Svizzera e Canada. Come risultato del soggiorno sarà pubblicato un insieme di dati etichettato del traffico di rete in ambienti industriali, con almeno dieci tipi di attacchi documentati. La residenza per visitatori ha vista su un parco naturale protetto. Il soggiorno inizierà il 1° aprile 2026. L'istituzione ospitante dispone di un laboratorio di cybersicurezza industriale con banchi di prova di sistemi SCADA reali, una risorsa che non esiste nella mia università di origine.",
-            "value_fr": "Le plan de travail établit que le séjour se terminera le 30 septembre 2026. Les chercheurs du groupe organisent un tournoi d'échecs le vendredi midi. Ma thèse de doctorat porte sur la conception d'algorithmes d'apprentissage fédéré pour la détection d'intrusions dans les réseaux IoT industriels. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en France, en Suisse et au Canada. Comme livrable du séjour, un jeu de données étiqueté du trafic réseau en environnements industriels sera publié, avec au moins dix types d'attaques documentés. La résidence des visiteurs donne sur un parc naturel protégé. Le séjour débutera le 1er avril 2026. L'institution d'accueil abrite un laboratoire de cybersécurité industrielle avec des bancs d'essai de systèmes SCADA réels, une ressource qui n'existe pas dans mon université d'origine.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "4 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 meses",
+              "cuatro meses"
+            ]
+          },
+          "V2": {
+            "value": "el doctor Ferrand",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          },
+          "V3": {
+            "value": "la profesora Nakamura",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el grupo",
+              "director del grupo",
+              "directora del grupo",
+              "responsable del grupo"
+            ]
+          },
+          "V4": {
+            "value": "3 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 meses",
+              "tres meses"
+            ]
+          },
+          "V5": {
+            "value": "4 mensualidades",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 mensualidades",
+              "cuatro mensualidades"
+            ]
+          }
+        }
       }
     ]
   },
@@ -892,31 +1272,44 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
-        "id": "rule_3",
-        "text": "The host research group must not be composed exclusively of researchers from a single country.",
-        "text_es": "El grupo de investigación de destino no está compuesto exclusivamente por investigadores de instituciones de un solo país.",
-        "text_de": "Die Gastforschungsgruppe darf nicht ausschließlich aus Forschenden eines einzigen Landes bestehen.",
-        "text_it": "Il gruppo di ricerca ospitante non deve essere composto esclusivamente da ricercatori di un solo paese.",
-        "text_fr": "Le groupe de recherche d'accueil ne doit pas être composé exclusivement de chercheurs d'un seul pays.",
-        "logicalForm": "NEGATION"
-      },
-      {
         "id": "rule_1",
-        "text": "The work plan specifies both a start date and an end date for the research stay.",
-        "text_es": "El plan de trabajo especifica tanto una fecha de inicio como una fecha de finalización de la estancia de investigación.",
-        "text_de": "Der Arbeitsplan legt sowohl ein Anfangs- als auch ein Enddatum des Forschungsaufenthalts fest.",
-        "text_it": "Il piano di lavoro specifica sia una data di inizio che una data di fine del soggiorno di ricerca.",
-        "text_fr": "Le plan de travail précise à la fois une date de début et une date de fin du séjour de recherche.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "meses completos de la estancia",
+          "type": "QUANTITY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The proposed research topic belongs to Computer Science or Engineering.",
-        "text_es": "La tesis doctoral del solicitante pertenece al ámbito de la Informática o al de la Ingeniería.",
-        "text_de": "Das vorgeschlagene Forschungsthema gehört zur Informatik oder zum Ingenieurwesen.",
-        "text_it": "Il tema di ricerca proposto appartiene all'Informatica o all'Ingegneria.",
-        "text_fr": "Le sujet de recherche proposé appartient à l'Informatique ou à l'Ingénierie.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién dirige la tesis",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_3",
+        "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "quién dirige el grupo de destino",
+          "type": "IDENTITY"
+        }
       }
     ],
     "cases": [
@@ -929,54 +1322,57 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The host research group includes researchers from institutions in Germany, Belgium, and the Netherlands. The departmental library closes on Sundays during the summer. My doctoral thesis analyses the evolution of commercial relations between the Italian maritime republics and the Byzantine Empire during the 12th and 13th centuries, drawing on notarial records and primary archival sources. The stay will begin on 15 March 2026. The work plan establishes that the stay will end on 15 June 2026. The institute building was constructed in 1892 and retains its original facade.",
             "sentences_es": [
               {
-                "text": "El grupo de investigación de destino cuenta con investigadores de instituciones de Alemania, Bélgica y Países Bajos.",
+                "text": "La carta de aceptación del centro de destino está firmada por la doctora Moreau.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "La institución de destino aún no ha publicado su calendario académico para 2028.",
+                "text": "La comisión de ética aún tiene pendiente revisar mi proyecto.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_1",
                 "akinLure": "BREACH"
               },
               {
-                "text": "Mi tesis doctoral analiza la evolución de las relaciones comerciales entre las repúblicas marítimas italianas y el Imperio bizantino durante los siglos XII y XIII, a partir de registros notariales y fuentes archivísticas primarias.",
+                "text": "Mi estancia comenzará el 4 de septiembre de 2028 y concluirá el 20 de marzo de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Mi permiso de ausencia, de tres meses, lo firma el profesor Brandt.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "La estancia comenzará el 15 de marzo de 2028.",
+                "text": "He recibido el visto bueno de la comisión académica para esta solicitud.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "La estancia concluirá el 15 de junio de 2028.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Mi programa de doctorado reúne a estudiantes de más de veinte nacionalidades.",
+                "text": "El profesor Brandt conoció al grupo de destino en un congreso el año pasado.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_3",
                 "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La licencia que me da la escuela de doctorado es de dos meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Deutschland, Belgien und den Niederlanden. Die Fachbereichsbibliothek schließt im Sommer sonntags. Meine Doktorarbeit analysiert die Entwicklung der Handelsbeziehungen zwischen den italienischen Seerepubliken und dem Byzantinischen Reich im 12. und 13. Jahrhundert anhand notarieller Aufzeichnungen und primärer Archivquellen. Der Aufenthalt beginnt am 15. März 2026. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. Juni 2026 endet. Das Institutsgebäude wurde 1892 erbaut und bewahrt die ursprüngliche Fassade.",
-            "value_it": "Il gruppo di ricerca ospitante conta ricercatori di istituzioni in Germania, Belgio e Paesi Bassi. La biblioteca del dipartimento chiude la domenica durante l'estate. La mia tesi di dottorato analizza l'evoluzione delle relazioni commerciali tra le repubbliche marittime italiane e l'Impero bizantino durante i secoli XII e XIII, a partire da registri notarili e fonti archivistiche primarie. Il soggiorno inizierà il 15 marzo 2026. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 giugno 2026. L'edificio dell'istituto fu costruito nel 1892 e conserva la facciata originale.",
-            "value_fr": "Le groupe de recherche d'accueil comprend des chercheurs d'institutions en Allemagne, en Belgique et aux Pays-Bas. La bibliothèque du département ferme le dimanche pendant l'été. Ma thèse de doctorat analyse l'évolution des relations commerciales entre les républiques maritimes italiennes et l'Empire byzantin aux XIIe et XIIIe siècles, à partir de registres notariés et de sources archivistiques primaires. Le séjour débutera le 15 mars 2026. Le plan de travail établit que le séjour se terminera le 15 juin 2026. Le bâtiment de l'institut a été construit en 1892 et conserve sa façade d'origine.",
             "fullWidth": true
           }
         ],
@@ -986,6 +1382,30 @@
         ],
         "breachTypes": {
           "rule_2": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "6 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "6 meses",
+              "seis meses"
+            ]
+          },
+          "V2": {
+            "value": "el profesor Brandt",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
         }
       },
       {
@@ -997,47 +1417,50 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "To get to the campus I use metro line 7. My doctoral thesis focuses on the design of fault-tolerant control systems for unmanned aerial vehicles. The stay will begin on 5 February 2026. The requested budget amounts to 5,400 EUR for accommodation and subsistence. The host research group is composed of a team of Spanish researchers.",
             "sentences_es": [
               {
-                "text": "El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Mi tesis doctoral se centra en el diseño de sistemas de control tolerantes a fallos para vehículos aéreos no tripulados.",
+                "text": "La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "El plan de trabajo fija el inicio de la estancia el 5 de febrero de 2028.",
+                "text": "La estancia empieza el 3 de marzo de 2028 y termina el 15 de julio de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Antes del doctorado trabajé dos años como ingeniero en una empresa aeronáutica.",
+                "text": "Mi contrato de alquiler en la ciudad de destino cubre seis meses.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_2",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "El grupo de investigación de destino está formado exclusivamente por investigadores de instituciones españolas.",
+                "text": "La carta de aceptación del centro lleva la firma de la profesora Okafor.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
+              },
+              {
+                "text": "La escuela de doctorado me ha concedido una licencia de cinco meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La profesora Okafor formó parte de un tribunal de tesis en el centro de destino junto al doctor Sorensen.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
               }
             ],
-            "value_de": "Um zum Campus zu gelangen, nutze ich die U-Bahn-Linie 7. Meine Doktorarbeit befasst sich mit dem Entwurf fehlertoleranter Steuerungssysteme für unbemannte Luftfahrzeuge. Der Aufenthalt beginnt am 5. Februar 2026. Das beantragte Budget beläuft sich auf 5.400 EUR für Unterkunft und Lebenshaltungskosten. Die Gastforschungsgruppe besteht aus einem Team spanischer Forschender.",
-            "value_it": "Per raggiungere il campus utilizzo la linea 7 della metropolitana. La mia tesi di dottorato si concentra sulla progettazione di sistemi di controllo tolleranti ai guasti per veicoli aerei senza pilota. Il soggiorno inizierà il 5 febbraio 2026. Il budget richiesto ammonta a 5.400 EUR per alloggio e sussistenza. Il gruppo di ricerca ospitante è composto da un team di ricercatori spagnolo.",
-            "value_fr": "Pour me rendre sur le campus, j'utilise la ligne 7 du métro. Ma thèse de doctorat porte sur la conception de systèmes de commande tolérants aux pannes pour les véhicules aériens sans pilote. Le séjour débutera le 5 février 2026. Le budget demandé s'élève à 5.400 EUR pour l'hébergement et la subsistance. Le groupe de recherche d'accueil est composé d'une équipe de chercheurs espagnols.",
             "fullWidth": true
           }
         ],
@@ -1049,6 +1472,30 @@
         "breachTypes": {
           "rule_1": "OMISSION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "4 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 meses",
+              "cuatro meses"
+            ]
+          },
+          "V2": {
+            "value": "la profesora Okafor",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
         }
       },
       {
@@ -1060,60 +1507,87 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 31 January 2027. The doctoral students' common room at the institute has large windows overlooking the botanical garden. The stay will begin on 1 October 2026. The research group offices are located on the third floor of the main building. The host research group includes researchers from institutions in France, Italy, and Portugal. My doctoral thesis focuses on the development of deep learning architectures for early fault detection in industrial systems.",
             "sentences_es": [
               {
-                "text": "El plan de trabajo establece que la estancia finalizará el 31 de enero de 2029.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Durante el máster cursé una asignatura optativa de Historia de la Ciencia.",
+                "text": "Mi tarjeta sanitaria europea caduca al mes de empezar la estancia.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_2",
                 "akinLure": "BREACH"
               },
               {
-                "text": "La fecha de inicio de la estancia es el 1 de octubre de 2028.",
+                "text": "La solicitud cuenta con el visto bueno de la comisión académica.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "La defensa de mi tesis doctoral está prevista para el otoño de 2029.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "El grupo de investigación de destino incluye investigadores de instituciones de Francia, Italia y Portugal.",
+                "text": "Firma la carta de aceptación el profesor Rinaldi.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Mi tesis doctoral se centra en el desarrollo de arquitecturas de aprendizaje profundo para la detección temprana de fallos en sistemas industriales.",
+                "text": "La fecha de inicio de la estancia es el 20 de febrero de 2029 y la de fin, el 8 de junio de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El departamento ha dado su visto bueno a mi plan de investigación.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La escuela de doctorado me concede una licencia de dos meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Mi permiso de ausencia, firmado por la doctora Jensen, es de cinco meses.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               }
             ],
-            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet. Der Doktorandenraum des Instituts hat große Fenster mit Blick auf den botanischen Garten. Der Aufenthalt beginnt am 1. Oktober 2026. Die Büros der Forschungsgruppe befinden sich im dritten Stock des Hauptgebäudes. Die Gastforschungsgruppe umfasst Forschende von Einrichtungen in Frankreich, Italien und Portugal. Meine Doktorarbeit befasst sich mit der Entwicklung von Deep-Learning-Architekturen zur Früherkennung von Fehlern in industriellen Systemen.",
-            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 31 gennaio 2027. La sala dottorandi dell'istituto ha grandi finestre che danno sul giardino botanico. Il soggiorno inizierà il 1° ottobre 2026. Gli uffici del gruppo di ricerca si trovano al terzo piano dell'edificio principale. Il gruppo di ricerca ospitante include ricercatori di istituzioni in Francia, Italia e Portogallo. La mia tesi di dottorato si concentra sullo sviluppo di architetture di apprendimento profondo per il rilevamento precoce dei guasti nei sistemi industriali.",
-            "value_fr": "Le plan de travail établit que le séjour se terminera le 31 janvier 2027. La salle des doctorants de l'institut possède de grandes fenêtres donnant sur le jardin botanique. Le séjour débutera le 1er octobre 2026. Les bureaux du groupe de recherche se trouvent au troisième étage du bâtiment principal. Le groupe de recherche d'accueil comprend des chercheurs d'institutions en France, en Italie et au Portugal. Ma thèse de doctorat porte sur le développement d'architectures d'apprentissage profond pour la détection précoce des défaillances dans les systèmes industriels.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "3 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 meses",
+              "tres meses"
+            ]
+          },
+          "V2": {
+            "value": "la doctora Jensen",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
+        }
       }
     ]
   },
@@ -1128,31 +1602,44 @@
     "description_fr": "Évaluer les demandes de mobilité internationale pour les séjours doctoraux.",
     "rules": [
       {
-        "id": "rule_6",
-        "text": "The applicant must not have already co-published with a member of the host group prior to this application.",
-        "text_es": "El solicitante no tiene publicaciones previas en coautoría con miembros del grupo de destino.",
-        "text_de": "Der Antragsteller darf vor diesem Antrag noch nicht mit einem Mitglied der Gastgruppe kopubliziert haben.",
-        "text_it": "Il richiedente non deve aver già co-pubblicato con un membro del gruppo ospitante prima di questa domanda.",
-        "text_fr": "Le demandeur ne doit pas avoir déjà co-publié avec un membre du groupe d'accueil avant cette demande.",
-        "logicalForm": "NEGATION"
+        "id": "rule_1",
+        "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "meses completos de la estancia",
+          "type": "QUANTITY"
+        }
       },
       {
-        "id": "rule_4",
-        "text": "The work plan identifies a specific research resource (equipment, laboratory, or database) that is available at the host institution and is not available at the applicant's home university.",
-        "text_es": "El plan de trabajo identifica un recurso de investigación disponible en la institución de destino y no disponible en la universidad de origen del solicitante.",
-        "text_de": "Der Arbeitsplan benennt eine spezifische Forschungsressource (Geräte, Labor oder Datenbank), die an der Gasteinrichtung verfügbar und an der Heimathochschule des Antragstellers nicht verfügbar ist.",
-        "text_it": "Il piano di lavoro identifica una risorsa di ricerca specifica (attrezzatura, laboratorio o banca dati) disponibile presso l'istituzione ospitante e non disponibile presso l'università di origine del richiedente.",
-        "text_fr": "Le plan de travail identifie une ressource de recherche spécifique (équipement, laboratoire ou base de données) disponible dans l'institution d'accueil et non disponible à l'université d'origine du demandeur.",
-        "logicalForm": "CONJUNCTION"
+        "id": "rule_2",
+        "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "quién dirige la tesis",
+          "type": "IDENTITY"
+        }
       },
       {
-        "id": "rule_5",
-        "text": "A concrete deliverable expected from the stay is specified: a publication or a dataset.",
-        "text_es": "Se especifica un entregable concreto esperado de la estancia: una publicación o un conjunto de datos.",
-        "text_de": "Es wird ein konkretes erwartetes Ergebnis des Aufenthalts angegeben: eine Publikation oder ein Datensatz.",
-        "text_it": "Si specifica un risultato concreto atteso dal soggiorno: una pubblicazione o un insieme di dati.",
-        "text_fr": "Un livrable concret attendu du séjour est spécifié : une publication ou un ensemble de données.",
-        "logicalForm": "DISJUNCTION"
+        "id": "rule_3",
+        "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "quién dirige el grupo de destino",
+          "type": "IDENTITY"
+        }
       }
     ],
     "cases": [
@@ -1165,53 +1652,87 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The stay will begin on 15 September 2026. As a result of the stay, a labelled dataset of microscopy images of composite materials will be published. The visitor residence building was built in 2015. The host institution houses a scanning electron microscope with sub-nanometric resolution, a piece of equipment that is not available at my home university. The work plan establishes that the stay will end on 15 March 2027. The institute seminar room has capacity for sixty attendees. I have not previously collaborated on any publication with the researchers of the host group.",
             "sentences_es": [
               {
-                "text": "Como resultado de la estancia se publicará un conjunto de datos etiquetado de imágenes de microscopía de materiales compuestos.",
+                "text": "El permiso de ausencia que me ha firmado el profesor Novak es de seis meses.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_2"
                 ]
               },
               {
-                "text": "La ciudad de destino alberga un sincrotrón al que acuden investigadores de toda Europa.",
+                "text": "Ya he reservado los vuelos de ida y de vuelta para la estancia.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4",
+                "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "La institución de destino alberga un microscopio electrónico de barrido con resolución subnanométrica, un equipo que no está disponible en mi universidad de origen.",
+                "text": "La profesora Albrecht firma la carta de aceptación del grupo de destino.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_3"
                 ]
               },
               {
-                "text": "Un compañero de mi grupo regresó de su estancia sin resultados publicables.",
+                "text": "La estancia dará comienzo el 10 de enero de 2029 y finalizará el 25 de junio de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Tengo además una licencia de la escuela de doctorado de ocho meses.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Adjunto el visto bueno de la comisión académica.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La reserva de mi residencia en la ciudad de destino es solo de tres meses.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_2",
                 "akinLure": "BREACH"
-              },
-              {
-                "text": "No he colaborado previamente en ninguna publicación con los investigadores del grupo de destino.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
               }
             ],
-            "value_de": "Der Aufenthalt beginnt am 15. September 2026. Als Ergebnis des Aufenthalts wird ein gelabelter Datensatz mit Mikroskopiebildern von Verbundwerkstoffen veröffentlicht. Das Gästehaus wurde im Jahr 2015 erbaut. Die Gasteinrichtung beherbergt ein Rasterelektronenmikroskop mit subnanometrischer Auflösung, ein Gerät, das an meiner Heimathochschule nicht verfügbar ist. Der Arbeitsplan legt fest, dass der Aufenthalt am 15. März 2027 endet. Der Seminarraum des Instituts bietet Platz für sechzig Teilnehmende. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet.",
-            "value_it": "Il soggiorno inizierà il 15 settembre 2026. Come risultato del soggiorno sarà pubblicato un insieme di dati etichettato di immagini di microscopia di materiali compositi. L'edificio della residenza per visitatori è stato costruito nel 2015. L'istituzione ospitante dispone di un microscopio elettronico a scansione con risoluzione subnanometrica, un'apparecchiatura non disponibile presso la mia università di origine. Il piano di lavoro stabilisce che il soggiorno terminerà il 15 marzo 2027. La sala seminari dell'istituto ha una capienza di sessanta partecipanti. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante.",
-            "value_fr": "Le séjour débutera le 15 septembre 2026. Comme résultat du séjour, un jeu de données étiqueté d'images de microscopie de matériaux composites sera publié. Le bâtiment de la résidence des visiteurs a été construit en 2015. L'institution d'accueil abrite un microscope électronique à balayage à résolution sub-nanométrique, un équipement qui n'est pas disponible dans mon université d'origine. Le plan de travail établit que le séjour se terminera le 15 mars 2027. La salle de séminaires de l'institut a une capacité de soixante participants. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "5 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "5 meses",
+              "cinco meses"
+            ]
+          },
+          "V2": {
+            "value": "el profesor Novak",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "1_E_I_1.2",
@@ -1222,58 +1743,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The work plan establishes that the stay will end on 30 June 2026. The institute offices are numbered according to the year each researcher joined. The building canteen offers a special menu on Thursdays. In 2024 I published an article in the journal Bioinformatics together with Dr Meier, principal investigator of the host group. The stay will begin on 1 March 2026. As a deliverable of the stay, a dataset will be produced with the results of the simulations carried out. My doctoral thesis focuses on the simulation of molecular dynamics for drug design. The host institution has a high-performance computing laboratory with 512 nodes.",
             "sentences_es": [
               {
-                "text": "Durante la estancia asistiré como oyente a un seminario semanal sobre análisis de datos.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_5",
-                "akinLure": "COMPLIANCE"
+                "text": "El doctor Keller firma mi carta de aceptación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
               },
               {
-                "text": "Varios colegas de mi laboratorio han firmado artículos con el grupo de destino.",
+                "text": "El doctor Keller trabajó varios años en el grupo de destino con la profesora Lindqvist.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
+                "akinRule": "rule_3",
                 "akinLure": "BREACH"
               },
               {
-                "text": "En 2024 publiqué un artículo en la revista Bioinformatics junto con el Dr. Meier, investigador principal del grupo de destino.",
+                "text": "La licencia que me concede la escuela de doctorado es de un mes.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Como entregable de la estancia se elaborará un conjunto de datos con los resultados de las simulaciones realizadas.",
+                "text": "Empezaré la estancia el 12 de abril de 2028 y la terminaré el 30 de junio de 2028.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_1"
                 ]
               },
               {
-                "text": "La institución de destino dispone de un laboratorio de computación de alto rendimiento con 512 nodos.",
+                "text": "Mi seguro de viaje tiene una vigencia de doce meses.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El doctor Keller me ha firmado un permiso de ausencia de cuatro meses.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_2"
                 ]
               }
             ],
-            "value_de": "Der Arbeitsplan legt fest, dass der Aufenthalt am 30. Juni 2026 endet. Die Büros des Instituts sind nach dem Beitrittsjahr der Forschenden nummeriert. Die Gebäudekantine bietet donnerstags ein spezielles Menü an. Im Jahr 2024 veröffentlichte ich einen Artikel in der Zeitschrift Bioinformatics gemeinsam mit Dr. Meier, dem Hauptforscher der Gastgruppe. Der Aufenthalt beginnt am 1. März 2026. Als Ergebnis des Aufenthalts wird ein Datensatz mit den Ergebnissen der durchgeführten Simulationen erstellt. Meine Doktorarbeit befasst sich mit der Simulation molekularer Dynamiken für die Arzneimittelentwicklung. Die Gasteinrichtung verfügt über ein Hochleistungsrechenlabor mit 512 Knoten.",
-            "value_it": "Il piano di lavoro stabilisce che il soggiorno terminerà il 30 giugno 2026. Gli uffici dell'istituto sono numerati in base all'anno di ingresso del ricercatore. La mensa dell'edificio offre un menù speciale il giovedì. Nel 2024 ho pubblicato un articolo sulla rivista Bioinformatics insieme al Dr. Meier, ricercatore principale del gruppo ospitante. Il soggiorno inizierà il 1° marzo 2026. Come risultato del soggiorno sarà prodotto un insieme di dati con i risultati delle simulazioni effettuate. La mia tesi di dottorato si concentra sulla simulazione di dinamiche molecolari per la progettazione di farmaci. L'istituzione ospitante dispone di un laboratorio di calcolo ad alte prestazioni con 512 nodi.",
-            "value_fr": "Le plan de travail établit que le séjour se terminera le 30 juin 2026. Les bureaux de l'institut sont numérotés selon l'année d'arrivée du chercheur. La cantine du bâtiment propose un menu spécial le jeudi. En 2024, j'ai publié un article dans la revue Bioinformatics avec le Dr Meier, chercheur principal du groupe d'accueil. Le séjour débutera le 1er mars 2026. Comme livrable du séjour, un ensemble de données sera produit avec les résultats des simulations réalisées. Ma thèse de doctorat porte sur la simulation de dynamiques moléculaires pour la conception de médicaments. L'institution d'accueil dispose d'un laboratoire de calcul haute performance avec 512 nœuds.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_4",
-          "rule_6"
+          "rule_1",
+          "rule_3"
         ],
         "breachTypes": {
-          "rule_4": "OMISSION",
-          "rule_6": "CONTRADICTION"
+          "rule_1": "OMISSION",
+          "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "2 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 meses",
+              "dos meses"
+            ]
+          },
+          "V2": {
+            "value": "el doctor Keller",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
         }
       },
       {
@@ -1285,56 +1833,90 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The host institution has a GPU cluster for neural network training, a resource that does not exist at my home centre. I have not previously collaborated on any publication with the researchers of the host group. The stay will begin on 1 October 2026. I do not commit to producing any concrete deliverable during the stay period. The vending machine at the entrance accepts international credit cards. The corridors of the research wing are decorated with posters from past conferences. The work plan establishes that the stay will end on 31 January 2027.",
             "sentences_es": [
               {
-                "text": "La institución de destino cuenta con un clúster de GPUs para entrenamiento de redes neuronales, un recurso que no existe en mi universidad de origen.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Hasta la fecha no he firmado ningún trabajo con miembros del grupo de destino.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "El único resultado previsto de la estancia es un informe interno para mi director de tesis.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Conocí a la investigadora principal del grupo de destino hace solo unos meses.",
+                "text": "Aún no tengo fecha para la defensa de la tesis.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "La solicitud fija el inicio de la estancia para el 18 de septiembre de 2028 y su final para el 5 de febrero de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La carta de aceptación viene firmada por el doctor Halvorsen.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Tengo un permiso de ausencia de dos meses firmado por la profesora Dubois.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La profesora Dubois visitará el grupo de destino por primera vez durante mi estancia.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "Mi universidad de origen dispone de un laboratorio de ensayos mecánicos de tracción.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "BREACH"
+                "text": "Mi solicitud lleva el visto bueno de la comisión académica.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La licencia que tengo concedida por la escuela de doctorado es de un mes.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Die Gasteinrichtung verfügt über ein GPU-Cluster für das Training neuronaler Netze, eine Ressource, die es an meinem Heimatzentrum nicht gibt. Ich habe zuvor mit den Forschenden der Gastgruppe in keiner Publikation zusammengearbeitet. Der Aufenthalt beginnt am 1. Oktober 2026. Ich verpflichte mich nicht, während des Aufenthaltszeitraums ein konkretes Ergebnis zu liefern. Der Verkaufsautomat am Eingang akzeptiert internationale Kreditkarten. Die Flure des Forschungsflügels sind mit Postern vergangener Konferenzen dekoriert. Der Arbeitsplan legt fest, dass der Aufenthalt am 31. Januar 2027 endet.",
-            "value_it": "L'istituzione ospitante dispone di un cluster di GPU per l'addestramento di reti neurali, una risorsa che non esiste nel mio centro di origine. Non ho collaborato in precedenza ad alcuna pubblicazione con i ricercatori del gruppo ospitante. Il soggiorno inizierà il 1° ottobre 2026. Non mi impegno a produrre alcun risultato concreto durante il periodo di soggiorno. Il distributore automatico all'ingresso accetta carte di credito internazionali. I corridoi dell'ala di ricerca sono decorati con poster di congressi passati. Il piano di lavoro stabilisce che il soggiorno terminerà il 31 gennaio 2027.",
-            "value_fr": "L'institution d'accueil dispose d'un cluster de GPU pour l'entraînement de réseaux de neurones, une ressource qui n'existe pas dans mon centre d'origine. Je n'ai auparavant collaboré à aucune publication avec les chercheurs du groupe d'accueil. Le séjour débutera le 1er octobre 2026. Je ne m'engage pas à produire un quelconque livrable concret durant la période de séjour. Le distributeur automatique à l'entrée accepte les cartes de crédit internationales. Les couloirs de l'aile de recherche sont décorés d'affiches de conférences passées. Le plan de travail établit que le séjour se terminera le 31 janvier 2027.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_5"
+          "rule_2"
         ],
         "breachTypes": {
-          "rule_5": "CONTRADICTION"
+          "rule_2": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "4 meses completos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 meses",
+              "cuatro meses"
+            ]
+          },
+          "V2": {
+            "value": "la profesora Dubois",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige mi tesis",
+              "dirige la tesis",
+              "director de tesis",
+              "directora de tesis",
+              "director de mi tesis",
+              "directora de mi tesis",
+              "mi director",
+              "mi directora"
+            ]
+          }
         }
       }
     ]

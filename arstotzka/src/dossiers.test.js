@@ -1,8 +1,13 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // src/dossiers.test.js
+process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
+require('ts-node/register/transpile-only')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
+
+const { declaresChain } = require('./lib/chain-material')
 
 const dossiersPath = path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json')
 
@@ -20,6 +25,16 @@ function experimentalDossiers () {
 
 function warmupDossiers () {
   return loadAllDossiers().filter(isWarmup)
+}
+
+// The calls are rewritten with chained rules one at a time (#92): IntPhD (#95), then Prof
+// (#96) and SpinOff (#97). A rewritten call is in Spanish only and its rules are stored in
+// the order of the chain, so the checks below that depend on the earlier material (its five
+// languages, an evidence order that is not that of the panel) only run on the calls not yet
+// rewritten. They go away with the last of them (#99); src/chain-material.test.js holds the
+// checks of the rewritten ones.
+function unchainedDossiers () {
+  return experimentalDossiers().filter(d => !declaresChain(d))
 }
 
 // The baseline identity task (B_T_Identities) is not part of the experiment: the
@@ -127,8 +142,8 @@ test('every rule across the full dataset is breached at least once', () => {
 /** The Spanish text of a note: its annotated sentences joined (value_es before they existed). */
 const spanishText = vd => (vd.sentences_es ? vd.sentences_es.map(s => s.text).join(' ') : vd.value_es)
 
-test('all visibleData has full 5-language support (value, Spanish sentences, value_de, value_it, value_fr)', () => {
-  const dossiers = experimentalDossiers()
+test('all visibleData of the calls not yet rewritten has full 5-language support (value, Spanish sentences, value_de, value_it, value_fr)', () => {
+  const dossiers = unchainedDossiers()
   for (const d of dossiers) {
     for (const c of d.cases) {
       for (const vd of c.visibleData) {
@@ -142,8 +157,8 @@ test('all visibleData has full 5-language support (value, Spanish sentences, val
   }
 })
 
-test('all rules have full 5-language support (text, text_es, text_de, text_it, text_fr)', () => {
-  const dossiers = experimentalDossiers()
+test('all rules of the calls not yet rewritten have full 5-language support (text, text_es, text_de, text_it, text_fr)', () => {
+  const dossiers = unchainedDossiers()
   for (const d of dossiers) {
     for (const r of d.rules) {
       assert.ok(typeof r.text === 'string' && r.text.length > 0, `${d.name} rule ${r.id} missing text`)
@@ -162,7 +177,9 @@ test('all rules have full 5-language support (text, text_es, text_de, text_it, t
 // that layout was identical across the 3 cases of a dossier, so after the first
 // case a participant had learned a fixed panel<->text mapping and could answer the
 // remaining two by position instead of by reading. These tests keep that from
-// creeping back in.
+// creeping back in. They read the English text, which only the calls not yet rewritten
+// keep. src/notes-es.test.js reads the Spanish notes: there, the order that differs between
+// the three cases of a dossier and the last sentence are checked in every call.
 // ---------------------------------------------------------------------------
 
 const RULE_ANCHORS = {
@@ -224,7 +241,7 @@ function evidenceOrder (caseText, ruleIds, anchors) {
 }
 
 test('the evidence order in the text never matches the rules panel order', () => {
-  for (const d of experimentalDossiers()) {
+  for (const d of unchainedDossiers()) {
     const anchors = RULE_ANCHORS[d.name[0]]
     const ruleIds = d.rules.map(r => r.id)
     const panel = ruleIds.join(',')
@@ -236,7 +253,7 @@ test('the evidence order in the text never matches the rules panel order', () =>
 })
 
 test('the evidence order is never plain ascending rule order', () => {
-  for (const d of experimentalDossiers()) {
+  for (const d of unchainedDossiers()) {
     const anchors = RULE_ANCHORS[d.name[0]]
     const ruleIds = d.rules.map(r => r.id)
     const ascending = [...ruleIds].sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).join(',')
@@ -248,7 +265,7 @@ test('the evidence order is never plain ascending rule order', () => {
 })
 
 test('the 3 cases of a dossier do not share an evidence order', () => {
-  for (const d of experimentalDossiers()) {
+  for (const d of unchainedDossiers()) {
     const anchors = RULE_ANCHORS[d.name[0]]
     const ruleIds = d.rules.map(r => r.id)
     const orders = d.cases.map(c => evidenceOrder(c.visibleData[0].value, ruleIds, anchors))
@@ -259,7 +276,7 @@ test('the 3 cases of a dossier do not share an evidence order', () => {
 test('the last sentence is a distractor in fewer than half the cases', () => {
   let lastIsDistractor = 0
   let total = 0
-  for (const d of experimentalDossiers()) {
+  for (const d of unchainedDossiers()) {
     const anchors = RULE_ANCHORS[d.name[0]]
     const ruleIds = d.rules.map(r => r.id)
     for (const c of d.cases) {

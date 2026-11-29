@@ -32,13 +32,32 @@ test('a stored case gives the logical form of each rule, the breach types and th
     rule_4: 'CONJUNCTION', rule_5: 'DISJUNCTION', rule_6: 'NEGATION'
   })
   assert.deepEqual(p.breachTypes, { rule_4: 'OMISSION', rule_5: 'CONTRADICTION', rule_6: 'CONTRADICTION' })
-  // «Antes de empezar el doctorado cursé un grado en Filosofía.» suggests that R2 is
-  // breached; «Ya he reservado los vuelos de ida y vuelta para la estancia.», that R1 holds.
-  assert.deepEqual(p.akinLures, { rule_2: 'BREACH', rule_1: 'COMPLIANCE' })
+  // «Mi abono de transporte en la ciudad de destino solo dura un mes.» suggests that R2 is
+  // breached; «La profesora Marchetti y el grupo de destino trabajan en países distintos.»,
+  // that R3 holds.
+  assert.deepEqual(p.akinLures, { rule_2: 'BREACH', rule_3: 'COMPLIANCE' })
   assert.equal(p.akinBreachRuleId, 'rule_2')
   assert.equal(p.akinBreachRuleLogicalForm, 'DISJUNCTION')
-  assert.equal(p.akinComplianceRuleId, 'rule_1')
-  assert.equal(p.akinComplianceRuleLogicalForm, 'CONJUNCTION')
+  assert.equal(p.akinComplianceRuleId, 'rule_3')
+  assert.equal(p.akinComplianceRuleLogicalForm, 'NEGATION')
+})
+
+// The chain of IntPhD (#95), from the material to the properties the export carries.
+test('a case of the chained material gives the chain of its dossier and the solutions of its inherited values', () => {
+  assert.deepEqual(caseItemProperties(stored('1_D_I_1.2')).chain, {
+    rule_1: { chainPosition: 1, inheritsFrom: [], producedValue: '4 meses completos', producedValueType: 'QUANTITY' },
+    rule_2: { chainPosition: 2, inheritsFrom: ['rule_1'], producedValue: 'la profesora Marchetti', producedValueType: 'IDENTITY' },
+    rule_3: { chainPosition: 3, inheritsFrom: ['rule_2'], producedValue: 'el doctor Bauer', producedValueType: 'IDENTITY' },
+    rule_4: { chainPosition: 4, inheritsFrom: ['rule_3'], producedValue: '2 meses completos', producedValueType: 'QUANTITY' },
+    rule_5: { chainPosition: 5, inheritsFrom: ['rule_4', 'rule_1'], producedValue: '5 mensualidades', producedValueType: 'QUANTITY' },
+    rule_6: { chainPosition: 6, inheritsFrom: ['rule_5'], producedValue: undefined, producedValueType: undefined }
+  })
+  // An Easy dossier stops at rule_3: no rule uses its value, so the case stores no solution of it.
+  assert.deepEqual(caseItemProperties(stored('1_E_NI_1.2')).chain, {
+    rule_1: { chainPosition: 1, inheritsFrom: [], producedValue: '4 meses completos', producedValueType: 'QUANTITY' },
+    rule_2: { chainPosition: 2, inheritsFrom: ['rule_1'], producedValue: 'la profesora Okafor', producedValueType: 'IDENTITY' },
+    rule_3: { chainPosition: 3, inheritsFrom: ['rule_2'], producedValue: undefined, producedValueType: 'IDENTITY' }
+  })
 })
 
 // Material seeded before #60: one ambient and one akin sentence, with no sense.
