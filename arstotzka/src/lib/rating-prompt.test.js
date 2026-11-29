@@ -10,13 +10,13 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { ratingPrompt } = require('./rating-prompt')
-const { TRANSLATIONS, SUPPORTED_LANGUAGES } = require('./i18n')
+const { TRANSLATIONS, TRANSLATED_LANGUAGES } = require('./i18n')
 
 // The word for mental effort in each language, in the question and in its label.
 const MENTAL_EFFORT = { en: /mental effort/i, es: /esfuerzo mental/i, de: /geistige Anstrengung/i, it: /sforzo mentale/i, fr: /effort mental/i }
 
 test('the rating asks for the mental effort of case N of the dossier, by its code name', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     const t = TRANSLATIONS[language]
     const prompt = ratingPrompt(t.dashboardCognitiveLoadPrompt, 1, 'Exp 24-Badger IntPhD')
     assert.match(prompt, MENTAL_EFFORT[language], language)
@@ -28,13 +28,13 @@ test('the rating asks for the mental effort of case N of the dossier, by its cod
 
 // The internal case number (1_D_I_1.2) tells the difficulty and the set (ADR 0002).
 test('no rating question has room for the internal case number', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     assert.ok(!TRANSLATIONS[language].dashboardCognitiveLoadPrompt.includes('{caseNumber}'), language)
   }
 })
 
 test('the tutorial describes the rating as mental effort too, not as difficulty', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     assert.match(TRANSLATIONS[language].tutorialStep6, MENTAL_EFFORT[language], language)
   }
 })
@@ -47,7 +47,7 @@ const RATING_TEXTS = [
 
 // #63: the scale of Paas goes from 1 to 9. The NASA-TLX keeps its 0-10 sliders, in its own texts.
 test('every text of the rating gives the range as 1 to 9, never 0 to 10', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     for (const key of RATING_TEXTS) {
       const text = TRANSLATIONS[language][key].replace(/^6- /, '') // the tutorial step carries its own number
       assert.match(text, /\b1\b/, `${language} ${key}: ${text}`)
@@ -65,7 +65,7 @@ test('the tutorial says what the two ends of the scale mean', () => {
     it: [/molto, molto basso/i, /molto, molto alto/i],
     fr: [/très, très faible/i, /très, très élevé/i]
   }
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     for (const end of SCALE_ENDS[language]) assert.match(TRANSLATIONS[language].tutorialStep6, end, language)
   }
 })

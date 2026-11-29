@@ -21,7 +21,7 @@ import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { normalizeLanguage } from '@/lib/i18n'
 import { loadEventsForExport } from '@/lib/participant-events'
-import { caseItemProperties } from '@/lib/item-properties'
+import { caseItemProperties, ruleItemProperties } from '@/lib/item-properties'
 
 type CaseLapRecord = {
   caseId: string
@@ -201,7 +201,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
           })
           const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
           const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-          const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+          const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes, chainSolutions: c.chainSolutions })
           const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
           const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
             ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -235,9 +235,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
               userMark: rr.userMark,
               correctMark: rr.correctMark,
               isCorrect: rr.isCorrect,
-              logicalForm: items.logicalForms[rr.ruleId],
-              breachType: items.breachTypes[rr.ruleId],
-              akinLure: items.akinLures[rr.ruleId]
+              ...ruleItemProperties(items, rr.ruleId)
             })),
             visibleData: parsedVisibleData,
             attachments: attachmentList
@@ -463,7 +461,7 @@ export async function getFullExperimentDownload() {
         })
         const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes, chainSolutions: c.chainSolutions })
           const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -497,9 +495,7 @@ export async function getFullExperimentDownload() {
             userMark: rr.userMark,
             correctMark: rr.correctMark,
             isCorrect: rr.isCorrect,
-            logicalForm: items.logicalForms[rr.ruleId],
-            breachType: items.breachTypes[rr.ruleId],
-            akinLure: items.akinLures[rr.ruleId]
+            ...ruleItemProperties(items, rr.ruleId)
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList

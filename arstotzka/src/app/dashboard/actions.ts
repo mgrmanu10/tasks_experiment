@@ -9,6 +9,7 @@ import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEv
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
 import { findExperimentFinish, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 import { isMentalEffort } from '@/lib/mental-effort'
+import { DEFAULT_LANGUAGE, type Language } from '@/lib/i18n'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -106,7 +107,7 @@ export async function getActiveCaseProgress() {
   }
 }
 
-export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
+export async function getExperimentData(language: Language = DEFAULT_LANGUAGE) {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 

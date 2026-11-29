@@ -19,8 +19,7 @@ import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
 import { canChooseDossier, canLogOut, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
-import { hashSeed, seededShuffle } from '@/lib/shuffle'
-import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { canMarkRule, marksFromEvents, nextRuleToMark, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { playAlertSound, primeAlertSound } from '@/lib/alert-sound'
 import { retryUntilDone } from '@/lib/retry'
 import type { InterruptionInput } from '@/lib/interruption'
@@ -280,6 +279,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const caseInProgress = readSession(sessionRef.current, at).case
     // While logging out the marks are being stored with the suspension (#55).
     if (!caseInProgress || sessionRef.current.phase === 'leaving') return
+    // The rules are marked in order: a locked rule takes no mark (ADR 0006).
+    if (!canMarkRule(selectedDossier?.rules.map(r => r.id) ?? [], ruleMarks, ruleId)) return
     const previous = ruleMarks[ruleId]
     ruleMarkEventsRef.current.push({
       ruleId,
@@ -959,15 +960,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const currentCase = selectedDossier?.cases[currentCaseIndex] || null
-  // The rules panel is reordered per (participant, case) so that no stable
-  // panel<->text mapping can be learned across the 3 cases of a dossier.
-  // The seed is derived from stable ids, never Math.random: the order must survive
-  // a page refresh and coming back to a case after an interruption.
-  const currentRules = useMemo(() => {
-    const rules = selectedDossier?.rules || []
-    if (!currentCase) return rules
-    return seededShuffle(rules, hashSeed(`${authUserId}:${currentCase.id}`))
-  }, [selectedDossier?.rules, currentCase, authUserId])
+  // The panel shows the rules in their stored order, the same in every case and for
+  // every participant, and they are marked in that order (ADR 0006).
+  const currentRules = useMemo(() => selectedDossier?.rules || [], [selectedDossier?.rules])
+  const currentRuleIds = useMemo(() => currentRules.map(r => r.id), [currentRules])
+  const ruleToMark = nextRuleToMark(currentRuleIds, ruleMarks)
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
   // The dossier of the verdict being rated, by the code name the participant sees.
@@ -1066,7 +1063,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               </p>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
-                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
+                  <div
+                    key={rule.id}
+                    aria-current={rule.id === ruleToMark ? 'step' : undefined}
+                    className={`p-3 rounded text-base text-slate-700 shadow-sm ${rule.id === ruleToMark ? 'bg-amber-50 border-2 border-amber-400' : 'bg-blue-50 border border-blue-100'}`}
+                  >
                     <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
                   </div>
                 ))}
@@ -1169,8 +1170,16 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         </tr>
                       </thead>
                       <tbody>
-                        {currentRules.map((rule, idx) => (
-                          <tr key={rule.id} className="border-t border-slate-100">
+                        {currentRules.map((rule, idx) => {
+                          // Marked in order (ADR 0006): a locked rule keeps its row, with the controls off.
+                          const locked = !canMarkRule(currentRuleIds, ruleMarks, rule.id)
+                          const isNext = rule.id === ruleToMark
+                          return (
+                          <tr
+                            key={rule.id}
+                            aria-current={isNext ? 'step' : undefined}
+                            className={`border-t border-slate-100 ${isNext ? 'bg-amber-50 outline outline-2 -outline-offset-2 outline-amber-400' : ''}`}
+                          >
                             <td className="px-3 py-3 text-slate-700">
                               <span className="font-semibold mr-2">Req. {idx + 1}</span>
                             </td>
@@ -1179,9 +1188,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 type="radio"
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'PASS'}
+                                disabled={locked}
                                 onChange={() => handleRuleMark(rule.id, 'PASS')}
                                 aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                                className="h-6 w-6 text-green-600 focus:ring-green-500"
+                                className="h-6 w-6 text-green-600 focus:ring-green-500 disabled:opacity-30 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="text-center">
@@ -1189,13 +1199,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 type="radio"
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'DENIED'}
+                                disabled={locked}
                                 onChange={() => handleRuleMark(rule.id, 'DENIED')}
                                 aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                                className="h-6 w-6 text-red-600 focus:ring-red-500"
+                                className="h-6 w-6 text-red-600 focus:ring-red-500 disabled:opacity-30 disabled:cursor-not-allowed"
                               />
                             </td>
                           </tr>
-                        ))}
+                          )
+                        })}
                       </tbody>
                     </table>
                   </div>

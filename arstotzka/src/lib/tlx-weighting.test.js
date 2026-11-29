@@ -11,7 +11,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { TLX_PAIRS, tlxWeights, isTlxWeightingComplete, loadPreviousTlxWeighting, offersPreviousTlxWeighting, previousTlxWeightingAfter } = require('./tlx-weighting')
-const { TRANSLATIONS, SUPPORTED_LANGUAGES } = require('./i18n')
+const { TRANSLATIONS, TRANSLATED_LANGUAGES } = require('./i18n')
 
 const SUBSCALES = ['mental', 'physical', 'temporal', 'performance', 'effort', 'frustration']
 
@@ -80,7 +80,7 @@ test('changing a pair after loading leaves the previous weighting as it was', ()
 
 test('the button that loads the previous weighting is named in every language', () => {
   const expected = { es: 'Cargar la ponderación anterior' }
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     const label = TRANSLATIONS[language].tlxLoadPreviousWeighting
     assert.equal(typeof label, 'string', language)
     assert.ok(label.trim().length > 0, language)

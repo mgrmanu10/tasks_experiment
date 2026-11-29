@@ -1,9 +1,17 @@
 export type Language = 'en' | 'es' | 'de' | 'it' | 'fr'
 
-export const DEFAULT_LANGUAGE: Language = 'en'
 export const LANGUAGE_COOKIE_NAME = 'arstotzka_lang'
 
-export const SUPPORTED_LANGUAGES: Language[] = ['en', 'es', 'de', 'it', 'fr']
+/** The languages the interface is translated into. Their texts stay for when the material is translated. */
+export const TRANSLATED_LANGUAGES: readonly Language[] = ['en', 'es', 'de', 'it', 'fr']
+
+/**
+ * The languages a participant can use: the one place that decides it. Only Spanish
+ * until the new material is translated (#100); add the others back here then.
+ */
+export const ALLOWED_LANGUAGES: readonly Language[] = ['es']
+
+export const DEFAULT_LANGUAGE: Language = 'es'
 
 export const TRANSLATIONS = {
   en: {
@@ -76,8 +84,6 @@ export const TRANSLATIONS = {
     dashboardConfirmStart: 'Confirm and Start',
     dashboardConfirmCancel: 'Cancel',
     dashboardConfirmSelected: 'You have selected {name}.',
-    dashboardNeedDossier: 'Please wait patiently until you receive the message containing your task instructions.',
-    dashboardNeedDossierBody: 'The timer will not start until a task is selected from the left panel and confirmed.',
     dashboardProgress: 'Progress',
     dashboardConfirmDecision: 'Confirm decision',
     dashboardCognitiveLoadPrompt: 'How much mental effort did case {caseIndex} of {dossierName} require? Before saving, type the number from 1 to 9 that best describes it.',
@@ -294,12 +300,6 @@ export const TRANSLATIONS = {
     welcomeLeaderboardButton: 'View leaderboard',
     welcomeExperimenterButton: 'Experimenter panel',
     homeTutorialButton: 'Warmup',
-    warmupBannerTitle: 'Warmup Mode',
-    warmupBannerBody: 'You are in warmup mode. Your responses are NOT being saved. Use this to get familiar with the interface before starting the real experiment.',
-    warmupExitButton: 'Exit warmup',
-    warmupCompletedTitle: 'Warmup completed',
-    warmupCompletedBody: 'You have finished the warmup. You can now return to the home page and start the real experiment.',
-    warmupReturnHome: 'Return to home',
     leaderboardTitle: 'Global leaderboard',
     leaderboardExplanation: 'Whoever gets the most rules right wins; on a tie, whoever takes the least time.',
     leaderboardEmpty: 'No participants have completed the experiment yet.',
@@ -378,7 +378,7 @@ export const TRANSLATIONS = {
     dashboardAlreadyCompleted: '(Ya completado)',
     dashboardInProgress: '(En progreso)',
     dashboardRules: 'Reglas',
-    dashboardRuleEvidenceHint: 'Una regla FALLA tanto si el texto la contradice como si el texto no aporta el dato que la regla exige.',
+    dashboardRuleEvidenceHint: 'Una regla FALLA tanto si el texto la contradice como si el texto no aporta el dato que la regla exige. Un dato que no está escrito, pero que se deduce del texto al juzgar una regla anterior, por lo que dice la propia regla o por una convención del tutorial, no falta. Falta el dato que ni está escrito ni se puede deducir así, y entonces la regla falla.',
     dashboardVerdict: 'Su veredicto',
     dashboardVerdictNoBreachesTitle: 'No se ha infringido ninguna regla',
     dashboardVerdictNoBreachesBody: 'Apruebe el expediente sin marcar ninguna regla como infringida.',
@@ -413,8 +413,6 @@ export const TRANSLATIONS = {
     dashboardConfirmStart: 'Confirmar y comenzar',
     dashboardConfirmCancel: 'Cancelar',
     dashboardConfirmSelected: 'Ha seleccionado {name}.',
-    dashboardNeedDossier: 'Espere pacientemente hasta recibir el mensaje con las instrucciones de su tarea.',
-    dashboardNeedDossierBody: 'El temporizador no comenzará hasta que seleccione y confirme una tarea en el panel izquierdo.',
     dashboardProgress: 'Progreso',
     dashboardConfirmDecision: 'Confirmar decisión',
     dashboardCognitiveLoadPrompt: '¿Cuánto esfuerzo mental le ha exigido el caso {caseIndex} de {dossierName}? Antes de guardar, escriba el número del 1 al 9 que mejor lo describa.',
@@ -614,12 +612,6 @@ export const TRANSLATIONS = {
     welcomeLeaderboardButton: 'Ver clasificación',
     welcomeExperimenterButton: 'Panel del experimentador',
     homeTutorialButton: 'Tutorial',
-    warmupBannerTitle: 'Modo tutorial',
-    warmupBannerBody: 'Estás en modo tutorial. Tus respuestas NO se están guardando. Úsalo para familiarizarte con la interfaz antes de empezar el experimento real.',
-    warmupExitButton: 'Salir del tutorial',
-    warmupCompletedTitle: 'Tutorial completado',
-    warmupCompletedBody: 'Has terminado el tutorial. Ya puedes volver a la página de inicio y empezar el experimento real.',
-    warmupReturnHome: 'Volver al inicio',
     leaderboardTitle: 'Clasificación general',
     leaderboardExplanation: 'Gana quien más reglas acierta; a igualdad, quien menos tarda.',
     leaderboardEmpty: 'Aún no hay participantes que hayan completado el experimento.',
@@ -649,7 +641,7 @@ export const TRANSLATIONS = {
     baselineVideoHint: 'Haz clic para continuar al dashboard',
     tutorialStep1: '1- Recibirás un mensaje (pop up) de Microsoft Teams que aparecerá abajo a la derecha. Tendrás que hacer clic en ese mensaje de Microsoft Teams y se abrirá la pantalla de dicha aplicación y ahí estarás en contacto con el supervisor. Este te mandará qué tarea realizar.',
     tutorialStep2: '2- Dirígete al selector de la izquierda. Ahí tendrás todo el listado de convocatorias que deberás realizar. Una vez que selecciones la que tu supervisor te ha dicho, puedes confirmar y empezar a trabajar en ella.',
-    tutorialStep3: '3- Una vez que comiences, verás que tienes una serie de reglas a la izquierda y un texto en la parte central arriba. IMPORTANTE: Tu misión en cada caso será leer, comprender e inferir qué reglas pasan o fallan acorde al texto. Ten en cuenta que una regla FALLA tanto si el texto la contradice como si el texto no aporta el dato que la regla exige. Las reglas se muestran en un orden distinto en cada caso, así que vuelve a leerlas cada vez.',
+    tutorialStep3: '3- Una vez que comiences, verás que tienes una serie de reglas a la izquierda y un texto en la parte central arriba. IMPORTANTE: Tu misión en cada caso será leer, comprender e inferir qué reglas pasan o fallan acorde al texto.\n\nTodas las reglas están a la vista desde el principio, pero se marcan en orden: la siguiente se desbloquea cuando marcas la anterior, y la que toca marcar aparece resaltada. Una marca ya puesta se puede revisar en cualquier momento.\n\nEn IntPhD, Prof y SpinOff, las reglas forman una cadena. A partir de la segunda, cada regla necesita un dato que obtienes al juzgar la anterior, tanto si esa regla pasa como si falla, y a veces una regla necesita también el de una regla anterior a esa. Ese dato no está escrito en el texto: tienes que deducirlo de lo que el texto dice. No siempre es un número. Puede ser:\n- Una cantidad: si el texto dice que un taller tiene tres ponentes de Oporto y dos de Gante, el taller tiene cinco ponentes.\n- Una categoría: si el texto dice que alguien ha dado doce horas de Cerámica y veinte de Grabado, la materia en la que más horas ha dado es Grabado.\n- Una identidad: si el texto dice que el acta la firma la doctora Ibarra, y quien firma el acta es quien preside el jurado, quien preside el jurado es la doctora Ibarra.\n- Una fecha o un periodo: si una beca empieza el 12 de octubre de 2035 y dura un año, termina el 12 de octubre de 2036.\n\nTen en cuenta que una regla FALLA tanto si el texto la contradice como si el texto no aporta el dato que la regla exige. Un dato que no está escrito, pero que se deduce del texto al juzgar una regla anterior, por lo que dice la propia regla o por una de las convenciones de abajo, no falta. Falta el dato que ni está escrito ni se puede deducir así, y entonces la regla falla.\n\nLas reglas usan estas convenciones.\n\nEn todas las convocatorias:\n- En una regla con «o» basta con que se cumpla una de las dos partes.\n- Dos nombres distintos son siempre dos personas o dos entidades distintas.\n\nEn IntPhD:\n- Mes completo: va de un día al mismo día del mes siguiente. Del 11 de febrero al 26 de junio hay 4 meses completos (el quinto se cumpliría el 11 de julio). Se cuenta igual si el periodo cruza el año.\n- «Cubre» quiere decir «dura al menos tanto como», y lo cumple el permiso o la licencia por separado: sus meses no se suman.\n\nEn Prof:\n- Un plazo en años se cuenta de fecha a fecha: una acreditación concedida el 5 de julio de 2028 con una validez de dos años caduca el 5 de julio de 2030; un contrato de tres años que empieza el 7 de noviembre de 2029 termina el 7 de noviembre de 2032.\n- «No después» y «al menos hasta» incluyen el propio día.\n- Dos áreas solo coinciden si tienen el mismo nombre; ninguna área incluye a otra.\n- La acreditación es el visto bueno de la agencia de evaluación para dar clase en un área, y tiene un plazo de validez. El solicitante tiene una sola, y la regla que compara el inicio del contrato con el día en que caduca la acreditación se juzga con ella, sea del área que sea.\n- La carta de participación la firma siempre quien dirige el proyecto: quien la firma es quien lo dirige, aunque el texto no lo diga.\n- Los artículos que declara el solicitante son solo los que el texto enumera como publicados, y cada uno cuenta una vez. Los que la biblioteca tiene registrados no cuentan como declarados.\n\nEn SpinOff:\n- Las personas promotoras son quienes fundan la nueva empresa, y el texto las nombra a todas. Cada participación es una parte igual de la propiedad.\n- Quien presenta la solicitud de patente es el titular de la tecnología, aunque el texto no lo diga.\n- Quien firma el informe de pruebas es quien dirige las pruebas del producto, aunque el texto no lo diga.\n- Una lista que el texto da está completa: inventores, autores y socios externos son solo los que el texto nombra como tales. Ni el competidor, ni la incubadora, ni quien presenta la solicitud son socios externos si no están en la lista.\n- «Al menos tantas… como» y «no más… que» incluyen la igualdad.\n- Las contrataciones del plan son las personas que el texto enumera en él, sumadas. La incubadora es el espacio de la universidad que acoge a las empresas nuevas.',
     tutorialStep4: '4- Para marcar qué reglas son aptas o fallidas, deberás hacer clic en los selectores que se muestran en la tabla inferior, correspondientes a cada una de las reglas .',
     tutorialStep5: '5- Una vez que todos los selectores estén marcados, podrás hacer clic en el botón verde "APROBAR" (si todas las reglas están como "aptas") o el botón rojo "DENEGAR" (si al menos una regla se ha marcado como "fallida").',
     tutorialStep6: '6- Para confirmar que has terminado con un caso, aparecerá un modal donde debes valorar del 1 al 9 cuánto esfuerzo mental te ha exigido ese caso en concreto. El modal muestra qué significa cada número, desde el 1 (esfuerzo mental muy, muy bajo) hasta el 9 (esfuerzo mental muy, muy alto).',
@@ -734,8 +726,6 @@ export const TRANSLATIONS = {
     dashboardConfirmStart: 'Bestätigen und starten',
     dashboardConfirmCancel: 'Abbrechen',
     dashboardConfirmSelected: 'Sie haben {name} ausgewählt.',
-    dashboardNeedDossier: 'Bitte warten Sie geduldig, bis Sie die E-Mail mit Ihren Aufgabenanweisungen erhalten.',
-    dashboardNeedDossierBody: 'Der Timer startet erst, wenn eine Aufgabe im linken Bereich ausgewählt und bestätigt wurde.',
     dashboardProgress: 'Fortschritt',
     dashboardConfirmDecision: 'Entscheidung bestätigen',
     dashboardCognitiveLoadPrompt: 'Wie viel geistige Anstrengung hat Fall {caseIndex} von {dossierName} erfordert? Geben Sie vor dem Speichern die Zahl von 1 bis 9 ein, die diese Anstrengung am besten beschreibt.',
@@ -952,12 +942,6 @@ export const TRANSLATIONS = {
     welcomeLeaderboardButton: 'Rangliste anzeigen',
     welcomeExperimenterButton: 'Versuchsleiter-Bereich',
     homeTutorialButton: 'Aufwärmübung',
-    warmupBannerTitle: 'Aufwärmmodus',
-    warmupBannerBody: 'Sie befinden sich im Aufwärmmodus. Ihre Antworten werden NICHT gespeichert. Nutzen Sie dies, um sich mit der Benutzeroberfläche vertraut zu machen, bevor Sie das eigentliche Experiment starten.',
-    warmupExitButton: 'Aufwärmübung beenden',
-    warmupCompletedTitle: 'Aufwärmübung abgeschlossen',
-    warmupCompletedBody: 'Sie haben die Aufwärmübung abgeschlossen. Sie können nun zur Startseite zurückkehren und das eigentliche Experiment beginnen.',
-    warmupReturnHome: 'Zurück zur Startseite',
     leaderboardTitle: 'Globale Rangliste',
     leaderboardExplanation: 'Es gewinnt, wer die meisten Regeln richtig beurteilt; bei Gleichstand, wer am wenigsten Zeit braucht.',
     leaderboardEmpty: 'Noch keine Teilnehmer haben das Experiment abgeschlossen.',
@@ -1072,8 +1056,6 @@ export const TRANSLATIONS = {
     dashboardConfirmStart: 'Conferma e Inizia',
     dashboardConfirmCancel: 'Annulla',
     dashboardConfirmSelected: 'Hai selezionato {name}.',
-    dashboardNeedDossier: 'Attenda pazientemente fino a ricevere l\'email contenente le istruzioni per il Suo compito.',
-    dashboardNeedDossierBody: 'Il timer non partirà finché un compito non viene selezionato dal pannello sinistro e confermato.',
     dashboardProgress: 'Progresso',
     dashboardConfirmDecision: 'Conferma decisione',
     dashboardCognitiveLoadPrompt: 'Quanto sforzo mentale ha richiesto il caso {caseIndex} di {dossierName}? Prima di salvare, inserisca il numero da 1 a 9 che lo descrive meglio.',
@@ -1290,12 +1272,6 @@ export const TRANSLATIONS = {
     welcomeLeaderboardButton: 'Visualizza classifica',
     welcomeExperimenterButton: 'Pannello dello sperimentatore',
     homeTutorialButton: 'Riscaldamento',
-    warmupBannerTitle: 'Modalità Riscaldamento',
-    warmupBannerBody: 'Ti trovi in modalità riscaldamento. Le tue risposte NON vengono salvate. Usa questa modalità per familiarizzare con l\'interfaccia prima di iniziare l\'esperimento reale.',
-    warmupExitButton: 'Esci dal riscaldamento',
-    warmupCompletedTitle: 'Riscaldamento completato',
-    warmupCompletedBody: 'Hai completato il riscaldamento. Ora puoi tornare alla pagina iniziale e iniziare l\'esperimento reale.',
-    warmupReturnHome: 'Torna alla home',
     leaderboardTitle: 'Classifica globale',
     leaderboardExplanation: 'Vince chi valuta correttamente più regole; a parità, chi impiega meno tempo.',
     leaderboardEmpty: 'Nessun partecipante ha ancora completato l\'esperimento.',
@@ -1410,8 +1386,6 @@ export const TRANSLATIONS = {
     dashboardConfirmStart: 'Confirmer et Démarrer',
     dashboardConfirmCancel: 'Annuler',
     dashboardConfirmSelected: 'Vous avez sélectionné {name}.',
-    dashboardNeedDossier: 'Veuillez patienter jusqu\'à recevoir le courriel contenant les instructions de votre tâche.',
-    dashboardNeedDossierBody: 'Le chronomètre ne démarrera pas tant qu\'une tâche n\'est pas sélectionnée dans le panneau gauche et confirmée.',
     dashboardProgress: 'Progression',
     dashboardConfirmDecision: 'Confirmer la décision',
     dashboardCognitiveLoadPrompt: 'Quel effort mental le cas {caseIndex} de {dossierName} a-t-il demandé ? Avant d\'enregistrer, saisissez le nombre de 1 à 9 qui le décrit le mieux.',
@@ -1628,12 +1602,6 @@ export const TRANSLATIONS = {
     welcomeLeaderboardButton: 'Voir le classement',
     welcomeExperimenterButton: 'Espace de l\'expérimentateur',
     homeTutorialButton: 'Échauffement',
-    warmupBannerTitle: 'Mode Échauffement',
-    warmupBannerBody: 'Vous êtes en mode échauffement. Vos réponses ne sont PAS enregistrées. Utilisez-le pour vous familiariser avec l\'interface avant de commencer l\'expérience réelle.',
-    warmupExitButton: 'Quitter l\'échauffement',
-    warmupCompletedTitle: 'Échauffement terminé',
-    warmupCompletedBody: 'Vous avez terminé l\'échauffement. Vous pouvez maintenant retourner à la page d\'accueil et commencer l\'expérience réelle.',
-    warmupReturnHome: 'Retour à l\'accueil',
     leaderboardTitle: 'Classement global',
     leaderboardExplanation: 'Gagne celui qui juge correctement le plus de règles ; à égalité, celui qui met le moins de temps.',
     leaderboardEmpty: 'Aucun participant n\'a encore terminé l\'expérience.',
@@ -1683,11 +1651,12 @@ export const TRANSLATIONS = {
 export type TranslationKey = keyof typeof TRANSLATIONS.en
 
 export function isLanguage(value: unknown): value is Language {
-  return value === 'en' || value === 'es' || value === 'de' || value === 'it' || value === 'fr'
+  return (TRANSLATED_LANGUAGES as readonly unknown[]).includes(value)
 }
 
+/** The language to use for a saved or received one: itself if allowed, the default otherwise. */
 export function normalizeLanguage(value: string | null | undefined): Language {
-  return isLanguage(value) ? value : DEFAULT_LANGUAGE
+  return isLanguage(value) && ALLOWED_LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE
 }
 
 export function getLanguageFromCookie(value: string | null | undefined): Language {
@@ -1695,10 +1664,9 @@ export function getLanguageFromCookie(value: string | null | undefined): Languag
 }
 
 // Returns the language stored for the authenticated user in DB.
-// Falls back to default if user not found.
+// Falls back to default if user not found or the stored language is not allowed.
 export async function getUserLanguage(userId: string): Promise<Language> {
   const { default: prisma } = await import('./prisma')
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { language: true } })
-  const lang = user?.language
-  return lang === 'es' || lang === 'en' || lang === 'de' || lang === 'it' || lang === 'fr' ? lang : DEFAULT_LANGUAGE
+  return normalizeLanguage(user?.language)
 }

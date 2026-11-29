@@ -17,11 +17,52 @@ export type BreachType = 'OMISSION' | 'CONTRADICTION'
  */
 export type AkinLure = 'BREACH' | 'COMPLIANCE'
 
-/** A case as the database stores it: the rules of its dossier, its note and its breach types, as JSON text. */
+/** The four types of inherited value (#92). */
+export const INHERITED_VALUE_TYPES = ['QUANTITY', 'CATEGORY', 'IDENTITY', 'DATE_OR_PERIOD'] as const
+export type InheritedValueType = typeof INHERITED_VALUE_TYPES[number]
+
+/**
+ * The link of a rule in the chain of its call, as the material declares it: its position,
+ * the inherited value it produces and the inherited values it uses, by value id.
+ */
+export type RuleChainLink = {
+  chainPosition?: number
+  produces?: { id: string; name: string; type: InheritedValueType }
+  uses?: string[]
+}
+
+/** Whether a rule declares a link in a chain. The warmup and the material before the chained rules declare none. */
+export const declaresChainLink = (rule: RuleChainLink): boolean =>
+  rule.chainPosition !== undefined || !!rule.produces || !!rule.uses
+
+/** A rule of a dossier as the material stores it, as far as the properties of the items go. */
+export type MaterialRule = { id: string; logicalForm?: LogicalForm } & RuleChainLink
+
+/**
+ * The solution of an inherited value in a case: the value, its type and the forbidden
+ * expressions, the ways of writing it that cannot appear in the note.
+ */
+export type ChainSolution = { value: string; type: InheritedValueType; forbiddenExpressions: string[] }
+
+/**
+ * A case as the database stores it: the rules of its dossier, its note, its breach types
+ * and the solutions of its inherited values (by value id), as JSON text.
+ */
 export type StoredCase = {
   rules: string
   visibleData: string
   breachTypes: string | null
+  chainSolutions: string | null
+}
+
+/** The chain properties of a rule in a case. */
+export type RuleChainProperties = {
+  chainPosition: number | undefined
+  /** The rules that produce the values it uses, in the order it uses them. */
+  inheritsFrom: string[]
+  /** The case's solution of the value it produces; none when no active rule uses it. */
+  producedValue: string | undefined
+  producedValueType: InheritedValueType | undefined
 }
 
 export type CaseItemProperties = {
@@ -37,6 +78,8 @@ export type CaseItemProperties = {
   /** The rule the akin sentence that suggests compliance points to, and its logical form. */
   akinComplianceRuleId: string | undefined
   akinComplianceRuleLogicalForm: LogicalForm | undefined
+  /** The chain properties of each rule that declares a link, by rule id. None without a chain. */
+  chain: Record<string, RuleChainProperties>
 }
 
 const parse = <T>(json: string | null, fallback: T): T => {
@@ -55,9 +98,10 @@ const parse = <T>(json: string | null, fallback: T): T => {
  * it gives none either.
  */
 export function caseItemProperties(stored: StoredCase): CaseItemProperties {
-  const rules = parse<{ id: string; logicalForm?: LogicalForm }[]>(stored.rules, [])
+  const parsedRules = parse<MaterialRule[]>(stored.rules, [])
+  const rules = Array.isArray(parsedRules) ? parsedRules : []
   const logicalForms: Record<string, LogicalForm> = {}
-  for (const r of Array.isArray(rules) ? rules : []) {
+  for (const r of rules) {
     if (r.logicalForm) logicalForms[r.id] = r.logicalForm
   }
 
@@ -74,11 +118,43 @@ export function caseItemProperties(stored: StoredCase): CaseItemProperties {
 
   return {
     logicalForms,
+    chain: chainProperties(rules, parse<Record<string, ChainSolution>>(stored.chainSolutions, {})),
     breachTypes: parse<Record<string, BreachType>>(stored.breachTypes, {}),
     akinLures,
     akinBreachRuleId,
     akinBreachRuleLogicalForm: akinBreachRuleId ? logicalForms[akinBreachRuleId] : undefined,
     akinComplianceRuleId,
     akinComplianceRuleLogicalForm: akinComplianceRuleId ? logicalForms[akinComplianceRuleId] : undefined
+  }
+}
+
+/** The chain properties of the rules that declare a link in the chain. */
+function chainProperties(rules: MaterialRule[], solutions: Record<string, ChainSolution>): Record<string, RuleChainProperties> {
+  const producerOf = new Map(rules.filter(r => r.produces).map(r => [r.produces!.id, r.id]))
+  const chain: Record<string, RuleChainProperties> = {}
+  for (const r of rules) {
+    if (!declaresChainLink(r)) continue
+    const solution = r.produces ? solutions?.[r.produces.id] : undefined
+    chain[r.id] = {
+      chainPosition: r.chainPosition,
+      inheritsFrom: (r.uses ?? []).map(valueId => producerOf.get(valueId)).filter((id): id is string => !!id),
+      producedValue: solution?.value,
+      producedValueType: solution?.type ?? r.produces?.type
+    }
+  }
+  return chain
+}
+
+/** The properties of one rule of a case, as each rule judgement of the export carries them. */
+export function ruleItemProperties(items: CaseItemProperties, ruleId: string) {
+  const link = items.chain[ruleId]
+  return {
+    logicalForm: items.logicalForms[ruleId],
+    breachType: items.breachTypes[ruleId],
+    akinLure: items.akinLures[ruleId],
+    chainPosition: link?.chainPosition,
+    inheritsFrom: link?.inheritsFrom,
+    producedValue: link?.producedValue,
+    producedValueType: link?.producedValueType
   }
 }

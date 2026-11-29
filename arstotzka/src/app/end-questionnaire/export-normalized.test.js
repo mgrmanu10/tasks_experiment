@@ -181,6 +181,13 @@ function codebookRows () {
   return parseCsv(buildCodebookCsv()).map(r => [r.File, r.Column, r.Unit_Or_Values, r.Description])
 }
 
+/** The description the codebook gives a column of a file. */
+function codebookDescription (file, column) {
+  const row = codebookRows().find(r => r[0] === file && r[1] === column)
+  assert.ok(row, `codebook lacks ${file} ${column}`)
+  return row[3]
+}
+
 /** Every entry of the guide of the PDF: its times, then the fields of each file. */
 function guideEntries (guide = buildReportGuide()) {
   return [...guide.times, ...guide.fields.flatMap(f => f.entries)]
@@ -335,6 +342,71 @@ test('case_rules.csv gives the logical form of each rule, and the breach type on
     rule_2: ['DISJUNCTION', 'CONTRADICTION'],
     rule_3: ['NEGATION', 'OMISSION']
   })
+})
+
+// #94: the link of each rule in the chain of its call, on each rule judgement.
+test('case_rules.csv gives the chain position of each rule, the rules it inherits from, and the solution and type of the value it produces', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 1, inheritsFrom: [], producedValue: '5 meses completos', producedValueType: 'QUANTITY' },
+    { ruleId: 'rule_2', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 2, inheritsFrom: ['rule_1'], producedValue: 'la Dra. Ruiz', producedValueType: 'IDENTITY' },
+    { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 3, inheritsFrom: ['rule_2', 'rule_1'], producedValueType: 'IDENTITY' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  const byRule = Object.fromEntries(rows.map(r => [r.Rule_ID, [r.Chain_Position, r.Inherits_From, r.Produced_Value, r.Produced_Value_Type]]))
+  assert.deepEqual(byRule, {
+    rule_1: ['1', '', '5 meses completos', 'QUANTITY'],
+    rule_2: ['2', 'rule_1', 'la Dra. Ruiz', 'IDENTITY'],
+    rule_3: ['3', 'rule_2;rule_1', '', 'IDENTITY']
+  })
+  // A case without a chain (the warmup, the material before #94) leaves the four columns empty.
+  const other = parseCsv(buildCaseRulesCsv(input)).find(r => r.Case_Number !== '1_E_I_1.1')
+  assert.deepEqual([other.Chain_Position, other.Inherits_From, other.Produced_Value, other.Produced_Value_Type], ['', '', '', ''])
+})
+
+test('the codebook explains the chain columns of case_rules.csv', () => {
+  const explained = codebookRows().filter(r => r[0] === 'case_rules.csv').map(r => r[1])
+  for (const column of ['Chain_Position', 'Inherits_From', 'Produced_Value', 'Produced_Value_Type']) {
+    assert.ok(explained.includes(column), `codebook lacks ${column}`)
+    assert.ok(csvHeaders(buildCaseRulesCsv(makeInput())).includes(column), `case_rules.csv lacks ${column}`)
+  }
+})
+
+// #92: the difficulty is how deep into the chain a dossier goes, and what that loads in
+// working memory is how many inherited values are pending at a time.
+test('the codebook describes the number of rules as the depth of the chain, with the values pending at a time in each level', () => {
+  const rulesCount = codebookDescription(ALL_FILES, 'Rules_Count')
+  assert.match(rulesCount, /depth of the chain/)
+  assert.match(rulesCount, /3 in Easy \(rule_1\.\.rule_3\), with at most one inherited value pending at a time/)
+  assert.match(rulesCount, /6 in Difficult \(rule_1\.\.rule_6\), with two pending at a time/)
+  assert.match(codebookDescription(ALL_FILES, 'Difficulty'), /Rules_Count/)
+})
+
+// #92: the Easy dossiers of set 2 went from R4-R6 to R1-R3.
+test('the codebook says that both Easy sets use R1-R3', () => {
+  const caseSet = codebookDescription(ALL_FILES, 'Case_Set')
+  assert.match(caseSet, /In Easy, both sets use rules R1-R3/)
+  assert.doesNotMatch(caseSet, /R4-R6/)
+})
+
+// #92: in each call and difficulty, each active rule has as many akins of each sense, and
+// an Easy dossier has three active rules for the six akins of its three notes.
+test('the codebook gives the akins of each sense per active rule: two of each in Easy and one of each in Difficult', () => {
+  const compliance = codebookDescription('cases.csv', 'Akin_Compliance_Rule_ID')
+  assert.match(compliance, /each active rule has the same number of akins of each sense: two of each in Easy and one of each in Difficult/)
+  assert.match(compliance, /each logical form has 12 akins of each sense/)
+  assert.doesNotMatch(compliance, /each rule has one akin of each sense/)
+})
+
+// #99: the fingerprint hashes the name and the rules of each dossier served
+// (fingerprintDossiers in src/lib/participant-export.ts), and the codebook said it also
+// changed with the texts of the cases.
+test('the codebook says the material fingerprint changes with the names of the dossiers and the statement of the rules, not with the text of the cases', () => {
+  const fingerprint = codebookDescription('global.csv', 'Dossiers_Version')
+  assert.match(fingerprint, /changes with the names of the dossiers and the statement of their rules/)
+  assert.match(fingerprint, /not with the text of the cases/)
+  assert.doesNotMatch(fingerprint, /case texts change/)
 })
 
 // So that false alarms can be traced to the akin noise of the note (#48), by the sense in

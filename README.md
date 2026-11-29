@@ -90,7 +90,9 @@ Before each session:
    `messages.py`.
 2. Sync the clock of both computers (Windows: Settings → Time & language → Sync now),
    so the times in the log line up with the UI log.
-3. Use the language the participant will choose on the home page.
+3. Use the language the participant will choose on the home page. Until the new
+   material is translated, the home page only offers Spanish (`es`); the list of
+   allowed languages is `ALLOWED_LANGUAGES` in `arstotzka/src/lib/i18n.ts`.
 
 During the session, each message shows when to send it (`CUANDO`), what the
 participant should do after reading it (`DEBE`) and its text, already copied to the

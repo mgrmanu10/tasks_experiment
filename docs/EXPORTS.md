@@ -90,12 +90,12 @@ tener que cruzarlo con otro.
 | `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
-| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
+| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas). Dice hasta dónde llega el expediente en la cadena de su convocatoria (ver `Rules_Count`) |
 | `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
-| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, el set 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, los dos sets usan R1–R3; en Difícil, los dos usan R1–R6 |
 | `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el set 1 sin interrupciones y el 2 con ellas; la B, al revés |
 | `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
-| `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
+| `Rules_Count` | `3` \| `6` | Reglas a gestionar y profundidad de la cadena que recorre el expediente: 3 en Fácil (`rule_1`…`rule_3`), sin más de un valor heredado pendiente a la vez, y 6 en Difícil (`rule_1`…`rule_6`), con dos pendientes a la vez de `rule_2` a `rule_4`, porque `rule_5` vuelve a necesitar el valor de `rule_1`. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
 | `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
@@ -186,10 +186,12 @@ forma distinta:
   provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
   deja de buscar.
 
-En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
-lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
-`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
-en un caso sin oraciones afines con sentido (material sembrado antes de #60).
+En cada convocatoria y dificultad, cada regla activa tiene el mismo número de afines de
+cada sentido: dos de cada sentido en Fácil, donde los expedientes usan tres reglas, y una
+de cada sentido en Difícil. Así, cada forma lógica tiene 24 afines en el conjunto del
+material, 12 de cada sentido. `Akin_Lure` de `case_rules.csv` lleva lo mismo en cada
+juicio de regla. Las cuatro columnas van vacías en un caso sin oraciones afines con
+sentido (material sembrado antes de #60).
 
 **Tiempo**
 
@@ -221,7 +223,7 @@ después del veredicto y con los relojes parados; vacía si el caso no tiene val
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 28 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -233,6 +235,10 @@ veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 | `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+| `Chain_Position` | Posición 1..6 de la regla en la cadena de su convocatoria |
+| `Inherits_From` | Reglas que producen los valores heredados que usa, separadas por `;` |
+| `Produced_Value` | Solución, en este caso, del valor heredado que produce la regla |
+| `Produced_Value_Type` | `QUANTITY` \| `CATEGORY` \| `IDENTITY` \| `DATE_OR_PERIOD`: tipo de ese valor |
 
 `Logical_Form` permite analizar la precisión por forma lógica. Cada tríada es una
 conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una negación
@@ -242,10 +248,26 @@ dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra
 `Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
 «Oraciones afines de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
-`Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
-caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
-posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
-(b) demostrar en el artículo que la aleatorización funcionó.
+`Panel_Position` es el orden en que la regla está guardada en el material, empezando
+en 1: el panel muestra las reglas en ese orden, igual para todos los participantes y
+todos los casos, y **se marca en orden**: una regla solo se puede marcar cuando todas
+las anteriores tienen marca, y una marca ya puesta se puede revisar en cualquier
+momento (ADR 0006).
+
+Las cuatro columnas de la **cadena** describen la regla dentro de su convocatoria: las
+seis reglas forman una cadena y al juzgar cada una se obtiene un valor heredado que
+necesita la siguiente (ver «Cadena» y «Valor heredado» en `GLOSSARY.md`). `Chain_Position`
+es también la profundidad de la regla en la cadena. `Inherits_From` es la regla anterior,
+y además `rule_1` en `rule_5`. `Produced_Value` va vacío cuando ninguna regla activa del
+expediente usa ese valor (la última del expediente), y `Produced_Value_Type` cuando la
+regla no produce ninguno (`rule_6`). En el material sin cadena (el calentamiento y el
+material anterior a las reglas encadenadas) las cuatro van vacías.
+
+> **Material anterior.** En las sesiones recogidas con el material anterior a las
+> reglas encadenadas, el panel sí estaba barajado por (participante, caso) con una
+> semilla determinista y se podía marcar en cualquier orden. En esas exportaciones
+> `Panel_Position` es el hueco barajado, y una exportación nueva de una de esas
+> sesiones daría el orden guardado, que no es el que vio el participante.
 
 ### `case_laps.csv` — 22 columnas, 1 fila por tramo continuo
 
@@ -670,17 +692,20 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
    El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
    respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
-9. **La tríada va unida a su set en Fácil**: el set 1 usa siempre R1–R3 y el set 2,
-   R4–R6. El contrabalanceo por versión (ADR 0003) cruza cada set con las dos condiciones
-   de interrupción, así que el efecto de la interrupción no está mezclado con el de las
-   reglas; lo que no se puede separar es la tríada de sus notas. Mete el caso (o el
-   expediente) como efecto aleatorio. En Difícil, los dos sets usan las 6 reglas.
+9. **Los dos sets de una misma dificultad usan las mismas reglas**: R1–R3 en Fácil y
+   las 6 en Difícil. El set solo cambia los casos. El contrabalanceo por versión
+   (ADR 0003) cruza cada set con las dos condiciones de interrupción, de modo que el
+   efecto de la interrupción no está mezclado con el de las notas de un set. Mete el caso
+   (o el expediente) como efecto aleatorio. En el material anterior a las reglas encadenadas,
+   el set 2 de Fácil usaba R4–R6: no compares regla a regla una tanda recogida con aquel
+   material y una recogida con el nuevo (`Dossiers_Version`).
 10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
     salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
-    recoger datos.
+    recoger datos. Lo mismo vale para las columnas de la cadena de `case_rules.csv`, que
+    necesitan la columna `chainSolutions` de los casos.
 11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
     (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
     columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en
@@ -719,7 +744,7 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | `full_experiment.xlsx` | `buildFullExperimentXlsx`, de la misma tabla que el CSV, en `src/app/end-questionnaire/export-normalized.ts`; la hoja, la cabecera fija y los filtros, en `src/lib/xlsx.ts` |
 | Nombres de los ficheros de la carpeta | `exportFileNames`, en `src/lib/export-folder.ts` |
 | Accuracy, reglas acertadas, tiempo y orden de la clasificación | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts`; cómo se escriben en pantalla y en el PDF, `src/lib/score-format.ts` |
-| Barajado determinista del panel | `src/lib/shuffle.ts` |
+| Qué reglas se pueden marcar (marcado en orden) | `canMarkRule` y `nextRuleToMark`, en `src/lib/rule-mark-events.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
 | Agregador entre participantes | `scripts/aggregate-exports.js` |
 | Métricas derivadas | `scripts/analysis-metrics.py` |
