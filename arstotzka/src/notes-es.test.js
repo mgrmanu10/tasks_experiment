@@ -164,7 +164,7 @@ test('each rule has a logical form, the same for a rule in every dossier of its 
   assert.equal(formOf.size, 18)
 })
 
-test('each breached rule has its type: 51 breaches, 18 of them omissions', () => {
+test('each breached rule has its type: 51 breaches, 16 of them omissions', () => {
   const types = []
   for (const { case: c } of cases) {
     assert.deepEqual(Object.keys(c.breachTypes).sort(), [...c.failedRules].sort(), `${c.caseNumber}: types and breaches differ`)
@@ -172,7 +172,7 @@ test('each breached rule has its type: 51 breaches, 18 of them omissions', () =>
     types.push(...Object.values(c.breachTypes))
   }
   assert.equal(types.length, 51)
-  assert.equal(types.filter(t => t === 'OMISSION').length, 18)
+  assert.equal(types.filter(t => t === 'OMISSION').length, 16)
 })
 
 // The interruption comes during case 2 (ADR 0001). In IntPhD and Prof it is always a

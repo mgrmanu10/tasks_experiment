@@ -4939,6 +4939,13 @@
                 ]
               },
               {
+                "text": "El doctor Delgado se hace responsable del plan de contratación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
                 "text": "El informe de pruebas del producto, que firma la profesora Guerrero, recoge cuatro pruebas.",
                 "role": "EVIDENCE",
                 "rules": [
@@ -4993,7 +5000,7 @@
         "breachTypes": {
           "rule_1": "OMISSION",
           "rule_3": "CONTRADICTION",
-          "rule_5": "OMISSION"
+          "rule_5": "CONTRADICTION"
         },
         "chainSolutions": {
           "V1": {
@@ -6012,6 +6019,13 @@
                 ]
               },
               {
+                "text": "La doctora Roldán se hace responsable del plan de contratación.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
                 "text": "El informe de pruebas del producto, que firma la profesora Ferrer, recoge dos pruebas.",
                 "role": "EVIDENCE",
                 "rules": [
@@ -6030,7 +6044,7 @@
         ],
         "breachTypes": {
           "rule_2": "OMISSION",
-          "rule_5": "OMISSION",
+          "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
         },
         "chainSolutions": {

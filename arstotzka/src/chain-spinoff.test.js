@@ -16,9 +16,10 @@
  *   R5  V1, or V4, takes charge of the hiring plan  -> V5, hirings the plan foresees
  *   R6  V5 is not more than the desks the incubator lends to the new company
  *
- * The table of breaches of SpinOff has four rules that fail by omission (#97). What is
- * missing then is the business plan (R1), every inventor and author (R2), the advantage
- * (R4) or whoever takes charge of the hiring plan (R5): never the source of a value.
+ * Four rules can fail by omission (#97). What is missing then is the business plan (R1),
+ * every inventor and author (R2), the advantage (R4) or whoever takes charge of the hiring
+ * plan (R5): never the source of a value. In the Difficult dossiers R5 fails by
+ * contradiction instead: someone who is neither V1 nor V4 takes charge.
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -134,9 +135,8 @@ function read ({ case: c, dossier, sentences }) {
     Object.assign(values, { V4, V5 })
     Object.assign(facts, { tests, inCharge, desks })
     assert.ok(tests >= partners.length, `${c.caseNumber} rule_4: ${tests} tests for ${partners.length} partners, a contradiction the table of #97 does not have`)
-    assert.ok(!inCharge || inCharge === V1 || inCharge === V4, `${c.caseNumber} rule_5: ${inCharge} takes charge, a contradiction the table of #97 does not have`)
     holds.rule_4 = !!advantage
-    holds.rule_5 = !!inCharge
+    holds.rule_5 = inCharge === V1 || inCharge === V4
     holds.rule_6 = V5 <= desks
     omitted.rule_4 = !advantage
     omitted.rule_5 = !inCharge
@@ -210,6 +210,22 @@ test('whoever takes another promoter for the one with the most shares marks R2 w
     if (!holds.rule_2) contradicted++
   }
   assert.equal(contradicted, 1, 'the table of #97 has one case where R2 is contradicted, 3_E_I_3.3')
+})
+
+// R5 is the rule that keeps V1 pending while R2 to R4 are judged. Where it is contradicted,
+// who takes charge of the hiring plan is another promoter: whoever has kept the wrong one
+// marks it held. And R5 is contradicted, not omitted, in both Difficult dossiers, so that
+// «someone takes charge» is not enough to mark it.
+test('where R5 is contradicted, another promoter takes charge of the hiring plan, and R5 is never omitted', () => {
+  let contradicted = 0
+  for (const x of difficult) {
+    const { values, holds, omitted, facts } = read(x)
+    assert.ok(!omitted.rule_5 || holds.rule_5, `${x.case.caseNumber} rule_5: nobody takes charge of the hiring plan`)
+    if (holds.rule_5) continue
+    contradicted++
+    assert.ok(facts.promoters.includes(facts.inCharge) && facts.inCharge !== values.V1, `${x.case.caseNumber} rule_5: ${facts.inCharge} takes charge`)
+  }
+  assert.equal(contradicted, 2, 'R5 is contradicted in 3_D_NI_3.3 and 3_D_I_3.3')
 })
 
 // A disjunction whose second option never decides is a rule with one option. In each

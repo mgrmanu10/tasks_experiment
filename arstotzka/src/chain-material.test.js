@@ -66,7 +66,10 @@ test('each case of a chained dossier stores the solutions of its inherited value
 // the earlier material, and in the Easy dossiers of set 2, which go from R4–R6 to R1–R3,
 // each rule gives way to the one in its place in the triad. Case 2 of IntPhD and Prof is
 // the interrupted case (ADR 0003). As in the table, `o` is a breach by omission and `c`
-// one by contradiction.
+// one by contradiction. In the two Difficult dossiers of SpinOff, R5 is contradicted in
+// case 3, where the brief had it omitted: an omission of R5 is marked right without the
+// values it inherits, and R5 is the rule that keeps V1 pending (researcher's decision,
+// 2026-11-29).
 const o = 'OMISSION'
 const c = 'CONTRADICTION'
 const BRIEF_BREACHES = {
@@ -80,8 +83,8 @@ const BRIEF_BREACHES = {
   '2_D_I': [{}, { rule_4: c, rule_5: c, rule_6: c }, { rule_1: o, rule_2: c, rule_3: c }],
   '3_E_NI': [{ rule_1: o }, { rule_2: o, rule_3: c }, {}],
   '3_E_I': [{ rule_1: o, rule_3: c }, {}, { rule_2: c }],
-  '3_D_NI': [{ rule_1: o, rule_3: c, rule_4: o }, {}, { rule_2: o, rule_5: o, rule_6: c }],
-  '3_D_I': [{ rule_2: o, rule_4: o, rule_6: c }, {}, { rule_1: o, rule_3: c, rule_5: o }]
+  '3_D_NI': [{ rule_1: o, rule_3: c, rule_4: o }, {}, { rule_2: o, rule_5: c, rule_6: c }],
+  '3_D_I': [{ rule_2: o, rule_4: o, rule_6: c }, {}, { rule_1: o, rule_3: c, rule_5: c }]
 }
 
 test('the breaches of each case of a chained dossier, with their type, are those of the table of the brief', () => {
