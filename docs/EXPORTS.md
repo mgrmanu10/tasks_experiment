@@ -90,12 +90,12 @@ tener que cruzarlo con otro.
 | `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
-| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
+| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas). Dice hasta dónde llega el expediente en la cadena de su convocatoria (ver `Rules_Count`) |
 | `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
-| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, el set 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, los dos sets usan R1–R3; en Difícil, los dos usan R1–R6 |
 | `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el set 1 sin interrupciones y el 2 con ellas; la B, al revés |
 | `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
-| `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
+| `Rules_Count` | `3` \| `6` | Reglas a gestionar y profundidad de la cadena que recorre el expediente: 3 en Fácil (`rule_1`…`rule_3`), sin más de un valor heredado pendiente a la vez, y 6 en Difícil (`rule_1`…`rule_6`), con dos pendientes a la vez de `rule_2` a `rule_4`, porque `rule_5` vuelve a necesitar el valor de `rule_1`. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
 | `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
@@ -186,10 +186,12 @@ forma distinta:
   provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
   deja de buscar.
 
-En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
-lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
-`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
-en un caso sin oraciones afines con sentido (material sembrado antes de #60).
+En cada convocatoria y dificultad, cada regla activa tiene el mismo número de afines de
+cada sentido: dos de cada sentido en Fácil, donde los expedientes usan tres reglas, y una
+de cada sentido en Difícil. Así, cada forma lógica tiene 24 afines en el conjunto del
+material, 12 de cada sentido. `Akin_Lure` de `case_rules.csv` lleva lo mismo en cada
+juicio de regla. Las cuatro columnas van vacías en un caso sin oraciones afines con
+sentido (material sembrado antes de #60).
 
 **Tiempo**
 
@@ -690,11 +692,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
    El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
    respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
-9. **La tríada va unida a su set en Fácil**: el set 1 usa siempre R1–R3 y el set 2,
-   R4–R6. El contrabalanceo por versión (ADR 0003) cruza cada set con las dos condiciones
-   de interrupción, así que el efecto de la interrupción no está mezclado con el de las
-   reglas; lo que no se puede separar es la tríada de sus notas. Mete el caso (o el
-   expediente) como efecto aleatorio. En Difícil, los dos sets usan las 6 reglas.
+9. **Los dos sets de una misma dificultad usan las mismas reglas**: R1–R3 en Fácil y
+   las 6 en Difícil. El set solo cambia los casos. El contrabalanceo por versión
+   (ADR 0003) cruza cada set con las dos condiciones de interrupción, de modo que el
+   efecto de la interrupción no está mezclado con el de las notas de un set. Mete el caso
+   (o el expediente) como efecto aleatorio. En el material anterior a las reglas encadenadas,
+   el set 2 de Fácil usaba R4–R6: no compares regla a regla una tanda recogida con aquel
+   material y una recogida con el nuevo (`Dossiers_Version`).
 10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
     salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`

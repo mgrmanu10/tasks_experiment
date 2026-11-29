@@ -9,7 +9,6 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { localizeRules, localizeVisibleData } = require('./dossier-localization')
-const { localizeWarmupDossier } = require('../app/warmup/data')
 const dossiers = require('../../prisma/seed/seed_data/dossiers.json')
 
 const rule = { id: 'rule_1', text: 'Old English rule', text_es: 'Regla en español', text_de: 'Deutsche Regel' }
@@ -54,26 +53,12 @@ test('a note with no text in the requested language is shown in Spanish', () => 
   }
 })
 
-test('the warmup dossiers fall back to Spanish too', () => {
-  const dossier = {
-    orderIndex: 0,
-    name: 'Old English name',
-    name_es: 'Nombre',
-    description: 'Old English description',
-    description_es: 'Descripción',
-    rules: [rule],
-    cases: [{
-      caseNumber: 'W_T_1.1',
-      correctDecision: 'APPROVE',
-      failedRules: [],
-      visibleData: [{ label: 'Old English label', label_es: 'Etiqueta', value: 'Old English note', value_es: 'Nota' }]
-    }]
-  }
-  const shown = localizeWarmupDossier(dossier, 'fr')
-  assert.equal(shown.name, 'Nombre')
-  assert.equal(shown.description, 'Descripción')
-  assert.equal(shown.rules[0].text, 'Regla en español')
-  assert.deepEqual(shown.cases[0].visibleData[0], { label: 'Etiqueta', value: 'Nota', fullWidth: undefined })
+// The warm-up is shown through the same functions (dashboard/actions.ts), and its notes keep
+// a Spanish text in value_es, not in sentences. Its own loader went with the unused warm-up
+// page (#99).
+test('a warm-up note, with its Spanish text in value_es, falls back to Spanish too', () => {
+  const warmupNote = { label: 'Old English label', label_es: 'Etiqueta', value: 'Old English note', value_es: 'Nota' }
+  assert.deepEqual(localizeVisibleData([warmupNote], 'fr')[0], { label: 'Etiqueta', value: 'Nota', fullWidth: undefined })
 })
 
 // So the field without suffix is never what the current material falls back to.

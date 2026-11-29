@@ -218,9 +218,9 @@ export async function loadDossierExports(
 
 
 /**
- * Short, stable fingerprint of the dossier material a participant was served.
- * Rule wording and case texts get revised between pilot rounds; recording this
- * lets a dataset be matched to the exact content it was collected with.
+ * Short, stable fingerprint of the dossier material a participant was served: the
+ * name and the rules of each dossier, not the text of the cases (Dossiers_Version in
+ * the codebook).
  */
 function fingerprintDossiers(dossiers: { name: string; rules: string }[]): string {
   const payload = dossiers
@@ -310,8 +310,7 @@ export async function buildParticipantExport(userId: string): Promise<Participan
     dossiers: dossierData,
     events: await loadEventsForExport(prisma, userId, dossiers),
     appVersion: process.env.APP_VERSION || process.env.npm_package_version || 'dev',
-    // Fingerprint of the material actually served. Rule wording and case texts change
-    // between pilot rounds; without this a dataset cannot be traced to its version.
+    // Fingerprint of the material actually served (see fingerprintDossiers).
     dossiersVersion: fingerprintDossiers(dossiers)
   }
 

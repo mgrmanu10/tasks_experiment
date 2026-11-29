@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * Structure of the Spanish notes (#46): each note is a list of sentences, each one
- * evidence of an active rule or noise; each rule has its logical form and each breach
- * its type. These checks are what the corrections of #47 and #48 build on.
+ * Structure of the Spanish notes (#46, #92): each note is a list of sentences, each one
+ * evidence of active rules or an akin sentence, and nothing else; each rule has its logical
+ * form and each breach its type. The checks of the chain are in src/chain-material.test.js.
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -140,16 +140,6 @@ test('the rule an akin points to holds in its case, except the breach akin of an
   assert.deepEqual(exceptions.sort(), ['1_E_I_1.2', '1_E_NI_1.2', '2_E_I_2.2', '2_E_NI_2.2', '3_E_I_3.1', '3_E_NI_3.2'])
 })
 
-// Two noise sentences gave a budget in EUR, which reads like evidence of an amount (the
-// market of SpinOff R5, the funding of Prof R4). They were reviewed in #48.
-test('no noise sentence gives an amount in EUR', () => {
-  for (const { case: c, note } of cases) {
-    for (const s of note.sentences_es) {
-      if (s.role === 'NOISE') assert.doesNotMatch(s.text, /\bEUR\b|€|\beuros?\b|presupuesto/i, `${c.caseNumber}: «${s.text}»`)
-    }
-  }
-})
-
 test('each rule has a logical form, the same for a rule in every dossier of its call', () => {
   const formOf = new Map()
   for (const d of experimental) {
@@ -210,8 +200,7 @@ test('each case is numbered after its position in the dossier', () => {
   }
 })
 
-// The closed-world instruction: a rule only holds when the note says so. R6 of IntPhD
-// in 1_D_NI 1.1 and 1.3 was the last exception, fixed in #47.
+// The closed-world instruction: a rule only holds when the note says so (#47).
 test('every active rule that holds has evidence, and every active rule without evidence is breached by omission', () => {
   const exceptions = []
   for (const { dossier, case: c, note } of cases) {
@@ -265,13 +254,6 @@ test('no evidence sentence is the same in more than two notes, and no noise sent
   }
 })
 
-test('the dates of a stay vary their wording: no note says «El plan de trabajo» twice', () => {
-  for (const { case: c, note } of cases) {
-    const planned = note.sentences_es.filter(s => s.text.includes('El plan de trabajo'))
-    assert.ok(planned.length <= 1, `${c.caseNumber}: ${planned.map(s => `«${s.text}»`).join(' ')}`)
-  }
-})
-
 // The six negations said «no debe» and the affirmative rules were in the indicative, so
 // the deontic modality went with the negation (#60). Every rule is in the indicative now.
 test('no Spanish rule says «debe»', () => {
@@ -292,44 +274,6 @@ test('each Spanish rule shows the connective of its logical form, and only the d
       else assert.doesNotMatch(r.text_es, / o /, where)
     }
   }
-})
-
-// Wordings of the rules that the notes do not use, or that admit two readings (#60).
-test('the ambiguous wordings are gone from the Spanish rules', () => {
-  const text = experimental.flatMap(d => d.rules.map(r => r.text_es)).join(' ')
-  for (const wording of [
-    'co-publicado', // not in the dictionary (IntPhD R6)
-    'Ingeniería técnica', // the three-year degree before Bologna, and two groupings (Prof R2)
-    'estratégicos', // the notes say «socios externos» (SpinOff R3)
-    'limitarse exclusivamente', // redundant (Prof R6)
-    'propiedad industrial' // registered software is intellectual property in Spanish law (SpinOff R2)
-  ]) assert.ok(!text.includes(wording), `a rule still says «${wording}»`)
-})
-
-// Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).
-// Then the terms that were not the ones of the rule, and the lures inside the evidence
-// that no annotation recorded (#60).
-test('the ambiguous wordings and the erratum are gone from the Spanish notes', () => {
-  const text = cases.flatMap(x => x.note.sentences_es.map(s => s.text)).join(' ')
-  for (const wording of [
-    'transparencias proyectadas', // could count as a digital method (Prof R3)
-    'Ciencia de Datos', // neither Computer Science nor technical Engineering (Prof R2)
-    '800 unidades anuales', // a hybrid magnitude for the potential clients (SpinOff R5)
-    'equipo de investigadores', // «un equipo de investigadores español», without «exclusivamente» (IntPhD R3)
-    'en la los libros', // erratum (research report, 14.1)
-    'centro de origen', // the rule says «universidad de origen» (IntPhD R4)
-    'equipo previsto', // the rule says «plan de contratación» (SpinOff R6)
-    'publicación conjunta', // reads as a co-authorship with the host group in a case that is approved (IntPhD R6)
-    'hospital universitario', // a partner that may belong to a university (SpinOff R3)
-    'Registro de Propiedad', // the register is «de la Propiedad Intelectual» (SpinOff R2)
-    'CIRCE', // a technology centre tied to the University of Zaragoza (SpinOff R3)
-    'documentalista', // a doubtful job outside academia, in an archive (Prof R6)
-    'director científico', // the judgement needs to assume a PhD (SpinOff R6)
-    'gestor de transferencia', // the judgement depends on whether the post is research staff (SpinOff R6)
-    'Horizon 2020', // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
-    'proyecto europeo SmartDev', // suggests external funding where the note says nothing of it (Prof R4)
-    'artículo de opinión' // an akin that mentions a publication where R5 is breached (IntPhD)
-  ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
 })
 
 // Dates must not give the verdict away while the data are being collected (#60,

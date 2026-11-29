@@ -11,7 +11,7 @@ Cada una de las tres convocatorias del experimento (IntPhD, Prof, SpinOff), con 
 _Evitar_: call, topic, tema
 
 **Dificultad**:
-Fácil (una tríada, tres reglas activas) o Difícil (dos tríadas, seis reglas activas).
+Hasta dónde llega un expediente en la cadena de su convocatoria. Fácil usa R1–R3 (una tríada) y nunca tiene más de un valor pendiente a la vez; Difícil usa R1–R6 (dos tríadas) y tiene dos valores pendientes a la vez de R2 a R4, porque R5 vuelve a necesitar el de R1. Los dos sets de una misma dificultad usan las mismas reglas.
 _Evitar_: carga, complejidad
 
 **Condición**:
@@ -39,15 +39,15 @@ Correspondencia de los expedientes y su condición en cada versión:
 | Exp 10-001 LibExt | `W_T_1` | Calentamiento (1 regla) | — | — | — | — |
 | Exp 10-002 ConfFund | `W_T_2` | Calentamiento (8 reglas) | — | — | — | — |
 | Exp 24-Marten IntPhD | `1_E_NI` | IntPhD | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 24-Otter IntPhD | `1_E_I` | IntPhD | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 24-Otter IntPhD | `1_E_I` | IntPhD | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 24-Lynx IntPhD | `1_D_NI` | IntPhD | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 24-Badger IntPhD | `1_D_I` | IntPhD | Difícil (R1–R6) | 2 | D_I | D_NI |
 | Exp 34-Willow Prof | `2_E_NI` | Prof | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 34-Birch Prof | `2_E_I` | Prof | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 34-Birch Prof | `2_E_I` | Prof | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 34-Cedar Prof | `2_D_NI` | Prof | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 34-Maple Prof | `2_D_I` | Prof | Difícil (R1–R6) | 2 | D_I | D_NI |
 | Exp 44-Amber SpinOff | `3_E_NI` | SpinOff | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 44-Indigo SpinOff | `3_E_I` | SpinOff | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 44-Indigo SpinOff | `3_E_I` | SpinOff | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 44-Teal SpinOff | `3_D_NI` | SpinOff | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 44-Coral SpinOff | `3_D_I` | SpinOff | Difícil (R1–R6) | 2 | D_I | D_NI |
 
@@ -97,14 +97,14 @@ Exigencia de una convocatoria que el participante juzga en cada caso. Cada convo
 _Evitar_: requisito, criterio
 
 **Regla activa**:
-Regla de la tríada o de las tríadas que usa un expediente: tres en Fácil y seis en Difícil.
+Regla que usa un expediente: R1–R3 en Fácil y R1–R6 en Difícil, en los dos sets.
 
 **Forma lógica**:
 Conjunción, disyunción o negación de una regla (`logicalForm`). R1 y R4 son conjunciones; R2 y R5, disyunciones; R3 y R6, negaciones.
 _Evitar_: tipo de regla
 
 **Tríada**:
-Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
+Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6). Un expediente Fácil usa la primera, en los dos sets, y uno Difícil, las dos. La segunda nunca se usa sola, porque la cadena entra en ella con valores de la primera: R4 usa el de R3, y R5, el de R1.
 _Evitar_: subconjunto de reglas
 
 **Cadena**:

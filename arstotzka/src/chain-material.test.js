@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * The chained material against the brief of #92: the checks of src/lib/chain-material.ts
- * on every dossier that declares a chain, and the table of breaches of the brief. The three
- * calls joined as they were rewritten: IntPhD (#95), Prof (#96) and SpinOff (#97). What is
- * particular to the chain of one call (how each of its values is deduced) has its own
- * file: src/chain-intphd.test.js, src/chain-prof.test.js and src/chain-spinoff.test.js.
+ * The material against the brief of #92: the checks of src/lib/chain-material.ts on the 12
+ * experimental dossiers, all of which have chained rules, and the table of breaches of the
+ * brief. What is particular to the chain of one call (how each of its values is deduced)
+ * has its own file: src/chain-intphd.test.js, src/chain-prof.test.js and
+ * src/chain-spinoff.test.js.
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -17,15 +17,18 @@ const { localizeRules, localizeVisibleData, joinSentences } = require('./lib/dos
 const { TRANSLATED_LANGUAGES } = require('./lib/i18n')
 
 const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json'))
-const chained = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name)).filter(declaresChain)
+// Every experimental dossier, whether it declares a chain or not: one that does not fails
+// the checks below instead of being left out of them.
+const experimental = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name))
 const isEasy = d => keyOf(d).includes('_E_')
 
-// The calls rewritten with chained rules: 1 is IntPhD, 2 is Prof and 3 is SpinOff.
-const CHAINED_CALLS = ['1', '2', '3']
+// The calls: 1 is IntPhD, 2 is Prof and 3 is SpinOff.
+const CALLS = ['1', '2', '3']
 
-test('the four dossiers of each call rewritten with chained rules declare a chain, and no other dossier does', () => {
-  const expected = CHAINED_CALLS.flatMap(call => ['D_I', 'D_NI', 'E_I', 'E_NI'].map(rest => `${call}_${rest}`))
-  assert.deepEqual(chained.map(keyOf).sort(), expected.sort())
+test('the 12 experimental dossiers declare a chain, and the warm-up dossiers do not', () => {
+  const expected = CALLS.flatMap(call => ['D_I', 'D_NI', 'E_I', 'E_NI'].map(rest => `${call}_${rest}`))
+  assert.deepEqual(experimental.map(keyOf).sort(), expected.sort())
+  assert.deepEqual(experimental.filter(d => !declaresChain(d)).map(keyOf), [])
   assert.deepEqual(dossiers.filter(d => d.name.startsWith('W_T_')).filter(declaresChain), [])
 })
 
@@ -33,21 +36,21 @@ test('the four dossiers of each call rewritten with chained rules declare a chai
 // rule_1 too; the rules are stored in the order of the chain, each with the logical form of
 // its position; an Easy dossier uses rule_1 to rule_3 and a Difficult one rule_1 to rule_6;
 // the chain has at least one quantity and two values that are not.
-test('each chained dossier has the chain of the brief', () => {
-  assert.deepEqual(chained.flatMap(chainProblems), [])
+test('each experimental dossier has the chain of the brief', () => {
+  assert.deepEqual(experimental.flatMap(chainProblems), [])
 })
 
 // The table «Esquema de la cadena» of #92: what the difficulty loads in working memory.
 test('one value is pending at a time in an Easy dossier, and two from rule_2 to rule_4 in a Difficult one', () => {
   const pendingAfter = d => pendingValues(d.rules).map(p => p.pending.length)
-  for (const d of chained) {
+  for (const d of experimental) {
     assert.deepEqual(pendingAfter(d), isEasy(d) ? [1, 1, 0] : [1, 2, 2, 2, 1, 0], keyOf(d))
   }
 })
 
 test('a rule is the same, with the same link in the chain, in every dossier of its call', () => {
-  for (const call of CHAINED_CALLS) {
-    const [whole, ...others] = chained.filter(d => d.name.startsWith(`${call}_`)).sort((a, b) => b.rules.length - a.rules.length)
+  for (const call of CALLS) {
+    const [whole, ...others] = experimental.filter(d => d.name.startsWith(`${call}_`)).sort((a, b) => b.rules.length - a.rules.length)
     assert.equal(whole.rules.length, 6, keyOf(whole))
     for (const d of others) {
       for (const rule of d.rules) assert.deepEqual(rule, whole.rules.find(r => r.id === rule.id), `${keyOf(d)} ${rule.id}`)
@@ -58,8 +61,8 @@ test('a rule is the same, with the same link in the chain, in every dossier of i
 // Each case stores the solution of the values its active rules use (V1 and V2 in Easy, V1
 // to V5 in Difficult), of the type its rule declares; none of its forbidden expressions is
 // in the note; and the value of rule_1 differs in the three cases of a dossier.
-test('each case of a chained dossier stores the solutions of its inherited values, and its note says none of their forbidden expressions', () => {
-  assert.deepEqual(chained.flatMap(solutionProblems), [])
+test('each case of an experimental dossier stores the solutions of its inherited values, and its note says none of their forbidden expressions', () => {
+  assert.deepEqual(experimental.flatMap(solutionProblems), [])
 })
 
 // The table of breaches of the brief (#92): the same rules fail in the same position as in
@@ -69,7 +72,8 @@ test('each case of a chained dossier stores the solutions of its inherited value
 // one by contradiction. In the two Difficult dossiers of SpinOff, R5 is contradicted in
 // case 3, where the brief had it omitted: an omission of R5 is marked right without the
 // values it inherits, and R5 is the rule that keeps V1 pending (researcher's decision,
-// 2026-11-29).
+// 2026-11-29). The interrupted case keeps 2 breaches in Easy and 3 in Difficult, with the
+// same composition in both sets: src/notes-es.test.js checks it.
 const o = 'OMISSION'
 const c = 'CONTRADICTION'
 const BRIEF_BREACHES = {
@@ -87,8 +91,11 @@ const BRIEF_BREACHES = {
   '3_D_I': [{ rule_2: o, rule_4: o, rule_6: c }, {}, { rule_1: o, rule_3: c, rule_5: c }]
 }
 
-test('the breaches of each case of a chained dossier, with their type, are those of the table of the brief', () => {
-  for (const d of chained) {
+test('the breaches of the 36 cases, with their type, are those of the table of the brief', () => {
+  assert.deepEqual(experimental.map(keyOf).sort(), Object.keys(BRIEF_BREACHES).sort())
+  assert.equal(experimental.flatMap(d => d.cases).length, 36)
+  for (const d of experimental) {
+    assert.equal(d.cases.length, BRIEF_BREACHES[keyOf(d)].length, `${keyOf(d)} has ${d.cases.length} cases`)
     d.cases.forEach((case_, i) => {
       const expected = BRIEF_BREACHES[keyOf(d)][i]
       assert.deepEqual(case_.breachTypes, expected, `${case_.caseNumber}: the brief breaches ${Object.keys(expected).join(', ') || 'no rule'}`)
@@ -104,8 +111,8 @@ test('the breaches of each case of a chained dossier, with their type, are those
 const RULE_TEXT_IN_OTHER_LANGUAGES = ['text', 'text_de', 'text_it', 'text_fr']
 const NOTE_TEXT_IN_OTHER_LANGUAGES = ['value', 'value_de', 'value_it', 'value_fr']
 
-test('the rules and notes of a chained dossier keep no text in another language, and every language shows the Spanish', () => {
-  for (const d of chained) {
+test('the rules and notes of an experimental dossier keep no text in another language, and every language shows the Spanish', () => {
+  for (const d of experimental) {
     for (const rule of d.rules) {
       for (const field of RULE_TEXT_IN_OTHER_LANGUAGES) assert.equal(rule[field], undefined, `${keyOf(d)} ${rule.id} keeps ${field}`)
       assert.ok(rule.text_es, `${keyOf(d)} ${rule.id} has no Spanish text`)
