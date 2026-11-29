@@ -12,15 +12,16 @@ Guarda el panel del experimentador en cuatro momentos, descarga la exportación 
 panel y apunta en `scenario.json` todo lo que hizo.
 
 `review.mjs` comprueba la exportación contra el material (`dossiers.json`), contra
-`scenario.json` y contra `docs/EXPORTS.md`. Cada línea `FAIL` es un fallo. Se escribió
-para #106.
+`scenario.json` y contra `docs/EXPORTS.md`, y también los recuentos del panel en cada
+momento. Cada línea `FAIL` es una comprobación que no se cumple. Se escribió para #106.
 
 ## Nunca contra la base del experimento
 
 El participante simulado se da de alta, toma una versión (A/B) y desplaza la alternancia,
 y su carpeta va a `media/FullExperiment`. Por eso se usa una copia de `arstotzka` con su
-propia base, su `.next` y su `media`, y el simulador no arranca si el panel ya tiene algún
-participante.
+propia base, su `.next` y su `media`. El simulador no arranca si el panel ya tiene algún
+participante, pero una base del experimento recién reiniciada también está vacía: lo que
+la protege es usar la copia.
 
 ## Preparar la copia (PowerShell)
 
@@ -73,4 +74,3 @@ participante.
 
 - El PDF: se lee entero, sobre todo los casos con más de un tramo y las líneas de tiempo.
 - `npm run aggregate` y `npm run analysis`, en la copia, sobre su `media/FullExperiment`.
-- Los recuentos del panel en `--out/panel/*.txt`.

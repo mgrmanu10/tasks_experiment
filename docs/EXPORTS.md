@@ -748,4 +748,5 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
 | Agregador entre participantes | `scripts/aggregate-exports.js` |
 | Métricas derivadas | `scripts/analysis-metrics.py` |
+| Participante simulado y revisión de su exportación | `scripts/simulate-participant/` |
 | Modelo de datos | `prisma/schema.prisma` |

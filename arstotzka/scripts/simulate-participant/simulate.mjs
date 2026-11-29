@@ -3,9 +3,9 @@
  * Simulated participant (#106): a whole session played in a real browser against a
  * running copy of the platform, with the boss's messages of messages.py.
  *
- * It signs up, answers the baseline questionnaire, reads the tutorial, does the warmup,
- * waits out the baseline, works the 12 experimental dossiers in the order of the
- * messages and ends on the results page. On the way it does what a participant does
+ * It signs up, answers the initial questionnaire, reads the tutorial, does the warmup,
+ * rests through the baseline video, works the 12 experimental dossiers in the order of
+ * the messages and ends on the results page. On the way it does what a participant does
  * when things go wrong, each at a fixed place of the plan:
  *   - the 4 interruptions of the plan (case 2 of IntPhD and of Prof in both I blocks);
  *   - time running out in the first D_NI dossier and in the Prof dossier of the D_I
@@ -19,7 +19,8 @@
  *
  * Never run it against the database of the experiment: it signs up a participant,
  * which takes a version (A/B) and shifts the alternation. It refuses to start when the
- * panel already lists anybody. See README.md for the test copy it is meant for.
+ * panel already lists anybody, but an empty database of the experiment looks the same
+ * as a test one: README.md describes the test copy it is meant for.
  *
  *   EXPERIMENTER_PASSWORD=<the test server's> node scripts/simulate-participant/simulate.mjs \
  *     [--base http://localhost:3106] [--out media/Simulation] [--user participant-sim]
@@ -66,7 +67,7 @@ const log = (...parts) => {
   fs.appendFileSync(path.join(OUT, 'sim.log'), line + '\n')
 }
 const scenario = []
-const rec = entry => {
+const record = entry => {
   scenario.push({ at: new Date().toISOString(), ...entry })
   fs.writeFileSync(path.join(OUT, 'scenario.json'), JSON.stringify(scenario, null, 1))
 }
@@ -96,7 +97,7 @@ function bossPlan(version, seed) {
 function scenarioFor(steps) {
   const cases = {}
   const tlx = {}
-  const slowDossiers = new Set()
+  const timeRunsOut = new Set()
   const slow = { readMs: 25000, markMs: [9000, 11000] }
   const opened = block => steps.filter(s => s.block === block && s.expect[0] === 'open').map(s => s.expect[1])
   const switches = block => steps.filter(s => s.block === block && s.expect[0] === 'switch').map(s => s.expect.slice(1))
@@ -108,7 +109,7 @@ function scenarioFor(steps) {
   // reloaded in the middle of case 2 and goes «Volver» from the rating in case 3; the
   // third has a cancelled change in case 1 and a rating out of range in case 2.
   const [dni0, dni1, dni2] = opened('D_NI')
-  slowDossiers.add(dni0)
+  timeRunsOut.add(dni0)
   cases[`${dni0}#0`] = { ...slow, revise: { afterMarks: 4, rule: 1 } }
   cases[`${dni0}#1`] = { ...slow }
   cases[`${dni0}#2`] = { ...slow }
@@ -134,14 +135,14 @@ function scenarioFor(steps) {
 
   // D_I: both left at their first mark; time runs out in Prof, after the interruption.
   const [[diIntphd, diProf], [, diSpinoff]] = switches('D_I')
-  slowDossiers.add(diProf)
+  timeRunsOut.add(diProf)
   cases[`${diIntphd}#1`] = { switchAfterMarks: 1 }
   cases[`${diProf}#0`] = { readMs: 20000, markMs: [8000, 10000] }
   cases[`${diProf}#1`] = { readMs: 8000, switchAfterMarks: 1, onResume: { markMs: [9000, 11000] } }
   cases[`${diProf}#2`] = { readMs: 25000, markMs: [10000, 12000] }
   tlx[diSpinoff] = { usePrevious: true }
 
-  return { cases, tlx, slowDossiers }
+  return { cases, tlx, timeRunsOut }
 }
 
 // ---- Browser ----
@@ -182,6 +183,17 @@ async function readPanel(label) {
     if (label) {
       fs.writeFileSync(path.join(OUT, 'panel', `${label}.txt`), text)
       await p.screenshot({ path: path.join(OUT, 'panel', `${label}.png`), fullPage: true })
+      // The completeness of the participant's row: NASA-TLX, ratings, verdicts, missing items.
+      const row = text.slice(text.indexOf(USER))
+      const counts = /(\d+)\/(\d+)\s+(\d+)\/(\d+)\s+(\d+)\/(\d+)\s+(?:(\d+) items|(nothing))/.exec(row)
+      record({
+        type: 'panel',
+        label,
+        nasaTlx: counts && `${counts[1]}/${counts[2]}`,
+        ratings: counts && `${counts[3]}/${counts[4]}`,
+        verdicts: counts && `${counts[5]}/${counts[6]}`,
+        missing: counts && (counts[8] ? 0 : Number(counts[7]))
+      })
       log('panel snapshot', label)
     }
     return text
@@ -222,7 +234,7 @@ async function openDossier(name, how) {
   await chooseDossier(name)
   await sleep(between(800, 1600))
   await page.getByRole('button', { name: 'Confirmar y comenzar' }).click()
-  rec({ type: 'confirm', dossier: name, how })
+  record({ type: 'confirm', dossier: name, how })
   await page.locator('h3', { hasText: name }).waitFor()
   await selectReady()
   await rows().first().waitFor()
@@ -231,10 +243,10 @@ async function openDossier(name, how) {
 async function cancelledChange() {
   const label = await chooseDossier(null)
   log('CANCELLED CHANGE to', label)
-  rec({ type: 'choose', dossier: label })
+  record({ type: 'choose', dossier: label })
   await sleep(3000)
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click()
-  rec({ type: 'cancel', dossier: label })
+  record({ type: 'cancel', dossier: label })
 }
 
 async function marksOnScreen() {
@@ -246,16 +258,21 @@ async function marksOnScreen() {
 
 async function mark(dossier, caseIdx, row, value, why) {
   await rows().nth(row).locator('input[type=radio]').nth(value === 'PASS' ? 0 : 1).click()
-  rec({ type: 'mark', dossier: dossier.displayName, caseNumber: dossier.cases[caseIdx].caseNumber, row, ruleId: dossier.rules[row].id, mark: value, why })
+  record({ type: 'mark', dossier: dossier.displayName, caseNumber: dossier.cases[caseIdx].caseNumber, row, ruleId: dossier.rules[row].id, mark: value, why })
 }
 
 const flip = m => (m === 'PASS' ? 'DENIED' : 'PASS')
+
+/** Changes the mark of `row` to the other value: a revision of the mark. */
+async function reviseMark(dossier, caseIdx, row, why) {
+  await mark(dossier, caseIdx, row, flip((await marksOnScreen())[row]), why)
+}
 const rightMark = (dossier, caseIdx, row) =>
   dossier.cases[caseIdx].failedRules.includes(dossier.rules[row].id) ? 'DENIED' : 'PASS'
 
 async function reloadPage(caseNumber, why) {
   log('RELOAD', why)
-  rec({ type: 'reload', caseNumber, why })
+  record({ type: 'reload', caseNumber, why })
   await Promise.all([
     page.waitForEvent('load'),
     page.evaluate(() => location.reload()).catch(() => {})
@@ -264,7 +281,10 @@ async function reloadPage(caseNumber, why) {
   await sleep(3000)
 }
 
-/** Marks the rules still unmarked, about 1 in 8 wrong. Returns 'switch' when the case is left. */
+/**
+ * Marks the rules still unmarked, about 1 in 8 wrong. Returns 'left' when the case is left
+ * for another dossier, 'reloaded' after reloading the page, and 'done' otherwise.
+ */
 async function markRules(dossier, caseIdx, opts) {
   const n = dossier.rules.length
   const markMs = opts.markMs ?? (n > 3 ? [900, 2200] : [1200, 2800])
@@ -277,8 +297,7 @@ async function markRules(dossier, caseIdx, opts) {
     const marked = row + 1
     if (opts.revise?.afterMarks === marked) {
       await sleep(between(1000, 2000))
-      const current = (await marksOnScreen())[opts.revise.rule]
-      await mark(dossier, caseIdx, opts.revise.rule, flip(current), 'revision')
+      await reviseMark(dossier, caseIdx, opts.revise.rule, 'revision')
     }
     if (opts.cancelChangeAfterMarks === marked) { await sleep(1500); await cancelledChange() }
     if (opts.reloadAfterMarks === marked) {
@@ -287,8 +306,8 @@ async function markRules(dossier, caseIdx, opts) {
       return 'reloaded'
     }
     if (opts.switchAfterMarks === marked) {
-      rec({ type: 'leave', dossier: dossier.displayName, caseNumber })
-      return 'switch'
+      record({ type: 'leave', dossier: dossier.displayName, caseNumber })
+      return 'left'
     }
     if (row < n - 1) await sleep(between(...markMs))
   }
@@ -299,16 +318,15 @@ async function verdictAndRating(dossier, caseIdx, opts) {
   const caseNumber = dossier.cases[caseIdx].caseNumber
   const approve = (await marksOnScreen()).every(m => m === 'PASS')
   await page.getByRole('button', { name: approve ? 'Aprobar' : 'Denegar', exact: true }).click()
-  rec({ type: 'verdict', dossier: dossier.displayName, caseNumber, decision: approve ? 'APPROVE' : 'REJECT' })
+  record({ type: 'verdict', dossier: dossier.displayName, caseNumber, decision: approve ? 'APPROVE' : 'REJECT' })
   const input = page.locator('#mental-effort-rating')
   await input.waitFor()
   await sleep(between(1500, 3000))
   if (opts.ratingBack) {
     await page.getByRole('button', { name: 'Volver', exact: true }).click()
-    rec({ type: 'ratingBack', caseNumber })
+    record({ type: 'ratingBack', caseNumber })
     await sleep(1500)
-    const last = dossier.rules.length - 1
-    await mark(dossier, caseIdx, last, flip((await marksOnScreen())[last]), 'revision after Volver')
+    await reviseMark(dossier, caseIdx, dossier.rules.length - 1, 'revision after Volver')
     await sleep(1200)
     return verdictAndRating(dossier, caseIdx, { ...opts, ratingBack: false })
   }
@@ -318,19 +336,19 @@ async function verdictAndRating(dossier, caseIdx, opts) {
     await sleep(1000)
     const shown = await page.locator('p.text-red-600').allInnerTexts()
     log('RATING OUT OF RANGE:', JSON.stringify(shown))
-    rec({ type: 'invalidRating', caseNumber, shown })
+    record({ type: 'invalidRating', caseNumber, shown })
   }
   const rating = dossier.rules.length > 3 ? between(5, 9) : between(1, 6)
   await input.fill(String(rating))
   await page.getByRole('button', { name: 'Confirmar y guardar' }).click()
-  rec({ type: 'rating', caseNumber, rating })
+  record({ type: 'rating', caseNumber, rating })
   await input.waitFor({ state: 'hidden' })
 }
 
-async function nasaTlx(name, cfg, { last, afterWarmup }) {
+async function nasaTlx(name, what, { last, afterWarmup }) {
   const modal = page.locator('#nasa-modal-content')
   await modal.waitFor()
-  if (cfg.reloadOpen) {
+  if (what.reloadOpen) {
     await sleep(2000)
     await reloadPage(null, `NASA-TLX of ${name} open`)
     await modal.waitFor()
@@ -350,7 +368,7 @@ async function nasaTlx(name, cfg, { last, afterWarmup }) {
   await page.getByRole('button', { name: 'Continuar a la parte 2' }).click()
   let usedPrevious = false
   const loadPrevious = page.getByRole('button', { name: 'Cargar la ponderación anterior' })
-  if (cfg.usePrevious && await loadPrevious.count() && await loadPrevious.isEnabled()) {
+  if (what.usePrevious && await loadPrevious.count() && await loadPrevious.isEnabled()) {
     await loadPrevious.click()
     usedPrevious = true
   } else {
@@ -362,10 +380,10 @@ async function nasaTlx(name, cfg, { last, afterWarmup }) {
   await sleep(800)
   await page.getByRole('button', { name: 'Enviar evaluación' }).click()
   await modal.waitFor({ state: 'hidden' })
-  rec({ type: 'nasaTlx', dossier: name, ratings0to10: values, usedPrevious })
+  record({ type: 'nasaTlx', dossier: name, ratings0to10: values, usedPrevious })
   log('NASA-TLX sent', name, JSON.stringify(values), usedPrevious ? '(previous weighting)' : '')
   if (afterWarmup) {
-    log('baseline: 2 min')
+    log('baseline video: 2 min')
     await page.getByRole('button', { name: 'Minimizar' }).waitFor({ timeout: 200000 })
     await sleep(1500)
     await page.getByRole('button', { name: 'Minimizar' }).click()
@@ -374,7 +392,7 @@ async function nasaTlx(name, cfg, { last, afterWarmup }) {
   }
 }
 
-/** Works the dossier on screen until it is finished ('finished') or left ('switched'). */
+/** Works the dossier on screen until it is finished ('finished') or left for another ('left'). */
 async function workDossier(name, plan, { resumed }) {
   const dossier = dossierNamed(name)
   let first = true
@@ -387,8 +405,7 @@ async function workDossier(name, plan, { resumed }) {
       opts = { ...opts, ...onResume, switchAfterMarks: undefined }
       await sleep(onResume.waitMs ?? between(2000, 4000))
       if (onResume.revise) {
-        const current = (await marksOnScreen())[onResume.revise.rule]
-        await mark(dossier, idx, onResume.revise.rule, flip(current), 'revision after resumption')
+        await reviseMark(dossier, idx, onResume.revise.rule, 'revision after resumption')
         await sleep(between(1200, 2000))
       }
     } else {
@@ -403,11 +420,11 @@ async function workDossier(name, plan, { resumed }) {
       await sleep(1500)
       const restored = await marksOnScreen()
       log('after reload: case', (await caseIndex()) + 1, 'marks', JSON.stringify(restored))
-      rec({ type: 'afterReload', caseNumber: dossier.cases[idx].caseNumber, marks: restored })
+      record({ type: 'afterReload', caseNumber: dossier.cases[idx].caseNumber, marks: restored })
       await sleep(between(2000, 3000))
       outcome = await markRules(dossier, idx, { ...opts, reloadAfterMarks: undefined })
     }
-    if (outcome === 'switch') { log('LEAVING', name, 'case', idx + 1); return 'switched' }
+    if (outcome === 'left') { log('LEAVING', name, 'case', idx + 1); return 'left' }
     await sleep(between(800, 2000))
     await verdictAndRating(dossier, idx, opts)
     if (idx === dossier.cases.length - 1) return 'finished'
@@ -425,8 +442,8 @@ try {
   if (!version) throw new Error('The panel does not say the version of the next signup')
   const { order, steps } = bossPlan(version, SEED)
   const plan = scenarioFor(steps)
-  rec({ type: 'plan', version, seed: SEED, order, slowDossiers: [...plan.slowDossiers] })
-  for (const name of plan.slowDossiers) rec({ type: 'expectTimeUp', dossier: name })
+  record({ type: 'plan', version, seed: SEED, order })
+  for (const name of plan.timeRunsOut) record({ type: 'expectTimeUp', dossier: name })
   log(`version ${version}, seed ${SEED}:`, order.join(' | '))
 
   log('login')
@@ -435,7 +452,7 @@ try {
   await page.getByRole('button', { name: 'Acceder al sistema' }).click()
   await page.waitForURL('**/questionnaire')
 
-  log('baseline questionnaire')
+  log('initial questionnaire')
   await page.fill('#age', '27')
   for (const [sel, idx] of [['#gender', 2], ['#motherLanguage', 1], ['#study', 3], ['select[name=computerUse]', 4], ['select[name=dominantHand]', 1], ['select[name=wearGlasses]', 2], ['select[name=drowsiness]', 2], ['select[name=hunger]', 3]]) {
     await page.locator(sel).selectOption({ index: idx })
@@ -461,13 +478,14 @@ try {
   const iBlocks = steps.filter(s => s.block.endsWith('_I'))
   const lastOfFirstIBlock = iBlocks.filter(s => s.block === iBlocks[0].block).at(-1).expect[1]
   for (const step of steps) {
-    const [kind, a, b] = step.expect
+    // ['open', d], ['resume', d] or ['switch', dossier left, dossier opened]
+    const [action, named, opened] = step.expect
     log(`MESSAGE ${step.number} [${step.block}]`, JSON.stringify(step.text))
-    rec({ type: 'bossMessage', number: step.number, block: step.block, text: step.text })
+    record({ type: 'bossMessage', number: step.number, block: step.block, text: step.text })
     await sleep(step.urgent ? between(2000, 3500) : between(1500, 3000))
-    const target = kind === 'switch' ? b : a
-    await openDossier(target, kind)
-    const outcome = await workDossier(target, plan, { resumed: kind === 'resume' })
+    const target = action === 'switch' ? opened : named
+    await openDossier(target, action)
+    const outcome = await workDossier(target, plan, { resumed: action === 'resume' })
     if (outcome !== 'finished') continue
     await nasaTlx(target, plan.tlx[target] ?? {}, { last: step.number === steps.length, afterWarmup: target === warmupLast })
     if (target === warmupLast) await readPanel('1_after_warmup')
