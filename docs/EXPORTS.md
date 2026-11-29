@@ -729,6 +729,10 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
       antes de recoger datos.
     - `App_Version` es la versión de la aplicación que generó la exportación (`0.2.0`
       desde este cambio, arrancando con `npm`), no la que recogió las valoraciones.
+    - `0.3.0` es la del material encadenado y el marcado en orden (ADR 0006). Las
+      exportaciones del 22 y el 23 de noviembre de 2026, con el panel barajado, dan
+      `0.2.0`, y también las del material encadenado hechas antes de este cambio (#113). Como arriba, un participante antiguo exportado de nuevo sale con la
+      versión nueva: para separar las tandas, mira también `Dossiers_Version`.
 
 ---
 

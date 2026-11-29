@@ -399,6 +399,26 @@ test('the codebook gives the akins of each sense per active rule: two of each in
   assert.doesNotMatch(compliance, /each rule has one akin of each sense/)
 })
 
+// #113: the warmup dossiers have 1 rule (W_T_1) and 8 (W_T_2), and the material without
+// akin noise is the warmup, not the baseline (the resting video of the aquarium).
+test('the codebook and the guide of the PDF give the rules of the warmup and call it the warmup', () => {
+  const totalRules = codebookRows().find(([file, column]) => file === 'cases.csv' && column === 'Total_Rules_Count')
+  assert.ok(totalRules)
+  assert.equal(totalRules[2], '3 | 6 (1 | 8 in the warmup)')
+  for (const column of ['Akin_Breach_Rule_ID', 'Akin_Compliance_Rule_ID']) {
+    const description = codebookDescription('cases.csv', column)
+    assert.match(description, /the warmup/, column)
+    assert.doesNotMatch(description, /baseline/, column)
+  }
+  const guide = guideEntries().filter(e => e.file === 'cases.csv')
+  assert.equal(guide.find(e => e.column === 'Total_Rules_Count').unit, '3 | 6 (1 | 8 in the warmup)')
+  for (const column of ['Akin_Breach_Rule_ID', 'Akin_Compliance_Rule_ID']) {
+    const description = guide.find(e => e.column === column).description
+    assert.match(description, /the warmup/, column)
+    assert.doesNotMatch(description, /baseline/, column)
+  }
+})
+
 // #99: the fingerprint hashes the name and the rules of each dossier served
 // (fingerprintDossiers in src/lib/participant-export.ts), and the codebook said it also
 // changed with the texts of the cases.
