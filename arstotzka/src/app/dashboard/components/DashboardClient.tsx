@@ -1068,7 +1068,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                     aria-current={rule.id === ruleToMark ? 'step' : undefined}
                     className={`p-3 rounded text-base text-slate-700 shadow-sm ${rule.id === ruleToMark ? 'bg-amber-50 border-2 border-amber-400' : 'bg-blue-50 border border-blue-100'}`}
                   >
-                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
+                    <strong>{t.dashboardRuleTitle.replace('{n}', String(idx + 1))}</strong> {rule.text}
                   </div>
                 ))}
               </div>

@@ -576,7 +576,6 @@ export async function getFullExperimentDownload() {
   const csvContent = buildFullExperimentCsv(fullInput)
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
 
-  const language = normalizeLanguage(user.language)
   const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
 
   // Build in-memory ZIP with all files

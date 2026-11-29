@@ -1184,7 +1184,7 @@ export async function buildFullExperimentPdf(input: {
   drawSectionTitle(PL.dossiersSection, PL.dossiersSection)
   // Interrupted: suspended by a change of dossier and resumed, not just reloaded.
   const laps = lapsOf(input.events)
-  dossiersInOrder.forEach((dossier, di) => {
+  dossiersInOrder.forEach(dossier => {
     doc.addPage()
     const seq = startOrder.get(dossier.orderIndex)
     const f = factorsOf(dossier)
@@ -1222,8 +1222,6 @@ export async function buildFullExperimentPdf(input: {
     doc.moveDown(0.2)
 
     dossier.cases.forEach(caseItem => {
-      const isLangEs = input.language === 'es'
-
       // Case header with color indicator for correctness
       doc.font('Helvetica-Bold').fontSize(10)
       doc.fillColor(colorBool(caseItem.isCorrect))

@@ -131,22 +131,6 @@ export default function NasaTlxModal({ taskName, language, submit, onComplete, o
       })
       console.log('NASA-TLX submission response:', response)
 
-      // 5. Descargar CSV localmente (como fallback o respaldo principal)
-      if (response?.csvContent && response?.fileName) {
-        try {
-          const blob = new Blob([response.csvContent], { type: 'text/csv;charset=utf-8;' })
-          const url = URL.createObjectURL(blob)
-          const link = document.createElement('a')
-          link.setAttribute('href', url)
-          link.setAttribute('download', response.fileName)
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-        } catch (err) {
-          console.error('Error downloading CSV:', err)
-        }
-      }
-
       setIsSubmitting(false)
       onComplete({
         awaitingNasaTlxDossierIds: response?.awaitingNasaTlxDossierIds ?? [],

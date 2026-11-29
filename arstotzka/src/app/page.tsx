@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { loginUser } from '@/app/actions'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
-import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS, type Language } from '@/lib/i18n'
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE_NAME, getLanguageFromCookie, TRANSLATIONS } from '@/lib/i18n'
 import Image from 'next/image'
 import logoImg from '@/assets/logo.png'
 

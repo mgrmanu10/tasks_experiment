@@ -35,8 +35,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env
-/public/attachments/cases/en
-/public/attachments/cases/es
 /media
 dev.db
 baseline_fishs.mp4

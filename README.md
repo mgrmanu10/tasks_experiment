@@ -33,13 +33,6 @@ the new ones, so export the data of any participant first. Participants themselv
 (and their version) are kept; their rule marks and events are kept too, but they point
 to dossiers and cases that no longer exist.
 
-To execute pdf script and obtain all the pdfs for the corresponding dossiers:
-
-```bash
-npm run generate:pdfs:en
-npm run generate:pdfs:es
-```
-
 ## Run the app
 
 ```bash

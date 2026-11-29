@@ -11,10 +11,7 @@
     "png": "node ./scripts/generate_identity_pngs.js",
     "test": "node --test --test-reporter=spec src",
     "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts",
-    "generate:pdfs": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=en",
-    "generate:pdfs:en": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=en",
-    "generate:pdfs:es": "ts-node ./prisma/seed/scripts/generate-case-pdfs.ts --lang=es",
-    "db:reset": "npm run generate:pdfs && npx prisma db push --force-reset --accept-data-loss && npx prisma db seed",
+    "db:reset": "npx prisma db push --force-reset --accept-data-loss && npx prisma db seed",
     "aggregate": "node scripts/aggregate-exports.js",
     "analysis": "python scripts/analysis-metrics.py"
   },
