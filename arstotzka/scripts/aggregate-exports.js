@@ -3,16 +3,26 @@
  * Stacks every participant's export into one file per table.
  *
  * Each participant produces their own folder under media/FullExperiment. Analysing
- * the study means concatenating 8 CSVs x N participants, which is the step most
+ * the study means concatenating every table x N participants, which is the step most
  * likely to go wrong by hand. This does it, keeping the newest export per
- * participant when a folder was written more than once.
+ * participant when a folder was written more than once. full_experiment.csv is
+ * stacked too, into analysis_full_paper_experiment.csv.
  *
  *   node scripts/aggregate-exports.js [--src media/FullExperiment] [--out media/Aggregated]
  */
 const fs = require('fs')
 const path = require('path')
 
-const TABLES = ['baseline', 'dossiers', 'cases', 'case_rules', 'case_laps', 'rule_events', 'events', 'nasa_tlx', 'conditions', 'global']
+const TABLES = ['baseline', 'dossiers', 'cases', 'case_rules', 'case_laps', 'rule_events', 'events', 'nasa_tlx', 'conditions', 'global', 'full_experiment']
+
+/**
+ * The stacked file of a table. full_experiment.csv is the file the paper is analysed
+ * from, so its stack's name says so instead of following all_<table>.csv.
+ */
+function outputName (table) {
+  return table === 'full_experiment' ? 'analysis_full_paper_experiment.csv' : `all_${table}.csv`
+}
+
 const BOM = '﻿'
 
 /**
@@ -106,10 +116,10 @@ function main () {
       rows.push(...lines.slice(1))
     }
 
-    if (header === null) { summary.push([table, 0, 'no data']); continue }
-    const target = path.join(OUT, `all_${table}.csv`)
-    fs.writeFileSync(target, BOM + [header, ...rows].join('\n'), 'utf8')
-    summary.push([table, rows.length, skipped.length ? `skipped: ${skipped.join(', ')}` : ''])
+    const name = outputName(table)
+    if (header === null) { summary.push([name, 0, 'no data']); continue }
+    fs.writeFileSync(path.join(OUT, name), BOM + [header, ...rows].join('\n'), 'utf8')
+    summary.push([name, rows.length, skipped.length ? `skipped: ${skipped.join(', ')}` : ''])
   }
 
   const codebookSource = [...folders.values()]
@@ -122,8 +132,9 @@ function main () {
 
   console.log(`Participants: ${folders.size}`)
   console.log(`Output: ${OUT}\n`)
-  for (const [table, count, note] of summary) {
-    console.log(`  all_${table}.csv`.padEnd(28) + String(count).padStart(6) + ' rows  ' + note)
+  const width = Math.max(...summary.map(([name]) => name.length)) + 4
+  for (const [name, count, note] of summary) {
+    console.log(`  ${name}`.padEnd(width) + String(count).padStart(6) + ' rows  ' + note)
   }
 }
 

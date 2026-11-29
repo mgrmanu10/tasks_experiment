@@ -61,13 +61,37 @@ pantalla de resultados sobrescribe la misma carpeta en vez de crear una nueva.
 ### Juntar varios participantes
 
 ```bash
-npm run aggregate      # -> media/Aggregated/all_*.csv
+npm run aggregate      # -> media/Aggregated/
 ```
 
 Apila todos los participantes en un fichero por tabla. Si un participante tiene varias
 carpetas se queda con la más reciente, y **avisa** si las columnas no coinciden entre
 exportaciones (señal de que provienen de versiones distintas de la app; apilarlas en
-silencio desalinearía los datos).
+silencio desalinearía los datos). La cabecera de cada tabla es la del primer
+participante: quien tenga otra queda fuera de esa tabla, y el resumen de la consola lo
+dice. El resumen dice también cuántas filas tiene cada fichero.
+
+```
+media/Aggregated/
+├── all_baseline.csv                    los <prefijo>_baseline.csv de todos, uno tras otro
+├── all_dossiers.csv                    y así con cada tabla, con la cabecera una sola vez
+├── all_cases.csv
+├── all_case_rules.csv
+├── all_case_laps.csv
+├── all_rule_events.csv
+├── all_events.csv
+├── all_nasa_tlx.csv
+├── all_conditions.csv
+├── all_global.csv
+├── analysis_full_paper_experiment.csv  los <prefijo>_full_experiment.csv de todos, 36 filas por participante que terminó
+└── codebook.csv                        el diccionario de datos, copiado de un participante
+```
+
+**`analysis_full_paper_experiment.csv` es el fichero para el análisis del paper**: lo
+mismo que `full_experiment.csv` (§3), con todos los participantes. Por eso no se llama
+`all_full_experiment.csv`. Solo cuenta el `.csv`: el `.xlsx`, el `.pdf` y el `.zip` de
+`full_experiment` no se apilan. Todos los ficheros salen con BOM, como los de cada
+participante.
 
 ### Métricas derivadas
 
@@ -717,8 +741,9 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
     distingue es el nombre de esa columna en `cases.csv` y el de la media en
     `conditions.csv`, y solo en las exportaciones que ya estaban hechas:
     - `npm run aggregate` compara las cabeceras tabla a tabla. Deja fuera de
-      `all_cases.csv` y `all_conditions.csv` a los participantes cuya cabecera no
-      coincide con la del primero, pero los apila en las otras ocho tablas. Una de ellas
+      `all_cases.csv`, `all_conditions.csv` y `analysis_full_paper_experiment.csv` a
+      los participantes cuya cabecera no coincide con la del primero, pero los apila
+      en las otras ocho tablas. Una de ellas
       es `all_events.csv`, que lleva la valoración en el `Detail` de `RATING_CONFIRMED`
       sin decir de qué escala es. Saca de `media/FullExperiment` las carpetas anteriores
       antes de agregar.
