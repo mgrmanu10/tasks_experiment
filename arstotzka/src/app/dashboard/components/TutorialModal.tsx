@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
+import { tutorialStepBlocks } from '@/lib/tutorial-step'
 
 type TutorialModalProps = {
   show: boolean
@@ -83,7 +84,17 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          <p className="text-slate-700 text-base leading-relaxed mb-6">{stepText}</p>
+          <div className="text-slate-700 text-base leading-relaxed mb-6 space-y-3">
+            {tutorialStepBlocks(stepText).map((block, i) =>
+              block.kind === 'paragraph'
+                ? <p key={i}>{block.text}</p>
+                : (
+                  <ul key={i} className="list-disc pl-6 space-y-1">
+                    {block.items.map((item, j) => <li key={j}>{item}</li>)}
+                  </ul>
+                )
+            )}
+          </div>
 
           <div className="rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
