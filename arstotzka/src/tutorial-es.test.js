@@ -4,8 +4,8 @@
  * that explains the rules, says that they are marked in order, that each one needs a
  * datum obtained when judging the one before, gives an example of each type of inherited
  * value and explains the conventions the three calls use (#95, #96, #97). The closed-world
- * convention stays, in the tutorial and on screen, and separates a datum that can be
- * deduced from one that is missing.
+ * convention stays in the tutorial, and separates a datum that can be deduced from one
+ * that is missing; the screen no longer recalls it (#103).
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -157,6 +157,8 @@ test('step 3 keeps the closed-world convention and separates a datum that can be
   for (const sentence of [CLOSED_WORLD, DEDUCIBLE, MISSING]) assert.match(step3, sentence)
 })
 
-test('the notice on screen says the same', () => {
-  for (const sentence of [CLOSED_WORLD, DEDUCIBLE, MISSING]) assert.match(es.dashboardRuleEvidenceHint, sentence)
+// The screen no longer shows the instruction (#103); the tutorial step on time carries it,
+// as ADR 0005 and the method of the paper cite it.
+test('step 7, the one on time, asks to work as fast as possible without making mistakes', () => {
+  assert.match(es.tutorialStep7, /lo más rápido posible sin cometer errores/)
 })

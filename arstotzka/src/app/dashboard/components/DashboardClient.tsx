@@ -1058,9 +1058,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           {selectedDossier && (
             <div className="border-t border-slate-100 pt-4 flex-1">
               <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.displayName || selectedDossier.name} {t.dashboardRules}</h3>
-              <p className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900">
-                {t.dashboardRuleEvidenceHint}
-              </p>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
                   <div
@@ -1278,12 +1275,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
               {t.dashboardReject}
             </button>
           </div>
-        </div>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
-          <p className="text-sm text-blue-800 leading-relaxed">
-            <strong>{t.dashboardGoalLabel}:</strong> {t.dashboardGoalBody}
-          </p>
         </div>
       </aside>
 

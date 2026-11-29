@@ -42,3 +42,13 @@ test('each rule in the rules panel is titled in the singular, in the five langua
   const titles = Object.fromEntries(TRANSLATED_LANGUAGES.map(l => [l, TRANSLATIONS[l].dashboardRuleTitle.replace('{n}', '1')]))
   assert.deepEqual(titles, { en: 'Rule 1:', es: 'Regla 1:', de: 'Regel 1:', it: 'Regola 1:', fr: 'Règle 1 :' })
 })
+
+// The screen no longer shows the closed-world notice above the rules panel nor the goal box
+// of the right column (#103).
+test('the screen has no texts for the closed-world notice nor for the goal box, in any language', () => {
+  for (const language of TRANSLATED_LANGUAGES) {
+    for (const key of ['dashboardRuleEvidenceHint', 'dashboardGoalLabel', 'dashboardGoalBody']) {
+      assert.ok(!(key in TRANSLATIONS[language]), `${language} still has ${key}`)
+    }
+  }
+})

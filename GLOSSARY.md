@@ -141,7 +141,7 @@ Regla que un caso no cumple. Es por omisión cuando la nota no da el dato que la
 _Evitar_: fallo, violación
 
 **Convención de mundo cerrado**:
-Una regla falla tanto si la nota la contradice como si no aporta el dato que la regla exige. Se enseña en el tutorial y se recuerda en pantalla.
+Una regla falla tanto si la nota la contradice como si no aporta el dato que la regla exige. Se enseña en el tutorial.
 
 ### Trabajo sobre los expedientes
 
