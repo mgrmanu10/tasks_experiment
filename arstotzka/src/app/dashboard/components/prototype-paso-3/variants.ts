@@ -26,9 +26,9 @@ export type Step3Variant = {
 // definen un término (la acreditación, la incubadora, las personas promotoras).
 const CONVENTIONS = `- Con «o», basta con que se cumpla una de las dos partes.
 - Dos nombres distintos son dos personas, entidades o áreas distintas, y ninguna área incluye a otra.
-- Si una regla dice quién firma o presenta un documento, quien lo firma o presenta en el texto es esa persona.
+- Si una regla dice quién firma una carta, un permiso o un informe, o quién presenta una solicitud, quien lo hace en el texto es esa persona, aunque el texto no lo diga.
 - Una lista que da el texto está completa y cada elemento cuenta una vez. Lo que la biblioteca registra no cuenta como declarado.
-- Los plazos se cuentan de fecha a fecha, también si cruzan el año: un mes completo va del 9 de abril al 9 de mayo, y dos años, del 5 de julio de 2028 al 5 de julio de 2030.
+- Los plazos se cuentan de fecha a fecha, también si cruzan el año: del 9 de abril al 20 de julio hay 3 meses completos (el cuarto se cumpliría el 9 de agosto), y dos años van del 5 de julio de 2028 al 5 de julio de 2030.
 - «No después», «al menos» y «no más» incluyen el propio día o la igualdad.
 - «Cubre» es «dura al menos tanto como», y el permiso y la licencia cubren por separado: no se suman.
 - El solicitante tiene una sola acreditación, y la regla de su caducidad se juzga con ella, sea del área que sea.`
@@ -42,7 +42,7 @@ const A: Step3Variant = {
 
 Todas las reglas están a la vista, pero se marcan en orden: la siguiente se desbloquea cuando marcas la anterior. Una marca ya puesta se puede revisar.
 
-En IntPhD, Prof y SpinOff, las reglas forman una cadena: cada regla necesita un dato que obtienes al juzgar la anterior, pase o falle. Ese dato no está escrito: tienes que deducirlo. Por ejemplo, si un taller tiene tres ponentes de Oporto y dos de Gante, tiene cinco ponentes.
+En IntPhD, Prof y SpinOff, las reglas forman una cadena: cada regla necesita un dato que obtienes al juzgar la anterior, pase o falle, y a veces también el de una regla anterior a esa. Ese dato no está escrito: tienes que deducirlo. Por ejemplo, si un taller tiene tres ponentes de Oporto y dos de Gante, tiene cinco ponentes.
 
 Una regla FALLA si el texto la contradice o si no aporta el dato que exige. No falta un dato que se deduce del texto, de una regla anterior o de estas convenciones:
 ${CONVENTIONS}`]
@@ -52,14 +52,14 @@ const B: Step3Variant = {
   key: 'B',
   name: 'Lo esencial y desplegables',
   summary:
-    'Se ve un párrafo corto, del largo de los otros pasos. Los ejemplos, el dato que se deduce frente al que falta y las 8 convenciones fundidas quedan plegados debajo: el participante los abre si quiere. Pide un bloque nuevo en el modal.',
+    'Se ve un párrafo corto, del largo de los otros pasos. Los ejemplos, el dato que se deduce frente al que falta y las 8 convenciones fundidas quedan plegados debajo: el participante los abre si quiere. Pide que el modal sepa pintar desplegables.',
   pages: [`3- Verás las reglas a la izquierda y un texto arriba en el centro. Decide, a partir del texto, qué reglas pasan y cuáles fallan.
 
-Las reglas se marcan en orden, y una marca ya puesta se puede revisar. En IntPhD, Prof y SpinOff, cada regla necesita un dato que deduces al juzgar la anterior. Una regla FALLA si el texto la contradice o si falta el dato que exige.`],
+Las reglas se marcan en orden, y una marca ya puesta se puede revisar. En IntPhD, Prof y SpinOff, cada regla necesita un dato que deduces al juzgar la anterior, pase o falle. Una regla FALLA si el texto la contradice o si falta el dato que exige.`],
   folds: [
     {
       title: 'Cómo se deduce el dato de la regla anterior',
-      text: `El dato no está escrito en el texto, y no siempre es un número. Puede ser:
+      text: `El dato no está escrito en el texto, a veces hace falta también el de una regla anterior a esa, y no siempre es un número. Puede ser:
 - Una cantidad: si un taller tiene tres ponentes de Oporto y dos de Gante, tiene cinco ponentes.
 - Una categoría: si alguien ha dado doce horas de Cerámica y veinte de Grabado, la materia en la que más horas ha dado es Grabado.
 - Una identidad: si la doctora Ibarra firma el acta, y quien firma el acta es quien preside el jurado, quien preside el jurado es la doctora Ibarra.
@@ -82,18 +82,18 @@ const C: Step3Variant = {
     `3a- Verás las reglas a la izquierda y un texto arriba en el centro. Decide, a partir del texto, qué reglas pasan y cuáles fallan.
 
 Todas las reglas están a la vista, pero se marcan en orden: la siguiente se desbloquea cuando marcas la anterior. Una marca ya puesta se puede revisar.`,
-    `3b- En IntPhD, Prof y SpinOff, cada regla necesita un dato que obtienes al juzgar la anterior, pase o falle. El texto no lo escribe: tienes que deducirlo. Por ejemplo, si un taller tiene tres ponentes de Oporto y dos de Gante, tiene cinco ponentes.
+    `3b- En IntPhD, Prof y SpinOff, cada regla necesita un dato que obtienes al juzgar la anterior, pase o falle, y a veces también el de una anterior a esa. El texto no lo escribe: tienes que deducirlo. Por ejemplo, si un taller tiene tres ponentes de Oporto y dos de Gante, tiene cinco ponentes.
 
 Una regla FALLA si el texto la contradice o si falta el dato que exige. Un dato que se puede deducir no falta.`,
     `3c- Las reglas siguen estas convenciones:
 - Con «o», basta con una de las dos partes.
-- Nombres distintos son personas, entidades o áreas distintas.
-- Quien firma o presenta un documento es quien la regla dice.
-- Las listas del texto están completas. Lo que registra la biblioteca no cuenta como declarado.
-- Los plazos van de fecha a fecha: del 9 de abril al 9 de mayo hay un mes completo.
+- Nombres distintos son personas, entidades o áreas distintas. Ninguna área incluye a otra.
+- Quien firma una carta, un permiso o un informe, o presenta una solicitud, es quien la regla dice.
+- Las listas del texto están completas y cada elemento cuenta una vez. Lo que registra la biblioteca no cuenta como declarado.
+- Los plazos van de fecha a fecha, también si cruzan el año: del 9 de abril al 20 de julio hay 3 meses completos.
 - «No después», «al menos» y «no más» incluyen la igualdad.
 - El permiso y la licencia cubren por separado: no se suman.
-- La acreditación es una sola, sea del área que sea.`
+- La regla de la caducidad se juzga con la única acreditación, sea del área que sea.`
   ]
 }
 

@@ -51,7 +51,7 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
     setVariantKey(new URLSearchParams(window.location.search).get('variant'))
   }, [])
 
-  // With a variant, the tutorial opens on step 3.
+  // Con una variante, el tutorial abre en el paso 3.
   useEffect(() => {
     setCurrentStep(variant ? 2 : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -88,7 +88,7 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
   }, [currentStep])
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.shiftKey) return // Mayús+flecha cambia de variante
+    if (e.shiftKey && e.key.startsWith('Arrow')) return // Mayús+flecha cambia de variante
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') handleNext()
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') handleBack()
     if (e.key === 'Escape') onClose()
@@ -103,9 +103,10 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
 
   if (!show) return null
 
-  const page = pages[Math.min(currentStep, totalSteps - 1)]
+  const stepIndex = Math.min(currentStep, totalSteps - 1)
+  const page = pages[stepIndex]
   const indicator = (t.tutorialStepIndicator as string)
-    .replace('{current}', String(currentStep + 1))
+    .replace('{current}', String(stepIndex + 1))
     .replace('{total}', String(totalSteps))
 
   return (
@@ -169,7 +170,7 @@ export default function TutorialModal({ show, language, onClose }: TutorialModal
                 key={i}
                 onClick={() => setCurrentStep(i)}
                 className={`w-2 h-2 rounded-full transition-all ${
-                  i === currentStep
+                  i === stepIndex
                     ? 'bg-slate-700 w-4'
                     : 'bg-slate-300 hover:bg-slate-400'
                 }`}
