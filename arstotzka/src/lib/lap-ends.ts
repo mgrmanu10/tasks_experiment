@@ -52,8 +52,15 @@ export type Laps = {
   /** Whether the lap resumes the case after a suspension by a change of dossier. */
   isResumption: (caseNumber: string, lapNumber: number) => boolean
   /** Whether the case was suspended by a change of dossier and resumed at least once. */
-  interrupted: (c: { caseNumber: string; laps: { lapNumber: number }[]; interruptionFlag: boolean }) => boolean
+  interrupted: (c: CaseLaps) => boolean
+  /**
+   * Times the case was suspended by a change of dossier and resumed, as Suspensions of
+   * full_experiment.csv: 0 when it was not interrupted, whatever its reloads or logouts.
+   */
+  suspensions: (c: CaseLaps) => number
 }
+
+type CaseLaps = { caseNumber: string; laps: { lapNumber: number }[]; interruptionFlag: boolean }
 
 /**
  * The laps of a participant, read from their event log. Only a lap that follows a
@@ -71,9 +78,12 @@ export function lapsOf(events: readonly LapEvent[] | undefined): Laps {
     if (!hasLog) return true
     return endReason(caseNumber, lapNumber - 1) === 'SWITCH'
   }
+  const interrupted = (c: CaseLaps) =>
+    hasLog ? c.laps.some(l => isResumption(c.caseNumber, l.lapNumber)) : c.interruptionFlag
   return {
     endReason,
     isResumption,
-    interrupted: c => (hasLog ? c.laps.some(l => isResumption(c.caseNumber, l.lapNumber)) : c.interruptionFlag)
+    interrupted,
+    suspensions: c => (interrupted(c) ? c.laps.filter(l => isResumption(c.caseNumber, l.lapNumber)).length : 0)
   }
 }

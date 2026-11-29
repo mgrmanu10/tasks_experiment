@@ -382,7 +382,7 @@ function caseClock(c: DossierCase, laps: Laps) {
     durationMs: Number.isFinite(durationMs) ? durationMs : ('' as number | ''),
     suspendedAt: suspendedLap?.endedAt ?? '',
     resumedAt: firstResumption?.startedAt ?? '',
-    suspensions: resumptions.length
+    suspensions: laps.suspensions(c)
   }
 }
 

@@ -1235,8 +1235,13 @@ export async function buildFullExperimentPdf(input: {
 
       const timeSpent = secondsOrDash(caseTimeMs(caseItem))
       if (caseItem.lapsCount > 1) {
-        const interruptionCount = caseItem.lapsCount - 1
-        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}  (${interruptionCount} ${interruptionCount === 1 ? PL.interruption : PL.interruptions})`)
+        // Every lap is listed, but only a change of dossier interrupts the case: the lap a
+        // reload or a logout opens is not an interruption, as Suspensions of full_experiment.csv.
+        const suspensions = laps.suspensions(caseItem)
+        const interruptionNote = suspensions > 0
+          ? `  (${suspensions} ${suspensions === 1 ? PL.interruption : PL.interruptions})`
+          : ''
+        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}${interruptionNote}`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
           doc.text(`    ${PL.lapTitle} ${lap.lapNumber}: ${formatSecondsOneDecimal(lap.sessionTimeMs ?? lap.sessionTimeSecs * 1000)}`)

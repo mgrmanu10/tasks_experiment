@@ -55,6 +55,9 @@ const valuesOf = (pages, label) => pages.flatMap(page => page.texts
 /** The first image of `page` that starts below `y`. */
 const imageBelow = (page, y) => page.images.filter(i => i.top >= y).sort((a, b) => a.top - b.top)[0]
 
+/** Laps of a case taking `ms` milliseconds each, numbered from 1. */
+const lapsOfMs = ms => ms.map((sessionTimeMs, i) => ({ lapNumber: i + 1, sessionTimeSecs: Math.round(sessionTimeMs / 1000), sessionTimeMs }))
+
 let pagesPromise
 const pages = () => (pagesPromise ??= buildFullExperimentPdf(pdfInput).then(pagesOf))
 
@@ -149,16 +152,16 @@ test('no formula, row or chart of the report is a performance score: Performance
 })
 
 // #74: the laps of an interrupted case are laps, as Lap_Number of the CSV files, and one
-// interruption is said in the singular.
+// interruption is said in the singular. With no event log (data recorded before it), every
+// lap after the first is a resumption, and the database flag says the case was interrupted.
 test('an interrupted case lists its laps as laps, with its interruptions in the singular or the plural', async () => {
-  const laps = ms => ms.map((sessionTimeMs, i) => ({ lapNumber: i + 1, sessionTimeSecs: Math.round(sessionTimeMs / 1000), sessionTimeMs }))
   const [first, ...rest] = pdfInput.dossiers
   const [once, twice, ...others] = first.cases
   const input = {
     ...pdfInput,
     dossiers: [{ ...first, cases: [
-      { ...once, lapsCount: 2, laps: laps([7000, 8000]) },
-      { ...twice, lapsCount: 3, laps: laps([5000, 6000, 4500]) },
+      { ...once, lapsCount: 2, laps: lapsOfMs([7000, 8000]), interruptionFlag: true },
+      { ...twice, lapsCount: 3, laps: lapsOfMs([5000, 6000, 4500]), interruptionFlag: true },
       ...others
     ] }, ...rest]
   }
@@ -168,6 +171,55 @@ test('an interrupted case lists its laps as laps, with its interruptions in the 
   assert.deepEqual(lines.filter(line => /^\s*Lap \d+:/.test(line)).map(line => line.trim()),
     ['Lap 1: 7.0s', 'Lap 2: 8.0s', 'Lap 1: 5.0s', 'Lap 2: 6.0s', 'Lap 3: 4.5s'])
   assert.deepEqual(lines.filter(line => /^\s*Session \d+:/.test(line)), [])
+})
+
+// #110: a reload or a logout opens a new lap too, but only a change of dossier interrupts
+// the case, as Suspensions of full_experiment.csv. Every lap is still listed.
+test('a case counts as interruptions only its suspensions, not a reload or a logout', async () => {
+  let clock = 0
+  const ev = (type, caseNumber, lapNumber, detail = null) =>
+    ({ type, occurredAt: new Date(Date.UTC(2026, 0, 1, 12, 0, clock++)).toISOString(), caseNumber, lapNumber, detail })
+  const [first, second, ...rest] = pdfInput.dossiers
+  const [reloaded, loggedOut, ...firstOthers] = first.cases
+  const [once, twice, ...secondOthers] = second.cases
+  const input = {
+    ...pdfInput,
+    dossiers: [
+      { ...first, cases: [
+        { ...reloaded, lapsCount: 2, laps: lapsOfMs([7200, 10600]) },
+        { ...loggedOut, lapsCount: 2, laps: lapsOfMs([3000, 4000]) },
+        ...firstOthers
+      ] },
+      { ...second, cases: [
+        { ...once, lapsCount: 2, laps: lapsOfMs([7000, 8000]) },
+        { ...twice, lapsCount: 4, laps: lapsOfMs([5000, 6000, 2000, 4500]) },
+        ...secondOthers
+      ] },
+      ...rest
+    ],
+    events: [
+      ev('PAGE_RELOADED', reloaded.caseNumber, 1),
+      ev('VERDICT', reloaded.caseNumber, 2),
+      ev('DOSSIER_SUSPENDED', loggedOut.caseNumber, 1, 'LOGOUT'),
+      ev('VERDICT', loggedOut.caseNumber, 2),
+      ev('DOSSIER_SUSPENDED', once.caseNumber, 1),
+      ev('VERDICT', once.caseNumber, 2),
+      ev('DOSSIER_SUSPENDED', twice.caseNumber, 1),
+      ev('PAGE_RELOADED', twice.caseNumber, 2),
+      ev('DOSSIER_SUSPENDED', twice.caseNumber, 3),
+      ev('VERDICT', twice.caseNumber, 4)
+    ]
+  }
+  const lines = pagesOf(await buildFullExperimentPdf(input)).flatMap(page => page.texts.map(t => t.text))
+  const timeLines = lines.filter(line => line.includes('Time spent:'))
+  assert.deepEqual(timeLines.filter(line => /interruption/.test(line)).map(line => line.match(/\((\d+ \w+)\)$/)?.[1]),
+    ['1 interruption', '2 interruptions'])
+  assert.deepEqual(lines.filter(line => /^\s*Lap \d+:/.test(line)).map(line => line.trim()), [
+    'Lap 1: 7.2s', 'Lap 2: 10.6s',
+    'Lap 1: 3.0s', 'Lap 2: 4.0s',
+    'Lap 1: 7.0s', 'Lap 2: 8.0s',
+    'Lap 1: 5.0s', 'Lap 2: 6.0s', 'Lap 3: 2.0s', 'Lap 4: 4.5s'
+  ])
 })
 
 // #73: the NASA-TLX title of a dossier goes to the next page with its table rather than stay
