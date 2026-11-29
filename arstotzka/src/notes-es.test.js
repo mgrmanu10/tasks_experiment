@@ -274,23 +274,8 @@ test('the dates of a stay vary their wording: no note says «El plan de trabajo�
   }
 })
 
-// R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
-// dos en revista, o al menos dos en congreso». It added both up (#47), and «sumando
-// revistas indexadas y congresos indexados» then read as «both kinds are needed», with
-// no «o» for a disjunction. It now counts each work in either venue (#60).
-test('R5 of Prof counts works in an indexed journal or an indexed conference, and the evidence says «congresos indexados»', () => {
-  const prof = experimental.filter(d => d.name.startsWith('2_'))
-  const r5 = prof.flatMap(d => d.rules.filter(r => r.id === 'rule_5'))
-  assert.equal(r5.length, 3)
-  for (const r of r5) assert.equal(r.text_es, 'El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.')
-  // An akin sentence of R5 may talk about a conference; the evidence never just says «congreso».
-  const conferences = cases.filter(x => x.dossier.name.startsWith('2_'))
-    .flatMap(x => x.note.sentences_es.filter(s => s.role === 'EVIDENCE' && /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
-  assert.equal(conferences.length, 3)
-  for (const s of conferences) assert.match(s, /congresos indexados/)
-})
-
-// R6 of SpinOff is a negation of an exclusivity, like R3 of IntPhD and R6 of Prof (#59).
+// R6 of SpinOff is a negation of an exclusivity, as R3 of IntPhD and R6 of Prof were before
+// their chained rules (#59).
 // It speaks of the research staff only, so the other posts in a hiring plan (a manager,
 // a technician, a salesperson) neither make it hold nor break it.
 test('R6 of SpinOff says the research staff of the hiring plan is not exclusively senior', () => {
@@ -362,25 +347,26 @@ test('the ambiguous wordings and the erratum are gone from the Spanish notes', (
 })
 
 // Dates must not give the verdict away while the data are being collected (#60,
-// decisions 2 and 3): no stay of IntPhD starts before the end of the collection, and no
-// funding that makes R4 of Prof hold comes near the limit of the last five years. R1 of
-// IntPhD gives the dates of the stay, and its other evidence (the approval of the academic
-// committee) has no date; R4 gives the dates of the access to the equipment.
+// decisions 2 and 3): no date of a chained call is earlier than the end of the collection
+// (#92), and no rule measures a term from the day the note is read, as R4 of Prof did with
+// «en los últimos cinco años». R1 of IntPhD gives the dates of the stay, and its other
+// evidence (the approval of the academic committee) has no date; R4 gives the dates of the
+// access to the equipment. In Prof the dated sentences are the accreditation (R2), the
+// contract (R3) and the funding of the project (R4). Each of these rules, where it is
+// active, has evidence with a year.
 const yearsIn = text => (text.match(/\b(19|20)\d\d\b/g) ?? []).map(Number)
+const DATED_EVIDENCE = { 1: ['rule_1', 'rule_4'], 2: ['rule_2', 'rule_3', 'rule_4'] }
 
-test('the stays of IntPhD are in 2028 or later, and the funding that makes R4 of Prof hold is from 2024 or later', () => {
-  for (const { dossier, case: c, note } of cases) {
-    const evidence = rule => note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule))
-    if (dossier.name.startsWith('1_')) {
-      const stay = evidence('rule_1').flatMap(s => yearsIn(s.text))
-      assert.ok(stay.length > 0, `${c.caseNumber}: the stay has no year`)
-      for (const s of note.sentences_es) {
-        assert.ok(yearsIn(s.text).every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
-      }
+test('the dates of IntPhD and of Prof are in 2028 or later', () => {
+  for (const { dossier, case: c, note } of cases.filter(x => declaresChain(x.dossier))) {
+    const dated = DATED_EVIDENCE[dossier.name[0]]
+    assert.ok(dated, `${dossier.name}: a chained call with no dated evidence declared`)
+    for (const rule of dated.filter(id => dossier.rules.some(r => r.id === id))) {
+      const years = note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule)).flatMap(s => yearsIn(s.text))
+      assert.ok(years.length > 0, `${c.caseNumber}: the evidence of ${rule} has no year`)
     }
-    if (dossier.name.startsWith('2_') && dossier.rules.some(r => r.id === 'rule_4') && !c.failedRules.includes('rule_4')) {
-      const years = evidence('rule_4').flatMap(s => yearsIn(s.text))
-      assert.ok(years.length > 0 && years.every(y => y >= 2024), `${c.caseNumber}: funding of ${years.join(', ') || 'no year'}`)
+    for (const s of note.sentences_es) {
+      assert.ok(yearsIn(s.text).every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
     }
   }
 })
@@ -421,6 +407,6 @@ test('the participant reads the sentences joined, and never their roles', () => 
   assert.ok(shown.value.startsWith('La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses. La estancia empieza'))
   assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
   // A call not yet rewritten keeps its own text in the other languages.
-  const { note: earlier } = cases.find(x => x.case.caseNumber === '2_E_NI_2.2')
+  const { note: earlier } = cases.find(x => x.case.caseNumber === '3_E_NI_3.2')
   assert.equal(localizeVisibleData([earlier], 'en')[0].value, earlier.value)
 })

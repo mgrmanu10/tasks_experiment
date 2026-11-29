@@ -1932,31 +1932,44 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_5",
-        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.",
-        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
-        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
-        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
-        "logicalForm": "DISJUNCTION"
+        "id": "rule_1",
+        "text_es": "La solicitud indica los créditos que el solicitante ha impartido en cada área en la que ha dado clase, y lleva el certificado de docencia.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "área en la que ha impartido más créditos",
+          "type": "CATEGORY"
+        }
       },
       {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no se desarrolla exclusivamente en el entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique.",
-        "logicalForm": "NEGATION"
+        "id": "rule_2",
+        "text_es": "En el área en la que ha impartido más créditos, el solicitante es doctor o está acreditado.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "día en que caduca la acreditación",
+          "type": "DATE_OR_PERIOD"
+        }
       },
       {
-        "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos cinco años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années.",
-        "logicalForm": "CONJUNCTION"
+        "id": "rule_3",
+        "text_es": "El contrato al que opta el solicitante no empieza después del día en que caduca su acreditación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "día en que termina el contrato",
+          "type": "DATE_OR_PERIOD"
+        }
       }
     ],
     "cases": [
@@ -1969,60 +1982,102 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "Before my academic career I worked as R&D manager in an energy sector company for three years. The campus has a shuttle bus service to the railway station. I have participated in the European project SmartEnergy on smart grids. I have published four articles in indexed journals, including Applied Energy and Renewable and Sustainable Energy Reviews. This project was funded by the Horizon 2020 programme with a grant of 220,000 EUR awarded in 2022. The campus cafeteria was renovated during the Christmas holidays.",
             "sentences_es": [
               {
-                "text": "Antes de mi etapa académica trabajé como responsable de I+D en una empresa del sector energético durante tres años.",
+                "text": "La agencia de evaluación me acreditó el 3 de octubre de 2028 en el área de Álgebra, con dos años de validez.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_2"
                 ]
               },
               {
-                "text": "El año pasado una revista indexada rechazó uno de mis manuscritos.",
+                "text": "Tengo un diploma del departamento por mi labor de tutoría.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Opto a un contrato de tres años que empieza el 10 de febrero de 2030.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Llevo impartidos diez créditos en el área de Álgebra y cinco en la de Geometría.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El título de doctor que presento es del área de Estadística.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Mi máster es de un área distinta, la de Astronomía.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
                 "akinLure": "BREACH"
               },
               {
-                "text": "He participado en el proyecto europeo SmartEnergy sobre redes inteligentes.",
+                "text": "Incluyo el certificado de docencia.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_1"
                 ]
-              },
-              {
-                "text": "He publicado cuatro artículos en revistas indexadas, incluyendo Applied Energy y Renewable and Sustainable Energy Reviews.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Dicho proyecto fue financiado por el programa Horizon Europe con una dotación de 220.000 EUR concedida en 2024.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Mi grupo de investigación firmó en 2025 un contrato de asesoría con una empresa del sector energético.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "COMPLIANCE"
               }
             ],
-            "value_de": "Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als F&E-Leiter in einem Unternehmen der Energiebranche. Der Campus bietet einen Shuttlebus-Service zum Bahnhof. Ich habe am europäischen Projekt SmartEnergy zu intelligenten Netzen mitgewirkt. Ich habe vier Artikel in indexierten Zeitschriften veröffentlicht, darunter Applied Energy und Renewable and Sustainable Energy Reviews. Dieses Projekt wurde durch das Programm Horizont 2020 mit einer Förderung von 220.000 EUR im Jahr 2022 finanziert. Die Campus-Cafeteria wurde während der Weihnachtsferien renoviert.",
-            "value_it": "Prima della mia carriera accademica ho lavorato come responsabile R&S in un'azienda del settore energetico per tre anni. Il campus dispone di un servizio di bus navetta per la stazione ferroviaria. Ho partecipato al progetto europeo SmartEnergy sulle reti intelligenti. Ho pubblicato quattro articoli su riviste indicizzate, tra cui Applied Energy e Renewable and Sustainable Energy Reviews. Tale progetto è stato finanziato dal programma Orizzonte 2020 con una sovvenzione di 220.000 EUR assegnata nel 2022. La caffetteria del campus è stata rinnovata durante le vacanze di Natale.",
-            "value_fr": "Avant ma carrière académique, j'ai travaillé comme responsable R&D dans une entreprise du secteur énergétique pendant trois ans. Le campus dispose d'un service de navette par bus jusqu'à la gare ferroviaire. J'ai participé au projet européen SmartEnergy sur les réseaux intelligents. J'ai publié quatre articles dans des revues indexées, dont Applied Energy et Renewable and Sustainable Energy Reviews. Ce projet a été financé par le programme Horizon 2020 avec une subvention de 220.000 EUR accordée en 2022. La cafétéria du campus a été rénovée pendant les vacances de Noël.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "Álgebra",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "3 de octubre de 2030",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "3 de octubre de 2030",
+              "3 de octubre del 2030",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "2_E_I_2.2",
@@ -2033,58 +2088,100 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The main entrance hall of the building has an information desk staffed by student interns. I have one publication in the indexed journal Energy and Buildings by Elsevier. I have participated in the collaborative project GreenCampus on energy efficiency in university buildings. This project did not receive external funding and was developed using the university's own resources. Before joining the university I worked for five years as a project engineer in a sustainability consultancy. The department laboratories were fitted with new furniture last semester.",
             "sentences_es": [
               {
-                "text": "Mi director de tesis ha desarrollado toda su carrera en la universidad.",
+                "text": "El contrato al que aspiro empieza el 20 de septiembre de 2031 y dura cuatro años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Mi permiso de residencia caduca este año.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
+                "akinRule": "rule_3",
                 "akinLure": "BREACH"
               },
               {
-                "text": "He publicado dos artículos en revistas indexadas, uno de ellos en Energy and Buildings, y dos comunicaciones en congresos indexados.",
+                "text": "He impartido tres créditos en el área de Física, siete en la de Botánica y cinco en la de Microbiología.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_1"
                 ]
               },
               {
-                "text": "He participado en el proyecto colaborativo GreenCampus sobre eficiencia energética en edificios universitarios.",
+                "text": "Tengo el título de doctor en el área de Botánica.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Desde que terminé la carrera he trabajado siempre en la universidad.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Formo parte del comité científico de un congreso indexado del área.",
+                "text": "Cursé el máster en la misma área en la que me doctoré.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_5",
+                "akinRule": "rule_2",
                 "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La acreditación de la agencia de evaluación, concedida el 11 de junio de 2029, es del área de Informática y tiene una validez de dos años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Der Haupteingang des Gebäudes verfügt über einen Informationsschalter, der von studentischen Praktikanten betreut wird. Ich verfüge über eine Publikation in der indexierten Zeitschrift Energy and Buildings von Elsevier. Ich habe am Verbundprojekt GreenCampus zur Energieeffizienz in Hochschulgebäuden mitgewirkt. Dieses Projekt erhielt keine externe Förderung und wurde mit universitätseigenen Mitteln durchgeführt. Bevor ich an die Universität wechselte, arbeitete ich fünf Jahre als Projektingenieur in einer Nachhaltigkeitsberatung. Die Fachbereichslabore wurden im letzten Semester mit neuen Möbeln ausgestattet.",
-            "value_it": "L'ingresso principale dell'edificio ha un banco informazioni gestito da studenti in tirocinio. Ho una pubblicazione sulla rivista indicizzata Energy and Buildings di Elsevier. Ho partecipato al progetto collaborativo GreenCampus sull'efficienza energetica negli edifici universitari. Tale progetto non ha ricevuto finanziamenti esterni ed è stato sviluppato con risorse proprie dell'università. Prima di entrare all'università ho lavorato per cinque anni come ingegnere di progetto in una società di consulenza per la sostenibilità. I laboratori del dipartimento sono stati dotati di nuovi arredi il semestre scorso.",
-            "value_fr": "Le hall d'entrée du bâtiment dispose d'un comptoir d'information tenu par des étudiants stagiaires. J'ai une publication dans la revue indexée Energy and Buildings d'Elsevier. J'ai participé au projet collaboratif GreenCampus sur l'efficacité énergétique dans les bâtiments universitaires. Ce projet n'a pas reçu de financement externe et a été développé avec les ressources propres de l'université. Avant de rejoindre l'université, j'ai travaillé pendant cinq ans comme ingénieur de projet dans un cabinet de conseil en développement durable. Les laboratoires du département ont été équipés de nouveau mobilier le semestre dernier.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_4",
-          "rule_6"
+          "rule_1",
+          "rule_3"
         ],
         "breachTypes": {
-          "rule_4": "OMISSION",
-          "rule_6": "CONTRADICTION"
+          "rule_1": "OMISSION",
+          "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Botánica",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "11 de junio de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "11 de junio de 2031",
+              "11 de junio del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
         }
       },
       {
@@ -2096,56 +2193,105 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The campus car park has reserved spaces for electric vehicles. I have participated in the national project NeuroLearn, funded by the Ministry of Science with 150,000 EUR in 2023. My professional career has been developed entirely within the university environment. The department building shares a lobby with the Mathematics faculty. I have published five articles in indexed journals and three papers at conferences in the field of computational neuroscience.",
             "sentences_es": [
               {
-                "text": "He solicitado financiación para un nuevo proyecto que se resolverá el próximo año.",
+                "text": "Sigo a la espera del certificado de un curso de primeros auxilios.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_4",
+                "akinRule": "rule_1",
                 "akinLure": "BREACH"
               },
               {
-                "text": "He participado en el proyecto nacional NeuroLearn, financiado por el Ministerio de Ciencia con 150.000 EUR en 2024.",
+                "text": "He impartido seis créditos en el área de Historia y ocho en la de Pedagogía.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_1"
                 ]
               },
               {
-                "text": "Durante tres años trabajé como ingeniero de datos en una empresa de tecnología sanitaria.",
+                "text": "El contrato que solicito dura cuatro años y empieza el 14 de enero de 2030.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_6"
+                  "rule_3"
                 ]
               },
               {
-                "text": "Colaboro con una asociación de antiguos alumnos que organiza visitas a empresas tecnológicas.",
+                "text": "Obtuve el título de doctor en el área de Sociología.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Va con la solicitud el certificado de docencia.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La agencia de evaluación me concedió el 25 de abril de 2028 la acreditación en el área de Historia, válida por tres años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Mi seguro médico seguirá en vigor cuando empiece el contrato.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_6",
+                "akinRule": "rule_3",
                 "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "He publicado un artículo en una revista indexada del ámbito de la neurociencia computacional.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
               }
             ],
-            "value_de": "Der Campus-Parkplatz verfügt über reservierte Stellplätze für Elektrofahrzeuge. Ich habe am nationalen Projekt NeuroLearn mitgewirkt, das 2023 vom Wissenschaftsministerium mit 150.000 EUR gefördert wurde. Meine berufliche Laufbahn hat sich vollständig im universitären Umfeld abgespielt. Das Fachbereichsgebäude teilt sich das Foyer mit der Fakultät für Mathematik. Ich habe fünf Artikel in indexierten Zeitschriften und drei Beiträge auf Konferenzen im Bereich der computationalen Neurowissenschaft veröffentlicht.",
-            "value_it": "Il parcheggio del campus dispone di posti riservati ai veicoli elettrici. Ho partecipato al progetto nazionale NeuroLearn, finanziato dal Ministero della Scienza con 150.000 EUR nel 2023. La mia carriera professionale si è svolta interamente in ambito universitario. L'edificio del dipartimento condivide l'atrio con la facoltà di Matematica. Ho pubblicato cinque articoli su riviste indicizzate e tre comunicazioni in congressi nell'ambito delle neuroscienze computazionali.",
-            "value_fr": "Le parking du campus dispose de places réservées aux véhicules électriques. J'ai participé au projet national NeuroLearn, financé par le Ministère de la Science avec 150.000 EUR en 2023. Ma carrière professionnelle s'est déroulée entièrement dans le milieu universitaire. Le bâtiment du département partage le hall avec la faculté de Mathématiques. J'ai publié cinq articles dans des revues indexées et trois communications lors de conférences dans le domaine des neurosciences computationnelles.",
             "fullWidth": true
           }
         ],
         "correctDecision": "REJECT",
         "failedRules": [
-          "rule_5"
+          "rule_2"
         ],
         "breachTypes": {
-          "rule_5": "CONTRADICTION"
+          "rule_2": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Pedagogía",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "25 de abril de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "25 de abril de 2031",
+              "25 de abril del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
         }
       }
     ]
@@ -2161,58 +2307,82 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_5",
-        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.",
-        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
-        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
-        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
         "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante acredita al menos tres años y al menos 120 horas de docencia universitaria.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures.",
-        "logicalForm": "CONJUNCTION"
-      },
-      {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no se desarrolla exclusivamente en el entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique.",
-        "logicalForm": "NEGATION"
+        "text_es": "La solicitud indica los créditos que el solicitante ha impartido en cada área en la que ha dado clase, y lleva el certificado de docencia.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "área en la que ha impartido más créditos",
+          "type": "CATEGORY"
+        }
       },
       {
         "id": "rule_2",
-        "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
-        "text_es": "El solicitante es doctor en Informática o en alguna rama de la Ingeniería.",
-        "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
-        "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
-        "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
-        "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos cinco años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "En el área en la que ha impartido más créditos, el solicitante es doctor o está acreditado.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "día en que caduca la acreditación",
+          "type": "DATE_OR_PERIOD"
+        }
       },
       {
         "id": "rule_3",
-        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
-        "text_es": "La metodología docente del solicitante no se basa exclusivamente en métodos de enseñanza tradicionales no digitales.",
-        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
-        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
-        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques.",
-        "logicalForm": "NEGATION"
+        "text_es": "El contrato al que opta el solicitante no empieza después del día en que caduca su acreditación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "día en que termina el contrato",
+          "type": "DATE_OR_PERIOD"
+        }
+      },
+      {
+        "id": "rule_4",
+        "text_es": "La solicitud lleva la carta de participación que firma quien dirige el proyecto de investigación del solicitante, y la financiación externa de ese proyecto llega al menos hasta el día en que termina el contrato.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "quién dirige el proyecto",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "El solicitante ha publicado un artículo en una revista del área en la que ha impartido más créditos, o un artículo que firma con quien dirige su proyecto.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "artículos que declara",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_6",
+        "text_es": "El solicitante no declara más artículos de los que la biblioteca tiene registrados a su nombre.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -2225,68 +2395,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I have participated in a research project funded by the Ministry of Science in 2023. For two years I worked as a documentalist in a regional historical archive before joining the university. The building where I work houses a permanent exhibition of antique cartography. I have been teaching in the Humanities degree programme for four years, accumulating a total of 200 teaching hours. The large windows along the main corridor offer views over the south campus. My doctorate focused on the analysis of political discourse in the 19th-century Spanish press. My teaching methodology relies on blackboard explanations and the notes that students take during sessions, together with in-class text commentary. I have published three articles in indexed journals and two papers at international conferences.",
             "sentences_es": [
               {
-                "text": "He participado en un proyecto de investigación financiado por el Ministerio de Ciencia en 2024.",
+                "text": "La solicitud lleva la carta de participación en el proyecto de investigación, firmada por la profesora Soler.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
               },
               {
-                "text": "Durante dos años trabajé como periodista en un diario regional antes de incorporarme a la universidad.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Mi departamento recibió en 2019 una donación privada para ampliar los fondos de su biblioteca.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Imparto docencia en el grado de Humanidades desde hace cuatro años, acumulando un total de 200 horas lectivas.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "La facultad organiza cada año unas jornadas de empleo con empresas de comunicación.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_6",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "Soy doctor en Historia con una tesis sobre el discurso político en la prensa española del siglo XIX.",
+                "text": "Mi título de doctor es del área de Toxicología.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Mi metodología docente se apoya en las explicaciones en la pizarra y los apuntes que los alumnos toman durante las sesiones, junto con el comentario de textos en el aula.",
+                "text": "El repositorio del departamento solo recoge uno de mis artículos.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_6",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "He impartido cinco créditos en el área de Bioquímica y ocho en la de Fisiología.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "He publicado un artículo en una revista de Fisiología con el doctor Rivas y otro en una revista de Toxicología con la profesora Pascual.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El contrato al que opto empieza el 14 de septiembre de 2030 y dura tres años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "He publicado tres artículos en revistas indexadas y dos comunicaciones en congresos indexados.",
+                "text": "La biblioteca tiene registrados tres artículos míos.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_5"
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "La agencia de evaluación me acreditó en el área de Bioquímica el 6 de abril de 2028, con una validez de dos años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Adjunto además las guías docentes de mis asignaturas.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "El proyecto tiene financiación externa hasta el 30 de junio de 2034.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Acompaño la solicitud con el certificado de docencia.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
                 ]
               }
             ],
-            "value_de": "Ich habe an einem vom Wissenschaftsministerium im Jahr 2023 geförderten Forschungsprojekt teilgenommen. Zwei Jahre lang arbeitete ich als Dokumentar in einem regionalen historischen Archiv, bevor ich an die Universität wechselte. Das Gebäude, in dem ich arbeite, beherbergt eine Dauerausstellung antiker Kartografie. Ich unterrichte seit vier Jahren im Studiengang Geisteswissenschaften und habe insgesamt 200 Unterrichtsstunden angesammelt. Die großen Fenster entlang des Hauptflurs bieten Ausblick auf den Südcampus. Meine Promotion befasste sich mit der Analyse des politischen Diskurses in der spanischen Presse des 19. Jahrhunderts. Meine Lehrmethodik stützt sich auf Tafelerklärungen und die Mitschriften der Studierenden während der Sitzungen, zusammen mit der Textkommentierung im Unterricht. Ich habe drei Artikel in indexierten Zeitschriften und zwei Beiträge auf internationalen Konferenzen veröffentlicht.",
-            "value_it": "Ho partecipato a un progetto di ricerca finanziato dal Ministero della Scienza nel 2023. Per due anni ho lavorato come documentalista in un archivio storico regionale prima di entrare all'università. L'edificio dove lavoro ospita un'esposizione permanente di cartografia antica. Insegno nel corso di laurea in Scienze Umanistiche da quattro anni, accumulando un totale di 200 ore di insegnamento. Le grandi finestre lungo il corridoio principale offrono una vista sul campus sud. Il mio dottorato si è concentrato sull'analisi del discorso politico nella stampa spagnola del XIX secolo. La mia metodologia didattica si basa sulle spiegazioni alla lavagna e sugli appunti che gli studenti prendono durante le sessioni, insieme al commento di testi in aula. Ho pubblicato tre articoli su riviste indicizzate e due comunicazioni in congressi internazionali.",
-            "value_fr": "J'ai participé à un projet de recherche financé par le Ministère de la Science en 2023. Pendant deux ans, j'ai travaillé comme documentaliste dans des archives historiques régionales avant de rejoindre l'université. Le bâtiment où je travaille abrite une exposition permanente de cartographie ancienne. J'enseigne dans le programme de licence en Sciences Humaines depuis quatre ans, totalisant 200 heures d'enseignement. Les grandes fenêtres le long du couloir principal offrent une vue sur le campus sud. Mon doctorat a porté sur l'analyse du discours politique dans la presse espagnole du XIXe siècle. Ma méthodologie d'enseignement repose sur les explications au tableau et les notes que les étudiants prennent pendant les séances, ainsi que sur le commentaire de textes en classe. J'ai publié trois articles dans des revues indexées et deux communications lors de conférences internationales.",
             "fullWidth": true
           }
         ],
@@ -2298,6 +2485,107 @@
         "breachTypes": {
           "rule_2": "CONTRADICTION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Fisiología",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "6 de abril de 2030",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "6 de abril de 2030",
+              "6 de abril del 2030",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "14 de septiembre de 2033",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "14 de septiembre de 2033",
+              "14 de septiembre del 2033",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "la profesora Soler",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "2 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 artículos",
+              "dos artículos",
+              "2 trabajos",
+              "dos trabajos",
+              "2 publicaciones",
+              "dos publicaciones",
+              "ambos artículos",
+              "los dos artículos",
+              "un par de artículos",
+              "segundo artículo",
+              "en total"
+            ]
+          }
         }
       },
       {
@@ -2309,75 +2597,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "My teaching experience totals over 250 class hours in undergraduate and master's courses. I have participated in the European project SmartDev on agile methodologies. I hold a PhD in Software Engineering from the University of Seville. The vending machine in the lobby offers fair trade coffee. My entire professional career has taken place within the university environment. I have one publication in the indexed journal Journal of Software Engineering. In my classes I use digital tools such as software development simulators and online collaborative programming environments. I have been a professor at this university for six years. The building where I work was built in the seventies.",
             "sentences_es": [
               {
-                "text": "Mi experiencia docente acumula más de 250 horas de clase en asignaturas de grado y máster.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "He participado en el proyecto SmartDev sobre metodologías ágiles, financiado íntegramente con fondos propios de la universidad.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Soy doctor en Ingeniería de Software por la Universidad de Sevilla.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "Algunos compañeros del departamento imparten sus clases exclusivamente con la pizarra y apuntes en papel.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Toda mi trayectoria profesional se ha desarrollado en el ámbito universitario.",
+                "text": "En la biblioteca constan tres artículos a mi nombre.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "Cuento con una publicación en la revista indexada Journal of Software Engineering.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "En mis clases utilizo herramientas digitales como simuladores de desarrollo de software y entornos de programación colaborativa en línea.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "Llevo seis años como profesor en esta universidad.",
+                "text": "Los créditos que he impartido son nueve en el área de Meteorología, seis en la de Geología y cuatro en la de Paleontología.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Mi trabajo de fin de máster trató sobre pruebas automáticas de software.",
+                "text": "El máster lo hice en el área de Arquitectura.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_2",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "La agencia de evaluación me acreditó en el área de Cartografía el 17 de noviembre de 2028, con una validez de tres años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "He publicado un artículo en una revista de Geología con la profesora Ortega, otro en una revista de Cartografía también con ella, otro en una revista de Geología con el doctor Prieto y otro en una revista de Cartografía, también con él.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "El contrato que solicito empieza el 12 de febrero de 2030 y dura cuatro años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Presento el certificado de docencia.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Adjunto la carta de participación en el proyecto de investigación, que firma el doctor Cano.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Me doctoré en el área de Meteorología.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La financiación externa del proyecto llega hasta el 31 de octubre de 2032.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Mi seguro de responsabilidad civil estará vigente el día en que empiece el contrato.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
                 "akinLure": "COMPLIANCE"
               }
             ],
-            "value_de": "Meine Lehrerfahrung umfasst über 250 Unterrichtsstunden in grundständigen und Master-Studiengängen. Ich habe am europäischen Projekt SmartDev zu agilen Methoden teilgenommen. Ich besitze einen Doktortitel in Softwaretechnik von der Universität Sevilla. Der Verkaufsautomat im Foyer bietet fair gehandelten Kaffee an. Meine gesamte berufliche Laufbahn hat sich im universitären Umfeld abgespielt. Ich verfüge über eine Publikation in der indexierten Zeitschrift Journal of Software Engineering. In meinen Lehrveranstaltungen nutze ich digitale Werkzeuge wie Softwareentwicklungssimulatoren und kollaborative Online-Programmierumgebungen. Ich bin seit sechs Jahren Professor an dieser Universität. Das Gebäude, in dem ich arbeite, wurde in den siebziger Jahren erbaut.",
-            "value_it": "La mia esperienza didattica ammonta a oltre 250 ore di lezione in corsi di laurea e laurea magistrale. Ho partecipato al progetto europeo SmartDev sulle metodologie agili. Possiedo un dottorato in Ingegneria del Software presso l'Università di Siviglia. Il distributore automatico nell'atrio offre caffè del commercio equo e solidale. Tutta la mia carriera professionale si è svolta in ambito universitario. Ho una pubblicazione nella rivista indicizzata Journal of Software Engineering. Nelle mie lezioni utilizzo strumenti digitali come simulatori di sviluppo software e ambienti di programmazione collaborativa online. Sono professore in questa università da sei anni. L'edificio dove lavoro è stato costruito negli anni settanta.",
-            "value_fr": "Mon expérience d'enseignement totalise plus de 250 heures de cours en licence et en master. J'ai participé au projet européen SmartDev sur les méthodologies agiles. Je suis titulaire d'un doctorat en Génie Logiciel de l'Université de Séville. Le distributeur automatique dans le hall propose du café issu du commerce équitable. Toute ma carrière professionnelle s'est déroulée dans le milieu universitaire. J'ai une publication dans la revue indexée Journal of Software Engineering. Dans mes cours, j'utilise des outils numériques tels que des simulateurs de développement logiciel et des environnements de programmation collaborative en ligne. Je suis professeur dans cette université depuis six ans. Le bâtiment où je travaille a été construit dans les années soixante-dix.",
             "fullWidth": true
           }
         ],
@@ -2391,6 +2689,106 @@
           "rule_4": "CONTRADICTION",
           "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Meteorología",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "17 de noviembre de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "17 de noviembre de 2031",
+              "17 de noviembre del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "12 de febrero de 2034",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "12 de febrero de 2034",
+              "12 de febrero del 2034",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "el doctor Cano",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "4 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 artículos",
+              "cuatro artículos",
+              "4 trabajos",
+              "cuatro trabajos",
+              "4 publicaciones",
+              "cuatro publicaciones",
+              "los cuatro artículos",
+              "un cuarto",
+              "cuarto artículo",
+              "en total"
+            ]
+          }
         }
       },
       {
@@ -2402,81 +2800,191 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I have participated in the European project AI4Education, funded by the Horizon Europe programme with a grant of 350,000 EUR awarded in 2024. My teaching experience totals 480 hours, including theoretical classes, laboratory practicals, and supervision of final degree projects. I have been teaching at university level in Computer Science programmes for eight years. Before my academic career I worked for three years as a software developer in a fintech company. The faculty cafeteria offers discounts to faculty members. The faculty car park fills up before nine in the morning. I have published four articles in indexed journals and three papers at international conferences. I hold a PhD in Computer Engineering from the Complutense University of Madrid. I combine face-to-face classes with the use of virtual laboratories and an adaptive learning platform that personalises exercises according to each student's progress.",
             "sentences_es": [
               {
-                "text": "He participado en el proyecto europeo AI4Education, financiado por el programa Horizon Europe con una dotación de 350.000 EUR concedida en 2024.",
+                "text": "Opto a un contrato de dos años que empieza el 10 de enero de 2031.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_4"
+                  "rule_3"
                 ]
               },
               {
-                "text": "Mi experiencia docente suma un total de 480 horas, incluyendo clases teóricas, prácticas de laboratorio y dirección de trabajos de fin de grado.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Llevo ocho años impartiendo docencia universitaria en titulaciones de Informática.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Antes de mi carrera académica trabajé durante tres años como desarrollador de software en una empresa del sector fintech.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "Mi universidad ha obtenido este año varios proyectos financiados por la Comisión Europea.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_4",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "Mi tesis doctoral todavía no se ha publicado como monografía.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_5",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "He publicado cuatro artículos en revistas indexadas y tres ponencias en congresos indexados.",
+                "text": "He publicado un artículo con la doctora Navarro en una revista de Aeronáutica, otro con el profesor Sanz en una revista de Metalurgia, otro en una revista de Aeronáutica también con él y otro en una revista de Metalurgia, también con él.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
               },
               {
-                "text": "Soy doctor en Ingeniería Informática por la Universidad Complutense de Madrid.",
+                "text": "Ninguna de esas revistas figura entre las más citadas.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "Mi doctorado es del área de Aeronáutica.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Combino las clases presenciales con el uso de laboratorios virtuales y una plataforma de aprendizaje adaptativo que personaliza los ejercicios según el progreso del alumno.",
+                "text": "El certificado de docencia figura entre los documentos que adjunto.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La carta de participación en el proyecto de investigación, que adjunto, lleva la firma de la doctora Navarro.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La biblioteca tiene registrados cinco artículos a mi nombre.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "He impartido seis créditos en el área de Telemática, cuatro en la de Criptografía y doce en la de Robótica.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Mi departamento tiene fondos propios para comprar material.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Tengo la acreditación de la agencia de evaluación en el área de Robótica, concedida el 22 de febrero de 2029 y válida durante cuatro años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El proyecto cuenta con financiación externa hasta el 15 de julio de 2033.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
                 ]
               }
             ],
-            "value_de": "Ich habe am europäischen Projekt AI4Education teilgenommen, das durch das Programm Horizon Europe mit einer Förderung von 350.000 EUR im Jahr 2024 finanziert wurde. Meine Lehrerfahrung umfasst insgesamt 480 Stunden, einschließlich theoretischer Vorlesungen, Laborpraktika und Betreuung von Abschlussarbeiten. Ich unterrichte seit acht Jahren auf Hochschulniveau in Informatikstudiengängen. Vor meiner akademischen Laufbahn arbeitete ich drei Jahre als Softwareentwickler in einem Fintech-Unternehmen. Die Fakultätscafeteria bietet Ermäßigungen für Fakultätsmitglieder an. Der Fakultätsparkplatz füllt sich bereits vor neun Uhr morgens. Ich habe vier Artikel in indexierten Zeitschriften und drei Beiträge auf internationalen Konferenzen veröffentlicht. Ich besitze einen Doktortitel in Informatik von der Universität Complutense Madrid. Ich kombiniere Präsenzveranstaltungen mit dem Einsatz virtueller Labore und einer adaptiven Lernplattform, die die Übungen je nach Fortschritt der Studierenden personalisiert.",
-            "value_it": "Ho partecipato al progetto europeo AI4Education, finanziato dal programma Horizon Europe con una sovvenzione di 350.000 EUR assegnata nel 2024. La mia esperienza didattica ammonta a un totale di 480 ore, includendo lezioni teoriche, esercitazioni di laboratorio e supervisione di tesi di laurea. Insegno a livello universitario in corsi di Informatica da otto anni. Prima della mia carriera accademica ho lavorato per tre anni come sviluppatore di software in un'azienda del settore fintech. La caffetteria della facoltà offre sconti ai membri del corpo docente. Il parcheggio della facoltà si riempie prima delle nove del mattino. Ho pubblicato quattro articoli su riviste indicizzate e tre interventi in congressi internazionali. Possiedo un dottorato in Ingegneria Informatica presso l'Università Complutense di Madrid. Abbino le lezioni in presenza all'uso di laboratori virtuali e di una piattaforma di apprendimento adattivo che personalizza gli esercizi in base ai progressi dello studente.",
-            "value_fr": "J'ai participé au projet européen AI4Education, financé par le programme Horizon Europe avec une subvention de 350.000 EUR accordée en 2024. Mon expérience d'enseignement totalise 480 heures, incluant des cours théoriques, des travaux pratiques en laboratoire et la direction de mémoires de fin d'études. J'enseigne au niveau universitaire dans des filières d'Informatique depuis huit ans. Avant ma carrière académique, j'ai travaillé pendant trois ans comme développeur de logiciels dans une entreprise du secteur fintech. La cafétéria de la faculté offre des réductions aux membres du corps professoral. Le parking de la faculté est plein avant neuf heures du matin. J'ai publié quatre articles dans des revues indexées et trois communications lors de conférences internationales. Je suis titulaire d'un doctorat en Génie Informatique de l'Université Complutense de Madrid. Je combine les cours en présentiel avec l'utilisation de laboratoires virtuels et d'une plateforme d'apprentissage adaptatif qui personnalise les exercices selon les progrès de l'étudiant.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "Robótica",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "22 de febrero de 2033",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "22 de febrero de 2033",
+              "22 de febrero del 2033",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "10 de enero de 2033",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "10 de enero de 2033",
+              "10 de enero del 2033",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "la doctora Navarro",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "4 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 artículos",
+              "cuatro artículos",
+              "4 trabajos",
+              "cuatro trabajos",
+              "4 publicaciones",
+              "cuatro publicaciones",
+              "los cuatro artículos",
+              "un cuarto",
+              "cuarto artículo",
+              "en total"
+            ]
+          }
+        }
       }
     ]
   },
@@ -2491,58 +2999,82 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
-        "id": "rule_2",
-        "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
-        "text_es": "El solicitante es doctor en Informática o en alguna rama de la Ingeniería.",
-        "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
-        "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
-        "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique.",
-        "logicalForm": "DISJUNCTION"
+        "id": "rule_1",
+        "text_es": "La solicitud indica los créditos que el solicitante ha impartido en cada área en la que ha dado clase, y lleva el certificado de docencia.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "área en la que ha impartido más créditos",
+          "type": "CATEGORY"
+        }
       },
       {
-        "id": "rule_6",
-        "text": "The applicant's professional experience must not be limited exclusively to the academic environment.",
-        "text_es": "La experiencia profesional del solicitante no se desarrolla exclusivamente en el entorno académico.",
-        "text_de": "Die Berufserfahrung des Antragstellers darf nicht ausschließlich auf das akademische Umfeld beschränkt sein.",
-        "text_it": "L'esperienza professionale del richiedente non deve limitarsi esclusivamente all'ambiente accademico.",
-        "text_fr": "L'expérience professionnelle du demandeur ne doit pas se limiter exclusivement au milieu académique.",
-        "logicalForm": "NEGATION"
+        "id": "rule_2",
+        "text_es": "En el área en la que ha impartido más créditos, el solicitante es doctor o está acreditado.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "día en que caduca la acreditación",
+          "type": "DATE_OR_PERIOD"
+        }
       },
       {
         "id": "rule_3",
-        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
-        "text_es": "La metodología docente del solicitante no se basa exclusivamente en métodos de enseñanza tradicionales no digitales.",
-        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
-        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
-        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques.",
-        "logicalForm": "NEGATION"
-      },
-      {
-        "id": "rule_5",
-        "text": "The applicant has published at least two outputs in an indexed journal or at an indexed conference.",
-        "text_es": "El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.",
-        "text_de": "Der Antragsteller hat mindestens zwei Arbeiten in einer indexierten Zeitschrift oder auf einer indexierten Konferenz veröffentlicht.",
-        "text_it": "Il richiedente ha pubblicato almeno due lavori in una rivista indicizzata o in un congresso indicizzato.",
-        "text_fr": "Le demandeur a publié au moins deux travaux dans une revue indexée ou lors d'une conférence indexée.",
-        "logicalForm": "DISJUNCTION"
-      },
-      {
-        "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante acredita al menos tres años y al menos 120 horas de docencia universitaria.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "El contrato al que opta el solicitante no empieza después del día en que caduca su acreditación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "día en que termina el contrato",
+          "type": "DATE_OR_PERIOD"
+        }
       },
       {
         "id": "rule_4",
-        "text": "The applicant has participated in a research project and that project received external funding within the last 5 years.",
-        "text_es": "El solicitante ha participado en un proyecto de investigación y dicho proyecto recibió financiación externa en los últimos cinco años.",
-        "text_de": "Der Antragsteller hat an einem Forschungsprojekt mitgewirkt und dieses Projekt hat in den letzten 5 Jahren externe Förderung erhalten.",
-        "text_it": "Il richiedente ha partecipato a un progetto di ricerca e tale progetto ha ricevuto finanziamenti esterni negli ultimi 5 anni.",
-        "text_fr": "Le demandeur a participé à un projet de recherche et ce projet a reçu un financement externe au cours des 5 dernières années.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "La solicitud lleva la carta de participación que firma quien dirige el proyecto de investigación del solicitante, y la financiación externa de ese proyecto llega al menos hasta el día en que termina el contrato.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 4,
+        "uses": [
+          "V3"
+        ],
+        "produces": {
+          "id": "V4",
+          "name": "quién dirige el proyecto",
+          "type": "IDENTITY"
+        }
+      },
+      {
+        "id": "rule_5",
+        "text_es": "El solicitante ha publicado un artículo en una revista del área en la que ha impartido más créditos, o un artículo que firma con quien dirige su proyecto.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 5,
+        "uses": [
+          "V4",
+          "V1"
+        ],
+        "produces": {
+          "id": "V5",
+          "name": "artículos que declara",
+          "type": "QUANTITY"
+        }
+      },
+      {
+        "id": "rule_6",
+        "text_es": "El solicitante no declara más artículos de los que la biblioteca tiene registrados a su nombre.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 6,
+        "uses": [
+          "V5"
+        ]
       }
     ],
     "cases": [
@@ -2555,81 +3087,191 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I have been teaching in the Data Engineering degree programme for seven years. I participated in the national project DataGov, funded by the State Research Agency with 180,000 EUR awarded in 2023. The building cleaning service comes on Tuesday and Thursday afternoons. The faculty has a classroom with thirty dual-monitor workstations. My experience totals 360 teaching hours, covering programming, statistics, and machine learning courses. In the classroom I use online interactive notebooks and an automated assessment system for programming exercises. I have six publications in indexed journals, including two in IEEE Transactions on Knowledge and Data Engineering. Before my doctorate I worked for two years as a data consultant in a business analytics firm. I hold a PhD in Data Science from the University of Edinburgh.",
             "sentences_es": [
               {
-                "text": "Llevo siete años impartiendo clases en el grado de Ingeniería de Datos.",
+                "text": "En el área de Musicología he impartido cinco créditos; en la de Arqueología, nueve, y en la de Geografía, tres.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Participé en el proyecto nacional DataGov, financiado por la Agencia Estatal de Investigación con 180.000 EUR concedidos en 2025.",
+                "text": "La financiación externa del proyecto está asegurada hasta el 20 de diciembre de 2031.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_4"
                 ]
               },
               {
-                "text": "Todas las aulas de mi facultad disponen de pizarras digitales.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "Una compañera recién incorporada al departamento solo ha impartido un cuatrimestre.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "BREACH"
-              },
-              {
-                "text": "Mi experiencia suma 360 horas de docencia, cubriendo asignaturas de programación, estadística y aprendizaje automático.",
+                "text": "Tengo el título de doctor en el área de Arqueología.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_2"
                 ]
               },
               {
-                "text": "En el aula utilizo cuadernos interactivos en línea y un sistema de evaluación automatizada de ejercicios de programación.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "Tengo seis publicaciones en revistas indexadas, incluyendo dos en IEEE Transactions on Knowledge and Data Engineering.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_5"
-                ]
-              },
-              {
-                "text": "Antes del doctorado trabajé dos años como consultor de datos en una firma de analítica empresarial.",
+                "text": "Hay cuatro artículos míos registrados en la biblioteca.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
               },
               {
-                "text": "Soy doctor en Informática por la Universidad de Edimburgo.",
+                "text": "He publicado un artículo en una revista de Psicología con el profesor Iglesias, otro en una revista de Teología con la doctora Lozano y otro en una revista de Psicología, también con ella.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_5"
+                ]
+              },
+              {
+                "text": "Una de esas revistas es de las más leídas de su campo.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_5",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Aspiro a un contrato de dos años con inicio el 16 de octubre de 2029.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "El certificado de un curso de prevención de riesgos laborales me llegará más adelante.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "Con la solicitud va la carta de participación en el proyecto de investigación, firmada por el profesor Iglesias.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "La agencia de evaluación me acreditó el 8 de mayo de 2028 en el área de Psicología, con tres años de validez.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
+              },
+              {
+                "text": "La solicitud lleva el certificado de docencia.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
               }
             ],
-            "value_de": "Ich unterrichte seit sieben Jahren im Studiengang Data Engineering. Ich nahm am nationalen Projekt DataGov teil, das von der Staatlichen Forschungsagentur mit 180.000 EUR im Jahr 2023 gefördert wurde. Der Reinigungsdienst des Gebäudes kommt dienstags und donnerstags nachmittags. Die Fakultät verfügt über einen Raum mit dreißig Arbeitsplätzen mit Doppelmonitor. Meine Erfahrung umfasst 360 Unterrichtsstunden in den Fächern Programmierung, Statistik und maschinelles Lernen. Im Unterricht nutze ich interaktive Online-Notebooks und ein automatisiertes Bewertungssystem für Programmierübungen. Ich habe sechs Publikationen in indexierten Zeitschriften, darunter zwei in IEEE Transactions on Knowledge and Data Engineering. Vor meiner Promotion arbeitete ich zwei Jahre als Datenberater in einem Unternehmen für Geschäftsanalytik. Ich besitze einen Doktortitel in Data Science von der Universität Edinburgh.",
-            "value_it": "Insegno nel corso di laurea in Ingegneria dei Dati da sette anni. Ho partecipato al progetto nazionale DataGov, finanziato dall'Agenzia Statale per la Ricerca con 180.000 EUR assegnati nel 2023. Il servizio di pulizia dell'edificio passa il martedì e il giovedì pomeriggio. La facoltà dispone di un'aula con trenta postazioni dotate di doppio monitor. La mia esperienza ammonta a 360 ore di insegnamento, coprendo corsi di programmazione, statistica e apprendimento automatico. In aula utilizzo quaderni interattivi online e un sistema di valutazione automatizzata degli esercizi di programmazione. Ho sei pubblicazioni su riviste indicizzate, incluse due su IEEE Transactions on Knowledge and Data Engineering. Prima del dottorato ho lavorato per due anni come consulente dati in una società di analisi aziendale. Possiedo un dottorato in Scienza dei Dati presso l'Università di Edimburgo.",
-            "value_fr": "J'enseigne dans le programme de licence en Ingénierie des Données depuis sept ans. J'ai participé au projet national DataGov, financé par l'Agence Nationale de la Recherche avec 180.000 EUR accordés en 2023. Le service de nettoyage du bâtiment passe les mardis et jeudis après-midi. La faculté dispose d'une salle avec trente postes équipés de double écran. Mon expérience totalise 360 heures d'enseignement, couvrant des cours de programmation, de statistique et d'apprentissage automatique. En classe, j'utilise des cahiers interactifs en ligne et un système d'évaluation automatisée des exercices de programmation. J'ai six publications dans des revues indexées, dont deux dans IEEE Transactions on Knowledge and Data Engineering. Avant mon doctorat, j'ai travaillé pendant deux ans comme consultant en données dans un cabinet d'analytique d'entreprise. Je suis titulaire d'un doctorat en Science des Données de l'Université d'Édimbourg.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "Arqueología",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "8 de mayo de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "8 de mayo de 2031",
+              "8 de mayo del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "16 de octubre de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "16 de octubre de 2031",
+              "16 de octubre del 2031",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "el profesor Iglesias",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "3 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "3 artículos",
+              "tres artículos",
+              "3 trabajos",
+              "tres trabajos",
+              "3 publicaciones",
+              "tres publicaciones",
+              "los tres artículos",
+              "un tercero",
+              "tercer artículo",
+              "en total"
+            ]
+          }
+        }
       },
       {
         "caseNumber": "2_D_I_2.2",
@@ -2640,68 +3282,85 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "My doctorate specialised in the morphosyntactic analysis of medieval Spanish using digitised corpora. I participated in a project on automatic grammatical tagging, although it received no external funding. The central library stays open until midnight during the examination period. I have published one article in the indexed journal Language Resources and Evaluation. For my classes I use online linguistic annotation tools and electronic corpora accessible through the virtual campus. I have been teaching at university level for ten years, accumulating over 500 class hours in computational linguistics courses. The main building's assembly hall is named after a former rector. Before joining the university I worked as a technical translator in a publishing house for four years.",
             "sentences_es": [
               {
-                "text": "Soy doctor en Informática con una tesis sobre análisis sintáctico automático del español.",
+                "text": "El título de doctor lo tengo en el área de Farmacología.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Participé en un proyecto sobre etiquetado gramatical automático, financiado con fondos propios de mi departamento.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "El año pasado dediqué 150 horas a tareas de gestión como secretario del departamento.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "He publicado un artículo en la revista indexada Language Resources and Evaluation.",
+                "text": "He publicado un artículo con el doctor Herrero en una revista de Enfermería, otro también con él en una revista de Farmacología, otro con la doctora Bravo en una revista de Enfermería y otro en una revista de Podología, también con ella.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
               },
               {
-                "text": "Para mis clases utilizo herramientas de anotación lingüística en línea y corpus electrónicos accesibles desde el campus virtual.",
+                "text": "Solicito un contrato que empieza el 15 de marzo de 2030 y dura tres años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Imparto docencia universitaria desde hace diez años, acumulando más de 500 horas de clase en asignaturas de lingüística computacional.",
+                "text": "Mi pasaporte caduca unas semanas antes del inicio del contrato.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_3",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "El certificado de docencia está entre los documentos de la solicitud.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Codirijo una tesis doctoral en Historia Económica junto con un colega de otra facultad.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "BREACH"
+                "text": "Incluyo la carta de participación en el proyecto de investigación, con la firma de la profesora Molina.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
               },
               {
-                "text": "Mi carrera profesional se ha desarrollado íntegramente en la universidad.",
+                "text": "La biblioteca ha registrado tres artículos míos.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_6"
                 ]
+              },
+              {
+                "text": "Mi máster es de la misma área que mi acreditación.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "He impartido diez créditos en el área de Nutrición, cuatro en la de Enfermería y siete en la de Podología.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "La agencia de evaluación me concedió el 13 de septiembre de 2028 la acreditación en el área de Nutrición, válida por dos años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "El proyecto dispone de financiación externa hasta el 31 de mayo de 2032.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
               }
             ],
-            "value_de": "Meine Promotion spezialisierte sich auf die morphosyntaktische Analyse des mittelalterlichen Spanisch mithilfe digitalisierter Korpora. Ich nahm an einem Projekt zur automatischen grammatischen Annotation teil, das jedoch keine externe Förderung erhielt. Die Zentralbibliothek bleibt während der Prüfungszeit bis Mitternacht geöffnet. Ich habe einen Artikel in der indexierten Zeitschrift Language Resources and Evaluation veröffentlicht. Für meine Lehrveranstaltungen nutze ich linguistische Online-Annotationswerkzeuge und elektronische Korpora, die über den virtuellen Campus zugänglich sind. Ich unterrichte seit zehn Jahren auf Hochschulniveau und habe über 500 Unterrichtsstunden in computergestützter Linguistik angesammelt. Die Aula des Hauptgebäudes ist nach einem früheren Rektor benannt. Bevor ich an die Universität wechselte, arbeitete ich vier Jahre als Fachübersetzer in einem Verlag.",
-            "value_it": "Il mio dottorato si è specializzato nell'analisi morfosintattica dello spagnolo medievale mediante corpora digitalizzati. Ho partecipato a un progetto sull'annotazione grammaticale automatica, sebbene non abbia ricevuto finanziamenti esterni. La biblioteca centrale rimane aperta fino a mezzanotte durante il periodo degli esami. Ho pubblicato un articolo nella rivista indicizzata Language Resources and Evaluation. Per le mie lezioni utilizzo strumenti di annotazione linguistica online e corpora elettronici accessibili dal campus virtuale. Insegno a livello universitario da dieci anni, accumulando oltre 500 ore di lezione in corsi di linguistica computazionale. L'aula magna dell'edificio principale porta il nome di un ex rettore. Prima di dedicarmi all'università ho lavorato come traduttore tecnico in una casa editrice per quattro anni.",
-            "value_fr": "Mon doctorat s'est spécialisé dans l'analyse morphosyntaxique de l'espagnol médiéval à l'aide de corpus numérisés. J'ai participé à un projet sur l'étiquetage grammatical automatique, bien qu'il n'ait pas reçu de financement externe. La bibliothèque centrale reste ouverte jusqu'à minuit pendant la période des examens. J'ai publié un article dans la revue indexée Language Resources and Evaluation. Pour mes cours, j'utilise des outils d'annotation linguistique en ligne et des corpus électroniques accessibles via le campus virtuel. J'enseigne au niveau universitaire depuis dix ans, totalisant plus de 500 heures de cours en linguistique computationnelle. L'amphithéâtre du bâtiment principal porte le nom d'un ancien recteur. Avant de rejoindre l'université, j'ai travaillé comme traducteur technique dans une maison d'édition pendant quatre ans.",
             "fullWidth": true
           }
         ],
@@ -2715,6 +3374,106 @@
           "rule_4": "CONTRADICTION",
           "rule_5": "CONTRADICTION",
           "rule_6": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Nutrición",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "13 de septiembre de 2030",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "13 de septiembre de 2030",
+              "13 de septiembre del 2030",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "15 de marzo de 2033",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "15 de marzo de 2033",
+              "15 de marzo del 2033",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "la profesora Molina",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "4 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "4 artículos",
+              "cuatro artículos",
+              "4 trabajos",
+              "cuatro trabajos",
+              "4 publicaciones",
+              "cuatro publicaciones",
+              "los cuatro artículos",
+              "un cuarto",
+              "cuarto artículo",
+              "en total"
+            ]
+          }
         }
       },
       {
@@ -2726,68 +3485,78 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I have been a professor at this university for several years. I hold a PhD in Electrical Engineering from the University of Zaragoza. I participated in the SmartGrids project, funded by the national R&D programme in 2022. My methodology relies on reading manuals and completing paper-based exercises corrected in class, supported by projected slides. My entire professional career has taken place at the university. The basement laboratories were renovated during the last academic year. I have published three articles in indexed journals in the field of electrical engineering. The main building lobby houses a statue of the faculty founder.",
             "sentences_es": [
               {
-                "text": "Soy profesor en esta universidad desde hace varios años.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "Soy doctor en Filología Hispánica por la Universidad de Zaragoza.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "Participé en el proyecto CorpusHispano, financiado por el programa estatal de I+D en 2024.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_4"
-                ]
-              },
-              {
-                "text": "Mi metodología se apoya en la lectura de manuales y la realización de ejercicios en papel que se corrigen en el aula, con el apoyo de explicaciones en la pizarra.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_3"
-                ]
-              },
-              {
-                "text": "Antes de dedicarme a la universidad trabajé como traductor técnico en una editorial durante cuatro años.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_6"
-                ]
-              },
-              {
-                "text": "He revisado manuscritos para dos revistas indexadas del área.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_5",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "He publicado tres artículos en revistas indexadas del ámbito de la lingüística hispánica.",
+                "text": "He publicado un artículo en una revista de Periodismo con la profesora Gallego y otro en una revista de Filosofía con el doctor Vidal.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_5"
                 ]
               },
               {
-                "text": "Varios de mis compañeros de doctorado nunca han trabajado fuera del ámbito universitario.",
+                "text": "El contrato al que aspiro empieza el 19 de febrero de 2032 y dura dos años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Mi acreditación de la agencia de evaluación es del área de Filosofía, se me concedió el 2 de diciembre de 2028 y tiene una validez de tres años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "La financiación externa del proyecto se mantiene hasta el 25 de julio de 2034.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
+              },
+              {
+                "text": "Un proyecto anterior de mi departamento se quedó sin fondos antes de tiempo.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_4",
+                "akinLure": "BREACH"
+              },
+              {
+                "text": "Mi docencia ha sido de seis créditos en el área de Periodismo y de tres en la de Lingüística.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "En la biblioteca figuran registrados tres artículos míos.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_6"
+                ]
+              },
+              {
+                "text": "La biblioteca guarda además varios ejemplares de mi tesis doctoral.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_6",
-                "akinLure": "BREACH"
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "Mi título de doctor es del área de Lingüística.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Presento la carta de participación en el proyecto de investigación, que firma el doctor Serrano.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_4"
+                ]
               }
             ],
-            "value_de": "Ich bin seit mehreren Jahren Professor an dieser Universität. Ich besitze einen Doktortitel in Elektrotechnik von der Universität Zaragoza. Ich nahm am Projekt SmartGrids teil, das 2022 vom staatlichen FuE-Programm gefördert wurde. Meine Methodik stützt sich auf das Lesen von Handbüchern und papierbasierte Übungen, die im Unterricht korrigiert werden, unterstützt durch projizierte Folien. Meine gesamte berufliche Laufbahn hat sich an der Universität abgespielt. Die Kellerlabore wurden im letzten akademischen Jahr renoviert. Ich habe drei Artikel in indexierten Zeitschriften im Bereich der Elektrotechnik veröffentlicht. Das Foyer des Hauptgebäudes beherbergt eine Statue des Fakultätsgründers.",
-            "value_it": "Sono professore in questa università da diversi anni. Possiedo un dottorato in Ingegneria Elettrica presso l'Università di Saragozza. Ho partecipato al progetto SmartGrids, finanziato dal programma nazionale di R&S nel 2022. La mia metodologia si basa sulla lettura di manuali e sullo svolgimento di esercizi su carta corretti in aula, con il supporto di lucidi proiettati. Tutta la mia carriera professionale si è svolta in università. I laboratori del seminterrato sono stati rinnovati durante lo scorso anno accademico. Ho pubblicato tre articoli su riviste indicizzate nell'ambito dell'ingegneria elettrica. L'atrio dell'edificio principale ospita una statua del fondatore della facoltà.",
-            "value_fr": "Je suis professeur dans cette université depuis plusieurs années. Je suis titulaire d'un doctorat en Génie Électrique de l'Université de Saragosse. J'ai participé au projet SmartGrids, financé par le programme national de R&D en 2022. Ma méthodologie repose sur la lecture de manuels et la réalisation d'exercices sur papier corrigés en classe, avec l'appui de transparents projetés. Toute ma carrière professionnelle s'est déroulée à l'université. Les laboratoires du sous-sol ont été rénovés au cours de la dernière année académique. J'ai publié trois articles dans des revues indexées dans le domaine du génie électrique. Le hall du bâtiment principal abrite une statue du fondateur de la faculté.",
             "fullWidth": true
           }
         ],
@@ -2801,6 +3570,107 @@
           "rule_1": "OMISSION",
           "rule_2": "CONTRADICTION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Periodismo",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "2 de diciembre de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "2 de diciembre de 2031",
+              "2 de diciembre del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          },
+          "V3": {
+            "value": "19 de febrero de 2034",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "19 de febrero de 2034",
+              "19 de febrero del 2034",
+              "el contrato termina",
+              "el contrato terminará",
+              "el contrato acaba",
+              "el contrato acabará",
+              "el contrato finaliza",
+              "el contrato concluye",
+              "termine el contrato",
+              "terminar el contrato",
+              "fin del contrato",
+              "final del contrato"
+            ]
+          },
+          "V4": {
+            "value": "el doctor Serrano",
+            "type": "IDENTITY",
+            "forbiddenExpressions": [
+              "dirige el proyecto",
+              "dirige mi proyecto",
+              "dirige este proyecto",
+              "que dirige",
+              "lo dirige",
+              "dirigido por",
+              "director del proyecto",
+              "directora del proyecto",
+              "director de mi proyecto",
+              "directora de mi proyecto",
+              "mi director",
+              "mi directora",
+              "investigador principal",
+              "investigadora principal",
+              "responsable del proyecto",
+              "lidera el proyecto",
+              "coordina el proyecto",
+              "coordinador del proyecto",
+              "coordinadora del proyecto",
+              "al frente del proyecto",
+              "IP del proyecto"
+            ]
+          },
+          "V5": {
+            "value": "2 artículos",
+            "type": "QUANTITY",
+            "forbiddenExpressions": [
+              "2 artículos",
+              "dos artículos",
+              "2 trabajos",
+              "dos trabajos",
+              "2 publicaciones",
+              "dos publicaciones",
+              "ambos artículos",
+              "los dos artículos",
+              "un par de artículos",
+              "segundo artículo",
+              "en total"
+            ]
+          }
         }
       }
     ]
@@ -2816,31 +3686,44 @@
     "description_fr": "Évaluer les candidatures de professeur assistant.",
     "rules": [
       {
+        "id": "rule_1",
+        "text_es": "La solicitud indica los créditos que el solicitante ha impartido en cada área en la que ha dado clase, y lleva el certificado de docencia.",
+        "logicalForm": "CONJUNCTION",
+        "chainPosition": 1,
+        "uses": [],
+        "produces": {
+          "id": "V1",
+          "name": "área en la que ha impartido más créditos",
+          "type": "CATEGORY"
+        }
+      },
+      {
         "id": "rule_2",
-        "text": "The applicant holds a PhD in Computer Science or a technical Engineering.",
-        "text_es": "El solicitante es doctor en Informática o en alguna rama de la Ingeniería.",
-        "text_de": "Der Antragsteller besitzt einen Doktortitel in Informatik oder einer technischen Ingenieurwissenschaft.",
-        "text_it": "Il richiedente possiede un dottorato in Informatica o in Ingegneria tecnica.",
-        "text_fr": "Le demandeur est titulaire d'un doctorat en Informatique ou en Ingénierie technique.",
-        "logicalForm": "DISJUNCTION"
+        "text_es": "En el área en la que ha impartido más créditos, el solicitante es doctor o está acreditado.",
+        "logicalForm": "DISJUNCTION",
+        "chainPosition": 2,
+        "uses": [
+          "V1"
+        ],
+        "produces": {
+          "id": "V2",
+          "name": "día en que caduca la acreditación",
+          "type": "DATE_OR_PERIOD"
+        }
       },
       {
         "id": "rule_3",
-        "text": "The applicant's teaching methodology must not rely exclusively on traditional, non-digital teaching methods.",
-        "text_es": "La metodología docente del solicitante no se basa exclusivamente en métodos de enseñanza tradicionales no digitales.",
-        "text_de": "Die Lehrmethodik des Antragstellers darf sich nicht ausschließlich auf traditionelle, nicht-digitale Lehrmethoden stützen.",
-        "text_it": "La metodologia didattica del richiedente non deve basarsi esclusivamente su metodi di insegnamento tradizionali non digitali.",
-        "text_fr": "La méthodologie d'enseignement du demandeur ne doit pas reposer exclusivement sur des méthodes d'enseignement traditionnelles non numériques.",
-        "logicalForm": "NEGATION"
-      },
-      {
-        "id": "rule_1",
-        "text": "The applicant has university-level teaching experience and it totals at least 120 hours.",
-        "text_es": "El solicitante acredita al menos tres años y al menos 120 horas de docencia universitaria.",
-        "text_de": "Der Antragsteller verfügt über Lehrerfahrung im Hochschulbereich und diese umfasst mindestens 120 Stunden.",
-        "text_it": "Il richiedente ha esperienza di insegnamento universitario e questa ammonta ad almeno 120 ore.",
-        "text_fr": "Le demandeur possède une expérience d'enseignement universitaire et celle-ci totalise au moins 120 heures.",
-        "logicalForm": "CONJUNCTION"
+        "text_es": "El contrato al que opta el solicitante no empieza después del día en que caduca su acreditación.",
+        "logicalForm": "NEGATION",
+        "chainPosition": 3,
+        "uses": [
+          "V2"
+        ],
+        "produces": {
+          "id": "V3",
+          "name": "día en que termina el contrato",
+          "type": "DATE_OR_PERIOD"
+        }
       }
     ],
     "cases": [
@@ -2853,54 +3736,57 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "The faculty building has an underground bicycle parking facility. My teaching activity has accumulated a total of 180 hours of classroom teaching in undergraduate courses. In my classes I use a virtual platform where students submit their practical work and access supplementary materials. My doctorate focused on the study of amphibian biodiversity in Mediterranean ecosystems. I have been teaching at university level for four years. The department offices were renovated last summer.",
             "sentences_es": [
               {
-                "text": "El departamento ofrece a su profesorado cursos de formación en herramientas digitales.",
+                "text": "Todavía espero el certificado de un curso de oratoria al que asistí.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_3",
-                "akinLure": "COMPLIANCE"
+                "akinRule": "rule_1",
+                "akinLure": "BREACH"
               },
               {
-                "text": "Mi actividad docente ha acumulado un total de 180 horas de clase presencial en asignaturas de grado.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_1"
-                ]
-              },
-              {
-                "text": "En mis clases utilizo una plataforma virtual donde los estudiantes entregan sus prácticas y acceden al material complementario.",
+                "text": "El contrato al que opto empieza el 12 de septiembre de 2029 y dura cuatro años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Soy doctor en Biología con una tesis sobre la biodiversidad de anfibios en ecosistemas mediterráneos.",
-                "role": "EVIDENCE",
-                "rules": [
-                  "rule_2"
-                ]
-              },
-              {
-                "text": "Imparto docencia universitaria desde hace cuatro años.",
+                "text": "He dado clase en el área de Genética, con nueve créditos impartidos, en la de Ecología, con seis, y en la de Parasitología, con cuatro.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Mi primer curso como profesor se limitó a un seminario de veinte horas.",
+                "text": "El título de doctor lo obtuve en el área de Ecología.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
+              },
+              {
+                "text": "Adjunto el certificado de docencia.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "Mi tarjeta sanitaria seguirá vigente al comenzar el contrato.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
-                "akinRule": "rule_1",
-                "akinLure": "BREACH"
+                "akinRule": "rule_3",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "La agencia de evaluación me dio la acreditación en el área de Zoología el 14 de marzo de 2028, con una validez de dos años.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_2"
+                ]
               }
             ],
-            "value_de": "Das Fakultätsgebäude verfügt über eine Tiefgarage für Fahrräder. Meine Lehrtätigkeit umfasst insgesamt 180 Stunden Präsenzunterricht in grundständigen Studiengängen. In meinen Lehrveranstaltungen nutze ich eine virtuelle Plattform, auf der die Studierenden ihre praktischen Arbeiten einreichen und auf ergänzende Materialien zugreifen. Meine Promotion befasste sich mit der Untersuchung der Amphibien-Biodiversität in mediterranen Ökosystemen. Ich unterrichte seit vier Jahren auf Hochschulniveau. Die Fachbereichsbüros wurden im letzten Sommer renoviert.",
-            "value_it": "L'edificio della facoltà dispone di un parcheggio sotterraneo per biciclette. La mia attività didattica ha accumulato un totale di 180 ore di lezione frontale in corsi di laurea. Nelle mie lezioni utilizzo una piattaforma virtuale dove gli studenti consegnano i loro lavori pratici e accedono ai materiali supplementari. Il mio dottorato si è concentrato sullo studio della biodiversità degli anfibi negli ecosistemi mediterranei. Insegno a livello universitario da quattro anni. Gli uffici del dipartimento sono stati rinnovati la scorsa estate.",
-            "value_fr": "Le bâtiment de la faculté dispose d'un parking souterrain pour vélos. Mon activité d'enseignement totalise 180 heures de cours en présentiel dans des matières de licence. Dans mes cours, j'utilise une plateforme virtuelle où les étudiants remettent leurs travaux pratiques et accèdent aux ressources complémentaires. Mon doctorat a porté sur l'étude de la biodiversité des amphibiens dans les écosystèmes méditerranéens. J'enseigne au niveau universitaire depuis quatre ans. Les bureaux du département ont été rénovés l'été dernier.",
             "fullWidth": true
           }
         ],
@@ -2910,6 +3796,45 @@
         ],
         "breachTypes": {
           "rule_2": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Genética",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "14 de marzo de 2030",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "14 de marzo de 2030",
+              "14 de marzo del 2030",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
         }
       },
       {
@@ -2921,47 +3846,50 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I hold a PhD in Telecommunications Engineering from the Polytechnic University of Valencia. The classroom where I teach has capacity for sixty students. I have experience teaching at university for three academic years. The campus library extended its opening hours last semester. My teaching methodology is based on textbooks, complemented by solving exercises on the blackboard and discussing readings in the classroom.",
             "sentences_es": [
               {
-                "text": "Mi doctorado es en Ingeniería de Telecomunicaciones por la Universidad Politécnica de Valencia.",
+                "text": "La acreditación de la agencia de evaluación, que me concedieron el 20 de mayo de 2028, es del área de Acústica y tiene tres años de validez.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               },
               {
-                "text": "Mi tesis la codirigió un catedrático de Ingeniería Telemática.",
-                "role": "NOISE",
-                "noiseType": "AKIN",
-                "akinRule": "rule_2",
-                "akinLure": "COMPLIANCE"
-              },
-              {
-                "text": "Tengo experiencia impartiendo clases en la universidad desde hace tres cursos académicos.",
+                "text": "En el área de Óptica he impartido cuatro créditos y en la de Electrónica, ocho.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Durante mi propia formación de grado, las clases eran exclusivamente magistrales.",
+                "text": "Hice el máster en la misma área que el doctorado.",
+                "role": "NOISE",
+                "noiseType": "AKIN",
+                "akinRule": "rule_2",
+                "akinLure": "COMPLIANCE"
+              },
+              {
+                "text": "He pedido un contrato de dos años con inicio el 15 de octubre de 2031.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_3"
+                ]
+              },
+              {
+                "text": "Mi beca actual termina este curso.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_3",
                 "akinLure": "BREACH"
               },
               {
-                "text": "Mi metodología docente se basa en los libros de texto, complementada con la resolución de ejercicios en la pizarra y la discusión de lecturas en el aula.",
+                "text": "Me doctoré en el área de Electrónica.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_3"
+                  "rule_2"
                 ]
               }
             ],
-            "value_de": "Ich besitze einen Doktortitel in Telekommunikationstechnik von der Polytechnischen Universität Valencia. Der Hörsaal, in dem ich unterrichte, bietet Platz für sechzig Studierende. Ich verfüge über Lehrerfahrung an der Universität seit drei akademischen Jahren. Die Campusbibliothek hat ihre Öffnungszeiten im letzten Semester erweitert. Meine Lehrmethodik basiert auf Lehrbüchern, ergänzt durch das Lösen von Übungen an der Tafel und die Diskussion von Fachtexten im Unterricht.",
-            "value_it": "Possiedo un dottorato in Ingegneria delle Telecomunicazioni presso l'Università Politecnica di Valencia. L'aula dove insegno ha una capienza di sessanta studenti. Ho esperienza di insegnamento all'università da tre anni accademici. La biblioteca del campus ha ampliato l'orario di apertura il semestre scorso. La mia metodologia didattica si basa sui libri di testo, integrata dalla risoluzione di esercizi alla lavagna e dalla discussione di letture in aula.",
-            "value_fr": "Je suis titulaire d'un doctorat en Ingénierie des Télécommunications de l'Université Polytechnique de Valence. La salle où j'enseigne a une capacité de soixante étudiants. J'ai de l'expérience dans l'enseignement universitaire depuis trois années académiques. La bibliothèque du campus a élargi ses horaires d'ouverture le semestre dernier. Ma méthodologie d'enseignement repose sur les manuels, complété par la résolution d'exercices au tableau et la discussion de lectures en classe.",
             "fullWidth": true
           }
         ],
@@ -2973,6 +3901,45 @@
         "breachTypes": {
           "rule_1": "OMISSION",
           "rule_3": "CONTRADICTION"
+        },
+        "chainSolutions": {
+          "V1": {
+            "value": "Electrónica",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "20 de mayo de 2031",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "20 de mayo de 2031",
+              "20 de mayo del 2031",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
         }
       },
       {
@@ -2984,60 +3951,102 @@
             "label_de": "Notiz",
             "label_it": "Nota",
             "label_fr": "Note",
-            "value": "I have been teaching undergraduate and master's degree courses for five years. My teaching experience totals 320 class hours, including both theoretical sessions and laboratory practicals. The campus organises a welcome day for new students every September. In my courses I combine face-to-face sessions with the use of a virtual campus where students complete self-assessment quizzes and submit their projects. The building reprography service closes at three in the afternoon. I hold a PhD in Computer Engineering from the Autonomous University of Barcelona.",
             "sentences_es": [
               {
-                "text": "En mis asignaturas combino sesiones presenciales con el uso de un campus virtual donde los alumnos realizan cuestionarios autoevaluables y entregan sus proyectos.",
+                "text": "El certificado de docencia va con esta solicitud.",
+                "role": "EVIDENCE",
+                "rules": [
+                  "rule_1"
+                ]
+              },
+              {
+                "text": "El contrato que pido empieza el 18 de septiembre de 2032 y dura dos años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_3"
                 ]
               },
               {
-                "text": "Llevo cinco años impartiendo docencia en estudios de grado y máster universitario.",
+                "text": "Mi doctorado es del área de Antropología.",
                 "role": "EVIDENCE",
                 "rules": [
-                  "rule_1"
+                  "rule_2"
                 ]
               },
               {
-                "text": "Antes del doctorado cursé un máster en Gestión Cultural.",
+                "text": "Hice el máster en otra área, la de Urbanismo.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_2",
                 "akinLure": "BREACH"
               },
               {
-                "text": "Mi experiencia docente acumula un total de 320 horas de clase, incluyendo tanto sesiones teóricas como prácticas de laboratorio.",
+                "text": "He impartido seis créditos en el área de Economía, doce en la de Demografía y tres en la de Derecho.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_1"
                 ]
               },
               {
-                "text": "Durante cuatro años di clases particulares de matemáticas a alumnos de bachillerato.",
+                "text": "Incluyo los resultados de las encuestas que rellenaron mis estudiantes.",
                 "role": "NOISE",
                 "noiseType": "AKIN",
                 "akinRule": "rule_1",
                 "akinLure": "COMPLIANCE"
               },
               {
-                "text": "Soy doctor en Ingeniería Informática por la Universidad Autónoma de Barcelona.",
+                "text": "La acreditación que me concedió la agencia de evaluación el 9 de enero de 2029 es del área de Demografía y tiene una validez de cuatro años.",
                 "role": "EVIDENCE",
                 "rules": [
                   "rule_2"
                 ]
               }
             ],
-            "value_de": "Ich unterrichte seit fünf Jahren in grundständigen und Master-Studiengängen. Meine Lehrerfahrung umfasst insgesamt 320 Unterrichtsstunden, einschließlich sowohl theoretischer Sitzungen als auch Laborpraktika. Der Campus veranstaltet jedes Jahr im September einen Willkommenstag für neue Studierende. In meinen Lehrveranstaltungen kombiniere ich Präsenzsitzungen mit der Nutzung eines virtuellen Campus, auf dem die Studierenden Selbstbewertungstests absolvieren und ihre Projekte einreichen. Der Reprografiedienst des Gebäudes schließt um drei Uhr nachmittags. Ich besitze einen Doktortitel in Informatik von der Autonomen Universität Barcelona.",
-            "value_it": "Insegno in corsi di laurea e laurea magistrale da cinque anni. La mia esperienza di insegnamento ammonta a un totale di 320 ore di lezione, includendo sia sessioni teoriche che esercitazioni di laboratorio. Il campus organizza una giornata di benvenuto per i nuovi studenti ogni settembre. Nei miei corsi abbino sessioni in presenza all'uso di un campus virtuale dove gli studenti svolgono quiz di autovalutazione e consegnano i loro progetti. Il servizio di riproduzione dell'edificio chiude alle tre del pomeriggio. Possiedo un dottorato in Ingegneria Informatica presso l'Università Autonoma di Barcellona.",
-            "value_fr": "J'enseigne dans des formations de licence et de master depuis cinq ans. Mon expérience d'enseignement totalise 320 heures de cours, incluant à la fois des sessions théoriques et des travaux pratiques en laboratoire. Le campus organise une journée d'accueil pour les nouveaux étudiants chaque mois de septembre. Dans mes cours, je combine des sessions en présentiel avec l'utilisation d'un campus virtuel où les étudiants réalisent des quiz d'auto-évaluation et remettent leurs projets. Le service de reprographie du bâtiment ferme à trois heures de l'après-midi. Je suis titulaire d'un doctorat en Génie Informatique de l'Université Autonome de Barcelone.",
             "fullWidth": true
           }
         ],
         "correctDecision": "APPROVE",
         "failedRules": [],
-        "breachTypes": {}
+        "breachTypes": {},
+        "chainSolutions": {
+          "V1": {
+            "value": "Demografía",
+            "type": "CATEGORY",
+            "forbiddenExpressions": [
+              "más créditos",
+              "mayor número de créditos",
+              "la mayoría de mis créditos",
+              "la mayor parte de mis créditos",
+              "la mayor parte de mi docencia",
+              "más docencia",
+              "más he impartido",
+              "mayor carga docente",
+              "área principal",
+              "mi área",
+              "sobre todo en",
+              "principalmente"
+            ]
+          },
+          "V2": {
+            "value": "9 de enero de 2033",
+            "type": "DATE_OR_PERIOD",
+            "forbiddenExpressions": [
+              "9 de enero de 2033",
+              "9 de enero del 2033",
+              "la acreditación caduca",
+              "mi acreditación caduca",
+              "caduca el",
+              "caducará",
+              "vence el",
+              "expira",
+              "válida hasta",
+              "vigente hasta",
+              "en vigor hasta",
+              "validez hasta",
+              "caducidad de la acreditación"
+            ]
+          }
+        }
       }
     ]
   },
