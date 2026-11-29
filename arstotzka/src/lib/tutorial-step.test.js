@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * A tutorial step is one text. The step that explains the rules (#98) is long, so its
- * text is laid out in paragraphs and lists: each line is a paragraph, a line that starts
- * with «- » is an item of a list, and a blank line ends a list.
+ * A tutorial step is one text, laid out in paragraphs and lists: each line is a
+ * paragraph, a line that starts with «- » is an item of a list, and a blank line ends a
+ * list.
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')

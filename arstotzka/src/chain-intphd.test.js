@@ -37,7 +37,7 @@ function datesIn (text) {
   return dates
 }
 
-/** The convention of the tutorial: a complete month goes from a day to the same day of the next month. */
+/** The convention of the material: a complete month goes from a day to the same day of the next month. */
 const completeMonths = ([from, to]) => (to.year - from.year) * 12 + to.month - from.month - (to.day < from.day ? 1 : 0)
 
 /** The figure a sentence gives in a unit: «de tres meses», «avala el pago de dos mensualidades». */

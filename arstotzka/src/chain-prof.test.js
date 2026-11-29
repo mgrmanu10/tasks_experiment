@@ -49,7 +49,7 @@ const peopleIn = text => text.match(PERSON) ?? []
 const spell = ({ day, month, year }) => `${day} de ${MONTHS[month]} de ${year}`
 const days = ({ day, month, year }) => Date.UTC(year, month, day) / 86400000
 
-/** The convention of the tutorial: a term in years ends on the same day and month, that many years later. */
+/** The convention of the material: a term in years ends on the same day and month, that many years later. */
 const yearsLater = (date, years) => ({ ...date, year: date.year + years })
 
 /** A case as it reads: the value each rule gives, and whether the rule holds with the value it inherits. */
