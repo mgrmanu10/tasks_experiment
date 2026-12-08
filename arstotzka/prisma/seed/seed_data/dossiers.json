@@ -9151,6 +9151,10 @@
       {
         "id": "rule_1",
         "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "text": "The proposal states the shares each founder will have in the new company, and includes the business plan.",
+        "text_de": "Der Antrag nennt die Anteile, die jede Gründungsperson am neuen Unternehmen haben wird, und enthält den Businessplan.",
+        "text_it": "La proposta indica le quote che avrà ogni persona promotrice nella nuova impresa, e include il piano d'impresa.",
+        "text_fr": "La proposition indique les parts que détiendra chaque personne fondatrice dans la nouvelle entreprise, et comporte le plan d'affaires.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -9163,6 +9167,10 @@
       {
         "id": "rule_2",
         "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "text": "The founder with the most shares is named as an inventor on the patent application filed by the holder of the technology, or as an author in the software registration.",
+        "text_de": "Die Gründungsperson mit den meisten Anteilen ist als Erfinder in der Patentanmeldung genannt, die der Inhaber der Technologie einreicht, oder als Urheber in der Softwareregistrierung.",
+        "text_it": "La persona promotrice con più quote figura come inventrice nella domanda di brevetto che presenta il titolare della tecnologia, o come autrice nella registrazione del software.",
+        "text_fr": "La personne fondatrice qui a le plus de parts figure comme inventrice dans la demande de brevet que dépose le titulaire de la technologie, ou comme autrice dans l'enregistrement du logiciel.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -9177,6 +9185,10 @@
       {
         "id": "rule_3",
         "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "text": "The holder of the technology is not one of the external partners of the proposal.",
+        "text_de": "Der Inhaber der Technologie ist keiner der externen Partner des Antrags.",
+        "text_it": "Il titolare della tecnologia non è uno dei soci esterni della proposta.",
+        "text_fr": "Le titulaire de la technologie n'est pas l'un des partenaires externes de la proposition.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -9236,6 +9248,34 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The external partners of the proposal are the Veleta company and the Brisal cooperative.",
+              "The new company is founded by Dr Aguirre, with five shares, and Professor Beltrán, with three.",
+              "Professor Beltrán still has to register the trademark.",
+              "The Brisal cooperative lends its facilities without asking for rights over the technology.",
+              "The Candil institute files the patent application, whose inventors are Dr Aguirre and Professor Infante."
+            ],
+            "sentences_de": [
+              "Die externen Partner des Antrags sind die Firma Veleta und die Genossenschaft Brisal.",
+              "Das neue Unternehmen gründen Dr. Aguirre mit fünf Anteilen und Professor Beltrán mit drei.",
+              "Professor Beltrán muss die Marke noch eintragen lassen.",
+              "Die Genossenschaft Brisal stellt ihre Räumlichkeiten zur Verfügung, ohne Rechte an der Technologie zu verlangen.",
+              "Das Institut Candil reicht die Patentanmeldung ein, deren Erfinderinnen Dr. Aguirre und Professorin Infante sind."
+            ],
+            "sentences_it": [
+              "I soci esterni della proposta sono l'azienda Veleta e la cooperativa Brisal.",
+              "Promuovono la nuova impresa la dottoressa Aguirre, con cinque quote, e il professor Beltrán, con tre.",
+              "Il professor Beltrán deve ancora registrare il marchio commerciale.",
+              "La cooperativa Brisal presta le sue strutture senza chiedere diritti sulla tecnologia.",
+              "L'istituto Candil presenta la domanda di brevetto, le cui inventrici sono la dottoressa Aguirre e la professoressa Infante."
+            ],
+            "sentences_fr": [
+              "Les partenaires externes de la proposition sont l'entreprise Veleta et la coopérative Brisal.",
+              "La nouvelle entreprise est fondée par la docteure Aguirre, avec cinq parts, et le professeur Beltrán, avec trois.",
+              "Le professeur Beltrán doit encore déposer la marque commerciale.",
+              "La coopérative Brisal prête ses installations sans demander de droits sur la technologie.",
+              "L'institut Candil dépose la demande de brevet, dont les inventrices sont la docteure Aguirre et la professeure Infante."
+            ],
             "fullWidth": true
           }
         ],
@@ -9264,6 +9304,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -9286,6 +9389,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -9343,6 +9506,38 @@
                 "akinLure": "BREACH"
               }
             ],
+            "sentences_en": [
+              "The proposal includes the business plan.",
+              "The patent application has been filed by the Albora foundation.",
+              "The founders are Dr Durán, with two shares, Professor Esteban, with six, and Dr Fuentes, with four.",
+              "Dr Fuentes has designed the logo of the new company.",
+              "The external partners of the proposal are the Tekna centre, the Albora foundation and the Verdia company.",
+              "The Verdia company has offered to buy the technology."
+            ],
+            "sentences_de": [
+              "Der Antrag enthält den Businessplan.",
+              "Die Patentanmeldung hat die Stiftung Albora eingereicht.",
+              "Die Gründungsmitglieder sind Dr. Durán mit zwei Anteilen, Professor Esteban mit sechs und Dr. Fuentes mit vier.",
+              "Dr. Fuentes hat das Logo des neuen Unternehmens entworfen.",
+              "Die externen Partner des Antrags sind das Zentrum Tekna, die Stiftung Albora und die Firma Verdia.",
+              "Die Firma Verdia hat angeboten, die Technologie zu kaufen."
+            ],
+            "sentences_it": [
+              "La proposta include il piano d'impresa.",
+              "La domanda di brevetto l'ha presentata la fondazione Albora.",
+              "Le persone promotrici sono il dottor Durán, con due quote, il professor Esteban, con sei, e la dottoressa Fuentes, con quattro.",
+              "La dottoressa Fuentes ha disegnato il logo della nuova impresa.",
+              "I soci esterni della proposta sono il centro Tekna, la fondazione Albora e l'azienda Verdia.",
+              "L'azienda Verdia ha offerto di comprare la tecnologia."
+            ],
+            "sentences_fr": [
+              "La proposition comporte le plan d'affaires.",
+              "La demande de brevet a été déposée par la fondation Albora.",
+              "Les personnes fondatrices sont le docteur Durán, avec deux parts, le professeur Esteban, avec six, et la docteure Fuentes, avec quatre.",
+              "La docteure Fuentes a conçu le logo de la nouvelle entreprise.",
+              "Les partenaires externes de la proposition sont le centre Tekna, la fondation Albora et l'entreprise Verdia.",
+              "L'entreprise Verdia a proposé d'acheter la technologie."
+            ],
             "fullWidth": true
           }
         ],
@@ -9373,6 +9568,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -9395,6 +9653,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -9459,6 +9777,42 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The Umbral company files the patent application, which names Dr Ibáñez as inventor.",
+              "The formal examination of the patent was passed without objections.",
+              "The external partners of the proposal are the Mareva association, the Trazo institute and the Faro company.",
+              "Professor Gil is founding the new company with four shares, and Dr Hidalgo, with seven.",
+              "The authors of the software registration are Dr Hidalgo and Professor Luján.",
+              "Professor Gil has the communication plan of the new company in draft.",
+              "The business plan goes with the proposal."
+            ],
+            "sentences_de": [
+              "Die Firma Umbral reicht die Patentanmeldung ein, die Dr. Ibáñez als Erfinder nennt.",
+              "Die Formalprüfung des Patents wurde ohne Beanstandungen bestanden.",
+              "Die externen Partner des Antrags sind der Verein Mareva, das Institut Trazo und die Firma Faro.",
+              "Professor Gil gründet das neue Unternehmen mit vier Anteilen und Dr. Hidalgo mit sieben.",
+              "Die Urheber der Softwareregistrierung sind Dr. Hidalgo und Professor Luján.",
+              "Professor Gil hat den Kommunikationsplan des neuen Unternehmens im Entwurf.",
+              "Der Businessplan liegt dem Antrag bei."
+            ],
+            "sentences_it": [
+              "L'azienda Umbral presenta la domanda di brevetto, che ha come inventore il dottor Ibáñez.",
+              "L'esame formale del brevetto è stato superato senza obiezioni.",
+              "I soci esterni della proposta sono l'associazione Mareva, l'istituto Trazo e l'azienda Faro.",
+              "Il professor Gil promuove la nuova impresa con quattro quote, e la dottoressa Hidalgo, con sette.",
+              "Gli autori della registrazione del software sono la dottoressa Hidalgo e il professor Luján.",
+              "Il professor Gil ha in bozza il piano di comunicazione della nuova impresa.",
+              "Il piano d'impresa va con la proposta."
+            ],
+            "sentences_fr": [
+              "L'entreprise Umbral dépose la demande de brevet, qui a pour inventeur le docteur Ibáñez.",
+              "L'examen formel du brevet a été passé sans réserves.",
+              "Les partenaires externes de la proposition sont l'association Mareva, l'institut Trazo et l'entreprise Faro.",
+              "Le professeur Gil fonde la nouvelle entreprise avec quatre parts, et la docteure Hidalgo, avec sept.",
+              "Les auteurs de l'enregistrement du logiciel sont la docteure Hidalgo et le professeur Luján.",
+              "Le professeur Gil a le plan de communication de la nouvelle entreprise à l'état de brouillon.",
+              "Le plan d'affaires accompagne la proposition."
+            ],
             "fullWidth": true
           }
         ],
@@ -9483,6 +9837,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -9505,6 +9922,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -9524,6 +10001,10 @@
       {
         "id": "rule_1",
         "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "text": "The proposal states the shares each founder will have in the new company, and includes the business plan.",
+        "text_de": "Der Antrag nennt die Anteile, die jede Gründungsperson am neuen Unternehmen haben wird, und enthält den Businessplan.",
+        "text_it": "La proposta indica le quote che avrà ogni persona promotrice nella nuova impresa, e include il piano d'impresa.",
+        "text_fr": "La proposition indique les parts que détiendra chaque personne fondatrice dans la nouvelle entreprise, et comporte le plan d'affaires.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -9536,6 +10017,10 @@
       {
         "id": "rule_2",
         "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "text": "The founder with the most shares is named as an inventor on the patent application filed by the holder of the technology, or as an author in the software registration.",
+        "text_de": "Die Gründungsperson mit den meisten Anteilen ist als Erfinder in der Patentanmeldung genannt, die der Inhaber der Technologie einreicht, oder als Urheber in der Softwareregistrierung.",
+        "text_it": "La persona promotrice con più quote figura come inventrice nella domanda di brevetto che presenta il titolare della tecnologia, o come autrice nella registrazione del software.",
+        "text_fr": "La personne fondatrice qui a le plus de parts figure comme inventrice dans la demande de brevet que dépose le titulaire de la technologie, ou comme autrice dans l'enregistrement du logiciel.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -9550,6 +10035,10 @@
       {
         "id": "rule_3",
         "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "text": "The holder of the technology is not one of the external partners of the proposal.",
+        "text_de": "Der Inhaber der Technologie ist keiner der externen Partner des Antrags.",
+        "text_it": "Il titolare della tecnologia non è uno dei soci esterni della proposta.",
+        "text_fr": "Le titulaire de la technologie n'est pas l'un des partenaires externes de la proposition.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -9564,6 +10053,10 @@
       {
         "id": "rule_4",
         "text_es": "El informe que firma quien dirige las pruebas del producto recoge al menos tantas pruebas como socios externos hay, y la propuesta describe una ventaja frente a un competidor.",
+        "text": "The report signed by the person who leads the product tests covers at least as many tests as there are external partners, and the proposal describes an advantage over a competitor.",
+        "text_de": "Der Bericht, den die Leitung der Produkttests unterschreibt, umfasst mindestens so viele Tests, wie es externe Partner gibt, und der Antrag beschreibt einen Vorteil gegenüber einem Wettbewerber.",
+        "text_it": "Il rapporto firmato da chi dirige le prove del prodotto riporta almeno tante prove quanti sono i soci esterni, e la proposta descrive un vantaggio rispetto a un concorrente.",
+        "text_fr": "Le rapport que signe la personne qui dirige les essais du produit recense au moins autant d'essais qu'il y a de partenaires externes, et la proposition décrit un avantage par rapport à un concurrent.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 4,
         "uses": [
@@ -9578,6 +10071,10 @@
       {
         "id": "rule_5",
         "text_es": "Se hace responsable del plan de contratación la persona promotora con más participaciones o quien dirige las pruebas del producto.",
+        "text": "The person who takes charge of the hiring plan is the founder with the most shares or the person who leads the product tests.",
+        "text_de": "Die Verantwortung für den Einstellungsplan übernimmt die Gründungsperson mit den meisten Anteilen oder die Leitung der Produkttests.",
+        "text_it": "Si fa carico del piano di assunzioni la persona promotrice con più quote o chi dirige le prove del prodotto.",
+        "text_fr": "La personne qui prend en charge le plan de recrutement est la personne fondatrice qui a le plus de parts ou celle qui dirige les essais du produit.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 5,
         "uses": [
@@ -9593,6 +10090,10 @@
       {
         "id": "rule_6",
         "text_es": "El plan de contratación no prevé más contrataciones que mesas cede la incubadora a la nueva empresa.",
+        "text": "The hiring plan does not foresee more hires than the number of desks the incubator provides to the new company.",
+        "text_de": "Der Einstellungsplan sieht nicht mehr Einstellungen vor, als der Inkubator dem neuen Unternehmen Schreibtische zur Verfügung stellt.",
+        "text_it": "Il piano di assunzioni non prevede più assunzioni di quante scrivanie l'incubatore cede alla nuova impresa.",
+        "text_fr": "Le plan de recrutement ne prévoit pas plus de recrutements que l'incubateur ne met de bureaux à la disposition de la nouvelle entreprise.",
         "logicalForm": "NEGATION",
         "chainPosition": 6,
         "uses": [
@@ -9682,6 +10183,54 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "Dr Arroyo takes charge of the hiring plan.",
+              "The external partners of the proposal are the Zarza foundation, the Sotillo company and the Umbría centre.",
+              "The business plan is among the documents of the proposal.",
+              "The Sotillo company has requested a purchase option on the technology.",
+              "The Espliego cooperative files the patent application.",
+              "The new company is founded by Professor Montes, with four shares, and Dr Arroyo, with six.",
+              "The hiring plan foresees two doctoral students, one technician and one administrative assistant.",
+              "Professor Montes has added a presentation video to the proposal.",
+              "Dr Cabrera signs the product test report, which covers four tests.",
+              "The incubator provides three work desks to the new company."
+            ],
+            "sentences_de": [
+              "Dr. Arroyo übernimmt die Verantwortung für den Einstellungsplan.",
+              "Die externen Partner des Antrags sind die Stiftung Zarza, die Firma Sotillo und das Zentrum Umbría.",
+              "Der Businessplan ist unter den Unterlagen des Antrags.",
+              "Die Firma Sotillo hat eine Kaufoption auf die Technologie beantragt.",
+              "Die Genossenschaft Espliego reicht die Patentanmeldung ein.",
+              "Das neue Unternehmen gründen Professorin Montes mit vier Anteilen und Dr. Arroyo mit sechs.",
+              "Der Einstellungsplan sieht zwei Doktorandinnen, einen Techniker und einen Verwaltungsangestellten vor.",
+              "Professorin Montes hat dem Antrag ein Präsentationsvideo hinzugefügt.",
+              "Dr. Cabrera unterschreibt den Bericht über die Produkttests, der vier Tests umfasst.",
+              "Der Inkubator stellt dem neuen Unternehmen drei Arbeitstische zur Verfügung."
+            ],
+            "sentences_it": [
+              "Il dottor Arroyo si fa carico del piano di assunzioni.",
+              "I soci esterni della proposta sono la fondazione Zarza, l'azienda Sotillo e il centro Umbría.",
+              "Il piano d'impresa è tra i documenti della proposta.",
+              "L'azienda Sotillo ha chiesto un'opzione di acquisto sulla tecnologia.",
+              "La cooperativa Espliego presenta la domanda di brevetto.",
+              "Promuovono la nuova impresa la professoressa Montes, con quattro quote, e il dottor Arroyo, con sei.",
+              "Il piano di assunzioni prevede due dottorande, un tecnico e un amministrativo.",
+              "La professoressa Montes ha aggiunto alla proposta un video di presentazione.",
+              "La dottoressa Cabrera firma il rapporto delle prove del prodotto, che riporta quattro prove.",
+              "L'incubatore cede tre scrivanie da lavoro alla nuova impresa."
+            ],
+            "sentences_fr": [
+              "Le docteur Arroyo prend en charge le plan de recrutement.",
+              "Les partenaires externes de la proposition sont la fondation Zarza, l'entreprise Sotillo et le centre Umbría.",
+              "Le plan d'affaires est parmi les documents de la proposition.",
+              "L'entreprise Sotillo a demandé une option d'achat sur la technologie.",
+              "La coopérative Espliego dépose la demande de brevet.",
+              "La nouvelle entreprise est fondée par la professeure Montes, avec quatre parts, et le docteur Arroyo, avec six.",
+              "Le plan de recrutement prévoit deux doctorantes, un technicien et un employé administratif.",
+              "La professeure Montes a ajouté à la proposition une vidéo de présentation.",
+              "La docteure Cabrera signe le rapport d'essais du produit, qui recense quatre essais.",
+              "L'incubateur met trois bureaux de travail à la disposition de la nouvelle entreprise."
+            ],
             "fullWidth": true
           }
         ],
@@ -9714,6 +10263,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -9736,6 +10348,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -9753,6 +10425,57 @@
               "los tres socios",
               "tercer socio",
               "socios en total"
+            ],
+            "forbiddenExpressions_en": [
+              "3 external partners",
+              "three external partners",
+              "3 partners",
+              "three partners",
+              "3 entities",
+              "three entities",
+              "3 partner organisations",
+              "three partner organisations",
+              "third partner",
+              "partners in total"
+            ],
+            "forbiddenExpressions_de": [
+              "3 externe Partner",
+              "drei externe Partner",
+              "3 externen Partner",
+              "drei externen Partner",
+              "3 Partner",
+              "drei Partner",
+              "3 Einrichtungen",
+              "drei Einrichtungen",
+              "3 Partnerorganisationen",
+              "drei Partnerorganisationen",
+              "dritter Partner",
+              "dritte Partner",
+              "Partner insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "3 soci esterni",
+              "tre soci esterni",
+              "3 soci",
+              "tre soci",
+              "3 enti",
+              "tre enti",
+              "3 enti soci",
+              "tre enti soci",
+              "terzo socio",
+              "soci in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 partenaires externes",
+              "trois partenaires externes",
+              "3 partenaires",
+              "trois partenaires",
+              "3 entités",
+              "trois entités",
+              "3 entités partenaires",
+              "trois entités partenaires",
+              "troisième partenaire",
+              "partenaires au total"
             ]
           },
           "V4": {
@@ -9768,6 +10491,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -9786,6 +10564,67 @@
               "cuatro empleados",
               "las cuatro contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "4 hires",
+              "four hires",
+              "4 hirings",
+              "four hirings",
+              "4 people",
+              "four people",
+              "4 new staff",
+              "four new staff",
+              "4 contracts",
+              "four contracts",
+              "4 employees",
+              "four employees",
+              "the four hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Einstellungen",
+              "vier Einstellungen",
+              "4 Neueinstellungen",
+              "vier Neueinstellungen",
+              "4 Personen",
+              "vier Personen",
+              "4 Verträge",
+              "vier Verträge",
+              "4 Beschäftigte",
+              "vier Beschäftigte",
+              "4 Mitarbeitende",
+              "vier Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "4 assunzioni",
+              "quattro assunzioni",
+              "4 persone",
+              "quattro persone",
+              "4 inserimenti",
+              "quattro inserimenti",
+              "4 contratti",
+              "quattro contratti",
+              "4 dipendenti",
+              "quattro dipendenti",
+              "le quattro assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 recrutements",
+              "quatre recrutements",
+              "4 embauches",
+              "quatre embauches",
+              "4 personnes",
+              "quatre personnes",
+              "4 contrats",
+              "quatre contrats",
+              "4 salariés",
+              "quatre salariés",
+              "4 employés",
+              "quatre employés",
+              "les quatre recrutements",
+              "recrutements au total"
             ]
           }
         }
@@ -9885,6 +10724,62 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The author of the software registration is Professor Segura.",
+              "The product has an advantage over that of the Almena company, its competitor: it costs less.",
+              "The incubator provides four desks to the new company.",
+              "The founders are Dr Pastor, with eight shares, Professor Luna, with three, and Dr Rojas, with four.",
+              "Dr Rojas shares an office at the faculty for lack of space.",
+              "The hiring plan foresees one doctoral student, two technicians and one accountant.",
+              "The patent application, filed by the Encinar centre, names Dr Pastor and Professor Segura as inventors.",
+              "The university's human resources service has approved the contracts.",
+              "The external partners of the proposal are the Solera company and the Jara foundation.",
+              "The product test report, signed by Professor Crespo, covers two tests.",
+              "The business plan accompanies the proposal.",
+              "Professor Crespo takes charge of the hiring plan."
+            ],
+            "sentences_de": [
+              "Der Urheber der Softwareregistrierung ist Professor Segura.",
+              "Das Produkt hat einen Vorteil gegenüber dem der Firma Almena, seiner Wettbewerberin: Es kostet weniger.",
+              "Der Inkubator stellt dem neuen Unternehmen vier Schreibtische zur Verfügung.",
+              "Die Gründungsmitglieder sind Dr. Pastor mit acht Anteilen, Professorin Luna mit drei und Dr. Rojas mit vier.",
+              "Dr. Rojas teilt sich an der Fakultät aus Platzmangel ein Büro.",
+              "Der Einstellungsplan sieht einen Doktoranden, zwei Technikerinnen und eine Buchhalterin vor.",
+              "Die Patentanmeldung, die das Zentrum Encinar einreicht, nennt Dr. Pastor und Professor Segura als Erfinder.",
+              "Die Personalabteilung der Universität hat den Verträgen zugestimmt.",
+              "Die externen Partner des Antrags sind die Firma Solera und die Stiftung Jara.",
+              "Der Bericht über die Produkttests, den Professor Crespo unterschreibt, umfasst zwei Tests.",
+              "Dem Antrag liegt der Businessplan bei.",
+              "Professor Crespo übernimmt die Verantwortung für den Einstellungsplan."
+            ],
+            "sentences_it": [
+              "L'autore della registrazione del software è il professor Segura.",
+              "Il prodotto ha un vantaggio rispetto a quello dell'azienda Almena, sua concorrente: costa meno.",
+              "L'incubatore cede quattro scrivanie alla nuova impresa.",
+              "Le persone promotrici sono la dottoressa Pastor, con otto quote, la professoressa Luna, con tre, e il dottor Rojas, con quattro.",
+              "Il dottor Rojas condivide l'ufficio in facoltà per mancanza di spazio.",
+              "Il piano di assunzioni prevede un dottorando, due tecniche e una contabile.",
+              "La domanda di brevetto, che presenta il centro Encinar, ha come inventori la dottoressa Pastor e il professor Segura.",
+              "Il servizio del personale dell'università ha dato il parere favorevole ai contratti.",
+              "I soci esterni della proposta sono l'azienda Solera e la fondazione Jara.",
+              "Il rapporto delle prove del prodotto, che firma il professor Crespo, riporta due prove.",
+              "Accompagna la proposta il piano d'impresa.",
+              "Il professor Crespo si fa carico del piano di assunzioni."
+            ],
+            "sentences_fr": [
+              "L'auteur de l'enregistrement du logiciel est le professeur Segura.",
+              "Le produit a un avantage par rapport à celui de l'entreprise Almena, sa concurrente : il coûte moins cher.",
+              "L'incubateur met quatre bureaux à la disposition de la nouvelle entreprise.",
+              "Les personnes fondatrices sont la docteure Pastor, avec huit parts, la professeure Luna, avec trois, et le docteur Rojas, avec quatre.",
+              "Le docteur Rojas partage un bureau à la faculté par manque de place.",
+              "Le plan de recrutement prévoit un doctorant, deux techniciennes et une comptable.",
+              "La demande de brevet, que dépose le centre Encinar, a pour inventeurs la docteure Pastor et le professeur Segura.",
+              "Le service du personnel de l'université a donné son accord aux contrats.",
+              "Les partenaires externes de la proposition sont l'entreprise Solera et la fondation Jara.",
+              "Le rapport d'essais du produit, que signe le professeur Crespo, recense deux essais.",
+              "La proposition s'accompagne du plan d'affaires.",
+              "Le professeur Crespo prend en charge le plan de recrutement."
+            ],
             "fullWidth": true
           }
         ],
@@ -9909,6 +10804,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -9931,6 +10889,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -9951,6 +10969,66 @@
               "ambos socios",
               "ambas entidades",
               "un par de socios"
+            ],
+            "forbiddenExpressions_en": [
+              "2 external partners",
+              "two external partners",
+              "2 partners",
+              "two partners",
+              "2 entities",
+              "two entities",
+              "2 partner organisations",
+              "two partner organisations",
+              "second partner",
+              "partners in total",
+              "both partners",
+              "a couple of partners"
+            ],
+            "forbiddenExpressions_de": [
+              "2 externe Partner",
+              "zwei externe Partner",
+              "2 externen Partner",
+              "zwei externen Partner",
+              "2 Partner",
+              "zwei Partner",
+              "2 Einrichtungen",
+              "zwei Einrichtungen",
+              "2 Partnerorganisationen",
+              "zwei Partnerorganisationen",
+              "zweiter Partner",
+              "zweite Partner",
+              "Partner insgesamt",
+              "beide Partner",
+              "beiden Partner"
+            ],
+            "forbiddenExpressions_it": [
+              "2 soci esterni",
+              "due soci esterni",
+              "2 soci",
+              "due soci",
+              "2 enti",
+              "due enti",
+              "2 enti soci",
+              "due enti soci",
+              "secondo socio",
+              "soci in totale",
+              "entrambi i soci",
+              "un paio di soci"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 partenaires externes",
+              "deux partenaires externes",
+              "2 partenaires",
+              "deux partenaires",
+              "2 entités",
+              "deux entités",
+              "2 entités partenaires",
+              "deux entités partenaires",
+              "deuxième partenaire",
+              "second partenaire",
+              "partenaires au total",
+              "les deux partenaires",
+              "deux entités partenaires"
             ]
           },
           "V4": {
@@ -9966,6 +11044,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -9984,6 +11117,67 @@
               "cuatro empleados",
               "las cuatro contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "4 hires",
+              "four hires",
+              "4 hirings",
+              "four hirings",
+              "4 people",
+              "four people",
+              "4 new staff",
+              "four new staff",
+              "4 contracts",
+              "four contracts",
+              "4 employees",
+              "four employees",
+              "the four hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Einstellungen",
+              "vier Einstellungen",
+              "4 Neueinstellungen",
+              "vier Neueinstellungen",
+              "4 Personen",
+              "vier Personen",
+              "4 Verträge",
+              "vier Verträge",
+              "4 Beschäftigte",
+              "vier Beschäftigte",
+              "4 Mitarbeitende",
+              "vier Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "4 assunzioni",
+              "quattro assunzioni",
+              "4 persone",
+              "quattro persone",
+              "4 inserimenti",
+              "quattro inserimenti",
+              "4 contratti",
+              "quattro contratti",
+              "4 dipendenti",
+              "quattro dipendenti",
+              "le quattro assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 recrutements",
+              "quatre recrutements",
+              "4 embauches",
+              "quatre embauches",
+              "4 personnes",
+              "quatre personnes",
+              "4 contrats",
+              "quatre contrats",
+              "4 salariés",
+              "quatre salariés",
+              "4 employés",
+              "quatre employés",
+              "les quatre recrutements",
+              "recrutements au total"
             ]
           }
         }
@@ -10076,6 +11270,58 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "For the new company, the incubator provides five desks.",
+              "The Retama association files the patent application, whose inventor is Dr Espinosa.",
+              "The patent office has considered the formal examination passed.",
+              "The hiring plan foresees three doctoral students and two technicians.",
+              "Dr Delgado takes charge of the hiring plan.",
+              "The product test report, signed by Professor Guerrero, covers four tests.",
+              "As founders, Professor Bermejo will have two shares in the new company, Dr Delgado, five, and Dr Carrasco, seven.",
+              "Dr Delgado admits that the competitor's product is cheaper.",
+              "The software registration names Dr Carrasco and Dr Espinosa as authors.",
+              "The external partners of the proposal are the Gavia company, the Noria centre, the Retama association and the Majada cooperative.",
+              "The product has an advantage over that of the Tolva company, its competitor: it lasts longer."
+            ],
+            "sentences_de": [
+              "Für das neue Unternehmen stellt der Inkubator fünf Schreibtische zur Verfügung.",
+              "Der Verein Retama reicht die Patentanmeldung ein, deren Erfinder Dr. Espinosa ist.",
+              "Das Patentamt hat die Formalprüfung als bestanden gewertet.",
+              "Der Einstellungsplan sieht drei Doktoranden und zwei Techniker vor.",
+              "Dr. Delgado übernimmt die Verantwortung für den Einstellungsplan.",
+              "Der Bericht über die Produkttests, den Professorin Guerrero unterschreibt, umfasst vier Tests.",
+              "Als Gründungsmitglieder erhalten Professor Bermejo zwei Anteile am neuen Unternehmen, Dr. Delgado fünf und Dr. Carrasco sieben.",
+              "Dr. Delgado räumt ein, dass das Produkt der Konkurrenz günstiger ist.",
+              "Die Softwareregistrierung nennt Dr. Carrasco und Dr. Espinosa als Urheber.",
+              "Die externen Partner des Antrags sind die Firma Gavia, das Zentrum Noria, der Verein Retama und die Genossenschaft Majada.",
+              "Das Produkt hat einen Vorteil gegenüber dem der Firma Tolva, seiner Wettbewerberin: Es hält länger."
+            ],
+            "sentences_it": [
+              "Per la nuova impresa, l'incubatore cede cinque scrivanie.",
+              "L'associazione Retama presenta la domanda di brevetto, il cui inventore è il dottor Espinosa.",
+              "L'ufficio brevetti ha considerato superato l'esame formale.",
+              "Il piano di assunzioni prevede tre dottorandi e due tecnici.",
+              "Il dottor Delgado si fa carico del piano di assunzioni.",
+              "Il rapporto delle prove del prodotto, che firma la professoressa Guerrero, riporta quattro prove.",
+              "Come promotori, il professor Bermejo avrà due quote della nuova impresa, il dottor Delgado, cinque, e la dottoressa Carrasco, sette.",
+              "Il dottor Delgado ammette che il prodotto della concorrenza è più economico.",
+              "La registrazione del software ha come autori la dottoressa Carrasco e il dottor Espinosa.",
+              "I soci esterni della proposta sono l'azienda Gavia, il centro Noria, l'associazione Retama e la cooperativa Majada.",
+              "Il prodotto ha un vantaggio rispetto a quello dell'azienda Tolva, sua concorrente: dura di più."
+            ],
+            "sentences_fr": [
+              "Pour la nouvelle entreprise, l'incubateur met à disposition cinq bureaux.",
+              "L'association Retama dépose la demande de brevet, dont l'inventeur est le docteur Espinosa.",
+              "L'office des brevets a considéré l'examen formel comme réussi.",
+              "Le plan de recrutement prévoit trois doctorants et deux techniciens.",
+              "Le docteur Delgado prend en charge le plan de recrutement.",
+              "Le rapport d'essais du produit, que signe la professeure Guerrero, recense quatre essais.",
+              "En tant que fondateurs, le professeur Bermejo aura deux parts de la nouvelle entreprise, le docteur Delgado, cinq, et la docteure Carrasco, sept.",
+              "Le docteur Delgado admet que le produit de la concurrence est moins cher.",
+              "L'enregistrement du logiciel a pour auteurs la docteure Carrasco et le docteur Espinosa.",
+              "Les partenaires externes de la proposition sont l'entreprise Gavia, le centre Noria, l'association Retama et la coopérative Majada.",
+              "Le produit a un avantage par rapport à celui de l'entreprise Tolva, sa concurrente : il dure plus longtemps."
+            ],
             "fullWidth": true
           }
         ],
@@ -10108,6 +11354,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10130,6 +11439,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -10147,6 +11516,57 @@
               "los cuatro socios",
               "cuarto socio",
               "socios en total"
+            ],
+            "forbiddenExpressions_en": [
+              "4 external partners",
+              "four external partners",
+              "4 partners",
+              "four partners",
+              "4 entities",
+              "four entities",
+              "4 partner organisations",
+              "four partner organisations",
+              "fourth partner",
+              "partners in total"
+            ],
+            "forbiddenExpressions_de": [
+              "4 externe Partner",
+              "vier externe Partner",
+              "4 externen Partner",
+              "vier externen Partner",
+              "4 Partner",
+              "vier Partner",
+              "4 Einrichtungen",
+              "vier Einrichtungen",
+              "4 Partnerorganisationen",
+              "vier Partnerorganisationen",
+              "vierter Partner",
+              "vierte Partner",
+              "Partner insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "4 soci esterni",
+              "quattro soci esterni",
+              "4 soci",
+              "quattro soci",
+              "4 enti",
+              "quattro enti",
+              "4 enti soci",
+              "quattro enti soci",
+              "quarto socio",
+              "soci in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 partenaires externes",
+              "quatre partenaires externes",
+              "4 partenaires",
+              "quatre partenaires",
+              "4 entités",
+              "quatre entités",
+              "4 entités partenaires",
+              "quatre entités partenaires",
+              "quatrième partenaire",
+              "partenaires au total"
             ]
           },
           "V4": {
@@ -10162,6 +11582,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -10180,6 +11655,67 @@
               "cinco empleados",
               "las cinco contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "5 hires",
+              "five hires",
+              "5 hirings",
+              "five hirings",
+              "5 people",
+              "five people",
+              "5 new staff",
+              "five new staff",
+              "5 contracts",
+              "five contracts",
+              "5 employees",
+              "five employees",
+              "the five hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Einstellungen",
+              "fünf Einstellungen",
+              "5 Neueinstellungen",
+              "fünf Neueinstellungen",
+              "5 Personen",
+              "fünf Personen",
+              "5 Verträge",
+              "fünf Verträge",
+              "5 Beschäftigte",
+              "fünf Beschäftigte",
+              "5 Mitarbeitende",
+              "fünf Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "5 assunzioni",
+              "cinque assunzioni",
+              "5 persone",
+              "cinque persone",
+              "5 inserimenti",
+              "cinque inserimenti",
+              "5 contratti",
+              "cinque contratti",
+              "5 dipendenti",
+              "cinque dipendenti",
+              "le cinque assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 recrutements",
+              "cinq recrutements",
+              "5 embauches",
+              "cinq embauches",
+              "5 personnes",
+              "cinq personnes",
+              "5 contrats",
+              "cinq contrats",
+              "5 salariés",
+              "cinq salariés",
+              "5 employés",
+              "cinq employés",
+              "les cinq recrutements",
+              "recrutements au total"
             ]
           }
         }
@@ -10199,6 +11735,10 @@
       {
         "id": "rule_1",
         "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "text": "The proposal states the shares each founder will have in the new company, and includes the business plan.",
+        "text_de": "Der Antrag nennt die Anteile, die jede Gründungsperson am neuen Unternehmen haben wird, und enthält den Businessplan.",
+        "text_it": "La proposta indica le quote che avrà ogni persona promotrice nella nuova impresa, e include il piano d'impresa.",
+        "text_fr": "La proposition indique les parts que détiendra chaque personne fondatrice dans la nouvelle entreprise, et comporte le plan d'affaires.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -10211,6 +11751,10 @@
       {
         "id": "rule_2",
         "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "text": "The founder with the most shares is named as an inventor on the patent application filed by the holder of the technology, or as an author in the software registration.",
+        "text_de": "Die Gründungsperson mit den meisten Anteilen ist als Erfinder in der Patentanmeldung genannt, die der Inhaber der Technologie einreicht, oder als Urheber in der Softwareregistrierung.",
+        "text_it": "La persona promotrice con più quote figura come inventrice nella domanda di brevetto che presenta il titolare della tecnologia, o come autrice nella registrazione del software.",
+        "text_fr": "La personne fondatrice qui a le plus de parts figure comme inventrice dans la demande de brevet que dépose le titulaire de la technologie, ou comme autrice dans l'enregistrement du logiciel.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -10225,6 +11769,10 @@
       {
         "id": "rule_3",
         "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "text": "The holder of the technology is not one of the external partners of the proposal.",
+        "text_de": "Der Inhaber der Technologie ist keiner der externen Partner des Antrags.",
+        "text_it": "Il titolare della tecnologia non è uno dei soci esterni della proposta.",
+        "text_fr": "Le titulaire de la technologie n'est pas l'un des partenaires externes de la proposition.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -10291,6 +11839,38 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The external partners of the proposal are the Peral cooperative and the Ribazo centre.",
+              "The founders are Professor Lara, with three shares, Dr Marín, with two, and Professor Nieto, with six.",
+              "Professor Lara has already registered the trade name of the product.",
+              "The Peral cooperative files the patent application, whose inventor is Dr Olmos.",
+              "The Ribazo centre has requested an exclusive licence for the technology.",
+              "The software registration names Professor Nieto and Dr Olmos as authors."
+            ],
+            "sentences_de": [
+              "Die externen Partner des Antrags sind die Genossenschaft Peral und das Zentrum Ribazo.",
+              "Die Gründungsmitglieder sind Professorin Lara mit drei Anteilen, Dr. Marín mit zwei und Professor Nieto mit sechs.",
+              "Professorin Lara hat den Handelsnamen des Produkts bereits eintragen lassen.",
+              "Die Genossenschaft Peral reicht die Patentanmeldung ein, deren Erfinderin Dr. Olmos ist.",
+              "Das Zentrum Ribazo hat eine exklusive Lizenz für die Technologie beantragt.",
+              "Die Softwareregistrierung nennt Professor Nieto und Dr. Olmos als Urheber."
+            ],
+            "sentences_it": [
+              "I soci esterni della proposta sono la cooperativa Peral e il centro Ribazo.",
+              "Le persone promotrici sono la professoressa Lara, con tre quote, il dottor Marín, con due, e il professor Nieto, con sei.",
+              "La professoressa Lara ha già registrato il nome commerciale del prodotto.",
+              "La cooperativa Peral presenta la domanda di brevetto, la cui inventrice è la dottoressa Olmos.",
+              "Il centro Ribazo ha chiesto una licenza esclusiva della tecnologia.",
+              "La registrazione del software ha come autori il professor Nieto e la dottoressa Olmos."
+            ],
+            "sentences_fr": [
+              "Les partenaires externes de la proposition sont la coopérative Peral et le centre Ribazo.",
+              "Les personnes fondatrices sont la professeure Lara, avec trois parts, le docteur Marín, avec deux, et le professeur Nieto, avec six.",
+              "La professeure Lara a déjà déposé le nom commercial du produit.",
+              "La coopérative Peral dépose la demande de brevet, dont l'inventrice est la docteure Olmos.",
+              "Le centre Ribazo a demandé une licence exclusive de la technologie.",
+              "L'enregistrement du logiciel a pour auteurs le professeur Nieto et la docteure Olmos."
+            ],
             "fullWidth": true
           }
         ],
@@ -10321,6 +11901,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10343,6 +11986,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -10400,6 +12103,38 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The new company is founded by Dr Pardo, with eight shares, and Professor Quintana, with four.",
+              "The external partners of the proposal are the Marisma company, the Cierzo institute and the Ribera association.",
+              "Professor Quintana has added a schedule of activities to the proposal.",
+              "The Nubia foundation files the patent application, whose inventors are Dr Pardo and Dr Rey.",
+              "The trade name of the product has not been registered yet.",
+              "The business plan is attached to the proposal."
+            ],
+            "sentences_de": [
+              "Das neue Unternehmen gründen Dr. Pardo mit acht Anteilen und Professor Quintana mit vier.",
+              "Die externen Partner des Antrags sind die Firma Marisma, das Institut Cierzo und der Verein Ribera.",
+              "Professor Quintana hat dem Antrag einen Aktivitätenkalender hinzugefügt.",
+              "Die Stiftung Nubia reicht die Patentanmeldung ein, deren Erfinderinnen Dr. Pardo und Dr. Rey sind.",
+              "Der Handelsname des Produkts ist noch nicht eingetragen.",
+              "Dem Antrag ist der Businessplan beigefügt."
+            ],
+            "sentences_it": [
+              "Promuovono la nuova impresa la dottoressa Pardo, con otto quote, e il professor Quintana, con quattro.",
+              "I soci esterni della proposta sono l'azienda Marisma, l'istituto Cierzo e l'associazione Ribera.",
+              "Il professor Quintana ha aggiunto alla proposta un calendario delle attività.",
+              "La fondazione Nubia presenta la domanda di brevetto, le cui inventrici sono la dottoressa Pardo e la dottoressa Rey.",
+              "Il nome commerciale del prodotto è ancora da registrare.",
+              "Alla proposta è allegato il piano d'impresa."
+            ],
+            "sentences_fr": [
+              "La nouvelle entreprise est fondée par la docteure Pardo, avec huit parts, et le professeur Quintana, avec quatre.",
+              "Les partenaires externes de la proposition sont l'entreprise Marisma, l'institut Cierzo et l'association Ribera.",
+              "Le professeur Quintana a ajouté à la proposition un calendrier d'activités.",
+              "La fondation Nubia dépose la demande de brevet, dont les inventrices sont la docteure Pardo et la docteure Rey.",
+              "Le nom commercial du produit n'est pas encore déposé.",
+              "Le plan d'affaires est joint à la proposition."
+            ],
             "fullWidth": true
           }
         ],
@@ -10424,6 +12159,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10446,6 +12244,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -10510,6 +12368,42 @@
                 "akinLure": "COMPLIANCE"
               }
             ],
+            "sentences_en": [
+              "The marketing plan will be submitted later.",
+              "The patent application, filed by the Meseta centre, names Dr Salas and Dr Urrutia as inventors.",
+              "The external partners of the proposal are the Dehesa company and the Peñal foundation.",
+              "The proposal contains the business plan.",
+              "The author of the software registration is Professor Vega.",
+              "Dr Salas is founding the new company with three shares, and Professor Tapia, with five.",
+              "The Peñal foundation collaborates without asking for rights over the technology."
+            ],
+            "sentences_de": [
+              "Der Marketingplan wird später nachgereicht.",
+              "Die Patentanmeldung, die das Zentrum Meseta einreicht, nennt Dr. Salas und Dr. Urrutia als Erfinder.",
+              "Die externen Partner des Antrags sind die Firma Dehesa und die Stiftung Peñal.",
+              "Der Antrag umfasst den Businessplan.",
+              "Die Urheberin der Softwareregistrierung ist Professorin Vega.",
+              "Dr. Salas gründet das neue Unternehmen mit drei Anteilen und Professor Tapia mit fünf.",
+              "Die Stiftung Peñal arbeitet mit, ohne Rechte an der Technologie zu verlangen."
+            ],
+            "sentences_it": [
+              "Il piano di marketing sarà consegnato più avanti.",
+              "La domanda di brevetto, che presenta il centro Meseta, ha come inventori la dottoressa Salas e il dottor Urrutia.",
+              "I soci esterni della proposta sono l'azienda Dehesa e la fondazione Peñal.",
+              "La proposta comprende il piano d'impresa.",
+              "L'autrice della registrazione del software è la professoressa Vega.",
+              "La dottoressa Salas promuove la nuova impresa con tre quote, e il professor Tapia, con cinque.",
+              "La fondazione Peñal collabora senza chiedere diritti sulla tecnologia."
+            ],
+            "sentences_fr": [
+              "Le plan marketing sera remis plus tard.",
+              "La demande de brevet, que dépose le centre Meseta, a pour inventeurs la docteure Salas et le docteur Urrutia.",
+              "Les partenaires externes de la proposition sont l'entreprise Dehesa et la fondation Peñal.",
+              "La proposition inclut le plan d'affaires.",
+              "L'autrice de l'enregistrement du logiciel est la professeure Vega.",
+              "La docteure Salas fonde la nouvelle entreprise avec trois parts, et le professeur Tapia, avec cinq.",
+              "La fondation Peñal collabore sans demander de droits sur la technologie."
+            ],
             "fullWidth": true
           }
         ],
@@ -10538,6 +12432,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10560,6 +12517,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           }
         }
@@ -10579,6 +12596,10 @@
       {
         "id": "rule_1",
         "text_es": "La propuesta indica las participaciones que tendrá cada persona promotora en la nueva empresa, y lleva el plan de negocio.",
+        "text": "The proposal states the shares each founder will have in the new company, and includes the business plan.",
+        "text_de": "Der Antrag nennt die Anteile, die jede Gründungsperson am neuen Unternehmen haben wird, und enthält den Businessplan.",
+        "text_it": "La proposta indica le quote che avrà ogni persona promotrice nella nuova impresa, e include il piano d'impresa.",
+        "text_fr": "La proposition indique les parts que détiendra chaque personne fondatrice dans la nouvelle entreprise, et comporte le plan d'affaires.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -10591,6 +12612,10 @@
       {
         "id": "rule_2",
         "text_es": "La persona promotora con más participaciones figura como inventora en la solicitud de patente que presenta el titular de la tecnología, o como autora en el registro de software.",
+        "text": "The founder with the most shares is named as an inventor on the patent application filed by the holder of the technology, or as an author in the software registration.",
+        "text_de": "Die Gründungsperson mit den meisten Anteilen ist als Erfinder in der Patentanmeldung genannt, die der Inhaber der Technologie einreicht, oder als Urheber in der Softwareregistrierung.",
+        "text_it": "La persona promotrice con più quote figura come inventrice nella domanda di brevetto che presenta il titolare della tecnologia, o come autrice nella registrazione del software.",
+        "text_fr": "La personne fondatrice qui a le plus de parts figure comme inventrice dans la demande de brevet que dépose le titulaire de la technologie, ou comme autrice dans l'enregistrement du logiciel.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -10605,6 +12630,10 @@
       {
         "id": "rule_3",
         "text_es": "El titular de la tecnología no es uno de los socios externos de la propuesta.",
+        "text": "The holder of the technology is not one of the external partners of the proposal.",
+        "text_de": "Der Inhaber der Technologie ist keiner der externen Partner des Antrags.",
+        "text_it": "Il titolare della tecnologia non è uno dei soci esterni della proposta.",
+        "text_fr": "Le titulaire de la technologie n'est pas l'un des partenaires externes de la proposition.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -10619,6 +12648,10 @@
       {
         "id": "rule_4",
         "text_es": "El informe que firma quien dirige las pruebas del producto recoge al menos tantas pruebas como socios externos hay, y la propuesta describe una ventaja frente a un competidor.",
+        "text": "The report signed by the person who leads the product tests covers at least as many tests as there are external partners, and the proposal describes an advantage over a competitor.",
+        "text_de": "Der Bericht, den die Leitung der Produkttests unterschreibt, umfasst mindestens so viele Tests, wie es externe Partner gibt, und der Antrag beschreibt einen Vorteil gegenüber einem Wettbewerber.",
+        "text_it": "Il rapporto firmato da chi dirige le prove del prodotto riporta almeno tante prove quanti sono i soci esterni, e la proposta descrive un vantaggio rispetto a un concorrente.",
+        "text_fr": "Le rapport que signe la personne qui dirige les essais du produit recense au moins autant d'essais qu'il y a de partenaires externes, et la proposition décrit un avantage par rapport à un concurrent.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 4,
         "uses": [
@@ -10633,6 +12666,10 @@
       {
         "id": "rule_5",
         "text_es": "Se hace responsable del plan de contratación la persona promotora con más participaciones o quien dirige las pruebas del producto.",
+        "text": "The person who takes charge of the hiring plan is the founder with the most shares or the person who leads the product tests.",
+        "text_de": "Die Verantwortung für den Einstellungsplan übernimmt die Gründungsperson mit den meisten Anteilen oder die Leitung der Produkttests.",
+        "text_it": "Si fa carico del piano di assunzioni la persona promotrice con più quote o chi dirige le prove del prodotto.",
+        "text_fr": "La personne qui prend en charge le plan de recrutement est la personne fondatrice qui a le plus de parts ou celle qui dirige les essais du produit.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 5,
         "uses": [
@@ -10648,6 +12685,10 @@
       {
         "id": "rule_6",
         "text_es": "El plan de contratación no prevé más contrataciones que mesas cede la incubadora a la nueva empresa.",
+        "text": "The hiring plan does not foresee more hires than the number of desks the incubator provides to the new company.",
+        "text_de": "Der Einstellungsplan sieht nicht mehr Einstellungen vor, als der Inkubator dem neuen Unternehmen Schreibtische zur Verfügung stellt.",
+        "text_it": "Il piano di assunzioni non prevede più assunzioni di quante scrivanie l'incubatore cede alla nuova impresa.",
+        "text_fr": "Le plan de recrutement ne prévoit pas plus de recrutements que l'incubateur ne met de bureaux à la disposition de la nouvelle entreprise.",
         "logicalForm": "NEGATION",
         "chainPosition": 6,
         "uses": [
@@ -10730,6 +12771,50 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The product test report, signed by Dr Quiroga, covers four tests.",
+              "The new company is founded by Dr Campos, with nine shares, and Professor Zamora, with four.",
+              "The external partners of the proposal are the Cumbre institute, the Tormes cooperative and the Borela company.",
+              "Professor Zamora is in charge of the student internships.",
+              "The hiring plan foresees two doctoral students, two technicians and one accountant.",
+              "The Borela company files the patent application, whose inventors are Dr Campos and Professor Varela.",
+              "The incubator provides the new company with five desks.",
+              "The incubator also has a meeting room for twelve people.",
+              "Dr Quiroga takes charge of the hiring plan."
+            ],
+            "sentences_de": [
+              "Der Bericht über die Produkttests, den Dr. Quiroga unterschreibt, umfasst vier Tests.",
+              "Das neue Unternehmen gründen Dr. Campos mit neun Anteilen und Professorin Zamora mit vier.",
+              "Die externen Partner des Antrags sind das Institut Cumbre, die Genossenschaft Tormes und die Firma Borela.",
+              "Professorin Zamora ist für die Studierendenpraktika zuständig.",
+              "Der Einstellungsplan sieht zwei Doktoranden, zwei Technikerinnen und einen Buchhalter vor.",
+              "Die Firma Borela reicht die Patentanmeldung ein, deren Erfinder Dr. Campos und Professorin Varela sind.",
+              "Der Inkubator überlässt dem neuen Unternehmen fünf Schreibtische.",
+              "Der Inkubator verfügt außerdem über einen Besprechungsraum für zwölf Personen.",
+              "Dr. Quiroga übernimmt die Verantwortung für den Einstellungsplan."
+            ],
+            "sentences_it": [
+              "Il rapporto delle prove del prodotto, che firma la dottoressa Quiroga, riporta quattro prove.",
+              "Promuovono la nuova impresa il dottor Campos, con nove quote, e la professoressa Zamora, con quattro.",
+              "I soci esterni della proposta sono l'istituto Cumbre, la cooperativa Tormes e l'azienda Borela.",
+              "La professoressa Zamora si occupa dei tirocini degli studenti.",
+              "Il piano di assunzioni prevede due dottorandi, due tecniche e un contabile.",
+              "L'azienda Borela presenta la domanda di brevetto, i cui inventori sono il dottor Campos e la professoressa Varela.",
+              "L'incubatore cede alla nuova impresa cinque scrivanie.",
+              "L'incubatore dispone, inoltre, di una sala riunioni per dodici persone.",
+              "La dottoressa Quiroga si fa carico del piano di assunzioni."
+            ],
+            "sentences_fr": [
+              "Le rapport d'essais du produit, que signe la docteure Quiroga, recense quatre essais.",
+              "La nouvelle entreprise est fondée par le docteur Campos, avec neuf parts, et la professeure Zamora, avec quatre.",
+              "Les partenaires externes de la proposition sont l'institut Cumbre, la coopérative Tormes et l'entreprise Borela.",
+              "La professeure Zamora s'occupe des stages des étudiants.",
+              "Le plan de recrutement prévoit deux doctorants, deux techniciennes et un comptable.",
+              "L'entreprise Borela dépose la demande de brevet, dont les inventeurs sont le docteur Campos et la professeure Varela.",
+              "L'incubateur met à la disposition de la nouvelle entreprise cinq bureaux.",
+              "L'incubateur dispose, en outre, d'une salle de réunion pour douze personnes.",
+              "La docteure Quiroga prend en charge le plan de recrutement."
+            ],
             "fullWidth": true
           }
         ],
@@ -10762,6 +12847,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10784,6 +12932,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -10801,6 +13009,57 @@
               "los tres socios",
               "tercer socio",
               "socios en total"
+            ],
+            "forbiddenExpressions_en": [
+              "3 external partners",
+              "three external partners",
+              "3 partners",
+              "three partners",
+              "3 entities",
+              "three entities",
+              "3 partner organisations",
+              "three partner organisations",
+              "third partner",
+              "partners in total"
+            ],
+            "forbiddenExpressions_de": [
+              "3 externe Partner",
+              "drei externe Partner",
+              "3 externen Partner",
+              "drei externen Partner",
+              "3 Partner",
+              "drei Partner",
+              "3 Einrichtungen",
+              "drei Einrichtungen",
+              "3 Partnerorganisationen",
+              "drei Partnerorganisationen",
+              "dritter Partner",
+              "dritte Partner",
+              "Partner insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "3 soci esterni",
+              "tre soci esterni",
+              "3 soci",
+              "tre soci",
+              "3 enti",
+              "tre enti",
+              "3 enti soci",
+              "tre enti soci",
+              "terzo socio",
+              "soci in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 partenaires externes",
+              "trois partenaires externes",
+              "3 partenaires",
+              "trois partenaires",
+              "3 entités",
+              "trois entités",
+              "3 entités partenaires",
+              "trois entités partenaires",
+              "troisième partenaire",
+              "partenaires au total"
             ]
           },
           "V4": {
@@ -10816,6 +13075,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -10834,6 +13148,67 @@
               "cinco empleados",
               "las cinco contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "5 hires",
+              "five hires",
+              "5 hirings",
+              "five hirings",
+              "5 people",
+              "five people",
+              "5 new staff",
+              "five new staff",
+              "5 contracts",
+              "five contracts",
+              "5 employees",
+              "five employees",
+              "the five hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Einstellungen",
+              "fünf Einstellungen",
+              "5 Neueinstellungen",
+              "fünf Neueinstellungen",
+              "5 Personen",
+              "fünf Personen",
+              "5 Verträge",
+              "fünf Verträge",
+              "5 Beschäftigte",
+              "fünf Beschäftigte",
+              "5 Mitarbeitende",
+              "fünf Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "5 assunzioni",
+              "cinque assunzioni",
+              "5 persone",
+              "cinque persone",
+              "5 inserimenti",
+              "cinque inserimenti",
+              "5 contratti",
+              "cinque contratti",
+              "5 dipendenti",
+              "cinque dipendenti",
+              "le cinque assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 recrutements",
+              "cinq recrutements",
+              "5 embauches",
+              "cinq embauches",
+              "5 personnes",
+              "cinq personnes",
+              "5 contrats",
+              "cinq contrats",
+              "5 salariés",
+              "cinq salariés",
+              "5 employés",
+              "cinq employés",
+              "les cinq recrutements",
+              "recrutements au total"
             ]
           }
         }
@@ -10933,6 +13308,62 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The external partners of the proposal are the Rambla centre, the Pinar company, the Barbecho institute and the Jaral cooperative.",
+              "The hiring plan foresees one doctoral student and two technicians.",
+              "The founders are Dr Rubio, with three shares, Dr Cuesta, with two, and Professor Peña, with seven.",
+              "Dr Rubio is in the process of registering the product's trademark.",
+              "The Trigal foundation files the patent application, whose inventor is Professor Arias.",
+              "The incubator provides the new company with three desks.",
+              "Dr Vera signs the product test report, which covers four tests.",
+              "The authors of the software registration are Professor Peña and Professor Arias.",
+              "The business plan appears among the documents of the proposal.",
+              "The Rambla centre lends its equipment without asking for rights over the technology.",
+              "The product has an advantage over that of the Zarco company, its competitor: it consumes less.",
+              "Professor Peña takes charge of the hiring plan."
+            ],
+            "sentences_de": [
+              "Die externen Partner des Antrags sind das Zentrum Rambla, die Firma Pinar, das Institut Barbecho und die Genossenschaft Jaral.",
+              "Der Einstellungsplan sieht einen Doktoranden und zwei Techniker vor.",
+              "Die Gründungsmitglieder sind Dr. Rubio mit drei Anteilen, Dr. Cuesta mit zwei und Professorin Peña mit sieben.",
+              "Dr. Rubio hat die Eintragung der Produktmarke in die Wege geleitet.",
+              "Die Stiftung Trigal reicht die Patentanmeldung ein, deren Erfinderin Professorin Arias ist.",
+              "Der Inkubator überlässt dem neuen Unternehmen drei Schreibtische.",
+              "Dr. Vera unterschreibt den Bericht über die Produkttests, der vier Tests umfasst.",
+              "Die Urheberinnen der Softwareregistrierung sind Professorin Peña und Professorin Arias.",
+              "Der Businessplan befindet sich unter den Unterlagen des Antrags.",
+              "Das Zentrum Rambla stellt seine Geräte zur Verfügung, ohne Rechte an der Technologie zu verlangen.",
+              "Das Produkt hat einen Vorteil gegenüber dem der Firma Zarco, seiner Wettbewerberin: Es verbraucht weniger.",
+              "Professorin Peña übernimmt die Verantwortung für den Einstellungsplan."
+            ],
+            "sentences_it": [
+              "I soci esterni della proposta sono il centro Rambla, l'azienda Pinar, l'istituto Barbecho e la cooperativa Jaral.",
+              "Il piano di assunzioni prevede un dottorando e due tecnici.",
+              "Le persone promotrici sono la dottoressa Rubio, con tre quote, il dottor Cuesta, con due, e la professoressa Peña, con sette.",
+              "La dottoressa Rubio ha in corso la registrazione del marchio del prodotto.",
+              "La fondazione Trigal presenta la domanda di brevetto, la cui inventrice è la professoressa Arias.",
+              "L'incubatore cede alla nuova impresa tre scrivanie.",
+              "Il dottor Vera firma il rapporto delle prove del prodotto, che riporta quattro prove.",
+              "Le autrici della registrazione del software sono la professoressa Peña e la professoressa Arias.",
+              "Il piano d'impresa figura tra i documenti della proposta.",
+              "Il centro Rambla presta i suoi apparecchi senza chiedere diritti sulla tecnologia.",
+              "Il prodotto ha un vantaggio rispetto a quello dell'azienda Zarco, sua concorrente: consuma meno.",
+              "La professoressa Peña si fa carico del piano di assunzioni."
+            ],
+            "sentences_fr": [
+              "Les partenaires externes de la proposition sont le centre Rambla, l'entreprise Pinar, l'institut Barbecho et la coopérative Jaral.",
+              "Le plan de recrutement prévoit un doctorant et deux techniciens.",
+              "Les personnes fondatrices sont la docteure Rubio, avec trois parts, le docteur Cuesta, avec deux, et la professeure Peña, avec sept.",
+              "La docteure Rubio a en cours le dépôt de la marque du produit.",
+              "La fondation Trigal dépose la demande de brevet, dont l'inventrice est la professeure Arias.",
+              "L'incubateur met à la disposition de la nouvelle entreprise trois bureaux.",
+              "Le docteur Vera signe le rapport d'essais du produit, qui recense quatre essais.",
+              "Les autrices de l'enregistrement du logiciel sont la professeure Peña et la professeure Arias.",
+              "Le plan d'affaires figure parmi les documents de la proposition.",
+              "Le centre Rambla prête ses appareils sans demander de droits sur la technologie.",
+              "Le produit a un avantage par rapport à celui de l'entreprise Zarco, sa concurrente : il consomme moins.",
+              "La professeure Peña prend en charge le plan de recrutement."
+            ],
             "fullWidth": true
           }
         ],
@@ -10957,6 +13388,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -10979,6 +13473,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -10996,6 +13550,57 @@
               "los cuatro socios",
               "cuarto socio",
               "socios en total"
+            ],
+            "forbiddenExpressions_en": [
+              "4 external partners",
+              "four external partners",
+              "4 partners",
+              "four partners",
+              "4 entities",
+              "four entities",
+              "4 partner organisations",
+              "four partner organisations",
+              "fourth partner",
+              "partners in total"
+            ],
+            "forbiddenExpressions_de": [
+              "4 externe Partner",
+              "vier externe Partner",
+              "4 externen Partner",
+              "vier externen Partner",
+              "4 Partner",
+              "vier Partner",
+              "4 Einrichtungen",
+              "vier Einrichtungen",
+              "4 Partnerorganisationen",
+              "vier Partnerorganisationen",
+              "vierter Partner",
+              "vierte Partner",
+              "Partner insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "4 soci esterni",
+              "quattro soci esterni",
+              "4 soci",
+              "quattro soci",
+              "4 enti",
+              "quattro enti",
+              "4 enti soci",
+              "quattro enti soci",
+              "quarto socio",
+              "soci in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 partenaires externes",
+              "quatre partenaires externes",
+              "4 partenaires",
+              "quatre partenaires",
+              "4 entités",
+              "quatre entités",
+              "4 entités partenaires",
+              "quatre entités partenaires",
+              "quatrième partenaire",
+              "partenaires au total"
             ]
           },
           "V4": {
@@ -11011,6 +13616,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -11029,6 +13689,67 @@
               "tres empleados",
               "las tres contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "3 hires",
+              "three hires",
+              "3 hirings",
+              "three hirings",
+              "3 people",
+              "three people",
+              "3 new staff",
+              "three new staff",
+              "3 contracts",
+              "three contracts",
+              "3 employees",
+              "three employees",
+              "the three hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Einstellungen",
+              "drei Einstellungen",
+              "3 Neueinstellungen",
+              "drei Neueinstellungen",
+              "3 Personen",
+              "drei Personen",
+              "3 Verträge",
+              "drei Verträge",
+              "3 Beschäftigte",
+              "drei Beschäftigte",
+              "3 Mitarbeitende",
+              "drei Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "3 assunzioni",
+              "tre assunzioni",
+              "3 persone",
+              "tre persone",
+              "3 inserimenti",
+              "tre inserimenti",
+              "3 contratti",
+              "tre contratti",
+              "3 dipendenti",
+              "tre dipendenti",
+              "le tre assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 recrutements",
+              "trois recrutements",
+              "3 embauches",
+              "trois embauches",
+              "3 personnes",
+              "trois personnes",
+              "3 contrats",
+              "trois contrats",
+              "3 salariés",
+              "trois salariés",
+              "3 employés",
+              "trois employés",
+              "les trois recrutements",
+              "recrutements au total"
             ]
           }
         }
@@ -11121,6 +13842,58 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "With the proposal comes the business plan.",
+              "The incubator provides three desks to the new company.",
+              "The patent application has been filed by the Tomillo institute.",
+              "The product has an advantage over that of the Bruma company, its competitor: it weighs less.",
+              "The competitor's product has gone years without improvements.",
+              "The external partners of the proposal are the Carrizo company and the Ladera association.",
+              "As founders, Dr Roldán will have five shares in the new company, Professor Sierra, six, and Professor Lorca, two.",
+              "Professor Lorca still has the sales plan in draft.",
+              "The hiring plan foresees three doctoral students and one technician.",
+              "Dr Roldán takes charge of the hiring plan.",
+              "The product test report, signed by Professor Ferrer, covers two tests."
+            ],
+            "sentences_de": [
+              "Mit dem Antrag kommt der Businessplan.",
+              "Der Inkubator stellt dem neuen Unternehmen drei Schreibtische zur Verfügung.",
+              "Die Patentanmeldung hat das Institut Tomillo eingereicht.",
+              "Das Produkt hat einen Vorteil gegenüber dem der Firma Bruma, seiner Wettbewerberin: Es wiegt weniger.",
+              "Das Produkt der Konkurrenz wurde seit Jahren nicht verbessert.",
+              "Die externen Partner des Antrags sind die Firma Carrizo und der Verein Ladera.",
+              "Als Gründungsmitglieder erhalten Dr. Roldán fünf Anteile am neuen Unternehmen, Professor Sierra sechs und Professorin Lorca zwei.",
+              "Professorin Lorca hat den Vertriebsplan noch im Entwurf.",
+              "Der Einstellungsplan sieht drei Doktoranden und einen Techniker vor.",
+              "Dr. Roldán übernimmt die Verantwortung für den Einstellungsplan.",
+              "Der Bericht über die Produkttests, den Professorin Ferrer unterschreibt, umfasst zwei Tests."
+            ],
+            "sentences_it": [
+              "Con la proposta va il piano d'impresa.",
+              "L'incubatore cede tre scrivanie alla nuova impresa.",
+              "La domanda di brevetto l'ha presentata l'istituto Tomillo.",
+              "Il prodotto ha un vantaggio rispetto a quello dell'azienda Bruma, sua concorrente: pesa meno.",
+              "Il prodotto della concorrenza da anni non riceve miglioramenti.",
+              "I soci esterni della proposta sono l'azienda Carrizo e l'associazione Ladera.",
+              "Come promotori, la dottoressa Roldán avrà cinque quote della nuova impresa, il professor Sierra, sei, e la professoressa Lorca, due.",
+              "La professoressa Lorca ha ancora in bozza il piano di vendita.",
+              "Il piano di assunzioni prevede tre dottorandi e un tecnico.",
+              "La dottoressa Roldán si fa carico del piano di assunzioni.",
+              "Il rapporto delle prove del prodotto, che firma la professoressa Ferrer, riporta due prove."
+            ],
+            "sentences_fr": [
+              "Avec la proposition vient le plan d'affaires.",
+              "L'incubateur met trois bureaux à la disposition de la nouvelle entreprise.",
+              "La demande de brevet a été déposée par l'institut Tomillo.",
+              "Le produit a un avantage par rapport à celui de l'entreprise Bruma, sa concurrente : il pèse moins.",
+              "Le produit de la concurrence n'a pas été amélioré depuis des années.",
+              "Les partenaires externes de la proposition sont l'entreprise Carrizo et l'association Ladera.",
+              "En tant que fondateurs, la docteure Roldán aura cinq parts de la nouvelle entreprise, le professeur Sierra, six, et la professeure Lorca, deux.",
+              "La professeure Lorca a encore le plan de vente à l'état de brouillon.",
+              "Le plan de recrutement prévoit trois doctorants et un technicien.",
+              "La docteure Roldán prend en charge le plan de recrutement.",
+              "Le rapport d'essais du produit, que signe la professeure Ferrer, recense deux essais."
+            ],
             "fullWidth": true
           }
         ],
@@ -11153,6 +13926,69 @@
               "principal promotora",
               "promotor principal",
               "promotora principal"
+            ],
+            "forbiddenExpressions_en": [
+              "most shares",
+              "more shares",
+              "greatest number of shares",
+              "largest number of shares",
+              "majority of the shares",
+              "most of the shares",
+              "majority shareholder",
+              "majority partner",
+              "majority",
+              "main shareholder",
+              "principal shareholder",
+              "main founder",
+              "lead founder",
+              "principal founder"
+            ],
+            "forbiddenExpressions_de": [
+              "meisten Anteile",
+              "meisten Anteilen",
+              "mehr Anteile",
+              "größte Zahl an Anteilen",
+              "Mehrheit der Anteile",
+              "den größten Teil der Anteile",
+              "Mehrheitsgesellschafter",
+              "Mehrheitsgesellschafterin",
+              "Mehrheitseigner",
+              "Mehrheitseignerin",
+              "mehrheitlich",
+              "Hauptanteilseigner",
+              "Hauptanteilseignerin",
+              "Hauptgründer",
+              "Hauptgründerin"
+            ],
+            "forbiddenExpressions_it": [
+              "più quote",
+              "maggior numero di quote",
+              "maggioranza delle quote",
+              "la maggior parte delle quote",
+              "socio di maggioranza",
+              "socia di maggioranza",
+              "maggioritario",
+              "maggioritaria",
+              "azionista principale",
+              "promotore principale",
+              "promotrice principale",
+              "principale promotore",
+              "principale promotrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "plus de parts",
+              "plus grand nombre de parts",
+              "majorité des parts",
+              "la plupart des parts",
+              "associé majoritaire",
+              "associée majoritaire",
+              "majoritaire",
+              "actionnaire principal",
+              "actionnaire principale",
+              "fondateur principal",
+              "fondatrice principale",
+              "principal fondateur",
+              "principale fondatrice"
             ]
           },
           "V2": {
@@ -11175,6 +14011,66 @@
               "es de la fundación",
               "es de la cooperativa",
               "es de la asociación"
+            ],
+            "forbiddenExpressions_en": [
+              "holder",
+              "holders",
+              "holds",
+              "held by",
+              "ownership",
+              "owner",
+              "owners",
+              "owns",
+              "the technology belongs to",
+              "belongs to",
+              "property of",
+              "in the name of"
+            ],
+            "forbiddenExpressions_de": [
+              "Inhaber",
+              "Inhaberin",
+              "Inhaberschaft",
+              "Eigentümer",
+              "Eigentümerin",
+              "Eigentum",
+              "gehört",
+              "besitzt",
+              "auf den Namen",
+              "im Besitz"
+            ],
+            "forbiddenExpressions_it": [
+              "titolare",
+              "titolarità",
+              "proprietaria della tecnologia",
+              "proprietario della tecnologia",
+              "proprietà di",
+              "la tecnologia appartiene a",
+              "appartiene",
+              "possiede",
+              "a nome di",
+              "è dell'azienda",
+              "è del centro",
+              "è dell'istituto",
+              "è della fondazione",
+              "è della cooperativa",
+              "è dell'associazione"
+            ],
+            "forbiddenExpressions_fr": [
+              "titulaire",
+              "titularité",
+              "propriétaire de la technologie",
+              "propriétaire",
+              "propriété de",
+              "la technologie appartient à",
+              "appartient",
+              "possède",
+              "au nom de",
+              "est à l'entreprise",
+              "est au centre",
+              "est à l'institut",
+              "est à la fondation",
+              "est à la coopérative",
+              "est à l'association"
             ]
           },
           "V3": {
@@ -11195,6 +14091,66 @@
               "ambos socios",
               "ambas entidades",
               "un par de socios"
+            ],
+            "forbiddenExpressions_en": [
+              "2 external partners",
+              "two external partners",
+              "2 partners",
+              "two partners",
+              "2 entities",
+              "two entities",
+              "2 partner organisations",
+              "two partner organisations",
+              "second partner",
+              "partners in total",
+              "both partners",
+              "a couple of partners"
+            ],
+            "forbiddenExpressions_de": [
+              "2 externe Partner",
+              "zwei externe Partner",
+              "2 externen Partner",
+              "zwei externen Partner",
+              "2 Partner",
+              "zwei Partner",
+              "2 Einrichtungen",
+              "zwei Einrichtungen",
+              "2 Partnerorganisationen",
+              "zwei Partnerorganisationen",
+              "zweiter Partner",
+              "zweite Partner",
+              "Partner insgesamt",
+              "beide Partner",
+              "beiden Partner"
+            ],
+            "forbiddenExpressions_it": [
+              "2 soci esterni",
+              "due soci esterni",
+              "2 soci",
+              "due soci",
+              "2 enti",
+              "due enti",
+              "2 enti soci",
+              "due enti soci",
+              "secondo socio",
+              "soci in totale",
+              "entrambi i soci",
+              "un paio di soci"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 partenaires externes",
+              "deux partenaires externes",
+              "2 partenaires",
+              "deux partenaires",
+              "2 entités",
+              "deux entités",
+              "2 entités partenaires",
+              "deux entités partenaires",
+              "deuxième partenaire",
+              "second partenaire",
+              "partenaires au total",
+              "les deux partenaires",
+              "deux entités partenaires"
             ]
           },
           "V4": {
@@ -11210,6 +14166,61 @@
               "al frente de las pruebas",
               "coordina las pruebas",
               "pruebas dirigidas por"
+            ],
+            "forbiddenExpressions_en": [
+              "leads the tests",
+              "led the tests",
+              "has led the tests",
+              "directs the tests",
+              "directed the tests",
+              "director of the tests",
+              "head of the tests",
+              "heads the tests",
+              "in charge of the tests",
+              "responsible for the tests",
+              "coordinates the tests",
+              "tests led by",
+              "tests directed by",
+              "leads the testing",
+              "head of testing"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Tests",
+              "leitete die Tests",
+              "hat die Tests geleitet",
+              "Leiter der Tests",
+              "Leiterin der Tests",
+              "Leitung der Tests",
+              "verantwortlich für die Tests",
+              "zuständig für die Tests",
+              "koordiniert die Tests",
+              "Tests unter der Leitung",
+              "an der Spitze der Tests",
+              "Testleiter",
+              "Testleiterin",
+              "Testleitung"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige le prove",
+              "ha diretto le prove",
+              "diresse le prove",
+              "direttore delle prove",
+              "direttrice delle prove",
+              "responsabile delle prove",
+              "a capo delle prove",
+              "coordina le prove",
+              "prove dirette da"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige les essais",
+              "a dirigé les essais",
+              "dirigea les essais",
+              "directeur des essais",
+              "directrice des essais",
+              "responsable des essais",
+              "à la tête des essais",
+              "coordonne les essais",
+              "essais dirigés par"
             ]
           },
           "V5": {
@@ -11228,6 +14239,67 @@
               "cuatro empleados",
               "las cuatro contrataciones",
               "contrataciones en total"
+            ],
+            "forbiddenExpressions_en": [
+              "4 hires",
+              "four hires",
+              "4 hirings",
+              "four hirings",
+              "4 people",
+              "four people",
+              "4 new staff",
+              "four new staff",
+              "4 contracts",
+              "four contracts",
+              "4 employees",
+              "four employees",
+              "the four hires",
+              "hires in total"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Einstellungen",
+              "vier Einstellungen",
+              "4 Neueinstellungen",
+              "vier Neueinstellungen",
+              "4 Personen",
+              "vier Personen",
+              "4 Verträge",
+              "vier Verträge",
+              "4 Beschäftigte",
+              "vier Beschäftigte",
+              "4 Mitarbeitende",
+              "vier Mitarbeitende",
+              "Einstellungen insgesamt"
+            ],
+            "forbiddenExpressions_it": [
+              "4 assunzioni",
+              "quattro assunzioni",
+              "4 persone",
+              "quattro persone",
+              "4 inserimenti",
+              "quattro inserimenti",
+              "4 contratti",
+              "quattro contratti",
+              "4 dipendenti",
+              "quattro dipendenti",
+              "le quattro assunzioni",
+              "assunzioni in totale"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 recrutements",
+              "quatre recrutements",
+              "4 embauches",
+              "quatre embauches",
+              "4 personnes",
+              "quatre personnes",
+              "4 contrats",
+              "quatre contrats",
+              "4 salariés",
+              "quatre salariés",
+              "4 employés",
+              "quatre employés",
+              "les quatre recrutements",
+              "recrutements au total"
             ]
           }
         }
