@@ -206,6 +206,10 @@
       {
         "id": "rule_1",
         "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "text": "The application states both the start date and the end date of the stay, and has the approval of the academic committee.",
+        "text_de": "Der Antrag nennt sowohl das Anfangsdatum als auch das Enddatum des Aufenthalts und trägt die Zustimmung der Promotionskommission.",
+        "text_it": "La domanda indica sia la data di inizio sia la data di fine del soggiorno, e ha il parere favorevole della commissione accademica.",
+        "text_fr": "La demande indique à la fois la date de début et la date de fin du séjour, et porte l'accord de la commission académique.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -218,6 +222,10 @@
       {
         "id": "rule_2",
         "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "text": "The absence permit signed by the thesis supervisor, or the leave from the doctoral school, covers all the full months of the stay.",
+        "text_de": "Die von der Betreuungsperson der Dissertation unterschriebene Abwesenheitsgenehmigung oder die Beurlaubung durch die Graduiertenschule deckt alle vollen Monate des Aufenthalts ab.",
+        "text_it": "Il permesso di assenza firmato da chi dirige la tesi, o il congedo della scuola di dottorato, copre tutti i mesi interi del soggiorno.",
+        "text_fr": "L'autorisation d'absence signée par la personne qui dirige la thèse, ou le congé de l'école doctorale, couvre tous les mois complets du séjour.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -232,6 +240,10 @@
       {
         "id": "rule_3",
         "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "text": "The thesis supervisor is not the head of the host group, who is the person who signs the letter of acceptance.",
+        "text_de": "Die Betreuungsperson der Dissertation ist nicht die Leitung der Gastgruppe, die das Annahmeschreiben unterschreibt.",
+        "text_it": "Chi dirige la tesi non è chi dirige il gruppo ospitante, che è chi firma la lettera di accettazione.",
+        "text_fr": "La personne qui dirige la thèse n'est pas celle qui dirige le groupe d'accueil, qui est celle qui signe la lettre d'acceptation.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -246,6 +258,10 @@
       {
         "id": "rule_4",
         "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
+        "text": "The head of the host group has authorised the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
+        "text_de": "Die Leitung der Gastgruppe hat dem Antragsteller die Nutzung eines Forschungsgeräts genehmigt, und der Antragsteller hat den Sicherheitskurs für dieses Gerät bestanden.",
+        "text_it": "Chi dirige il gruppo ospitante ha autorizzato il richiedente a usare un'apparecchiatura di ricerca, e il richiedente ha superato il corso di sicurezza di quell'apparecchiatura.",
+        "text_fr": "La personne qui dirige le groupe d'accueil a autorisé le demandeur à utiliser un équipement de recherche, et le demandeur a réussi la formation à la sécurité de cet équipement.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 4,
         "uses": [
@@ -260,6 +276,10 @@
       {
         "id": "rule_5",
         "text_es": "El solicitante pide tantas mensualidades como meses completos dura la estancia, o tantas como meses completos tiene acceso al equipo.",
+        "text": "The applicant requests as many monthly payments as there are full months in the stay, or as many as there are full months of access to the equipment.",
+        "text_de": "Der Antragsteller beantragt so viele Monatsraten, wie der Aufenthalt volle Monate dauert, oder so viele, wie er volle Monate Zugang zum Gerät hat.",
+        "text_it": "Il richiedente chiede tante mensilità quanti sono i mesi interi del soggiorno, o tante quanti sono i mesi interi di accesso all'apparecchiatura.",
+        "text_fr": "Le demandeur demande autant de mensualités que le séjour compte de mois complets, ou autant que de mois complets d'accès à l'équipement.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 5,
         "uses": [
@@ -275,6 +295,10 @@
       {
         "id": "rule_6",
         "text_es": "El solicitante no pide más mensualidades de las que avala su universidad de origen.",
+        "text": "The applicant does not request more monthly payments than the applicant's home university guarantees.",
+        "text_de": "Der Antragsteller beantragt nicht mehr Monatsraten, als seine Heimatuniversität garantiert.",
+        "text_it": "Il richiedente non chiede più mensilità di quante ne garantisce la sua università di origine.",
+        "text_fr": "Le demandeur ne demande pas plus de mensualités que n'en garantit son université d'origine.",
         "logicalForm": "NEGATION",
         "chainPosition": 6,
         "uses": [
@@ -371,6 +395,58 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "I am asking to be paid the monthly payments for May and June.",
+              "The host group has not yet set the date of its annual seminar.",
+              "The start of the stay is set for 17 April 2028 and the end for 4 August 2028.",
+              "Professor Eriksen has signed my letter of acceptance.",
+              "I have my home university's guarantee for four monthly payments.",
+              "I recently passed the safety course for the mass spectrometer.",
+              "My absence permit is for five months and is signed by Dr Salvi.",
+              "A colleague in my group requested the same monthly payments last year and was granted them.",
+              "Professor Eriksen authorises me to use the mass spectrometer between 24 April and 10 July 2028.",
+              "The academic committee approved the application last week.",
+              "The doctoral school has granted me a leave of one month."
+            ],
+            "sentences_de": [
+              "Ich beantrage die Auszahlung der Monatsraten für Mai und Juni.",
+              "Die Gastgruppe hat den Termin ihres Jahresseminars noch nicht festgelegt.",
+              "Der Beginn des Aufenthalts ist auf den 17. April 2028 festgelegt und das Ende auf den 4. August 2028.",
+              "Professor Eriksen hat mein Annahmeschreiben unterschrieben.",
+              "Ich habe die Garantie meiner Heimatuniversität für vier Monatsraten.",
+              "Ich habe vor Kurzem den Sicherheitskurs für das Massenspektrometer bestanden.",
+              "Meine Abwesenheitsgenehmigung gilt für fünf Monate und ist von Dr. Salvi unterschrieben.",
+              "Ein Kollege aus meiner Gruppe hat letztes Jahr dieselben Monatsraten beantragt und sie bewilligt bekommen.",
+              "Professor Eriksen genehmigt mir die Nutzung des Massenspektrometers zwischen dem 24. April und dem 10. Juli 2028.",
+              "Die Promotionskommission hat dem Antrag letzte Woche zugestimmt.",
+              "Die Graduiertenschule hat mir eine Beurlaubung von einem Monat gewährt."
+            ],
+            "sentences_it": [
+              "Chiedo che mi vengano pagate le mensilità di maggio e giugno.",
+              "Il gruppo ospitante non ha ancora fissato la data del suo seminario annuale.",
+              "L'inizio del soggiorno è fissato per il 17 aprile 2028 e la fine per il 4 agosto 2028.",
+              "Il professor Eriksen ha firmato la mia lettera di accettazione.",
+              "Ho la garanzia della mia università di origine per quattro mensilità.",
+              "Ho superato da poco il corso di sicurezza dello spettrometro di massa.",
+              "Il mio permesso di assenza è di cinque mesi e lo firma la dottoressa Salvi.",
+              "Un collega del mio gruppo ha chiesto le stesse mensilità l'anno scorso e gliele hanno concesse.",
+              "Il professor Eriksen mi autorizza a usare lo spettrometro di massa tra il 24 aprile e il 10 luglio 2028.",
+              "La commissione accademica ha dato il suo parere favorevole alla domanda la settimana scorsa.",
+              "La scuola di dottorato mi ha concesso un congedo di un mese."
+            ],
+            "sentences_fr": [
+              "Je demande le versement des mensualités de mai et de juin.",
+              "Le groupe d'accueil n'a pas encore fixé la date de son séminaire annuel.",
+              "Le début du séjour est fixé au 17 avril 2028 et la fin au 4 août 2028.",
+              "Le professeur Eriksen a signé ma lettre d'acceptation.",
+              "J'ai la garantie de mon université d'origine pour quatre mensualités.",
+              "J'ai réussi récemment la formation à la sécurité du spectromètre de masse.",
+              "Mon autorisation d'absence est de cinq mois et elle est signée par la docteure Salvi.",
+              "Un collègue de mon groupe a demandé les mêmes mensualités l'an dernier et les a obtenues.",
+              "Le professeur Eriksen m'autorise à utiliser le spectromètre de masse entre le 24 avril et le 10 juillet 2028.",
+              "La commission académique a donné son accord à la demande la semaine dernière.",
+              "L'école doctorale m'a accordé un congé d'un mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -384,6 +460,30 @@
             "forbiddenExpressions": [
               "3 meses",
               "tres meses"
+            ],
+            "forbiddenExpressions_en": [
+              "3 months",
+              "three months",
+              "3 full months",
+              "three full months"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Monate",
+              "drei Monate",
+              "3 Monaten",
+              "drei Monaten",
+              "3 volle Monate",
+              "drei volle Monate",
+              "3 vollen Monaten",
+              "drei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "3 mesi",
+              "tre mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 mois",
+              "trois mois"
             ]
           },
           "V2": {
@@ -398,6 +498,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -408,6 +553,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -416,6 +599,30 @@
             "forbiddenExpressions": [
               "2 meses",
               "dos meses"
+            ],
+            "forbiddenExpressions_en": [
+              "2 months",
+              "two months",
+              "2 full months",
+              "two full months"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monate",
+              "zwei Monate",
+              "2 Monaten",
+              "zwei Monaten",
+              "2 volle Monate",
+              "zwei volle Monate",
+              "2 vollen Monaten",
+              "zwei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mesi",
+              "due mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mois",
+              "deux mois"
             ]
           },
           "V5": {
@@ -424,6 +631,22 @@
             "forbiddenExpressions": [
               "2 mensualidades",
               "dos mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "2 monthly payments",
+              "two monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monatsraten",
+              "zwei Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mensilità",
+              "due mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mensualités",
+              "deux mensualités"
             ]
           }
         }
@@ -509,6 +732,54 @@
                 "akinLure": "BREACH"
               }
             ],
+            "sentences_en": [
+              "I have obtained a leave of six months from the doctoral school.",
+              "My home university's guarantee is for three monthly payments.",
+              "Professor Marchetti and the host group work in different countries.",
+              "I plan to start the stay on 8 January 2029 and to finish it on 20 May 2029.",
+              "Dr Bauer has authorised me to use the high-power laser from 1 February to 12 April 2029.",
+              "The academic committee of my programme has approved the application.",
+              "My letter of acceptance bears the signature of Dr Bauer.",
+              "My request includes the monthly payments for January, February, March, April and May.",
+              "The absence permit, for three months, bears the signature of Professor Marchetti.",
+              "My public transport pass in the host city only lasts one month."
+            ],
+            "sentences_de": [
+              "Ich habe von der Graduiertenschule eine Beurlaubung von sechs Monaten erhalten.",
+              "Die Garantie meiner Heimatuniversität gilt für drei Monatsraten.",
+              "Professorin Marchetti und die Gastgruppe arbeiten in verschiedenen Ländern.",
+              "Ich habe vor, den Aufenthalt am 8. Januar 2029 zu beginnen und am 20. Mai 2029 zu beenden.",
+              "Dr. Bauer hat mir die Nutzung des Hochleistungslasers vom 1. Februar bis zum 12. April 2029 genehmigt.",
+              "Die Promotionskommission meines Programms hat dem Antrag zugestimmt.",
+              "Mein Annahmeschreiben trägt die Unterschrift von Dr. Bauer.",
+              "Mein Antrag umfasst die Monatsraten für Januar, Februar, März, April und Mai.",
+              "Die Abwesenheitsgenehmigung über drei Monate trägt die Unterschrift von Professorin Marchetti.",
+              "Mein Nahverkehrsabo in der Gaststadt gilt nur einen Monat."
+            ],
+            "sentences_it": [
+              "Ho ottenuto dalla scuola di dottorato un congedo di sei mesi.",
+              "La garanzia della mia università di origine è di tre mensilità.",
+              "La professoressa Marchetti e il gruppo ospitante lavorano in paesi diversi.",
+              "Ho in programma di iniziare il soggiorno l'8 gennaio 2029 e di concluderlo il 20 maggio 2029.",
+              "Il dottor Bauer mi ha dato l'autorizzazione a usare il laser ad alta potenza dal 1º febbraio al 12 aprile 2029.",
+              "La commissione accademica del mio programma ha dato il parere favorevole alla domanda.",
+              "La mia lettera di accettazione porta la firma del dottor Bauer.",
+              "La mia richiesta comprende le mensilità di gennaio, febbraio, marzo, aprile e maggio.",
+              "Il permesso di assenza, di tre mesi, porta la firma della professoressa Marchetti.",
+              "Il mio abbonamento ai trasporti nella città di destinazione dura solo un mese."
+            ],
+            "sentences_fr": [
+              "J'ai obtenu de l'école doctorale un congé de six mois.",
+              "La garantie de mon université d'origine est de trois mensualités.",
+              "La professeure Marchetti et le groupe d'accueil travaillent dans des pays différents.",
+              "Je prévois de commencer le séjour le 8 janvier 2029 et de le terminer le 20 mai 2029.",
+              "Le docteur Bauer m'a donné l'autorisation d'utiliser le laser de haute puissance du 1er février au 12 avril 2029.",
+              "La commission académique de mon programme a donné son accord à la demande.",
+              "Ma lettre d'acceptation porte la signature du docteur Bauer.",
+              "Ma demande comprend les mensualités de janvier, février, mars, avril et mai.",
+              "L'autorisation d'absence, de trois mois, porte la signature de la professeure Marchetti.",
+              "Mon abonnement de transport dans la ville d'accueil dure seulement un mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -530,6 +801,30 @@
             "forbiddenExpressions": [
               "4 meses",
               "cuatro meses"
+            ],
+            "forbiddenExpressions_en": [
+              "4 months",
+              "four months",
+              "4 full months",
+              "four full months"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monate",
+              "vier Monate",
+              "4 Monaten",
+              "vier Monaten",
+              "4 volle Monate",
+              "vier volle Monate",
+              "4 vollen Monaten",
+              "vier vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mesi",
+              "quattro mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mois",
+              "quatre mois"
             ]
           },
           "V2": {
@@ -544,6 +839,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -554,6 +894,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -562,6 +940,30 @@
             "forbiddenExpressions": [
               "2 meses",
               "dos meses"
+            ],
+            "forbiddenExpressions_en": [
+              "2 months",
+              "two months",
+              "2 full months",
+              "two full months"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monate",
+              "zwei Monate",
+              "2 Monaten",
+              "zwei Monaten",
+              "2 volle Monate",
+              "zwei volle Monate",
+              "2 vollen Monaten",
+              "zwei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mesi",
+              "due mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mois",
+              "deux mois"
             ]
           },
           "V5": {
@@ -570,6 +972,22 @@
             "forbiddenExpressions": [
               "5 mensualidades",
               "cinco mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "5 monthly payments",
+              "five monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Monatsraten",
+              "fünf Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "5 mensilità",
+              "cinque mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 mensualités",
+              "cinq mensualités"
             ]
           }
         }
@@ -662,6 +1080,58 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The stay runs from 5 September 2028 to 19 February 2029.",
+              "I have already passed the safety course for the X-ray diffractometer.",
+              "The host group guarantees the cost of my accommodation.",
+              "My home university guarantees six monthly payments.",
+              "Dr Lemaire has signed an absence permit for two months in my name.",
+              "I am requesting the monthly payments for September, October, November, December and January.",
+              "Dr Hoffmann, from the host group, has not yet given me the access card for the building.",
+              "Dr Lemaire is the one who signs the letter of acceptance.",
+              "I will be able to use the X-ray diffractometer from 2 October 2028 to 15 January 2029, with the authorisation of Dr Lemaire.",
+              "The approval of the academic committee accompanies the application.",
+              "The leave I have from the doctoral school is for one month."
+            ],
+            "sentences_de": [
+              "Der Aufenthalt dauert vom 5. September 2028 bis zum 19. Februar 2029.",
+              "Den Sicherheitskurs für das Röntgendiffraktometer habe ich bereits bestanden.",
+              "Die Gastgruppe garantiert die Kosten meiner Unterkunft.",
+              "Meine Heimatuniversität garantiert die Zahlung von sechs Monatsraten.",
+              "Dr. Lemaire hat eine Abwesenheitsgenehmigung über zwei Monate auf meinen Namen unterschrieben.",
+              "Ich beantrage die Monatsraten für September, Oktober, November, Dezember und Januar.",
+              "Dr. Hoffmann aus der Gastgruppe hat mir die Zugangskarte für das Gebäude noch nicht ausgehändigt.",
+              "Dr. Lemaire ist derjenige, der das Annahmeschreiben unterschreibt.",
+              "Ich darf das Röntgendiffraktometer vom 2. Oktober 2028 bis zum 15. Januar 2029 nutzen, mit Genehmigung von Dr. Lemaire.",
+              "Die Zustimmung der Promotionskommission liegt dem Antrag bei.",
+              "Meine Beurlaubung durch die Graduiertenschule gilt für einen Monat."
+            ],
+            "sentences_it": [
+              "Il soggiorno va dal 5 settembre 2028 al 19 febbraio 2029.",
+              "Il corso di sicurezza del diffrattometro a raggi X l'ho già superato.",
+              "Il gruppo ospitante garantisce il costo del mio alloggio.",
+              "La mia università di origine garantisce il pagamento di sei mensilità.",
+              "Il dottor Lemaire ha firmato un permesso di assenza di due mesi a mio nome.",
+              "Chiedo le mensilità di settembre, ottobre, novembre, dicembre e gennaio.",
+              "La dottoressa Hoffmann, del gruppo ospitante, non mi ha ancora consegnato il badge di accesso all'edificio.",
+              "Il dottor Lemaire è chi firma la lettera di accettazione.",
+              "Potrò usare il diffrattometro a raggi X dal 2 ottobre 2028 al 15 gennaio 2029, con l'autorizzazione del dottor Lemaire.",
+              "Il parere favorevole della commissione accademica accompagna la domanda.",
+              "Il congedo che ho dalla scuola di dottorato è di un mese."
+            ],
+            "sentences_fr": [
+              "Le séjour va du 5 septembre 2028 au 19 février 2029.",
+              "La formation à la sécurité du diffractomètre à rayons X, je l'ai déjà réussie.",
+              "Le groupe d'accueil garantit le coût de mon logement.",
+              "Mon université d'origine garantit le paiement de six mensualités.",
+              "Le docteur Lemaire a signé une autorisation d'absence de deux mois à mon nom.",
+              "Je demande les mensualités de septembre, octobre, novembre, décembre et janvier.",
+              "La docteure Hoffmann, du groupe d'accueil, ne m'a pas encore remis la carte d'accès au bâtiment.",
+              "C'est le docteur Lemaire qui signe la lettre d'acceptation.",
+              "Je pourrai utiliser le diffractomètre à rayons X du 2 octobre 2028 au 15 janvier 2029, avec l'autorisation du docteur Lemaire.",
+              "L'accord de la commission académique accompagne la demande.",
+              "Le congé que j'ai de l'école doctorale est d'un mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -681,6 +1151,30 @@
             "forbiddenExpressions": [
               "5 meses",
               "cinco meses"
+            ],
+            "forbiddenExpressions_en": [
+              "5 months",
+              "five months",
+              "5 full months",
+              "five full months"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Monate",
+              "fünf Monate",
+              "5 Monaten",
+              "fünf Monaten",
+              "5 volle Monate",
+              "fünf volle Monate",
+              "5 vollen Monaten",
+              "fünf vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "5 mesi",
+              "cinque mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 mois",
+              "cinq mois"
             ]
           },
           "V2": {
@@ -695,6 +1189,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -705,6 +1244,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -713,6 +1290,30 @@
             "forbiddenExpressions": [
               "3 meses",
               "tres meses"
+            ],
+            "forbiddenExpressions_en": [
+              "3 months",
+              "three months",
+              "3 full months",
+              "three full months"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Monate",
+              "drei Monate",
+              "3 Monaten",
+              "drei Monaten",
+              "3 volle Monate",
+              "drei volle Monate",
+              "3 vollen Monaten",
+              "drei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "3 mesi",
+              "tre mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 mois",
+              "trois mois"
             ]
           },
           "V5": {
@@ -721,6 +1322,22 @@
             "forbiddenExpressions": [
               "5 mensualidades",
               "cinco mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "5 monthly payments",
+              "five monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Monatsraten",
+              "fünf Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "5 mensilità",
+              "cinque mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 mensualités",
+              "cinq mensualités"
             ]
           }
         }
@@ -740,6 +1357,10 @@
       {
         "id": "rule_1",
         "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "text": "The application states both the start date and the end date of the stay, and has the approval of the academic committee.",
+        "text_de": "Der Antrag nennt sowohl das Anfangsdatum als auch das Enddatum des Aufenthalts und trägt die Zustimmung der Promotionskommission.",
+        "text_it": "La domanda indica sia la data di inizio sia la data di fine del soggiorno, e ha il parere favorevole della commissione accademica.",
+        "text_fr": "La demande indique à la fois la date de début et la date de fin du séjour, et porte l'accord de la commission académique.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -752,6 +1373,10 @@
       {
         "id": "rule_2",
         "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "text": "The absence permit signed by the thesis supervisor, or the leave from the doctoral school, covers all the full months of the stay.",
+        "text_de": "Die von der Betreuungsperson der Dissertation unterschriebene Abwesenheitsgenehmigung oder die Beurlaubung durch die Graduiertenschule deckt alle vollen Monate des Aufenthalts ab.",
+        "text_it": "Il permesso di assenza firmato da chi dirige la tesi, o il congedo della scuola di dottorato, copre tutti i mesi interi del soggiorno.",
+        "text_fr": "L'autorisation d'absence signée par la personne qui dirige la thèse, ou le congé de l'école doctorale, couvre tous les mois complets du séjour.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -766,6 +1391,10 @@
       {
         "id": "rule_3",
         "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "text": "The thesis supervisor is not the head of the host group, who is the person who signs the letter of acceptance.",
+        "text_de": "Die Betreuungsperson der Dissertation ist nicht die Leitung der Gastgruppe, die das Annahmeschreiben unterschreibt.",
+        "text_it": "Chi dirige la tesi non è chi dirige il gruppo ospitante, che è chi firma la lettera di accettazione.",
+        "text_fr": "La personne qui dirige la thèse n'est pas celle qui dirige le groupe d'accueil, qui est celle qui signe la lettre d'acceptation.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -780,6 +1409,10 @@
       {
         "id": "rule_4",
         "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
+        "text": "The head of the host group has authorised the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
+        "text_de": "Die Leitung der Gastgruppe hat dem Antragsteller die Nutzung eines Forschungsgeräts genehmigt, und der Antragsteller hat den Sicherheitskurs für dieses Gerät bestanden.",
+        "text_it": "Chi dirige il gruppo ospitante ha autorizzato il richiedente a usare un'apparecchiatura di ricerca, e il richiedente ha superato il corso di sicurezza di quell'apparecchiatura.",
+        "text_fr": "La personne qui dirige le groupe d'accueil a autorisé le demandeur à utiliser un équipement de recherche, et le demandeur a réussi la formation à la sécurité de cet équipement.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 4,
         "uses": [
@@ -794,6 +1427,10 @@
       {
         "id": "rule_5",
         "text_es": "El solicitante pide tantas mensualidades como meses completos dura la estancia, o tantas como meses completos tiene acceso al equipo.",
+        "text": "The applicant requests as many monthly payments as there are full months in the stay, or as many as there are full months of access to the equipment.",
+        "text_de": "Der Antragsteller beantragt so viele Monatsraten, wie der Aufenthalt volle Monate dauert, oder so viele, wie er volle Monate Zugang zum Gerät hat.",
+        "text_it": "Il richiedente chiede tante mensilità quanti sono i mesi interi del soggiorno, o tante quanti sono i mesi interi di accesso all'apparecchiatura.",
+        "text_fr": "Le demandeur demande autant de mensualités que le séjour compte de mois complets, ou autant que de mois complets d'accès à l'équipement.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 5,
         "uses": [
@@ -809,6 +1446,10 @@
       {
         "id": "rule_6",
         "text_es": "El solicitante no pide más mensualidades de las que avala su universidad de origen.",
+        "text": "The applicant does not request more monthly payments than the applicant's home university guarantees.",
+        "text_de": "Der Antragsteller beantragt nicht mehr Monatsraten, als seine Heimatuniversität garantiert.",
+        "text_it": "Il richiedente non chiede più mensilità di quante ne garantisce la sua università di origine.",
+        "text_fr": "Le demandeur ne demande pas plus de mensualités que n'en garantit son université d'origine.",
         "logicalForm": "NEGATION",
         "chainPosition": 6,
         "uses": [
@@ -905,6 +1546,58 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "In my previous application, the monthly payments I requested did not match the months of the stay.",
+              "Professor Weiss has authorised me to use the electron microscope from 15 March to 2 June 2029.",
+              "My leave from the doctoral school lasts one month.",
+              "The stay will take place between 6 March 2029 and 22 September 2029.",
+              "My home university guarantees three monthly payments.",
+              "The letter of acceptance I attach is signed by Professor Weiss.",
+              "I have passed the safety course for the electron microscope.",
+              "Professor Weiss signs my absence permit, which lasts three months.",
+              "Dr Haas, from the host group, gave me a course on operating the microscope during an earlier visit.",
+              "I am requesting the monthly payments for March and April.",
+              "The application already has the approval of the academic committee."
+            ],
+            "sentences_de": [
+              "In meinem früheren Antrag stimmten die beantragten Monatsraten nicht mit den Monaten des Aufenthalts überein.",
+              "Professorin Weiss hat mir die Nutzung des Elektronenmikroskops vom 15. März bis zum 2. Juni 2029 genehmigt.",
+              "Meine Beurlaubung durch die Graduiertenschule dauert einen Monat.",
+              "Der Aufenthalt findet zwischen dem 6. März 2029 und dem 22. September 2029 statt.",
+              "Meine Heimatuniversität garantiert drei Monatsraten.",
+              "Das beigefügte Annahmeschreiben ist von Professorin Weiss unterschrieben.",
+              "Ich habe den Sicherheitskurs für das Elektronenmikroskop bestanden.",
+              "Professorin Weiss unterschreibt meine Abwesenheitsgenehmigung, die drei Monate gilt.",
+              "Dr. Haas aus der Gastgruppe hat mir bei einem früheren Besuch einen Kurs zur Bedienung des Mikroskops gegeben.",
+              "Ich beantrage die Monatsraten für März und April.",
+              "Der Antrag hat bereits die Zustimmung der Promotionskommission."
+            ],
+            "sentences_it": [
+              "Nella mia domanda precedente, le mensilità che ho chiesto non coincidevano con i mesi del soggiorno.",
+              "La professoressa Weiss mi ha dato l'autorizzazione a usare il microscopio elettronico dal 15 marzo al 2 giugno 2029.",
+              "Il mio congedo della scuola di dottorato dura un mese.",
+              "Il soggiorno si svolgerà tra il 6 marzo 2029 e il 22 settembre 2029.",
+              "La mia università di origine garantisce tre mensilità.",
+              "La lettera di accettazione che allego la firma la professoressa Weiss.",
+              "Ho superato il corso di sicurezza del microscopio elettronico.",
+              "La professoressa Weiss firma il mio permesso di assenza, che dura tre mesi.",
+              "Il dottor Haas, del gruppo ospitante, mi ha tenuto un corso sull'uso del microscopio durante una visita precedente.",
+              "Chiedo le mensilità di marzo e aprile.",
+              "La domanda ha già il parere favorevole della commissione accademica."
+            ],
+            "sentences_fr": [
+              "Dans ma demande précédente, les mensualités que j'avais demandées ne correspondaient pas aux mois du séjour.",
+              "La professeure Weiss m'a donné l'autorisation d'utiliser le microscope électronique du 15 mars au 2 juin 2029.",
+              "Mon congé de l'école doctorale dure un mois.",
+              "Le séjour se déroulera entre le 6 mars 2029 et le 22 septembre 2029.",
+              "Mon université d'origine garantit trois mensualités.",
+              "La lettre d'acceptation que je joins est signée par la professeure Weiss.",
+              "J'ai réussi la formation à la sécurité du microscope électronique.",
+              "La professeure Weiss signe mon autorisation d'absence, qui dure trois mois.",
+              "Le docteur Haas, du groupe d'accueil, m'a donné une formation à l'utilisation du microscope lors d'une visite précédente.",
+              "Je demande les mensualités de mars et d'avril.",
+              "La demande a déjà l'accord de la commission académique."
+            ],
             "fullWidth": true
           }
         ],
@@ -924,6 +1617,30 @@
             "forbiddenExpressions": [
               "6 meses",
               "seis meses"
+            ],
+            "forbiddenExpressions_en": [
+              "6 months",
+              "six months",
+              "6 full months",
+              "six full months"
+            ],
+            "forbiddenExpressions_de": [
+              "6 Monate",
+              "sechs Monate",
+              "6 Monaten",
+              "sechs Monaten",
+              "6 volle Monate",
+              "sechs volle Monate",
+              "6 vollen Monaten",
+              "sechs vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "6 mesi",
+              "sei mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "6 mois",
+              "six mois"
             ]
           },
           "V2": {
@@ -938,6 +1655,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -948,6 +1710,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -956,6 +1756,30 @@
             "forbiddenExpressions": [
               "2 meses",
               "dos meses"
+            ],
+            "forbiddenExpressions_en": [
+              "2 months",
+              "two months",
+              "2 full months",
+              "two full months"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monate",
+              "zwei Monate",
+              "2 Monaten",
+              "zwei Monaten",
+              "2 volle Monate",
+              "zwei volle Monate",
+              "2 vollen Monaten",
+              "zwei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mesi",
+              "due mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mois",
+              "deux mois"
             ]
           },
           "V5": {
@@ -964,6 +1788,22 @@
             "forbiddenExpressions": [
               "2 mensualidades",
               "dos mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "2 monthly payments",
+              "two monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monatsraten",
+              "zwei Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mensilità",
+              "due mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mensualités",
+              "deux mensualités"
             ]
           }
         }
@@ -1049,6 +1889,54 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The centre's letter of acceptance bears the signature of Dr Lindström.",
+              "The stay starts on 10 January 2028 and ends on 28 June 2028.",
+              "Professor Varga did his own doctorate at the host centre.",
+              "I am requesting the monthly payments for January, February, March and April.",
+              "Professor Varga has signed my absence permit, which is for six months.",
+              "The academic committee has approved the application.",
+              "Dr Lindström has authorised me to use the anechoic chamber from 12 February to 20 May 2028.",
+              "My health insurance covers eight months abroad.",
+              "My home university guarantees two monthly payments.",
+              "The leave from the doctoral school is for two months."
+            ],
+            "sentences_de": [
+              "Das Annahmeschreiben des Instituts trägt die Unterschrift von Dr. Lindström.",
+              "Der Aufenthalt beginnt am 10. Januar 2028 und endet am 28. Juni 2028.",
+              "Professor Varga hat selbst am Gastinstitut promoviert.",
+              "Ich beantrage die Monatsraten für Januar, Februar, März und April.",
+              "Professor Varga hat meine Abwesenheitsgenehmigung unterschrieben, die für sechs Monate gilt.",
+              "Die Promotionskommission hat dem Antrag zugestimmt.",
+              "Dr. Lindström hat mir die Nutzung des schalltoten Raums vom 12. Februar bis zum 20. Mai 2028 genehmigt.",
+              "Meine Krankenversicherung deckt acht Monate im Ausland ab.",
+              "Meine Heimatuniversität garantiert die Zahlung von zwei Monatsraten.",
+              "Die Beurlaubung durch die Graduiertenschule gilt für zwei Monate."
+            ],
+            "sentences_it": [
+              "La lettera di accettazione del centro porta la firma della dottoressa Lindström.",
+              "Il soggiorno inizia il 10 gennaio 2028 e termina il 28 giugno 2028.",
+              "Il professor Varga ha fatto il suo dottorato nel centro ospitante.",
+              "Chiedo le mensilità di gennaio, febbraio, marzo e aprile.",
+              "Il professor Varga ha firmato il mio permesso di assenza, che è di sei mesi.",
+              "La commissione accademica ha dato il suo parere favorevole alla domanda.",
+              "La dottoressa Lindström mi ha dato l'autorizzazione a usare la camera anecoica dal 12 febbraio al 20 maggio 2028.",
+              "La mia assicurazione sanitaria copre otto mesi all'estero.",
+              "La mia università di origine garantisce il pagamento di due mensilità.",
+              "Il congedo della scuola di dottorato è di due mesi."
+            ],
+            "sentences_fr": [
+              "La lettre d'acceptation du centre porte la signature de la docteure Lindström.",
+              "Le séjour commence le 10 janvier 2028 et se termine le 28 juin 2028.",
+              "Le professeur Varga a fait son propre doctorat au centre d'accueil.",
+              "Je demande les mensualités de janvier, février, mars et avril.",
+              "Le professeur Varga a signé mon autorisation d'absence, qui est de six mois.",
+              "La commission académique a donné son accord à la demande.",
+              "La docteure Lindström m'a donné l'autorisation d'utiliser la chambre anéchoïque du 12 février au 20 mai 2028.",
+              "Mon assurance maladie couvre huit mois à l'étranger.",
+              "Mon université d'origine garantit le paiement de deux mensualités.",
+              "Le congé de l'école doctorale est de deux mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1070,6 +1958,30 @@
             "forbiddenExpressions": [
               "5 meses",
               "cinco meses"
+            ],
+            "forbiddenExpressions_en": [
+              "5 months",
+              "five months",
+              "5 full months",
+              "five full months"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Monate",
+              "fünf Monate",
+              "5 Monaten",
+              "fünf Monaten",
+              "5 volle Monate",
+              "fünf volle Monate",
+              "5 vollen Monaten",
+              "fünf vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "5 mesi",
+              "cinque mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 mois",
+              "cinq mois"
             ]
           },
           "V2": {
@@ -1084,6 +1996,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -1094,6 +2051,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -1102,6 +2097,30 @@
             "forbiddenExpressions": [
               "3 meses",
               "tres meses"
+            ],
+            "forbiddenExpressions_en": [
+              "3 months",
+              "three months",
+              "3 full months",
+              "three full months"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Monate",
+              "drei Monate",
+              "3 Monaten",
+              "drei Monaten",
+              "3 volle Monate",
+              "drei volle Monate",
+              "3 vollen Monaten",
+              "drei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "3 mesi",
+              "tre mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 mois",
+              "trois mois"
             ]
           },
           "V5": {
@@ -1110,6 +2129,22 @@
             "forbiddenExpressions": [
               "4 mensualidades",
               "cuatro mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "4 monthly payments",
+              "four monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monatsraten",
+              "vier Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mensilità",
+              "quattro mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mensualités",
+              "quatre mensualités"
             ]
           }
         }
@@ -1202,6 +2237,58 @@
                 "akinLure": "BREACH"
               }
             ],
+            "sentences_en": [
+              "My home university guarantees up to five monthly payments.",
+              "Dr Ferrand has signed an absence permit for two months for me.",
+              "The dates of my stay already appear in the host group's calendar.",
+              "I have authorisation from Professor Nakamura to use the wind tunnel from 20 October 2028 until 27 January 2029.",
+              "I am applying for a stay that starts on 2 October 2028 and ends on 18 February 2029.",
+              "The monthly payments I am requesting are those for October, November, December and January.",
+              "The doctoral school has granted me a leave of six months.",
+              "The person who signs my letter of acceptance is Professor Nakamura.",
+              "I am submitting the application with the approval of the academic committee.",
+              "I have already passed the safety course for the wind tunnel.",
+              "My bank would only advance me two monthly payments."
+            ],
+            "sentences_de": [
+              "Meine Heimatuniversität garantiert bis zu fünf Monatsraten.",
+              "Dr. Ferrand hat mir eine Abwesenheitsgenehmigung über zwei Monate unterschrieben.",
+              "Die Daten meines Aufenthalts stehen bereits im Kalender der Gastgruppe.",
+              "Ich habe die Genehmigung von Professorin Nakamura, den Windkanal vom 20. Oktober 2028 bis zum 27. Januar 2029 zu nutzen.",
+              "Ich beantrage einen Aufenthalt, der am 2. Oktober 2028 beginnt und am 18. Februar 2029 endet.",
+              "Die Monatsraten, die ich beantrage, sind die für Oktober, November, Dezember und Januar.",
+              "Die Graduiertenschule hat mir eine Beurlaubung von sechs Monaten gewährt.",
+              "Mein Annahmeschreiben unterschreibt Professorin Nakamura.",
+              "Ich reiche den Antrag mit der Zustimmung der Promotionskommission ein.",
+              "Den Sicherheitskurs für den Windkanal habe ich bereits bestanden.",
+              "Meine Bank würde mir nur zwei Monatsraten vorstrecken."
+            ],
+            "sentences_it": [
+              "La mia università di origine garantisce fino a cinque mensilità.",
+              "Il dottor Ferrand mi ha firmato un permesso di assenza di due mesi.",
+              "Le date del mio soggiorno figurano già nel calendario del gruppo ospitante.",
+              "Ho l'autorizzazione della professoressa Nakamura per usare la galleria del vento dal 20 ottobre 2028 al 27 gennaio 2029.",
+              "Chiedo un soggiorno che inizia il 2 ottobre 2028 e finisce il 18 febbraio 2029.",
+              "Le mensilità che chiedo sono quelle di ottobre, novembre, dicembre e gennaio.",
+              "La scuola di dottorato mi ha concesso un congedo di sei mesi.",
+              "Chi firma la mia lettera di accettazione è la professoressa Nakamura.",
+              "Presento la domanda con il parere favorevole della commissione accademica.",
+              "Ho già superato il corso di sicurezza della galleria del vento.",
+              "La mia banca mi anticiperebbe solo due mensilità."
+            ],
+            "sentences_fr": [
+              "Mon université d'origine garantit jusqu'à cinq mensualités.",
+              "Le docteur Ferrand m'a signé une autorisation d'absence de deux mois.",
+              "Les dates de mon séjour figurent déjà dans le calendrier du groupe d'accueil.",
+              "J'ai l'autorisation de la professeure Nakamura d'utiliser la soufflerie du 20 octobre 2028 au 27 janvier 2029.",
+              "Je demande un séjour qui commence le 2 octobre 2028 et se termine le 18 février 2029.",
+              "Les mensualités que je demande sont celles d'octobre, novembre, décembre et janvier.",
+              "L'école doctorale m'a accordé un congé de six mois.",
+              "La personne qui signe ma lettre d'acceptation est la professeure Nakamura.",
+              "Je présente la demande avec l'accord de la commission académique.",
+              "J'ai déjà réussi la formation à la sécurité de la soufflerie.",
+              "Ma banque m'avancerait seulement deux mensualités."
+            ],
             "fullWidth": true
           }
         ],
@@ -1215,6 +2302,30 @@
             "forbiddenExpressions": [
               "4 meses",
               "cuatro meses"
+            ],
+            "forbiddenExpressions_en": [
+              "4 months",
+              "four months",
+              "4 full months",
+              "four full months"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monate",
+              "vier Monate",
+              "4 Monaten",
+              "vier Monaten",
+              "4 volle Monate",
+              "vier volle Monate",
+              "4 vollen Monaten",
+              "vier vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mesi",
+              "quattro mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mois",
+              "quatre mois"
             ]
           },
           "V2": {
@@ -1229,6 +2340,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           },
           "V3": {
@@ -1239,6 +2395,44 @@
               "director del grupo",
               "directora del grupo",
               "responsable del grupo"
+            ],
+            "forbiddenExpressions_en": [
+              "heads the group",
+              "head of the group",
+              "leads the group",
+              "leader of the group",
+              "group leader",
+              "in charge of the group",
+              "heads the host group",
+              "head of the host group",
+              "leads the host group"
+            ],
+            "forbiddenExpressions_de": [
+              "leitet die Gruppe",
+              "leitet die Gastgruppe",
+              "Leiter der Gruppe",
+              "Leiterin der Gruppe",
+              "Leiter der Gastgruppe",
+              "Leiterin der Gastgruppe",
+              "Leitung der Gastgruppe",
+              "Gruppenleiter",
+              "Gruppenleiterin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige il gruppo",
+              "direttore del gruppo",
+              "direttrice del gruppo",
+              "responsabile del gruppo",
+              "capo del gruppo",
+              "a capo del gruppo"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige le groupe",
+              "directeur du groupe",
+              "directrice du groupe",
+              "responsable du groupe",
+              "chef du groupe",
+              "à la tête du groupe"
             ]
           },
           "V4": {
@@ -1247,6 +2441,30 @@
             "forbiddenExpressions": [
               "3 meses",
               "tres meses"
+            ],
+            "forbiddenExpressions_en": [
+              "3 months",
+              "three months",
+              "3 full months",
+              "three full months"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Monate",
+              "drei Monate",
+              "3 Monaten",
+              "drei Monaten",
+              "3 volle Monate",
+              "drei volle Monate",
+              "3 vollen Monaten",
+              "drei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "3 mesi",
+              "tre mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 mois",
+              "trois mois"
             ]
           },
           "V5": {
@@ -1255,6 +2473,22 @@
             "forbiddenExpressions": [
               "4 mensualidades",
               "cuatro mensualidades"
+            ],
+            "forbiddenExpressions_en": [
+              "4 monthly payments",
+              "four monthly payments"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monatsraten",
+              "vier Monatsraten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mensilità",
+              "quattro mensilità"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mensualités",
+              "quatre mensualités"
             ]
           }
         }
@@ -1274,6 +2508,10 @@
       {
         "id": "rule_1",
         "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "text": "The application states both the start date and the end date of the stay, and has the approval of the academic committee.",
+        "text_de": "Der Antrag nennt sowohl das Anfangsdatum als auch das Enddatum des Aufenthalts und trägt die Zustimmung der Promotionskommission.",
+        "text_it": "La domanda indica sia la data di inizio sia la data di fine del soggiorno, e ha il parere favorevole della commissione accademica.",
+        "text_fr": "La demande indique à la fois la date de début et la date de fin du séjour, et porte l'accord de la commission académique.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -1286,6 +2524,10 @@
       {
         "id": "rule_2",
         "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "text": "The absence permit signed by the thesis supervisor, or the leave from the doctoral school, covers all the full months of the stay.",
+        "text_de": "Die von der Betreuungsperson der Dissertation unterschriebene Abwesenheitsgenehmigung oder die Beurlaubung durch die Graduiertenschule deckt alle vollen Monate des Aufenthalts ab.",
+        "text_it": "Il permesso di assenza firmato da chi dirige la tesi, o il congedo della scuola di dottorato, copre tutti i mesi interi del soggiorno.",
+        "text_fr": "L'autorisation d'absence signée par la personne qui dirige la thèse, ou le congé de l'école doctorale, couvre tous les mois complets du séjour.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -1300,6 +2542,10 @@
       {
         "id": "rule_3",
         "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "text": "The thesis supervisor is not the head of the host group, who is the person who signs the letter of acceptance.",
+        "text_de": "Die Betreuungsperson der Dissertation ist nicht die Leitung der Gastgruppe, die das Annahmeschreiben unterschreibt.",
+        "text_it": "Chi dirige la tesi non è chi dirige il gruppo ospitante, che è chi firma la lettera di accettazione.",
+        "text_fr": "La personne qui dirige la thèse n'est pas celle qui dirige le groupe d'accueil, qui est celle qui signe la lettre d'acceptation.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -1373,6 +2619,42 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "The letter of acceptance from the host centre is signed by Dr Moreau.",
+              "The ethics committee has yet to review my project.",
+              "My stay will begin on 4 September 2028 and will end on 20 March 2029.",
+              "My absence permit, for three months, is signed by Professor Brandt.",
+              "I have received the approval of the academic committee for this application.",
+              "Professor Brandt met the host group at a conference last year.",
+              "The leave the doctoral school gives me is for two months."
+            ],
+            "sentences_de": [
+              "Das Annahmeschreiben des Gastinstituts ist von Dr. Moreau unterschrieben.",
+              "Die Ethikkommission muss mein Projekt noch prüfen.",
+              "Mein Aufenthalt beginnt am 4. September 2028 und endet am 20. März 2029.",
+              "Meine Abwesenheitsgenehmigung über drei Monate unterschreibt Professor Brandt.",
+              "Ich habe für diesen Antrag die Zustimmung der Promotionskommission erhalten.",
+              "Professor Brandt hat die Gastgruppe letztes Jahr auf einer Tagung kennengelernt.",
+              "Die Beurlaubung, die mir die Graduiertenschule gewährt, gilt für zwei Monate."
+            ],
+            "sentences_it": [
+              "La lettera di accettazione del centro ospitante è firmata dalla dottoressa Moreau.",
+              "La commissione etica deve ancora esaminare il mio progetto.",
+              "Il mio soggiorno comincerà il 4 settembre 2028 e si concluderà il 20 marzo 2029.",
+              "Il mio permesso di assenza, di tre mesi, lo firma il professor Brandt.",
+              "Ho ricevuto il parere favorevole della commissione accademica per questa domanda.",
+              "Il professor Brandt ha conosciuto il gruppo ospitante a un congresso l'anno scorso.",
+              "Il congedo che mi dà la scuola di dottorato è di due mesi."
+            ],
+            "sentences_fr": [
+              "La lettre d'acceptation du centre d'accueil est signée par la docteure Moreau.",
+              "La commission d'éthique doit encore examiner mon projet.",
+              "Mon séjour commencera le 4 septembre 2028 et s'achèvera le 20 mars 2029.",
+              "Mon autorisation d'absence, de trois mois, est signée par le professeur Brandt.",
+              "J'ai reçu l'accord de la commission académique pour cette demande.",
+              "Le professeur Brandt a rencontré le groupe d'accueil lors d'un congrès l'an dernier.",
+              "Le congé que me donne l'école doctorale est de deux mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1390,6 +2672,30 @@
             "forbiddenExpressions": [
               "6 meses",
               "seis meses"
+            ],
+            "forbiddenExpressions_en": [
+              "6 months",
+              "six months",
+              "6 full months",
+              "six full months"
+            ],
+            "forbiddenExpressions_de": [
+              "6 Monate",
+              "sechs Monate",
+              "6 Monaten",
+              "sechs Monaten",
+              "6 volle Monate",
+              "sechs volle Monate",
+              "6 vollen Monaten",
+              "sechs vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "6 mesi",
+              "sei mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "6 mois",
+              "six mois"
             ]
           },
           "V2": {
@@ -1404,6 +2710,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
@@ -1461,6 +2812,38 @@
                 "akinLure": "BREACH"
               }
             ],
+            "sentences_en": [
+              "Professor Okafor has signed my absence permit, which is for three months.",
+              "The stay starts on 3 March 2028 and ends on 15 July 2028.",
+              "My rental contract in the host city covers six months.",
+              "The centre's letter of acceptance bears the signature of Professor Okafor.",
+              "The doctoral school has granted me a leave of five months.",
+              "Professor Okafor sat on a thesis examination board at the host centre together with Dr Sorensen."
+            ],
+            "sentences_de": [
+              "Professorin Okafor hat meine Abwesenheitsgenehmigung unterschrieben, die für drei Monate gilt.",
+              "Der Aufenthalt beginnt am 3. März 2028 und endet am 15. Juli 2028.",
+              "Mein Mietvertrag in der Gaststadt läuft über sechs Monate.",
+              "Das Annahmeschreiben des Instituts trägt die Unterschrift von Professorin Okafor.",
+              "Die Graduiertenschule hat mir eine Beurlaubung von fünf Monaten gewährt.",
+              "Professorin Okafor war zusammen mit Dr. Sorensen Mitglied einer Prüfungskommission für eine Dissertation am Gastinstitut."
+            ],
+            "sentences_it": [
+              "La professoressa Okafor ha firmato il mio permesso di assenza, che è di tre mesi.",
+              "Il soggiorno inizia il 3 marzo 2028 e termina il 15 luglio 2028.",
+              "Il mio contratto d'affitto nella città di destinazione copre sei mesi.",
+              "La lettera di accettazione del centro porta la firma della professoressa Okafor.",
+              "La scuola di dottorato mi ha concesso un congedo di cinque mesi.",
+              "La professoressa Okafor ha fatto parte di una commissione di tesi nel centro ospitante insieme al dottor Sorensen."
+            ],
+            "sentences_fr": [
+              "La professeure Okafor a signé mon autorisation d'absence, qui est de trois mois.",
+              "Le séjour commence le 3 mars 2028 et se termine le 15 juillet 2028.",
+              "Mon contrat de location dans la ville d'accueil couvre six mois.",
+              "La lettre d'acceptation du centre porte la signature de la professeure Okafor.",
+              "L'école doctorale m'a accordé un congé de cinq mois.",
+              "La professeure Okafor a fait partie d'un jury de thèse au centre d'accueil avec le docteur Sorensen."
+            ],
             "fullWidth": true
           }
         ],
@@ -1480,6 +2863,30 @@
             "forbiddenExpressions": [
               "4 meses",
               "cuatro meses"
+            ],
+            "forbiddenExpressions_en": [
+              "4 months",
+              "four months",
+              "4 full months",
+              "four full months"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monate",
+              "vier Monate",
+              "4 Monaten",
+              "vier Monaten",
+              "4 volle Monate",
+              "vier volle Monate",
+              "4 vollen Monaten",
+              "vier vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mesi",
+              "quattro mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mois",
+              "quatre mois"
             ]
           },
           "V2": {
@@ -1494,6 +2901,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
@@ -1558,6 +3010,42 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "My European health insurance card expires a month after the stay begins.",
+              "The application has the approval of the academic committee.",
+              "The letter of acceptance is signed by Professor Rinaldi.",
+              "The start date of the stay is 20 February 2029 and the end date, 8 June 2029.",
+              "The department has approved my research plan.",
+              "The doctoral school grants me a leave of two months.",
+              "My absence permit, signed by Dr Jensen, is for five months."
+            ],
+            "sentences_de": [
+              "Meine Europäische Krankenversicherungskarte läuft einen Monat nach Beginn des Aufenthalts ab.",
+              "Der Antrag hat die Zustimmung der Promotionskommission.",
+              "Das Annahmeschreiben unterschreibt Professor Rinaldi.",
+              "Das Anfangsdatum des Aufenthalts ist der 20. Februar 2029 und das Enddatum der 8. Juni 2029.",
+              "Der Fachbereich hat meinem Forschungsplan zugestimmt.",
+              "Die Graduiertenschule gewährt mir eine Beurlaubung von zwei Monaten.",
+              "Meine Abwesenheitsgenehmigung, unterschrieben von Dr. Jensen, gilt für fünf Monate."
+            ],
+            "sentences_it": [
+              "La mia tessera sanitaria europea scade un mese dopo l'inizio del soggiorno.",
+              "La domanda ha il parere favorevole della commissione accademica.",
+              "Firma la lettera di accettazione il professor Rinaldi.",
+              "La data di inizio del soggiorno è il 20 febbraio 2029 e quella di fine l'8 giugno 2029.",
+              "Il dipartimento ha dato il suo parere favorevole al mio piano di ricerca.",
+              "La scuola di dottorato mi concede un congedo di due mesi.",
+              "Il mio permesso di assenza, firmato dalla dottoressa Jensen, è di cinque mesi."
+            ],
+            "sentences_fr": [
+              "Ma carte européenne d'assurance maladie expire un mois après le début du séjour.",
+              "La demande a l'accord de la commission académique.",
+              "C'est le professeur Rinaldi qui signe la lettre d'acceptation.",
+              "La date de début du séjour est le 20 février 2029 et celle de fin, le 8 juin 2029.",
+              "Le département a donné son accord à mon plan de recherche.",
+              "L'école doctorale m'accorde un congé de deux mois.",
+              "Mon autorisation d'absence, signée par la docteure Jensen, est de cinq mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1571,6 +3059,30 @@
             "forbiddenExpressions": [
               "3 meses",
               "tres meses"
+            ],
+            "forbiddenExpressions_en": [
+              "3 months",
+              "three months",
+              "3 full months",
+              "three full months"
+            ],
+            "forbiddenExpressions_de": [
+              "3 Monate",
+              "drei Monate",
+              "3 Monaten",
+              "drei Monaten",
+              "3 volle Monate",
+              "drei volle Monate",
+              "3 vollen Monaten",
+              "drei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "3 mesi",
+              "tre mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "3 mois",
+              "trois mois"
             ]
           },
           "V2": {
@@ -1585,6 +3097,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
@@ -1604,6 +3161,10 @@
       {
         "id": "rule_1",
         "text_es": "La solicitud indica tanto la fecha de inicio como la fecha de fin de la estancia, y lleva el visto bueno de la comisión académica.",
+        "text": "The application states both the start date and the end date of the stay, and has the approval of the academic committee.",
+        "text_de": "Der Antrag nennt sowohl das Anfangsdatum als auch das Enddatum des Aufenthalts und trägt die Zustimmung der Promotionskommission.",
+        "text_it": "La domanda indica sia la data di inizio sia la data di fine del soggiorno, e ha il parere favorevole della commissione accademica.",
+        "text_fr": "La demande indique à la fois la date de début et la date de fin du séjour, et porte l'accord de la commission académique.",
         "logicalForm": "CONJUNCTION",
         "chainPosition": 1,
         "uses": [],
@@ -1616,6 +3177,10 @@
       {
         "id": "rule_2",
         "text_es": "El permiso de ausencia que firma quien dirige la tesis, o la licencia de la escuela de doctorado, cubre todos los meses completos de la estancia.",
+        "text": "The absence permit signed by the thesis supervisor, or the leave from the doctoral school, covers all the full months of the stay.",
+        "text_de": "Die von der Betreuungsperson der Dissertation unterschriebene Abwesenheitsgenehmigung oder die Beurlaubung durch die Graduiertenschule deckt alle vollen Monate des Aufenthalts ab.",
+        "text_it": "Il permesso di assenza firmato da chi dirige la tesi, o il congedo della scuola di dottorato, copre tutti i mesi interi del soggiorno.",
+        "text_fr": "L'autorisation d'absence signée par la personne qui dirige la thèse, ou le congé de l'école doctorale, couvre tous les mois complets du séjour.",
         "logicalForm": "DISJUNCTION",
         "chainPosition": 2,
         "uses": [
@@ -1630,6 +3195,10 @@
       {
         "id": "rule_3",
         "text_es": "Quien dirige la tesis no es quien dirige el grupo de destino, que es quien firma la carta de aceptación.",
+        "text": "The thesis supervisor is not the head of the host group, who is the person who signs the letter of acceptance.",
+        "text_de": "Die Betreuungsperson der Dissertation ist nicht die Leitung der Gastgruppe, die das Annahmeschreiben unterschreibt.",
+        "text_it": "Chi dirige la tesi non è chi dirige il gruppo ospitante, che è chi firma la lettera di accettazione.",
+        "text_fr": "La personne qui dirige la thèse n'est pas celle qui dirige le groupe d'accueil, qui est celle qui signe la lettre d'acceptation.",
         "logicalForm": "NEGATION",
         "chainPosition": 3,
         "uses": [
@@ -1703,6 +3272,42 @@
                 "akinLure": "BREACH"
               }
             ],
+            "sentences_en": [
+              "The absence permit Professor Novak has signed for me is for six months.",
+              "I have already booked the outbound and return flights for the stay.",
+              "Professor Albrecht signs the host group's letter of acceptance.",
+              "The stay will begin on 10 January 2029 and will end on 25 June 2029.",
+              "I also have a leave of eight months from the doctoral school.",
+              "I attach the approval of the academic committee.",
+              "My booking at the residence hall in the host city is only for three months."
+            ],
+            "sentences_de": [
+              "Die Abwesenheitsgenehmigung, die mir Professor Novak unterschrieben hat, gilt für sechs Monate.",
+              "Ich habe die Hin- und Rückflüge für den Aufenthalt bereits gebucht.",
+              "Professorin Albrecht unterschreibt das Annahmeschreiben der Gastgruppe.",
+              "Der Aufenthalt beginnt am 10. Januar 2029 und endet am 25. Juni 2029.",
+              "Außerdem habe ich eine Beurlaubung der Graduiertenschule über acht Monate.",
+              "Ich füge die Zustimmung der Promotionskommission bei.",
+              "Meine Reservierung im Wohnheim in der Gaststadt gilt nur für drei Monate."
+            ],
+            "sentences_it": [
+              "Il permesso di assenza che mi ha firmato il professor Novak è di sei mesi.",
+              "Ho già prenotato i voli di andata e ritorno per il soggiorno.",
+              "La professoressa Albrecht firma la lettera di accettazione del gruppo ospitante.",
+              "Il soggiorno avrà inizio il 10 gennaio 2029 e terminerà il 25 giugno 2029.",
+              "Ho inoltre un congedo della scuola di dottorato di otto mesi.",
+              "Allego il parere favorevole della commissione accademica.",
+              "La prenotazione della mia residenza nella città di destinazione è solo di tre mesi."
+            ],
+            "sentences_fr": [
+              "L'autorisation d'absence que m'a signée le professeur Novak est de six mois.",
+              "J'ai déjà réservé les vols aller et retour pour le séjour.",
+              "La professeure Albrecht signe la lettre d'acceptation du groupe d'accueil.",
+              "Le séjour débutera le 10 janvier 2029 et prendra fin le 25 juin 2029.",
+              "J'ai en outre un congé de l'école doctorale de huit mois.",
+              "Je joins l'accord de la commission académique.",
+              "La réservation de ma résidence dans la ville d'accueil est seulement de trois mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1716,6 +3321,30 @@
             "forbiddenExpressions": [
               "5 meses",
               "cinco meses"
+            ],
+            "forbiddenExpressions_en": [
+              "5 months",
+              "five months",
+              "5 full months",
+              "five full months"
+            ],
+            "forbiddenExpressions_de": [
+              "5 Monate",
+              "fünf Monate",
+              "5 Monaten",
+              "fünf Monaten",
+              "5 volle Monate",
+              "fünf volle Monate",
+              "5 vollen Monaten",
+              "fünf vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "5 mesi",
+              "cinque mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "5 mois",
+              "cinq mois"
             ]
           },
           "V2": {
@@ -1730,6 +3359,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
@@ -1787,6 +3461,38 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "Dr Keller signs my letter of acceptance.",
+              "Dr Keller worked for several years in the host group with Professor Lindqvist.",
+              "The leave the doctoral school grants me is for one month.",
+              "I will start the stay on 12 April 2028 and finish it on 30 June 2028.",
+              "My travel insurance is valid for twelve months.",
+              "Dr Keller has signed an absence permit for four months for me."
+            ],
+            "sentences_de": [
+              "Dr. Keller unterschreibt mein Annahmeschreiben.",
+              "Dr. Keller hat mehrere Jahre mit Professorin Lindqvist in der Gastgruppe gearbeitet.",
+              "Die Beurlaubung, die mir die Graduiertenschule gewährt, gilt für einen Monat.",
+              "Ich beginne den Aufenthalt am 12. April 2028 und beende ihn am 30. Juni 2028.",
+              "Meine Reiseversicherung gilt zwölf Monate.",
+              "Dr. Keller hat mir eine Abwesenheitsgenehmigung über vier Monate unterschrieben."
+            ],
+            "sentences_it": [
+              "Il dottor Keller firma la mia lettera di accettazione.",
+              "Il dottor Keller ha lavorato per diversi anni nel gruppo ospitante con la professoressa Lindqvist.",
+              "Il congedo che mi concede la scuola di dottorato è di un mese.",
+              "Inizierò il soggiorno il 12 aprile 2028 e lo terminerò il 30 giugno 2028.",
+              "La mia assicurazione di viaggio ha una validità di dodici mesi.",
+              "Il dottor Keller mi ha firmato un permesso di assenza di quattro mesi."
+            ],
+            "sentences_fr": [
+              "Le docteur Keller signe ma lettre d'acceptation.",
+              "Le docteur Keller a travaillé plusieurs années dans le groupe d'accueil avec la professeure Lindqvist.",
+              "Le congé que m'accorde l'école doctorale est d'un mois.",
+              "Je commencerai le séjour le 12 avril 2028 et je le terminerai le 30 juin 2028.",
+              "Mon assurance voyage est valable douze mois.",
+              "Le docteur Keller m'a signé une autorisation d'absence de quatre mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1806,6 +3512,30 @@
             "forbiddenExpressions": [
               "2 meses",
               "dos meses"
+            ],
+            "forbiddenExpressions_en": [
+              "2 months",
+              "two months",
+              "2 full months",
+              "two full months"
+            ],
+            "forbiddenExpressions_de": [
+              "2 Monate",
+              "zwei Monate",
+              "2 Monaten",
+              "zwei Monaten",
+              "2 volle Monate",
+              "zwei volle Monate",
+              "2 vollen Monaten",
+              "zwei vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "2 mesi",
+              "due mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "2 mois",
+              "deux mois"
             ]
           },
           "V2": {
@@ -1820,6 +3550,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
@@ -1884,6 +3659,42 @@
                 ]
               }
             ],
+            "sentences_en": [
+              "I do not yet have a date for the thesis defence.",
+              "The application sets the start of the stay for 18 September 2028 and its end for 5 February 2029.",
+              "The letter of acceptance comes signed by Dr Halvorsen.",
+              "I have an absence permit for two months signed by Professor Dubois.",
+              "Professor Dubois will visit the host group for the first time during my stay.",
+              "My application bears the approval of the academic committee.",
+              "The leave granted to me by the doctoral school is for one month."
+            ],
+            "sentences_de": [
+              "Ich habe noch keinen Termin für die Verteidigung der Dissertation.",
+              "Der Antrag legt den Beginn des Aufenthalts auf den 18. September 2028 und sein Ende auf den 5. Februar 2029 fest.",
+              "Das Annahmeschreiben ist von Dr. Halvorsen unterschrieben.",
+              "Ich habe eine Abwesenheitsgenehmigung über zwei Monate, unterschrieben von Professorin Dubois.",
+              "Professorin Dubois wird die Gastgruppe während meines Aufenthalts zum ersten Mal besuchen.",
+              "Mein Antrag trägt die Zustimmung der Promotionskommission.",
+              "Die mir von der Graduiertenschule gewährte Beurlaubung gilt für einen Monat."
+            ],
+            "sentences_it": [
+              "Non ho ancora una data per la discussione della tesi.",
+              "La domanda fissa l'inizio del soggiorno per il 18 settembre 2028 e la sua fine per il 5 febbraio 2029.",
+              "La lettera di accettazione è firmata dal dottor Halvorsen.",
+              "Ho un permesso di assenza di due mesi firmato dalla professoressa Dubois.",
+              "La professoressa Dubois visiterà il gruppo ospitante per la prima volta durante il mio soggiorno.",
+              "La mia domanda porta il parere favorevole della commissione accademica.",
+              "Il congedo che mi è stato concesso dalla scuola di dottorato è di un mese."
+            ],
+            "sentences_fr": [
+              "Je n'ai pas encore de date pour la soutenance de la thèse.",
+              "La demande fixe le début du séjour au 18 septembre 2028 et sa fin au 5 février 2029.",
+              "La lettre d'acceptation est signée par le docteur Halvorsen.",
+              "J'ai une autorisation d'absence de deux mois signée par la professeure Dubois.",
+              "La professeure Dubois rendra visite au groupe d'accueil pour la première fois pendant mon séjour.",
+              "Ma demande porte l'accord de la commission académique.",
+              "Le congé que m'a accordé l'école doctorale est d'un mois."
+            ],
             "fullWidth": true
           }
         ],
@@ -1901,6 +3712,30 @@
             "forbiddenExpressions": [
               "4 meses",
               "cuatro meses"
+            ],
+            "forbiddenExpressions_en": [
+              "4 months",
+              "four months",
+              "4 full months",
+              "four full months"
+            ],
+            "forbiddenExpressions_de": [
+              "4 Monate",
+              "vier Monate",
+              "4 Monaten",
+              "vier Monaten",
+              "4 volle Monate",
+              "vier volle Monate",
+              "4 vollen Monaten",
+              "vier vollen Monaten"
+            ],
+            "forbiddenExpressions_it": [
+              "4 mesi",
+              "quattro mesi"
+            ],
+            "forbiddenExpressions_fr": [
+              "4 mois",
+              "quatre mois"
             ]
           },
           "V2": {
@@ -1915,6 +3750,51 @@
               "directora de mi tesis",
               "mi director",
               "mi directora"
+            ],
+            "forbiddenExpressions_en": [
+              "supervises my thesis",
+              "supervises the thesis",
+              "thesis supervisor",
+              "supervisor of my thesis",
+              "my supervisor",
+              "directs my thesis",
+              "directs the thesis",
+              "thesis director",
+              "my director"
+            ],
+            "forbiddenExpressions_de": [
+              "betreut meine Dissertation",
+              "betreut die Dissertation",
+              "Betreuer meiner Dissertation",
+              "Betreuerin meiner Dissertation",
+              "Betreuungsperson",
+              "Doktorvater",
+              "Doktormutter",
+              "mein Betreuer",
+              "meine Betreuerin"
+            ],
+            "forbiddenExpressions_it": [
+              "dirige la mia tesi",
+              "dirige la tesi",
+              "direttore di tesi",
+              "direttrice di tesi",
+              "direttore della mia tesi",
+              "direttrice della mia tesi",
+              "il mio direttore",
+              "la mia direttrice",
+              "relatore",
+              "relatrice"
+            ],
+            "forbiddenExpressions_fr": [
+              "dirige ma thèse",
+              "dirige la thèse",
+              "directeur de thèse",
+              "directrice de thèse",
+              "directeur de ma thèse",
+              "directrice de ma thèse",
+              "mon directeur",
+              "ma directrice",
+              "encadre ma thèse"
             ]
           }
         }
