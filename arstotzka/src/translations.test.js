@@ -21,7 +21,7 @@ const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data
 const experimental = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name))
 
 // The calls translated so far: 1 is IntPhD, 2 is Prof and 3 is SpinOff.
-const TRANSLATED_CALLS = ['1']
+const TRANSLATED_CALLS = ['1', '2']
 const isTranslated = d => TRANSLATED_CALLS.includes(d.name[0])
 
 test('each rule and each note of a translated call is translated sentence by sentence into the four languages, with no forbidden expression of its language', () => {
