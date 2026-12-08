@@ -10,7 +10,7 @@ repositorio.
 
 ## Una vez, antes del piloto
 
-1. `arstotzka/.env` tiene `EXPERIMENTER_PASSWORD` (README, «Experimenter panel»).
+1. `arstotzka/.env` tiene `EXPERIMENTER_PASSWORD` (README, «Configuration (`.env`)»).
 2. `media/FullExperiment` está vacía. Si quedan carpetas de pruebas, se sacan:
    `npm run aggregate` las mezclaría con las de los participantes.
 3. Con la plataforma parada, se reinicia la base: `npm run db:reset`. Borra todos los
@@ -57,7 +57,7 @@ El piloto no entra en el análisis.
 `messages.py` guía los mensajes del jefe uno a uno: cuándo enviar cada uno, qué debe
 hacer el participante después y su texto, ya copiado al portapapeles. Cómo se usa, qué
 espera hay entre mensajes, dónde queda el log y cómo se retoma si se cierra la terminal
-está en el README, «Supervisor messages».
+está en el README, «Running a session».
 
 ## Al terminar cada sesión
 
