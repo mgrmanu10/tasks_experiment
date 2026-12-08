@@ -2,14 +2,15 @@ export type Language = 'en' | 'es' | 'de' | 'it' | 'fr'
 
 export const LANGUAGE_COOKIE_NAME = 'arstotzka_lang'
 
-/** The languages the interface is translated into. Their texts stay for when the material is translated. */
+/** The languages the interface is translated into. */
 export const TRANSLATED_LANGUAGES: readonly Language[] = ['en', 'es', 'de', 'it', 'fr']
 
 /**
- * The languages a participant can use: the one place that decides it. Only Spanish
- * until the new material is translated (#100); add the others back here then.
+ * The languages a participant can use, in the order the home page offers them: the one
+ * place that decides it. Only Spanish while the chained material was in Spanish only
+ * (#100); the five since it is translated (#104).
  */
-export const ALLOWED_LANGUAGES: readonly Language[] = ['es']
+export const ALLOWED_LANGUAGES: readonly Language[] = ['en', 'es', 'de', 'it', 'fr']
 
 export const DEFAULT_LANGUAGE: Language = 'es'
 

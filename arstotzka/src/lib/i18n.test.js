@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * Until the new material is translated, the platform is used in Spanish only (#100):
- * Spanish is the one allowed language and the default, and any other language a
- * participant had saved or sends is taken as Spanish.
+ * With the material translated (#104), the participant chooses on the home page among
+ * the five languages. Spanish is the default: a participant with no language, or with
+ * one that is not of the five, gets Spanish. While the material was in Spanish only,
+ * Spanish was the one allowed language (#100).
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -11,8 +12,8 @@ const assert = require('node:assert/strict')
 
 const { ALLOWED_LANGUAGES, DEFAULT_LANGUAGE, TRANSLATED_LANGUAGES, TRANSLATIONS, normalizeLanguage } = require('./i18n')
 
-test('Spanish is today the one allowed language, and the default', () => {
-  assert.deepEqual([...ALLOWED_LANGUAGES], ['es'])
+test('the home page offers the five languages, and Spanish is the default', () => {
+  assert.deepEqual([...ALLOWED_LANGUAGES], ['en', 'es', 'de', 'it', 'fr'])
   assert.equal(DEFAULT_LANGUAGE, 'es')
 })
 
@@ -22,14 +23,16 @@ test('a participant with no language chosen gets Spanish', () => {
   assert.equal(normalizeLanguage(''), 'es')
 })
 
-test('a saved or received language that is not allowed is taken as Spanish', () => {
-  for (const language of ['en', 'de', 'it', 'fr', 'pt', 'garbage']) {
+test('each of the five languages is kept as chosen, and any other is taken as Spanish', () => {
+  for (const language of ['en', 'es', 'de', 'it', 'fr']) {
+    assert.equal(normalizeLanguage(language), language)
+  }
+  for (const language of ['pt', 'gb', 'EN', 'garbage']) {
     assert.equal(normalizeLanguage(language), 'es', language)
   }
-  assert.equal(normalizeLanguage('es'), 'es')
 })
 
-test('the interface keeps its texts in the other four languages, for the translation', () => {
+test('the interface has every Spanish text in the other four languages', () => {
   assert.deepEqual(Object.keys(TRANSLATIONS).sort(), ['de', 'en', 'es', 'fr', 'it'])
   assert.deepEqual([...TRANSLATED_LANGUAGES].sort(), ['de', 'en', 'es', 'fr', 'it'])
   for (const language of TRANSLATED_LANGUAGES.filter(l => l !== 'es')) {

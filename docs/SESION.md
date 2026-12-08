@@ -47,9 +47,9 @@ El piloto no entra en el análisis.
 4. Se sincroniza el reloj de los dos ordenadores (Windows: Configuración → Hora e
    idioma → Sincronizar ahora), para que las horas del log de `messages.py` cuadren con
    las de la exportación.
-5. Se usa el idioma que el participante elegirá en la portada. Hasta que el material
-   nuevo esté traducido, la portada solo ofrece español (`es`). Los idiomas permitidos
-   están en `ALLOWED_LANGUAGES`, en `arstotzka/src/lib/i18n.ts`.
+5. Se usa el idioma que el participante elegirá en la portada: español, inglés, alemán,
+   italiano o francés. Los idiomas permitidos están en `ALLOWED_LANGUAGES`, en
+   `arstotzka/src/lib/i18n.ts`. En `messages.py` el inglés es `gb`, no `en`.
 6. En el ordenador del experimentador se arranca `python3 messages.py <idioma> <versión>`.
 
 ## Durante la sesión

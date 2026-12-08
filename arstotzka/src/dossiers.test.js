@@ -125,11 +125,11 @@ test('every rule across the full dataset is breached at least once', () => {
   }
 })
 
-// The three calls have chained rules and are in Spanish only (#92). The checks of the
-// earlier material (its five languages, and an evidence order read from the English text
-// that was not that of the panel) went with the last call rewritten, SpinOff (#97):
-// src/chain-material.test.js checks that no rule and no note keeps a text in another
-// language, and src/notes-es.test.js the order of the evidence and the last sentence.
+// The three calls have chained rules, written in Spanish (#92). The checks of the earlier
+// material (its five languages, and an evidence order read from the English text that was
+// not that of the panel) went with the last call rewritten, SpinOff (#97):
+// src/notes-es.test.js checks the order of the evidence and the last sentence, and
+// src/translations.test.js that each note is translated sentence by sentence (#104).
 
 /** The text of a note as the participant reads it: its annotated sentences joined. */
 const spanishText = vd => vd.sentences_es.map(s => s.text).join(' ')
