@@ -194,6 +194,7 @@ Dossier ──< DossierCase
 | Granularity | Field | Table |
 |---|---|---|
 | Per case | `timeSpent` (s) | `DossierCaseResponse` |
+| Per lap of a case | `sessionTimeMs` (ms); their sum is the time of the case | `CaseTimeLap` |
 | Per dossier | `elapsedTime` (s) | `TaskSession` |
 | Whole experiment | `experimentTotalTimeMs` (ms) | `User` |
 
@@ -201,10 +202,11 @@ Dossier ──< DossierCase
 
 ## Scoring computation (not persisted)
 
-These are computed on the fly by `arstotzka/src/lib/scoring.ts`:
+These are computed on the fly by `arstotzka/src/lib/scoring.ts`, per dossier and, for the
+totals, over the experimental dossiers only (the warm-up is practice). The correct rules
+and the time are kept apart, never combined into one score (ADR 0005):
 
-- `baseTimeSeconds` — Σ `TaskSession.elapsedTime` for completed dossier sessions
-- `failedCases` — `count(*)` of `DossierCaseResponse` where `isCorrect = false`
-- `penaltySeconds` — `failedCases × FAILURE_PENALTY_SECONDS` (60, hardcoded)
-- `finalScoreSeconds` — `baseTimeSeconds + penaltySeconds`
-- Leaderboard rank — sorted ascending by `finalScoreSeconds`, ties by earlier `experimentFinishedAt`
+- `correctRules` / `totalRules` — Σ `DossierCaseResponse.correctRulesCount` / Σ `totalRulesCount` of the answered cases
+- `timeMs` — Σ `CaseTimeLap.sessionTimeMs` of the cases: the time on the cases, as `TimeSpent_Ms` of the export
+- `globalAccuracy` — `totalCorrectRules / totalRules`
+- Leaderboard rank — most `totalCorrectRules` first; ties by less `totalTimeMs`, then by earlier `experimentFinishedAt`

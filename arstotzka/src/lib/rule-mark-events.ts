@@ -44,6 +44,26 @@ export function marksFromEvents(events: readonly Pick<RuleMarkEventInput, 'ruleI
   return marks
 }
 
+/**
+ * The rule the participant has to mark next: the first one of the panel without a
+ * mark, or null once every rule has one. The panel is marked in order (ADR 0006).
+ */
+export function nextRuleToMark(ruleIds: readonly string[], marks: Readonly<Record<string, RuleMark>>): string | null {
+  return ruleIds.find(id => !marks[id]) ?? null
+}
+
+/**
+ * Whether a rule of the panel can be marked: it is the next one to mark or comes
+ * before it. A mark already made can always be changed, and changing it locks
+ * nothing again, because the rules after it keep their marks.
+ */
+export function canMarkRule(ruleIds: readonly string[], marks: Readonly<Record<string, RuleMark>>, ruleId: string): boolean {
+  const index = ruleIds.indexOf(ruleId)
+  if (index === -1) return false
+  const next = nextRuleToMark(ruleIds, marks)
+  return next === null || index <= ruleIds.indexOf(next)
+}
+
 /** Replaces the stored events of a case with the given ones. Idempotent. */
 export async function replaceCaseMarkEvents(db: Db, userId: string, caseId: string, events: readonly RuleMarkEventInput[]) {
   await db.caseRuleMarkEvent.deleteMany({ where: { userId, caseId } })

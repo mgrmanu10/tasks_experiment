@@ -35,9 +35,9 @@ timeline of a session.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/session_timeline}
-  \caption{Timeline of a session, with schematic durations. After a resting
-    baseline with an aquarium video, the tutorial and two practice dossiers
-    with one and eight rules, each participant completes four blocks, one per
+  \caption{Timeline of a session, with schematic durations. After the
+    tutorial, two practice dossiers with one and eight rules and a resting
+    baseline with an aquarium video, each participant completes four blocks, one per
     condition of the Difficulty (Easy/Difficult) $\times$ Interruption (No
     interleaving/Interleaving) design, in random order. In NI blocks the
     supervisor assigns the three dossiers one after another. In I blocks the
@@ -294,10 +294,17 @@ Each I block therefore contains two interruptions, resolved in last-in,
 first-out order. The two urgent messages are sent while the participant is
 working on case~2 of the dossier in progress, right after the first rule mark
 on that case, so the interrupted case is left unfinished. Each non-urgent
-message that follows a finished dossier is sent 60~s after its NASA-TLX. To
-time the messages, the experimenter follows the participant's screen on a
-second monitor and uses a stopwatch for the 60~s; the platform does not record
-when a message is sent. Switching to another dossier suspends the current one:
+message of the experimental blocks, the first message of every block after the
+first included, is sent 60~s after the NASA-TLX of the dossier finished last;
+in the warm-up and right after the resting baseline there is no fixed wait.
+The experimenter follows the participant's screen from a second computer and
+times the 60~s with a stopwatch. On that computer, the message generator shows
+each message with the moment it is due and what the participant should do
+after reading it (open, suspend or resume a dossier), puts its text on the
+clipboard, and logs the time at which the experimenter marks it as sent, by
+the clock of that computer, which is synchronised with the experiment computer
+before each session. The platform itself does not record when a message is
+sent. Switching to another dossier suspends the current one:
 its status, its remaining time, the case in progress, the time already spent on
 that case and the rule marks entered so far are stored. When the participant
 returns, the dossier reopens at the interrupted case exactly as it was left:
@@ -388,10 +395,13 @@ recording systems and the experiment application time-stamp their data in UTC
 \tbd{how the clocks are synchronised, e.g., all systems on the same computer or
 NTP}.
 
-After the baseline questionnaire, a resting baseline is recorded: the
-participant watches a full-screen aquarium video for 120~s without interacting
-with the application. This recording provides the per-participant reference for
-the physiological measures.
+After the warm-up (Section~\ref{subsubsec:warmup}), a resting baseline is
+recorded: as soon as the NASA-TLX of the second practice dossier is submitted,
+the participant watches a full-screen aquarium video for 120~s without
+interacting with the application, and only then does the supervisor assign the
+first experimental dossier. This recording provides the per-participant
+reference for the physiological measures, taken once the participant is
+familiar with the task and just before the experimental blocks.
 
 
 \subsubsection{Warm-up Test Case Zero}
@@ -404,11 +414,12 @@ mental-effort rating and NASA-TLX as the experimental ones. The practice
 dossiers deliberately sit at the two ends of the difficulty range: the first
 (library access extension) has a single rule, and the second (conference
 travel funding) has eight rules combining conjunctions, disjunctions and
-negations, more than any experimental dossier. Both have three cases and are
+negations, more than any experimental dossier. Both have two cases, one to
+approve and one to reject, and are
 assigned through supervisor messages in a fixed order. The warm-up familiarises
 participants with the procedure and the messaging channel and exposes them to
 the extremes of the workload scales. Warm-up data are excluded from the
-analysis.
+analysis. The resting baseline follows the warm-up.
 
 
 \subsubsection{Raw Data Processing}
@@ -469,8 +480,9 @@ browser records the wall-clock start and end of every lap, where the end is the
 verdict click or the moment the case was left, and the wall-clock time of every
 rule mark. These timestamps define the epochs (warm-up, block, dossier, case
 and lap) and the individual events used to segment and align the physiological
-recordings. The platform does not log the resting baseline, which can be
-located with the UI log or the webcam recording.
+recordings. The platform does not log the resting baseline itself: it starts
+right after the logged submission of the NASA-TLX of the second practice
+dossier, and its end can be located with the UI log or the webcam recording.
 
 \paragraph{Physiological data.}
 \tbd{ECG: extraction of RR intervals from the Polar H10 recording, artefact and
@@ -576,11 +588,14 @@ performance.
 diameter change relative to the resting baseline, blink rate, gaze metrics;
 epochs used for each measure}.
 
-\paragraph{Game score.}
-The score shown to participants on the leaderboard is the mean over the 36
-experimental cases of $\mathit{Acc}_c / \max(t_c^{\mathrm{s}}, 1)$, with
-$t_c^{\mathrm{s}}$ in seconds. It exists only as feedback and incentive;
-because it is dominated by speed, it is not used as a dependent variable.
+\paragraph{Results shown to participants.}
+Participants see two figures apart, for each dossier and over the 36
+experimental cases: the number of rules they judged correctly and the time they
+spent on the cases, the sum of their laps. The leaderboard ranks participants by
+the number of correctly judged rules, breaking ties by the shorter total time
+and then by the earlier finish, in line with the instruction to work as fast as
+possible without making mistakes. It exists only as feedback and incentive:
+speed and accuracy are never combined into a single score.
 
 
 \subsubsection{Reproducibility settings}
@@ -630,18 +645,22 @@ protocol below.
   \item \textbf{Device setup.} The experimenter fits and checks the
     physiological sensors and calibrates the eye tracker
     (Section~\ref{subsubsec:devices_calibration}), and starts all recordings.
+    The clocks of the experiment computer and of the experimenter's computer
+    are synchronised.
   \item \textbf{Baseline questionnaire.} The participant logs in with a
     pseudonymous participant code, which registers them on the platform and
     assigns their version (Section~\ref{subsec:design}), and completes the
     baseline questionnaire.
-  \item \textbf{Resting baseline.} The participant watches the aquarium video
-    for 120~s.
   \item \textbf{Tutorial and warm-up.} The participant follows the tutorial and
     completes the two practice dossiers (Section~\ref{subsubsec:warmup}).
-  \item \textbf{Experimental blocks.} The experimenter generates the message
-    sequence for the participant's version and sends each message by hand
-    through Microsoft Teams, at the moments set in
-    Section~\ref{subsec:design}. Overall, the participant completes 12
+  \item \textbf{Resting baseline.} Right after the NASA-TLX of the second
+    practice dossier, the participant watches the aquarium video full screen
+    for 120~s.
+  \item \textbf{Experimental blocks.} From a second computer, the experimenter
+    generates the message sequence for the participant's version and sends
+    each message by hand through Microsoft Teams, at the moments set in
+    Section~\ref{subsec:design}, and the message generator logs when each one
+    is sent. Overall, the participant completes 12
     dossiers and 36 cases, and provides 36 mental-effort ratings and 12
     NASA-TLX questionnaires.
   \item \textbf{Results.} The application exports the data and shows the
@@ -653,4 +672,6 @@ protocol below.
 \paragraph{Limitations.}
 Because the experimenter sends the messages by hand, the rest between dossiers
 depends on when the experimenter sends the next message, although it targets
-60~s.
+60~s. The logged sending times carry the error of the clock synchronisation
+between the two computers and the delay until the experimenter marks each
+message as sent.

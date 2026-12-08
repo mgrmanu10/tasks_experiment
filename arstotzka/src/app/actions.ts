@@ -102,7 +102,8 @@ export async function submitQuestionnaire(formData: FormData) {
     sameSite: 'lax'
   })
 
-  redirect('/dashboard?baselineVideo=1')
+  // The tutorial, then the warmup. The resting baseline comes after the warmup.
+  redirect('/dashboard?tutorial=1')
 }
 
 export async function logoutUser() {

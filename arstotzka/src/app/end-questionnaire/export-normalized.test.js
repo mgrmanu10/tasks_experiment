@@ -39,7 +39,6 @@ function makeCase (caseNumber, opts = {}) {
     correctRulesCount: 2,
     totalRulesCount: 3,
     caseAccuracy: opts.accuracy ?? 0.6667,
-    casePerformance: 0.0534,
     lapsCount: opts.laps?.length ?? 1,
     laps: opts.laps ?? [{ lapNumber: 1, sessionTimeMs: 12480, sessionTimeSecs: 12 }],
     decisionCorrect: true,
@@ -70,8 +69,9 @@ function makeInput (version = 'A') {
       timeSinceCaffeine: '', timeSinceAlcohol: '', timeSinceActivity: '', timeSinceStress: ''
     },
     globalAccuracy: 0.5683,
-    globalPerformance: 0.1492,
-    totalTimeSecs: 900,
+    totalCorrectRules: 6,
+    totalRules: 9,
+    totalTimeMs: 37440,
     experimentFinishedAt: '2026-01-01T12:00:00.000Z',
     appVersion: 'abc1234',
     dossiersVersion: 'def5678',
@@ -85,6 +85,9 @@ function makeInput (version = 'A') {
         startedAt: '2026-01-01T09:00:00.000Z',
         finishedAt: '2026-01-01T09:00:30.000Z',
         remainingTime: 150,
+        correctRules: 2,
+        totalRules: 3,
+        timeMs: 12480,
         cases: [makeCase('W1.1')],
         nasaTlx: nasa
       },
@@ -99,7 +102,9 @@ function makeInput (version = 'A') {
         finishedAt: '2026-01-01T10:02:00.000Z',
         remainingTime: 60,
         dossierAccuracy: 0.3333,
-        dossierPerformance: 0.05,
+        correctRules: 4,
+        totalRules: 6,
+        timeMs: 24960,
         cases: [
           makeCase('1_E_I_1.1', {
             interrupted: true,
@@ -129,7 +134,9 @@ function makeInput (version = 'A') {
         finishedAt: '2026-01-01T11:03:00.000Z',
         remainingTime: 0,
         dossierAccuracy: 0,
-        dossierPerformance: 0.02,
+        correctRules: 2,
+        totalRules: 3,
+        timeMs: 12480,
         cases: [makeCase('1_D_NI_1.1', { accuracy: 0.5 })],
         nasaTlx: nasa
       }
@@ -172,6 +179,13 @@ function csvHeaders (text) {
 /** The codebook as it ships, one [File, Column, Unit_Or_Values, Description] per row. */
 function codebookRows () {
   return parseCsv(buildCodebookCsv()).map(r => [r.File, r.Column, r.Unit_Or_Values, r.Description])
+}
+
+/** The description the codebook gives a column of a file. */
+function codebookDescription (file, column) {
+  const row = codebookRows().find(r => r[0] === file && r[1] === column)
+  assert.ok(row, `codebook lacks ${file} ${column}`)
+  return row[3]
 }
 
 /** Every entry of the guide of the PDF: its times, then the fields of each file. */
@@ -330,6 +344,91 @@ test('case_rules.csv gives the logical form of each rule, and the breach type on
   })
 })
 
+// #94: the link of each rule in the chain of its call, on each rule judgement.
+test('case_rules.csv gives the chain position of each rule, the rules it inherits from, and the solution and type of the value it produces', () => {
+  const input = makeInput()
+  const c = input.dossiers.flatMap(d => d.cases).find(x => x.caseNumber === '1_E_I_1.1')
+  c.ruleResults = [
+    { ruleId: 'rule_1', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 1, inheritsFrom: [], producedValue: '5 meses completos', producedValueType: 'QUANTITY' },
+    { ruleId: 'rule_2', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 2, inheritsFrom: ['rule_1'], producedValue: 'la Dra. Ruiz', producedValueType: 'IDENTITY' },
+    { ruleId: 'rule_3', userMark: 'PASS', correctMark: 'PASS', isCorrect: true, chainPosition: 3, inheritsFrom: ['rule_2', 'rule_1'], producedValueType: 'IDENTITY' }
+  ]
+  const rows = parseCsv(buildCaseRulesCsv(input)).filter(r => r.Case_Number === '1_E_I_1.1')
+  const byRule = Object.fromEntries(rows.map(r => [r.Rule_ID, [r.Chain_Position, r.Inherits_From, r.Produced_Value, r.Produced_Value_Type]]))
+  assert.deepEqual(byRule, {
+    rule_1: ['1', '', '5 meses completos', 'QUANTITY'],
+    rule_2: ['2', 'rule_1', 'la Dra. Ruiz', 'IDENTITY'],
+    rule_3: ['3', 'rule_2;rule_1', '', 'IDENTITY']
+  })
+  // A case without a chain (the warmup, the material before #94) leaves the four columns empty.
+  const other = parseCsv(buildCaseRulesCsv(input)).find(r => r.Case_Number !== '1_E_I_1.1')
+  assert.deepEqual([other.Chain_Position, other.Inherits_From, other.Produced_Value, other.Produced_Value_Type], ['', '', '', ''])
+})
+
+test('the codebook explains the chain columns of case_rules.csv', () => {
+  const explained = codebookRows().filter(r => r[0] === 'case_rules.csv').map(r => r[1])
+  for (const column of ['Chain_Position', 'Inherits_From', 'Produced_Value', 'Produced_Value_Type']) {
+    assert.ok(explained.includes(column), `codebook lacks ${column}`)
+    assert.ok(csvHeaders(buildCaseRulesCsv(makeInput())).includes(column), `case_rules.csv lacks ${column}`)
+  }
+})
+
+// #92: the difficulty is how deep into the chain a dossier goes, and what that loads in
+// working memory is how many inherited values are pending at a time.
+test('the codebook describes the number of rules as the depth of the chain, with the values pending at a time in each level', () => {
+  const rulesCount = codebookDescription(ALL_FILES, 'Rules_Count')
+  assert.match(rulesCount, /depth of the chain/)
+  assert.match(rulesCount, /3 in Easy \(rule_1\.\.rule_3\), with at most one inherited value pending at a time/)
+  assert.match(rulesCount, /6 in Difficult \(rule_1\.\.rule_6\), with two pending at a time/)
+  assert.match(codebookDescription(ALL_FILES, 'Difficulty'), /Rules_Count/)
+})
+
+// #92: the Easy dossiers of set 2 went from R4-R6 to R1-R3.
+test('the codebook says that both Easy sets use R1-R3', () => {
+  const caseSet = codebookDescription(ALL_FILES, 'Case_Set')
+  assert.match(caseSet, /In Easy, both sets use rules R1-R3/)
+  assert.doesNotMatch(caseSet, /R4-R6/)
+})
+
+// #92: in each call and difficulty, each active rule has as many akins of each sense, and
+// an Easy dossier has three active rules for the six akins of its three notes.
+test('the codebook gives the akins of each sense per active rule: two of each in Easy and one of each in Difficult', () => {
+  const compliance = codebookDescription('cases.csv', 'Akin_Compliance_Rule_ID')
+  assert.match(compliance, /each active rule has the same number of akins of each sense: two of each in Easy and one of each in Difficult/)
+  assert.match(compliance, /each logical form has 12 akins of each sense/)
+  assert.doesNotMatch(compliance, /each rule has one akin of each sense/)
+})
+
+// #113: the warmup dossiers have 1 rule (W_T_1) and 8 (W_T_2), and the material without
+// akin noise is the warmup, not the baseline (the resting video of the aquarium).
+test('the codebook and the guide of the PDF give the rules of the warmup and call it the warmup', () => {
+  const totalRules = codebookRows().find(([file, column]) => file === 'cases.csv' && column === 'Total_Rules_Count')
+  assert.ok(totalRules)
+  assert.equal(totalRules[2], '3 | 6 (1 | 8 in the warmup)')
+  for (const column of ['Akin_Breach_Rule_ID', 'Akin_Compliance_Rule_ID']) {
+    const description = codebookDescription('cases.csv', column)
+    assert.match(description, /the warmup/, column)
+    assert.doesNotMatch(description, /baseline/, column)
+  }
+  const guide = guideEntries().filter(e => e.file === 'cases.csv')
+  assert.equal(guide.find(e => e.column === 'Total_Rules_Count').unit, '3 | 6 (1 | 8 in the warmup)')
+  for (const column of ['Akin_Breach_Rule_ID', 'Akin_Compliance_Rule_ID']) {
+    const description = guide.find(e => e.column === column).description
+    assert.match(description, /the warmup/, column)
+    assert.doesNotMatch(description, /baseline/, column)
+  }
+})
+
+// #99: the fingerprint hashes the name and the rules of each dossier served
+// (fingerprintDossiers in src/lib/participant-export.ts), and the codebook said it also
+// changed with the texts of the cases.
+test('the codebook says the material fingerprint changes with the names of the dossiers and the statement of the rules, not with the text of the cases', () => {
+  const fingerprint = codebookDescription('global.csv', 'Dossiers_Version')
+  assert.match(fingerprint, /changes with the names of the dossiers and the statement of their rules/)
+  assert.match(fingerprint, /not with the text of the cases/)
+  assert.doesNotMatch(fingerprint, /case texts change/)
+})
+
 // So that false alarms can be traced to the akin noise of the note (#48), by the sense in
 // which each akin lures (#60).
 test('cases.csv names the rules the two akin sentences point to, the breach one and the compliance one, with their logical forms', () => {
@@ -388,6 +487,13 @@ test('global.csv separates pooled from balanced rule accuracy', () => {
   assert.equal(row.Global_Rule_Accuracy_Balanced, '0.5834')
   assert.equal(row.App_Version, 'abc1234')
   assert.equal(row.Dossiers_Version, 'def5678')
+})
+
+test('global.csv gives the correct rules, the rules and the time in milliseconds of the experimental cases', () => {
+  const csv = buildGlobalCsv(makeInput())
+  const row = parseCsv(csv)[0]
+  assert.deepEqual([row.Correct_Rules, row.Total_Rules, row.Total_Time_Ms], ['6', '9', '37440'])
+  assert.ok(!csvHeaders(csv).includes('Total_Time_Secs'), 'Total_Time_Secs added up truncated seconds')
 })
 
 test('NASA-TLX exports weighted subscales and a rounded overall score', () => {
@@ -587,6 +693,16 @@ test('dossiers.csv records whether the dossier clock ran out', () => {
   assert.equal(byKey['1_E_I_International Mobility (Ph.D.)'].Timed_Out, 'FALSE')
 })
 
+// ADR 0005: each level with its two figures, the rules judged correctly and the time on the cases.
+test('dossiers.csv gives the correct rules, the rules and the time on the cases of each dossier', () => {
+  const rows = parseCsv(buildDossiersCsv(makeInput()))
+  assert.deepEqual(rows.map(r => [r.Dossier_Key, r.Correct_Rules, r.Total_Rules, r.Time_Ms]), [
+    ['W_T_1', '2', '3', '12480'],
+    ['1_E_I_International Mobility (Ph.D.)', '4', '6', '24960'],
+    ['1_D_NI_International Mobility (Ph.D.)', '2', '3', '12480']
+  ])
+})
+
 // The questionnaire asks Performance as success, from low to high (NasaTlxModal), the
 // other way round from the other five subscales: the scores reverse-code it.
 test('nasa_tlx.csv reports RTLX with Performance reverse-coded, alongside the weighted score', () => {
@@ -621,6 +737,95 @@ test('Trial_Number runs 1..n in the order the participant met the cases', () => 
     ['1_E_I_1.1', 2], ['1_E_I_1.2', 3],
     ['1_D_NI_1.1', 4]
   ])
+})
+
+/**
+ * The interrupted Easy block of the simulated session of 23 November (version A): the
+ * participant leaves IntPhD at its case 2, works through Prof and SpinOff, and comes
+ * back to Prof 3 and then IntPhD 3.
+ */
+function makeInterruptedBlock () {
+  const input = makeInput()
+  const at = minute => `2026-01-01T10:${String(minute).padStart(2, '0')}:00.000Z`
+  const opened = (caseNumber, minute) => makeCase(caseNumber, {
+    laps: [{ lapNumber: 1, sessionTimeMs: 12480, sessionTimeSecs: 12, startedAt: at(minute), endedAt: at(minute + 1) }],
+    markEvents: [{ ruleId: 'rule_1', mark: 'PASS', sequence: 1, elapsedMs: 1800, sinceResumeMs: 1800, lapNumber: 1, isRevision: false }]
+  })
+  const dossier = (orderIndex, call, label, minute, cases) => ({
+    ...input.dossiers[1],
+    orderIndex,
+    dossierKey: `${call}_E_I_${label}`,
+    dossierName: `Exp 24-00${call} ${label}`,
+    startedAt: at(minute),
+    cases
+  })
+  input.dossiers = [
+    input.dossiers[0],
+    dossier(5, 1, 'IntPhD', 1, [opened('1_E_I_1.1', 1), opened('1_E_I_1.2', 3), opened('1_E_I_1.3', 41)]),
+    dossier(6, 2, 'Prof', 5, [opened('2_E_I_2.1', 5), opened('2_E_I_2.2', 7), opened('2_E_I_2.3', 37)]),
+    dossier(7, 3, 'SpinOff', 9, [opened('3_E_I_3.1', 9), opened('3_E_I_3.2', 11), opened('3_E_I_3.3', 13)])
+  ]
+  return input
+}
+
+test('in a block with interruptions Trial_Number follows when each case was first opened, not the order of the dossiers', () => {
+  const rows = parseCsv(buildFullExperimentCsv(makeInterruptedBlock()))
+  assert.deepEqual(
+    rows.map(r => [r.Case_Number, r.Dossier_Order, r.Trial_Number]),
+    [
+      ['1_E_I_1.1', '1', '1'], ['1_E_I_1.2', '1', '2'],
+      ['2_E_I_2.1', '2', '3'], ['2_E_I_2.2', '2', '4'],
+      ['3_E_I_3.1', '3', '5'], ['3_E_I_3.2', '3', '6'], ['3_E_I_3.3', '3', '7'],
+      ['2_E_I_2.3', '2', '8'],
+      ['1_E_I_1.3', '1', '9']
+    ]
+  )
+  // cases.csv and rule_events.csv count the warmup case too, which came first.
+  const cases = parseCsv(buildCasesCsv(makeInterruptedBlock()))
+  assert.equal(cases.find(r => r.Case_Number === 'W1.1').Trial_Number, '1')
+  assert.equal(cases.find(r => r.Case_Number === '2_E_I_2.3').Trial_Number, '9')
+  assert.equal(cases.find(r => r.Case_Number === '1_E_I_1.3').Trial_Number, '10')
+  const marks = parseCsv(buildRuleEventsCsv(makeInterruptedBlock()))
+  assert.ok(marks.length > 0)
+  for (const r of marks) {
+    assert.equal(r.Trial_Number, cases.find(c => c.Case_Number === r.Case_Number).Trial_Number)
+  }
+})
+
+test('the cases of the dossiers never started come last, dossier by dossier, whatever their laps say', () => {
+  const input = makeInterruptedBlock()
+  input.dossiers[2].startedAt = ''
+  input.dossiers[3].startedAt = ''
+  const rows = parseCsv(buildCasesCsv(input))
+  assert.deepEqual(
+    rows.map(r => [r.Case_Number, Number(r.Trial_Number)]).sort((a, b) => a[1] - b[1]).map(([c]) => c),
+    ['W1.1', '1_E_I_1.1', '1_E_I_1.2', '1_E_I_1.3',
+      '2_E_I_2.1', '2_E_I_2.2', '2_E_I_2.3', '3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3']
+  )
+})
+
+test('a first case without a lap time goes just before the next case of its dossier', () => {
+  const input = makeInterruptedBlock()
+  // SpinOff 1 has no lap time; the dossier start, by another clock, is not used.
+  input.dossiers[3].cases[0] = makeCase('3_E_I_3.1')
+  input.dossiers[3].startedAt = '2026-01-01T09:00:00.000Z'
+  const rows = parseCsv(buildFullExperimentCsv(input))
+  assert.deepEqual(
+    rows.map(r => r.Case_Number).slice(4, 7),
+    ['3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3']
+  )
+})
+
+test('a case never opened in a started dossier comes right after the case before it', () => {
+  const input = makeInterruptedBlock()
+  // Prof 3 was never opened: no laps, no time.
+  input.dossiers[2].cases[2] = makeCase('2_E_I_2.3', { laps: [] })
+  const rows = parseCsv(buildFullExperimentCsv(input))
+  assert.deepEqual(
+    rows.map(r => r.Case_Number),
+    ['1_E_I_1.1', '1_E_I_1.2', '2_E_I_2.1', '2_E_I_2.2', '2_E_I_2.3',
+      '3_E_I_3.1', '3_E_I_3.2', '3_E_I_3.3', '1_E_I_1.3']
+  )
 })
 
 test('events.csv lists the events in time order, each in its dossier, case and lap', () => {
@@ -759,8 +964,7 @@ test('the guide gathers the times of every file first: when dossiers, laps, mark
   ]) {
     assert.ok(times.includes(time), `${time} is not among the times`)
   }
-  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is:
-  // a rate per second, such as Case_Performance, is not a time.
+  // Every column named as a time (…At, …_Ms, …_Secs) is among them, and nothing else is.
   const namedAsTimes = guideEntries(guide).filter(e => /(At|_Ms|_Secs)$/.test(e.column)).map(e => `${e.file} ${e.column}`)
   assert.deepEqual([...times].sort(), namedAsTimes.sort())
 })
@@ -947,4 +1151,100 @@ test('full_experiment.csv gives no verdict time nor duration to a case left with
   input.dossiers[1].cases[1] = c
   const row = parseCsv(buildFullExperimentCsv(input)).find(r => r.Case_Number === '1_E_I_1.2')
   assert.deepEqual([row.Case_Started_At, row.Case_Finished_At, row.Case_Duration_Ms], ['2026-01-01T10:00:00.000Z', '', ''])
+})
+
+// #67: full_experiment.xlsx, the rows of full_experiment.csv to open with a double click
+// in an Excel that, set to Spanish, does not split a comma-separated CSV.
+const { buildFullExperimentXlsx } = require('./export-normalized')
+const { readSheet } = require('read-excel-file/node')
+
+/** What a cell of full_experiment.csv must be in the .xlsx: empty, a boolean, a number or the text itself. */
+function asSpreadsheetCell (text) {
+  if (text === '') return null
+  if (text === 'TRUE' || text === 'FALSE') return text === 'TRUE'
+  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : text
+}
+
+/** An input with every kind of cell: numbers, decimals, booleans, text, and empty ones. */
+function makeInputWithGaps () {
+  const input = makeInput()
+  input.dossiers[1].nasaTlx = null
+  input.dossiers[1].cases[1] = makeCase('1_E_I_1.2', { mentalEffort: '' })
+  return input
+}
+
+test('full_experiment.xlsx has the headers and values of full_experiment.csv, numbers as numbers and empty cells empty', async () => {
+  const input = makeInputWithGaps()
+  const csv = buildFullExperimentCsv(input)
+  const headers = csvHeaders(csv)
+  const [sheetHeaders, ...sheetRows] = await readSheet(await buildFullExperimentXlsx(input), { trim: false })
+  assert.deepEqual(sheetHeaders, FULL_EXPERIMENT_COLUMNS)
+  assert.deepEqual(sheetRows, parseCsv(csv).map(row => headers.map(h => asSpreadsheetCell(row[h]))))
+
+  const cell = (caseNumber, column) => sheetRows.find(r => r[headers.indexOf('Case_Number')] === caseNumber)[headers.indexOf(column)]
+  assert.equal(cell('1_E_I_1.1', 'Time_Ms'), 12480)
+  assert.equal(cell('1_E_I_1.1', 'Case_Accuracy'), 0.6667)
+  assert.equal(cell('1_E_I_1.1', 'Mental_Effort'), 6)
+  assert.equal(cell('1_E_I_1.1', 'Interrupted'), true)
+  assert.equal(cell('1_E_I_1.1', 'Failed_Rule_IDs'), 'rule_2;rule_3')
+  assert.equal(cell('1_E_I_1.2', 'Mental_Effort'), null)
+  assert.equal(cell('1_E_I_1.2', 'TLX_Weighted'), null)
+})
+
+test('the README says the .xlsx is for looking and the CSVs for analysing, and how to open a CSV in an Excel set to Spanish', () => {
+  const { buildReadme } = require('./export-codebook')
+  const readme = buildReadme('p1', '2026-01-01T12:00:00.000Z')
+  assert.match(readme, /full_experiment\.csv\s+one row per experimental case/)
+  assert.match(readme, /full_experiment\.xlsx\s+the same rows/)
+  assert.match(readme, /full_experiment\.xlsx is for looking at the data in Excel; analyse the CSVs/)
+  assert.match(readme, /Datos > Obtener datos > Desde texto\/CSV/)
+  assert.match(readme, /with comma as the delimiter/)
+})
+
+test('README.txt lists the PDF and says the ZIP holds every other file of the folder', () => {
+  const { buildReadme } = require('./export-codebook')
+  const readme = buildReadme('p1', '2026-01-01T12:00:00.000Z')
+  assert.match(readme, /full_experiment\.pdf\s+readable report/)
+  assert.match(readme, /full_experiment\.zip\s+every other file of the folder, this README and the PDF\s+included/)
+})
+
+/** The text files inside a ZIP, as an .xlsx is, by name. */
+function unzipText (zip) {
+  const { unzip } = require('../../lib/unzip-fixture')
+  return Object.fromEntries(Object.entries(unzip(zip)).map(([name, data]) => [name, data.toString('utf8')]))
+}
+
+test('full_experiment.xlsx keeps the header row in view and has filters on it, to sort and filter', async () => {
+  const files = unzipText(await buildFullExperimentXlsx(makeInput()))
+  const sheet = files['xl/worksheets/sheet1.xml']
+  assert.match(sheet, /<pane\b(?=[^>]*\bySplit="1")(?=[^>]*\btopLeftCell="A2")(?=[^>]*\bstate="frozen")[^>]*\/>/)
+  // 44 columns, A to AR, and the header row with the 3 experimental cases of the fixture.
+  assert.match(sheet, /<autoFilter ref="A1:AR4"\/>/)
+  // The range of the filters is also named in the workbook, as Excel writes it, and only once:
+  // Excel takes a second <definedNames> for a damaged file.
+  const workbook = files['xl/workbook.xml']
+  assert.equal(workbook.match(/<definedNames\b/g).length, 1)
+  assert.match(workbook, /<definedName name="_xlnm\._FilterDatabase" localSheetId="0" hidden="1">'full_experiment'!\$A\$1:\$AR\$4<\/definedName>/)
+})
+
+// ADR 0005: performance, accuracy divided by seconds, is gone. The NASA-TLX subscale of
+// that name is another thing and stays.
+test('no exported column is a performance score: the only Performance is the NASA-TLX subscale', () => {
+  const files = [
+    ...Object.values(buildAllNormalizedCsvs(makeInput(), 'p1')),
+    { name: 'p1_full_experiment.csv', content: buildFullExperimentCsv(makeInput()) }
+  ]
+  const performance = files.flatMap(({ name, content }) =>
+    csvHeaders(content).filter(header => /performance/i.test(header)).map(header => `${name.slice('p1_'.length)} ${header}`))
+  assert.deepEqual(performance.sort(), [
+    'full_experiment.csv NASA_Performance',
+    'nasa_tlx.csv Performance', 'nasa_tlx.csv PerformanceWeight', 'nasa_tlx.csv PerformanceWeighted'
+  ])
+})
+
+test('the codebook and the README explain no performance score, nor warn about one', () => {
+  const { buildReadme } = require('./export-codebook')
+  const scores = codebookRows().filter(row => /(Case|Dossier|Mean|Global)_Performance|accuracy\/second/.test(row.join(' ')))
+  assert.deepEqual(scores, [])
+  assert.doesNotMatch(buildReadme('p1', '2026-01-01T12:00:00.000Z'), /Performance/)
 })

@@ -7,7 +7,8 @@ import {
 } from '../../lib/experiment-factors'
 import { inTimeOrder } from '../../lib/participant-events'
 import { lapsOf, type Laps } from '../../lib/lap-ends'
-import type { AkinLure, BreachType, LogicalForm } from '../../lib/item-properties'
+import type { AkinLure, BreachType, InheritedValueType, LogicalForm } from '../../lib/item-properties'
+import type { XlsxValue } from '../../lib/xlsx'
 
 type BaselineQuestionnaire = {
   age: number
@@ -39,6 +40,13 @@ type RuleResult = {
   breachType?: BreachType
   /** Only when an akin noise sentence of the note points to the rule: the sense it lures in. */
   akinLure?: AkinLure
+  /** Only for material with a chain (#94): the link of the rule in the chain of its call. */
+  chainPosition?: number
+  /** The rules that produce the inherited values this rule uses. */
+  inheritsFrom?: string[]
+  /** The case's solution of the inherited value this rule produces, and its type. */
+  producedValue?: string
+  producedValueType?: InheritedValueType
 }
 
 type RuleMarkEvent = {
@@ -76,7 +84,6 @@ type DossierCase = {
   correctRulesCount?: number
   totalRulesCount?: number
   caseAccuracy?: number
-  casePerformance?: number
   lapsCount: number
   /** startedAt / endedAt: wall-clock bounds of the lap (ISO 8601 UTC), when recorded. */
   laps: { lapNumber: number; sessionTimeSecs: number; sessionTimeMs?: number; startedAt?: string; endedAt?: string }[]
@@ -107,7 +114,11 @@ type DossierExport = {
   /** The 180s dossier clock reached zero. Such dossiers are not comparable. */
   timedOut?: boolean
   dossierAccuracy?: number
-  dossierPerformance?: number
+  /** The two figures of the dossier (ADR 0005), as scoring gives them: the rules judged
+   *  correctly, the rules, and the time on its cases, the sum of their laps in ms. */
+  correctRules?: number
+  totalRules?: number
+  timeMs?: number
   cases: DossierCase[]
   /** Null when no NASA-TLX was stored for the dossier: exported as empty, never as zeros. */
   nasaTlx: {
@@ -148,25 +159,34 @@ type FullExperimentInput = {
   /** Event log of the participant session. */
   events?: EventExport[]
   globalAccuracy?: number
-  globalPerformance?: number
-  totalTimeSecs?: number
+  /** The two figures of the experiment (ADR 0005), over its experimental cases only:
+   *  the rules judged correctly, the rules, and the time on the cases in ms. */
+  totalCorrectRules?: number
+  totalRules?: number
+  totalTimeMs?: number
   experimentFinishedAt?: string
   /** Commit / content version, so a dataset can be traced to the material it used. */
   appVersion?: string
   dossiersVersion?: string
 }
 
-const csvCell = (value: unknown): string => {
-  const text = String(value ?? '').replace(/\r?\n/g, ' ')
-  return `"${text.replace(/"/g, '""')}"`
-}
+const boolStr = (value: boolean): string => (value ? 'TRUE' : 'FALSE')
 
-const formatDecimal = (value: number | undefined | null, digits = 4): number | string => {
+/** The text of a cell as the CSV writes it: on one line, a boolean as TRUE or FALSE. */
+const cellText = (value: unknown): string =>
+  typeof value === 'boolean' ? boolStr(value) : String(value ?? '').replace(/\r?\n/g, ' ')
+
+const csvCell = (value: unknown): string => `"${cellText(value).replace(/"/g, '""')}"`
+
+/** A cell of an export table, with its type; '' is an empty cell. */
+type ExportCell = string | number | boolean
+
+type ExportTable = { headers: string[]; rows: ExportCell[][] }
+
+const formatDecimal = (value: number | undefined | null, digits = 4): number | '' => {
   if (value === undefined || value === null || Number.isNaN(value)) return ''
   return Number(value.toFixed(digits))
 }
-
-const boolStr = (value: boolean): string => (value ? 'TRUE' : 'FALSE')
 
 /**
  * UTF-8 BOM. Without it Excel on Windows reads the file as the ANSI codepage and
@@ -216,22 +236,54 @@ const FACTOR_HEADERS = [
   'Rules_Count', 'Presentation_Order'
 ]
 
+/** Start of the first lap of the case (ISO 8601 UTC, browser clock): Case_Started_At. */
+function firstLapStartedAt(c: Pick<DossierCase, 'laps'>): string {
+  const first = [...c.laps].sort((a, b) => a.lapNumber - b.lapNumber)[0]
+  return first?.startedAt ?? ''
+}
+
+/** Milliseconds of an ISO time, or undefined when it is missing or unreadable. */
+function msOf(iso: string | undefined): number | undefined {
+  const ms = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(ms) ? ms : undefined
+}
+
 /**
  * Running 1..n index of the cases in the order the participant met them, across the
- * whole session. Presentation_Order alone only orders dossiers.
+ * whole session: by the start of the first lap of each case. In a block with
+ * interruptions that is not the order of the dossiers, since a case left at the change
+ * of dossier is met before the cases of the dossier that interrupted it are finished.
+ * What happens to the case afterwards is not its order: Interrupted,
+ * Resumption_Lag_Ms, Suspensions and Time_Ms measure that.
+ *
+ * A case without a lap time (never opened, or recorded before lap times existed) goes
+ * right after the case before it in its dossier, or right before the next one if it
+ * has none before it. A dossier with no lap time at all goes by its own start, as
+ * Presentation_Order: data without lap times keeps the order of the dossiers. The cases
+ * of the dossiers never started come last, dossier by dossier.
  */
 function trialNumbers(dossiers: DossierExport[], order: Map<number, number | ''>): Map<string, number> {
-  const trials = new Map<string, number>()
-  let n = 0
-  for (const d of [...dossiers].sort((a, b) => {
-    const ra = order.get(a.orderIndex)
-    const rb = order.get(b.orderIndex)
-    return (typeof ra === 'number' ? ra : Number.MAX_SAFE_INTEGER)
-      - (typeof rb === 'number' ? rb : Number.MAX_SAFE_INTEGER)
-  })) {
-    for (const c of d.cases) trials.set(c.caseNumber, ++n)
+  type Entry = { caseNumber: string; metAt: number; rank: number; position: number }
+  const met: Entry[] = []
+  const neverStarted: string[] = []
+  for (const d of dossiers) {
+    const rank = order.get(d.orderIndex)
+    if (typeof rank !== 'number') {
+      neverStarted.push(...d.cases.map(c => c.caseNumber))
+      continue
+    }
+    const lapStarts = d.cases.map(c => msOf(firstLapStartedAt(c)))
+    // Before the first case with a lap time: that case's time, or, with none in the
+    // dossier, the dossier start. Never the dossier start against lap times, which are
+    // read from another clock.
+    let metAt = lapStarts.find(t => t !== undefined) ?? msOf(d.startedAt) ?? Number.MAX_SAFE_INTEGER
+    d.cases.forEach((c, position) => {
+      metAt = lapStarts[position] ?? metAt
+      met.push({ caseNumber: c.caseNumber, metAt, rank, position })
+    })
   }
-  return trials
+  met.sort((a, b) => (a.metAt - b.metAt) || (a.rank - b.rank) || (a.position - b.position))
+  return new Map([...met.map(e => e.caseNumber), ...neverStarted].map((caseNumber, i) => [caseNumber, i + 1]))
 }
 
 function factorCells(d: DossierExport, order: Map<number, number | ''>, version: Version): unknown[] {
@@ -242,8 +294,15 @@ function factorCells(d: DossierExport, order: Map<number, number | ''>, version:
   ]
 }
 
-/** Sum of the case laps in milliseconds; falls back to the stored seconds. */
-function caseTimeMs(c: DossierCase): number | '' {
+/** What the time of a case is read from. */
+type TimedCase = Pick<DossierCase, 'timeSpentMs' | 'timeSpentSecs'> & { laps: { sessionTimeMs?: number }[] }
+
+/**
+ * Time on a case, as cases.csv and the PDF give it: the sum of its laps in milliseconds
+ * (ADR 0005). Data recorded before the laps existed falls back to the whole seconds
+ * stored with the verdict; '' when there is no time at all.
+ */
+export function caseTimeMs(c: TimedCase): number | '' {
   if (typeof c.timeSpentMs === 'number' && c.timeSpentMs > 0) return c.timeSpentMs
   const fromLaps = c.laps.reduce((sum, l) => sum + (l.sessionTimeMs ?? 0), 0)
   if (fromLaps > 0) return fromLaps
@@ -311,7 +370,7 @@ function resumptionTiming(c: DossierCase, laps: Laps) {
  */
 function caseClock(c: DossierCase, laps: Laps) {
   const ordered = [...c.laps].sort((a, b) => a.lapNumber - b.lapNumber)
-  const startedAt = ordered[0]?.startedAt ?? ''
+  const startedAt = firstLapStartedAt(c)
   const finishedAt = hasVerdict(c) ? (ordered[ordered.length - 1]?.endedAt ?? '') : ''
   const durationMs = startedAt && finishedAt ? Date.parse(finishedAt) - Date.parse(startedAt) : NaN
   const resumptions = laps.interrupted(c) ? ordered.filter(l => laps.isResumption(c.caseNumber, l.lapNumber)) : []
@@ -323,7 +382,7 @@ function caseClock(c: DossierCase, laps: Laps) {
     durationMs: Number.isFinite(durationMs) ? durationMs : ('' as number | ''),
     suspendedAt: suspendedLap?.endedAt ?? '',
     resumedAt: firstResumption?.startedAt ?? '',
-    suspensions: resumptions.length
+    suspensions: laps.suspensions(c)
   }
 }
 
@@ -389,7 +448,7 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
     ...FACTOR_HEADERS,
     'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
     'Remaining_Time_Secs',
-    'Dossier_Case_Accuracy', 'Dossier_Rule_Accuracy', 'Dossier_Performance',
+    'Dossier_Case_Accuracy', 'Dossier_Rule_Accuracy', 'Correct_Rules', 'Total_Rules', 'Time_Ms',
     'Cases_Interrupted', 'Total_Laps', 'Timed_Out'
   ]
   const rows = filtered.map(d => {
@@ -403,7 +462,8 @@ export function buildDossiersCsv(input: FullExperimentInput): string {
       input.participantId, d.orderIndex, d.dossierKey ?? '', d.dossierName,
       ...factorCells(d, order, input.version),
       d.sessionStatus, d.elapsedTimeSecs, d.startedAt, d.finishedAt, d.remainingTime,
-      formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy), formatDecimal(d.dossierPerformance),
+      formatDecimal(d.dossierAccuracy), formatDecimal(ruleAccuracy),
+      d.correctRules ?? '', d.totalRules ?? '', d.timeMs ?? '',
       d.cases.filter(c => laps.interrupted(c)).length,
       d.cases.reduce((s, c) => s + c.lapsCount, 0),
       boolStr(d.timedOut ?? false)
@@ -423,7 +483,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
     'Decision', 'Verdict_Mode', 'Breached_Rule_IDs', 'Correct_Decision', 'Failed_Rule_IDs',
     'Akin_Breach_Rule_ID', 'Akin_Breach_Rule_Logical_Form', 'Akin_Compliance_Rule_ID', 'Akin_Compliance_Rule_Logical_Form',
     'TimeSpent_Ms', 'TimeSpent_Secs', 'Mental_Effort',
-    'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy', 'Case_Performance',
+    'Correct_Rules_Count', 'Total_Rules_Count', 'Case_Accuracy',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'First_Action_Ms', 'Resumption_Lag_Ms', 'Mark_Revisions',
     'Laps_Count', 'DecisionCorrect', 'RulesCorrect', 'IsCorrect', 'Interrupted',
@@ -443,7 +503,7 @@ export function buildCasesCsv(input: FullExperimentInput): string {
         c.akinComplianceRuleId ?? '', c.akinComplianceRuleLogicalForm ?? '',
         caseTimeMs(c), c.timeSpentSecs, String(c.mentalEffort ?? ''),
         c.correctRulesCount?.toString() ?? '', c.totalRulesCount?.toString() ?? '',
-        formatDecimal(c.caseAccuracy), formatDecimal(c.casePerformance),
+        formatDecimal(c.caseAccuracy),
         hits, misses, falseAlarms, correctRejections,
         timing.firstActionMs, timing.resumptionLagMs, timing.revisions,
         c.lapsCount, boolStr(c.decisionCorrect), boolStr(c.rulesCorrect),
@@ -464,6 +524,32 @@ export function buildCasesCsv(input: FullExperimentInput): string {
  * Participant_ID and Case_Number.
  */
 export function buildFullExperimentCsv(input: FullExperimentInput): string {
+  const { headers, rows } = fullExperimentTable(input)
+  return buildCsv(headers, rows)
+}
+
+/** A cell of the table as the .xlsx stores it: a number or a boolean as such, '' empty, text as in the CSV. */
+function spreadsheetCell(value: ExportCell): XlsxValue {
+  if (value === '') return null
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'boolean') return value
+  return cellText(value)
+}
+
+/**
+ * full_experiment.xlsx: the rows and columns of full_experiment.csv, from the same
+ * table, for looking at them in Excel with a double click. An Excel set to Spanish
+ * reads ";" as the list separator and does not split a comma-separated CSV opened that
+ * way. The CSVs are the files to analyse.
+ */
+export async function buildFullExperimentXlsx(input: FullExperimentInput): Promise<Buffer> {
+  const { createXlsx } = await import('../../lib/xlsx')
+  const { headers, rows } = fullExperimentTable(input)
+  return createXlsx('full_experiment', headers, rows.map(row => row.map(spreadsheetCell)))
+}
+
+/** The rows and columns of full_experiment.csv and full_experiment.xlsx, every cell with its type. */
+function fullExperimentTable(input: FullExperimentInput): ExportTable {
   const laps = lapsOf(input.events)
   const experimental = input.dossiers.filter(d => factorsOf(d, input.version).phase === 'EXPERIMENTAL')
   const order = presentationOrder(experimental)
@@ -481,12 +567,12 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
     'NASA_Frustration', 'RTLX', 'TLX_Weighted',
     'Timed_Out'
   ]
-  const rows: { sortKey: number; cells: unknown[] }[] = []
+  const rows: { sortKey: number; cells: ExportCell[] }[] = []
   for (const d of experimental) {
     const f = factorsOf(d, input.version)
     const t = d.nasaTlx
     // A missing questionnaire stays empty on every case of the dossier, never 0.
-    const nasaCells = t
+    const nasaCells: ExportCell[] = t
       ? [
           t.mentalDemand, t.physicalDemand, t.temporalDemand,
           // As the participant answered it: perceived success. RTLX and TLX_Weighted reverse it.
@@ -509,22 +595,22 @@ export function buildFullExperimentCsv(input: FullExperimentInput): string {
         cells: [
           input.participantId, f.version, f.call, f.difficulty, f.interruption, f.condition, f.caseSet,
           d.dossierName, c.caseNumber, parseCaseIndex(c.caseNumber), dossierOrder, dossierOrder === '' ? '' : sortKey,
-          c.decision, c.correctDecision, boolStr(c.decisionCorrect), formatDecimal(c.caseAccuracy),
-          c.correctRulesCount?.toString() ?? '', wrongRules, c.totalRulesCount?.toString() ?? '',
+          c.decision, c.correctDecision, c.decisionCorrect, formatDecimal(c.caseAccuracy),
+          c.correctRulesCount ?? '', wrongRules, c.totalRulesCount ?? '',
           ruleIdList(c.failedRule), ruleIdList(c.breachedRuleIds),
           ruleIdList(c.ruleResults.filter(rr => !rr.isCorrect).map(rr => rr.ruleId)),
           caseTimeMs(c), timing.firstActionMs, c.lapsCount, timing.revisions,
-          boolStr(laps.interrupted(c)), timing.resumptionLagMs,
+          laps.interrupted(c), timing.resumptionLagMs,
           clock.startedAt, clock.finishedAt, clock.durationMs, clock.suspendedAt, clock.resumedAt, clock.suspensions,
-          String(c.mentalEffort ?? ''),
+          c.mentalEffort ?? '',
           ...nasaCells,
-          boolStr(d.timedOut ?? false)
+          d.timedOut ?? false
         ]
       })
     }
   }
   rows.sort((a, b) => a.sortKey - b.sortKey)
-  return buildCsv(headers, rows.map(r => r.cells))
+  return { headers, rows: rows.map(r => r.cells) }
 }
 
 export function buildCaseRulesCsv(input: FullExperimentInput): string {
@@ -533,7 +619,8 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Dossier_OrderIndex', 'Dossier_Key', 'Case_Number',
     ...FACTOR_HEADERS, 'Case_Index',
-    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'Akin_Lure', 'IsCorrect', 'Outcome'
+    'Rule_ID', 'Logical_Form', 'Panel_Position', 'UserMark', 'CorrectMark', 'Breach_Type', 'Akin_Lure', 'IsCorrect', 'Outcome',
+    'Chain_Position', 'Inherits_From', 'Produced_Value', 'Produced_Value_Type'
   ]
   const rows: unknown[][] = []
   for (const d of filtered) {
@@ -543,7 +630,8 @@ export function buildCaseRulesCsv(input: FullExperimentInput): string {
           input.participantId, d.orderIndex, d.dossierKey ?? '', c.caseNumber,
           ...factorCells(d, order, input.version), parseCaseIndex(c.caseNumber),
           rr.ruleId, rr.logicalForm ?? '', rr.panelPosition ?? '', rr.userMark, rr.correctMark,
-          rr.breachType ?? '', rr.akinLure ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark)
+          rr.breachType ?? '', rr.akinLure ?? '', boolStr(rr.isCorrect), classifyRuleOutcome(rr.userMark, rr.correctMark),
+          rr.chainPosition ?? '', (rr.inheritsFrom ?? []).join(';'), rr.producedValue ?? '', rr.producedValueType ?? ''
         ])
       }
     }
@@ -711,7 +799,7 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
   const headers = [
     'Participant_ID', 'Condition', 'Difficulty', 'Interruption', 'Version', 'Case_Set', 'Rules_Count',
     'N_Dossiers', 'N_Cases',
-    'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms', 'Mean_Performance',
+    'Rule_Accuracy', 'Case_Level_Accuracy', 'Mean_TimeSpent_Ms',
     'Hits', 'Misses', 'False_Alarms', 'Correct_Rejections',
     'Mean_Mental_Effort', 'Mean_NASA_TLX', 'Cases_Interrupted'
   ]
@@ -753,7 +841,6 @@ export function buildConditionsCsv(input: FullExperimentInput): string {
         formatDecimal(mean(allCases.map(c => c.caseAccuracy ?? 0))),
         formatDecimal(mean(allCases.map(c => (c.isCorrect ? 1 : 0)))),
         formatDecimal(mean(times), 0),
-        formatDecimal(mean(allCases.map(c => c.casePerformance ?? 0))),
         totals.hits, totals.misses, totals.falseAlarms, totals.correctRejections,
         formatDecimal(mean(mentalEfforts), 2),
         // Mean over the dossiers that have a questionnaire; missing ones are left out.
@@ -779,7 +866,7 @@ export function buildGlobalCsv(input: FullExperimentInput): string {
 
   const headers = [
     'Participant_ID', 'Version', 'Global_Rule_Accuracy', 'Global_Rule_Accuracy_Balanced',
-    'Global_Performance', 'Total_Time_Secs', 'Experiment_Finished_At',
+    'Correct_Rules', 'Total_Rules', 'Total_Time_Ms', 'Experiment_Finished_At',
     'App_Version', 'Dossiers_Version'
   ]
   const row = [
@@ -787,8 +874,9 @@ export function buildGlobalCsv(input: FullExperimentInput): string {
     input.version,
     formatDecimal(input.globalAccuracy),
     formatDecimal(balanced),
-    formatDecimal(input.globalPerformance),
-    input.totalTimeSecs ?? '',
+    input.totalCorrectRules ?? '',
+    input.totalRules ?? '',
+    input.totalTimeMs ?? '',
     input.experimentFinishedAt ?? '',
     input.appVersion ?? '',
     input.dossiersVersion ?? ''

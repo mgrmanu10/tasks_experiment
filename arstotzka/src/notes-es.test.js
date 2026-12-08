@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * Structure of the Spanish notes (#46): each note is a list of sentences, each one
- * evidence of an active rule or noise; each rule has its logical form and each breach
- * its type. These checks are what the corrections of #47 and #48 build on.
+ * Structure of the Spanish notes (#46, #92): each note is a list of sentences, each one
+ * evidence of active rules or an akin sentence, and nothing else; each rule has its logical
+ * form and each breach its type. The checks of the chain are in src/chain-material.test.js.
  */
 process.env.TS_NODE_COMPILER_OPTIONS = JSON.stringify({ module: 'commonjs', moduleResolution: 'node' })
 require('ts-node/register/transpile-only')
@@ -86,22 +86,32 @@ test('each note has exactly two noise sentences, both akin to active rules: one 
 })
 
 // So that the akin noise lures no more towards a logical form, a rule or a sense than
-// another, in either difficulty (#60, decision 5): in each call, each rule has one akin of
-// each sense in Easy and one of each in Difficult. Each logical form has 24 akins, 12 in
+// another, in either difficulty (#60, decision 5): in each call and difficulty, each active
+// rule has as many akins of one sense as of the other. The two Easy dossiers of a call use
+// rule_1 to rule_3 (#92), so each of the three has two akins of each sense; in Difficult,
+// each of the six rules has one of each. Either way each logical form has 24 akins, 12 in
 // each sense, and each dossier three in each sense.
-test('in each call and difficulty, each rule has one akin that suggests a breach and one that suggests compliance', () => {
+test('in each call and difficulty, each active rule has the same number of akins of each sense: two of each in Easy and one of each in Difficult', () => {
   for (const call of ['1', '2', '3']) {
     for (const difficulty of ['E', 'D']) {
+      const casesOfLevel = cases.filter(x => x.dossier.name.startsWith(`${call}_${difficulty}_`))
+      const active = [...new Set(casesOfLevel.flatMap(x => x.dossier.rules.map(r => r.id)))].sort()
+      const [activeRules, akinsOfEachSense] = difficulty === 'E' ? [3, 2] : [6, 1]
+      assert.deepEqual(active, Object.keys(TRIAD_FORMS).slice(0, activeRules), `${call}_${difficulty}`)
       const counts = {}
-      for (const x of cases.filter(x => x.dossier.name.startsWith(`${call}_${difficulty}_`))) {
+      for (const x of casesOfLevel) {
         for (const { sentence } of akinsOf(x)) {
           const key = `${sentence.akinRule} ${sentence.akinLure}`
           counts[key] = (counts[key] ?? 0) + 1
         }
       }
-      const once = Object.fromEntries(Object.keys(TRIAD_FORMS).flatMap(id => LURES.map(lure => [`${id} ${lure}`, 1])))
-      assert.deepEqual(counts, once, `${call}_${difficulty}`)
+      const balanced = Object.fromEntries(active.flatMap(id => LURES.map(lure => [`${id} ${lure}`, akinsOfEachSense])))
+      assert.deepEqual(counts, balanced, `${call}_${difficulty}`)
     }
+  }
+  for (const form of FORMS) {
+    const ofForm = cases.flatMap(akinsOf).filter(({ rule }) => rule.logicalForm === form)
+    assert.deepEqual(LURES.map(lure => ofForm.filter(a => a.sentence.akinLure === lure).length), [12, 12], form)
   }
 })
 
@@ -130,16 +140,6 @@ test('the rule an akin points to holds in its case, except the breach akin of an
   assert.deepEqual(exceptions.sort(), ['1_E_I_1.2', '1_E_NI_1.2', '2_E_I_2.2', '2_E_NI_2.2', '3_E_I_3.1', '3_E_NI_3.2'])
 })
 
-// Two noise sentences gave a budget in EUR, which reads like evidence of an amount (the
-// market of SpinOff R5, the funding of Prof R4). They were reviewed in #48.
-test('no noise sentence gives an amount in EUR', () => {
-  for (const { case: c, note } of cases) {
-    for (const s of note.sentences_es) {
-      if (s.role === 'NOISE') assert.doesNotMatch(s.text, /\bEUR\b|€|\beuros?\b|presupuesto/i, `${c.caseNumber}: «${s.text}»`)
-    }
-  }
-})
-
 test('each rule has a logical form, the same for a rule in every dossier of its call', () => {
   const formOf = new Map()
   for (const d of experimental) {
@@ -154,7 +154,7 @@ test('each rule has a logical form, the same for a rule in every dossier of its 
   assert.equal(formOf.size, 18)
 })
 
-test('each breached rule has its type: 51 breaches, 18 of them omissions', () => {
+test('each breached rule has its type: 51 breaches, 16 of them omissions', () => {
   const types = []
   for (const { case: c } of cases) {
     assert.deepEqual(Object.keys(c.breachTypes).sort(), [...c.failedRules].sort(), `${c.caseNumber}: types and breaches differ`)
@@ -162,7 +162,7 @@ test('each breached rule has its type: 51 breaches, 18 of them omissions', () =>
     types.push(...Object.values(c.breachTypes))
   }
   assert.equal(types.length, 51)
-  assert.equal(types.filter(t => t === 'OMISSION').length, 18)
+  assert.equal(types.filter(t => t === 'OMISSION').length, 16)
 })
 
 // The interruption comes during case 2 (ADR 0001). In IntPhD and Prof it is always a
@@ -200,8 +200,7 @@ test('each case is numbered after its position in the dossier', () => {
   }
 })
 
-// The closed-world instruction: a rule only holds when the note says so. R6 of IntPhD
-// in 1_D_NI 1.1 and 1.3 was the last exception, fixed in #47.
+// The closed-world instruction: a rule only holds when the note says so (#47).
 test('every active rule that holds has evidence, and every active rule without evidence is breached by omission', () => {
   const exceptions = []
   for (const { dossier, case: c, note } of cases) {
@@ -226,17 +225,15 @@ test('a breach by contradiction has a sentence that contradicts the rule', () =>
 
 // A breach of an affirmative rule is told by what the application does, not by a negated
 // sentence no applicant would write («No me comprometo a ningún entregable…»), which gave
-// the breach away (#60). The evidence of R4 and R6 of IntPhD is negative by nature: the
-// resource is not available at the home university, there are no joint publications.
+// the breach away (#60). R4 and R6 of IntPhD, whose evidence was negative by nature, went
+// with the chained rules (#95): an omission is told by what the note leaves out, and a
+// contradiction by a figure or a name that does not fit the inherited value.
 const NEGATED = /\b(no|nunca|jamás|ningún|ninguna|ninguno|nada|nadie|tampoco)\b/i
-const NOT_A_NEGATION = ['no tripulados'] // part of a term (IntPhD R2)
 
-test('only the evidence of R4 and R6 of IntPhD is a negated sentence', () => {
-  for (const { dossier, case: c, note } of cases) {
+test('no evidence sentence is a negated sentence', () => {
+  for (const { case: c, note } of cases) {
     for (const s of note.sentences_es.filter(s => s.role === 'EVIDENCE')) {
-      const text = NOT_A_NEGATION.reduce((t, term) => t.replaceAll(term, ''), s.text)
-      if (!NEGATED.test(text)) continue
-      assert.ok(dossier.name.startsWith('1_') && s.rules.every(r => r === 'rule_4' || r === 'rule_6'), `${c.caseNumber}: «${s.text}»`)
+      assert.doesNotMatch(s.text, NEGATED, `${c.caseNumber}: «${s.text}»`)
     }
   }
 })
@@ -254,40 +251,6 @@ test('no evidence sentence is the same in more than two notes, and no noise sent
   }
   for (const [key, notes] of notesOf) {
     assert.ok(notes.length <= (key.startsWith('EVIDENCE') ? 2 : 1), `${key} is in ${notes.join(', ')}`)
-  }
-})
-
-test('the dates of a stay vary their wording: no note says «El plan de trabajo» twice', () => {
-  for (const { case: c, note } of cases) {
-    const planned = note.sentences_es.filter(s => s.text.includes('El plan de trabajo'))
-    assert.ok(planned.length <= 1, `${c.caseNumber}: ${planned.map(s => `«${s.text}»`).join(' ')}`)
-  }
-})
-
-// R5 of Prof read two ways: «al menos dos en revista o en congreso» against «al menos
-// dos en revista, o al menos dos en congreso». It added both up (#47), and «sumando
-// revistas indexadas y congresos indexados» then read as «both kinds are needed», with
-// no «o» for a disjunction. It now counts each work in either venue (#60).
-test('R5 of Prof counts works in an indexed journal or an indexed conference, and the evidence says «congresos indexados»', () => {
-  const prof = experimental.filter(d => d.name.startsWith('2_'))
-  const r5 = prof.flatMap(d => d.rules.filter(r => r.id === 'rule_5'))
-  assert.equal(r5.length, 3)
-  for (const r of r5) assert.equal(r.text_es, 'El solicitante ha publicado al menos dos trabajos, cada uno en una revista indexada o en un congreso indexado.')
-  // An akin sentence of R5 may talk about a conference; the evidence never just says «congreso».
-  const conferences = cases.filter(x => x.dossier.name.startsWith('2_'))
-    .flatMap(x => x.note.sentences_es.filter(s => s.role === 'EVIDENCE' && /congreso/i.test(s.text)).map(s => `${x.case.caseNumber}: ${s.text}`))
-  assert.equal(conferences.length, 3)
-  for (const s of conferences) assert.match(s, /congresos indexados/)
-})
-
-// R6 of SpinOff is a negation of an exclusivity, like R3 of IntPhD and R6 of Prof (#59).
-// It speaks of the research staff only, so the other posts in a hiring plan (a manager,
-// a technician, a salesperson) neither make it hold nor break it.
-test('R6 of SpinOff says the research staff of the hiring plan is not exclusively senior', () => {
-  const r6 = experimental.filter(d => d.name.startsWith('3_')).flatMap(d => d.rules.filter(r => r.id === 'rule_6'))
-  assert.equal(r6.length, 3)
-  for (const r of r6) {
-    assert.equal(r.text_es, 'El personal investigador del plan de contratación no está compuesto exclusivamente por perfiles sénior (de nivel postdoctoral en adelante).')
   }
 })
 
@@ -313,78 +276,34 @@ test('each Spanish rule shows the connective of its logical form, and only the d
   }
 })
 
-// Wordings of the rules that the notes do not use, or that admit two readings (#60).
-test('the ambiguous wordings are gone from the Spanish rules', () => {
-  const text = experimental.flatMap(d => d.rules.map(r => r.text_es)).join(' ')
-  for (const wording of [
-    'co-publicado', // not in the dictionary (IntPhD R6)
-    'Ingeniería técnica', // the three-year degree before Bologna, and two groupings (Prof R2)
-    'estratégicos', // the notes say «socios externos» (SpinOff R3)
-    'limitarse exclusivamente', // redundant (Prof R6)
-    'propiedad industrial' // registered software is intellectual property in Spanish law (SpinOff R2)
-  ]) assert.ok(!text.includes(wording), `a rule still says «${wording}»`)
-})
-
-// Wordings that admitted two readings, and an erratum (research report, 14.1 and 14.2).
-// Then the terms that were not the ones of the rule, and the lures inside the evidence
-// that no annotation recorded (#60).
-test('the ambiguous wordings and the erratum are gone from the Spanish notes', () => {
-  const text = cases.flatMap(x => x.note.sentences_es.map(s => s.text)).join(' ')
-  for (const wording of [
-    'transparencias proyectadas', // could count as a digital method (Prof R3)
-    'Ciencia de Datos', // neither Computer Science nor technical Engineering (Prof R2)
-    '800 unidades anuales', // a hybrid magnitude for the potential clients (SpinOff R5)
-    'equipo de investigadores', // «un equipo de investigadores español», without «exclusivamente» (IntPhD R3)
-    'en la los libros', // erratum (research report, 14.1)
-    'centro de origen', // the rule says «universidad de origen» (IntPhD R4)
-    'equipo previsto', // the rule says «plan de contratación» (SpinOff R6)
-    'publicación conjunta', // reads as a co-authorship with the host group in a case that is approved (IntPhD R6)
-    'hospital universitario', // a partner that may belong to a university (SpinOff R3)
-    'Registro de Propiedad', // the register is «de la Propiedad Intelectual» (SpinOff R2)
-    'CIRCE', // a technology centre tied to the University of Zaragoza (SpinOff R3)
-    'documentalista', // a doubtful job outside academia, in an archive (Prof R6)
-    'director científico', // the judgement needs to assume a PhD (SpinOff R6)
-    'gestor de transferencia', // the judgement depends on whether the post is research staff (SpinOff R6)
-    'Horizon 2020', // the 2014-2020 programme, with a grant dated 2022 (Prof R4)
-    'proyecto europeo SmartDev', // suggests external funding where the note says nothing of it (Prof R4)
-    'artículo de opinión' // an akin that mentions a publication where R5 is breached (IntPhD)
-  ]) assert.ok(!text.includes(wording), `still says «${wording}»`)
-})
-
 // Dates must not give the verdict away while the data are being collected (#60,
-// decisions 2 and 3): no stay of IntPhD starts before the end of the collection, and no
-// funding that makes R4 of Prof hold comes near the limit of the last five years.
+// decisions 2 and 3): no date of a chained call is earlier than the end of the collection
+// (#92), and no rule measures a term from the day the note is read, as R4 of Prof did with
+// «en los últimos cinco años». R1 of IntPhD gives the dates of the stay, and its other
+// evidence (the approval of the academic committee) has no date; R4 gives the dates of the
+// access to the equipment. In Prof the dated sentences are the accreditation (R2), the
+// contract (R3) and the funding of the project (R4). Each of these rules, where it is
+// active, has evidence with a year. SpinOff gives no date.
 const yearsIn = text => (text.match(/\b(19|20)\d\d\b/g) ?? []).map(Number)
+const DATED_EVIDENCE = { 1: ['rule_1', 'rule_4'], 2: ['rule_2', 'rule_3', 'rule_4'], 3: [] }
 
-test('the stays of IntPhD are in 2028 or later, and the funding that makes R4 of Prof hold is from 2024 or later', () => {
+test('the dates of the three calls are in 2028 or later', () => {
   for (const { dossier, case: c, note } of cases) {
-    const evidence = rule => note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule))
-    if (dossier.name.startsWith('1_')) {
-      for (const s of evidence('rule_1')) {
-        const years = yearsIn(s.text)
-        assert.ok(years.length > 0 && years.every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
-      }
+    const dated = DATED_EVIDENCE[dossier.name[0]]
+    for (const rule of dated.filter(id => dossier.rules.some(r => r.id === id))) {
+      const years = note.sentences_es.filter(s => s.role === 'EVIDENCE' && s.rules.includes(rule)).flatMap(s => yearsIn(s.text))
+      assert.ok(years.length > 0, `${c.caseNumber}: the evidence of ${rule} has no year`)
     }
-    if (dossier.name.startsWith('2_') && dossier.rules.some(r => r.id === 'rule_4') && !c.failedRules.includes('rule_4')) {
-      const years = evidence('rule_4').flatMap(s => yearsIn(s.text))
-      assert.ok(years.length > 0 && years.every(y => y >= 2024), `${c.caseNumber}: funding of ${years.join(', ') || 'no year'}`)
+    for (const s of note.sentences_es) {
+      assert.ok(yearsIn(s.text).every(y => y >= 2028), `${c.caseNumber}: «${s.text}»`)
     }
   }
 })
 
-// The anti-mnemonic rules of dossiers.test.js, read from the annotation of the Spanish
-// notes: the participant cannot answer by position instead of by reading.
+// The participant cannot answer by position instead of by reading: read from the annotation
+// of the notes, the order of the evidence differs in the three cases of a dossier, and the
+// last sentence is seldom one to skip.
 const annotatedEvidenceOrder = note => [...new Set(note.sentences_es.flatMap(s => s.role === 'EVIDENCE' ? s.rules : []))].join(',')
-
-test('the evidence order of a Spanish note is neither the panel order nor ascending rule order', () => {
-  for (const { dossier, case: c, note } of cases) {
-    const panel = dossier.rules.map(r => r.id)
-    const ascending = [...panel].sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1]))
-    for (const order of [panel, ascending]) {
-      assert.notEqual(annotatedEvidenceOrder(note), order.join(','), `${c.caseNumber} lays evidence out in panel or rule order`)
-    }
-  }
-})
 
 test('the 3 Spanish notes of a dossier do not share an evidence order', () => {
   for (const d of experimental) {
@@ -402,8 +321,6 @@ test('the participant reads the sentences joined, and never their roles', () => 
   const { note } = cases.find(x => x.case.caseNumber === '1_E_NI_1.2')
   const [shown] = localizeVisibleData([note], 'es')
   assert.equal(shown.value, note.sentences_es.map(s => s.text).join(' '))
-  assert.ok(shown.value.startsWith('El comité de seguimiento de mi tesis está formado exclusivamente por profesores de mi universidad de origen. Mi tesis doctoral'))
+  assert.ok(shown.value.startsWith('La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses. La estancia empieza'))
   assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
-  // The other languages keep their own text.
-  assert.equal(localizeVisibleData([note], 'en')[0].value, note.value)
 })

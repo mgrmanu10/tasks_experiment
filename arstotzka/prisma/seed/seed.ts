@@ -3,6 +3,7 @@ const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
 
 const dossierSeed = require('./seed_data/dossiers.json')
+const { storedDossier, storedCase } = require('../../src/lib/stored-material')
 
 async function main() {
   console.log('Seeding experiment content...')
@@ -14,31 +15,12 @@ async function main() {
   await prisma.dossier.deleteMany({})
 
   for (const dossierData of dossierSeed) {
-    const dossier = await prisma.dossier.create({
-      data: {
-        name: dossierData.name,
-        displayName: dossierData.displayName || null,
-        description: dossierData.description,
-        rules: JSON.stringify(dossierData.rules),
-        orderIndex: dossierData.orderIndex,
-        timeLimit: 180
-      }
-    })
+    const dossier = await prisma.dossier.create({ data: storedDossier(dossierData) })
 
     for (let i = 0; i < dossierData.cases.length; i++) {
       const caseData = dossierData.cases[i]
       const dossierCase = await prisma.dossierCase.create({
-        data: {
-          dossierId: dossier.id,
-          orderIndex: i + 1,
-          caseNumber: caseData.caseNumber,
-          visibleData: JSON.stringify(caseData.visibleData),
-          correctDecision: caseData.correctDecision,
-          failedRule: Array.isArray(caseData.failedRules)
-            ? (caseData.failedRules.length > 0 ? caseData.failedRules.join(', ') : null)
-            : caseData.failedRule ?? null,
-          breachTypes: caseData.breachTypes ? JSON.stringify(caseData.breachTypes) : null
-        }
+        data: { dossierId: dossier.id, ...storedCase(caseData, i) }
       })
 
       const attachments = Array.isArray(caseData.attachments) ? caseData.attachments : []

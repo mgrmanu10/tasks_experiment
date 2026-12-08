@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { submitQuestionnaire } from '@/app/actions'
-import { TRANSLATIONS, normalizeLanguage, type TranslationKey, type Language } from '@/lib/i18n'
+import { TRANSLATIONS, normalizeLanguage, type TranslationKey } from '@/lib/i18n'
 import QuestionnaireForm from './QuestionnaireForm'
 
 export default async function QuestionnairePage() {

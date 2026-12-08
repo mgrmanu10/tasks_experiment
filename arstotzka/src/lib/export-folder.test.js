@@ -7,7 +7,8 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 
-const { exportFileNames, exportFolderName, writeExportFolder } = require('./export-folder')
+const { exportFileNames, exportFolderName, withArchive, writeExportFolder } = require('./export-folder')
+const { unzip } = require('./unzip-fixture')
 
 const FINISHED_AT = new Date(Date.UTC(2026, 10, 18, 11, 30, 5))
 const FINISHED_FOLDER = 'participant-007_20261118_113005'
@@ -24,6 +25,7 @@ test('a finished participant gets a folder named after the finish time; an unfin
   assert.equal(exportFolderName('participant-007', null), 'participant-007_partial')
   assert.deepEqual(exportFileNames('participant-007_partial'), {
     csv: 'participant-007_partial_full_experiment.csv',
+    xlsx: 'participant-007_partial_full_experiment.xlsx',
     pdf: 'participant-007_partial_full_experiment.pdf',
     zip: 'participant-007_partial_full_experiment.zip',
     codebook: 'participant-007_partial_codebook.csv'
@@ -77,4 +79,28 @@ test('a username that would leave the export folder is refused before anything i
   await assert.rejects(writeExportFolder(exports, 'participant-007', null, [{ name: '../x', content: '' }]), /Unsafe export name/)
   assert.deepEqual(list(outside), ['keep.txt'])
   assert.equal(list(exports), null)
+})
+
+test('the ZIP holds every other file of the folder, the PDF and the .xlsx included', async () => {
+  const names = exportFileNames(FINISHED_FOLDER)
+  const pdf = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x00, 0xff, 0x0a, 0x80])
+  const xlsx = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xfe])
+  const folder = [
+    { name: names.csv, content: '"Participant_ID"' },
+    { name: names.xlsx, content: xlsx },
+    { name: `${FINISHED_FOLDER}_cases.csv`, content: 'cases' },
+    { name: names.codebook, content: 'codebook' },
+    { name: 'README.txt', content: 'readme' },
+    { name: names.pdf, content: pdf }
+  ]
+
+  const { zip, files } = await withArchive(folder, names.zip)
+
+  assert.equal(zip.name, names.zip)
+  assert.deepEqual(files.map(f => f.name), [...folder.map(f => f.name), names.zip])
+  const inside = unzip(zip.content)
+  assert.deepEqual(Object.keys(inside).sort(), folder.map(f => f.name).sort())
+  assert.deepEqual(inside[names.pdf], pdf)
+  assert.deepEqual(inside[names.xlsx], xlsx)
+  assert.equal(inside['README.txt'].toString('utf8'), 'readme')
 })

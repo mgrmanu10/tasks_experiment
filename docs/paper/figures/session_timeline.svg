@@ -2,40 +2,40 @@
 <title>Session timeline</title>
 <rect width="1000" height="694" fill="#ffffff"/>
 <text x="10" y="25" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18" font-weight="bold">b</text>
-<text x="34" y="24" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14"><tspan font-weight="bold">Start of session</tspan>: resting baseline, tutorial and warm-up with two practice dossiers in fixed order (excluded from analysis)</text>
-<rect x="162" y="57" width="128" height="68" fill="#d9d9d9"/>
-<rect x="528" y="57" width="64" height="68" fill="#d9d9d9"/>
-<rect x="296" y="65" width="64" height="52" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="328" y="95.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">Tutorial</text>
-<rect x="370" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="393" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c1</text>
-<rect x="416" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="439" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c2</text>
-<rect x="462" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="485" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c3</text>
-<rect x="508" y="65" width="20" height="22" fill="#8c8c8c" stroke="#000000" stroke-width="1"/>
-<text x="518" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">T</text>
-<rect x="594" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="617" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c1</text>
-<rect x="640" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="663" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c2</text>
-<rect x="686" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-<text x="709" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c3</text>
-<rect x="732" y="95" width="20" height="22" fill="#8c8c8c" stroke="#000000" stroke-width="1"/>
-<text x="742" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">T</text>
+<text x="34" y="24" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14"><tspan font-weight="bold">Start of session</tspan>: tutorial, warm-up with two practice dossiers in fixed order (excluded from analysis) and resting baseline</text>
+<rect x="394" y="57" width="64" height="68" fill="#d9d9d9"/>
+<rect x="618" y="57" width="128" height="68" fill="#d9d9d9"/>
+<rect x="162" y="65" width="64" height="52" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="194" y="95.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">Tutorial</text>
+<rect x="236" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="259" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c1</text>
+<rect x="282" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="305" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c2</text>
+<rect x="328" y="65" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="351" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c3</text>
+<rect x="374" y="65" width="20" height="22" fill="#8c8c8c" stroke="#000000" stroke-width="1"/>
+<text x="384" y="80.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">T</text>
+<rect x="460" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="483" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c1</text>
+<rect x="506" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="529" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c2</text>
+<rect x="552" y="95" width="46" height="22" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="575" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">c3</text>
+<rect x="598" y="95" width="20" height="22" fill="#8c8c8c" stroke="#000000" stroke-width="1"/>
+<text x="608" y="110.5" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">T</text>
 <text x="150" y="81" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14" text-anchor="end">Warm-up 1 (1 rule)</text>
 <text x="150" y="111" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14" text-anchor="end">Warm-up 2 (8 rules)</text>
-<text x="226" y="139" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle">Resting baseline (2 min)</text>
-<line x1="368" y1="55" x2="368" y2="125" stroke="#000000" stroke-width="1.2" stroke-dasharray="1.5 3"/>
-<text x="368" y="50" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">M1</text>
-<text x="560" y="139" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle">Rest (1 min)</text>
-<line x1="592" y1="55" x2="592" y2="125" stroke="#000000" stroke-width="1.2" stroke-dasharray="1.5 3"/>
-<text x="592" y="50" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">M2</text>
-<line x1="766" y1="91" x2="789" y2="91" stroke="#000000" stroke-width="1.4"/>
-<polygon points="796,91.0 787,86.5 787,95.5" fill="#000000"/>
-<text x="804" y="79" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" font-weight="bold">4 experimental blocks</text>
-<text x="804" y="95" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13">(E-NI, E-I, D-NI, D-I),</text>
-<text x="804" y="111" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13">random order per participant</text>
+<line x1="234" y1="55" x2="234" y2="125" stroke="#000000" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+<text x="234" y="50" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">M1</text>
+<text x="426" y="139" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle">Rest (1 min)</text>
+<line x1="458" y1="55" x2="458" y2="125" stroke="#000000" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+<text x="458" y="50" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" text-anchor="middle">M2</text>
+<text x="682" y="139" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="12" text-anchor="middle">Resting baseline (2 min)</text>
+<line x1="760" y1="91" x2="783" y2="91" stroke="#000000" stroke-width="1.4"/>
+<polygon points="790,91.0 781,86.5 781,95.5" fill="#000000"/>
+<text x="798" y="79" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13" font-weight="bold">4 experimental blocks</text>
+<text x="798" y="95" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13">(E-NI, E-I, D-NI, D-I),</text>
+<text x="798" y="111" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="13">random order per participant</text>
 <text x="34" y="180" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="14"><tspan font-weight="bold">Non-interleaved blocks (E-NI, D-NI)</tspan>: one dossier per call (IntPhD, Prof, SpinOff), in random order per participant</text>
 <rect x="330" y="213" width="64" height="98" fill="#d9d9d9"/>
 <rect x="554" y="213" width="64" height="98" fill="#d9d9d9"/>

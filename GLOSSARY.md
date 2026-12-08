@@ -11,7 +11,7 @@ Cada una de las tres convocatorias del experimento (IntPhD, Prof, SpinOff), con 
 _Evitar_: call, topic, tema
 
 **Dificultad**:
-Fácil (una tríada, tres reglas activas) o Difícil (dos tríadas, seis reglas activas).
+Hasta dónde llega un expediente en la cadena de su convocatoria. Fácil usa R1–R3 (una tríada) y nunca tiene más de un valor pendiente a la vez; Difícil usa R1–R6 (dos tríadas) y tiene dos valores pendientes a la vez de R2 a R4, porque R5 vuelve a necesitar el de R1. Los dos sets de una misma dificultad usan las mismas reglas.
 _Evitar_: carga, complejidad
 
 **Condición**:
@@ -39,15 +39,15 @@ Correspondencia de los expedientes y su condición en cada versión:
 | Exp 10-001 LibExt | `W_T_1` | Calentamiento (1 regla) | — | — | — | — |
 | Exp 10-002 ConfFund | `W_T_2` | Calentamiento (8 reglas) | — | — | — | — |
 | Exp 24-Marten IntPhD | `1_E_NI` | IntPhD | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 24-Otter IntPhD | `1_E_I` | IntPhD | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 24-Otter IntPhD | `1_E_I` | IntPhD | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 24-Lynx IntPhD | `1_D_NI` | IntPhD | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 24-Badger IntPhD | `1_D_I` | IntPhD | Difícil (R1–R6) | 2 | D_I | D_NI |
 | Exp 34-Willow Prof | `2_E_NI` | Prof | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 34-Birch Prof | `2_E_I` | Prof | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 34-Birch Prof | `2_E_I` | Prof | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 34-Cedar Prof | `2_D_NI` | Prof | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 34-Maple Prof | `2_D_I` | Prof | Difícil (R1–R6) | 2 | D_I | D_NI |
 | Exp 44-Amber SpinOff | `3_E_NI` | SpinOff | Fácil (R1–R3) | 1 | E_NI | E_I |
-| Exp 44-Indigo SpinOff | `3_E_I` | SpinOff | Fácil (R4–R6) | 2 | E_I | E_NI |
+| Exp 44-Indigo SpinOff | `3_E_I` | SpinOff | Fácil (R1–R3) | 2 | E_I | E_NI |
 | Exp 44-Teal SpinOff | `3_D_NI` | SpinOff | Difícil (R1–R6) | 1 | D_NI | D_I |
 | Exp 44-Coral SpinOff | `3_D_I` | SpinOff | Difícil (R1–R6) | 2 | D_I | D_NI |
 
@@ -65,11 +65,11 @@ _Evitar_: sesión
 Grupo de contrabalanceo de un participante (A o B), que determina en qué set de expedientes de cada dificultad se le interrumpe. La condición de interrupción de un expediente depende de la versión, no del expediente.
 
 **Calentamiento**:
-Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales. No cuentan en la puntuación.
+Los dos expedientes de práctica (`W_T_1` y `W_T_2`) que preceden a los experimentales, de dos casos cada uno: uno que se aprueba y otro que se rechaza. No cuentan en los totales de reglas acertadas y de tiempo, ni en la clasificación.
 _Evitar_: warmup
 
 **Línea base**:
-Los minutos de reposo, con el vídeo del acuario, antes de empezar las tareas.
+Los dos minutos de reposo, con el vídeo del acuario a pantalla completa, entre el calentamiento y el primer expediente experimental. Empieza en cuanto se envía el NASA-TLX del segundo expediente de calentamiento; al acabar, el participante vuelve a la lista de expedientes y espera el mensaje del jefe.
 _Evitar_: baseline
 
 **Experimentador**:
@@ -97,15 +97,29 @@ Exigencia de una convocatoria que el participante juzga en cada caso. Cada convo
 _Evitar_: requisito, criterio
 
 **Regla activa**:
-Regla de la tríada o de las tríadas que usa un expediente: tres en Fácil y seis en Difícil.
+Regla que usa un expediente: R1–R3 en Fácil y R1–R6 en Difícil, en los dos sets.
 
 **Forma lógica**:
 Conjunción, disyunción o negación de una regla (`logicalForm`). R1 y R4 son conjunciones; R2 y R5, disyunciones; R3 y R6, negaciones.
 _Evitar_: tipo de regla
 
 **Tríada**:
-Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6); un expediente Fácil usa una y uno Difícil, las dos.
+Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6). Un expediente Fácil usa la primera, en los dos sets, y uno Difícil, las dos. La segunda nunca se usa sola, porque la cadena entra en ella con valores de la primera: R4 usa el de R3, y R5, el de R1.
 _Evitar_: subconjunto de reglas
+
+**Cadena**:
+Las seis reglas de una convocatoria, una tras otra: al juzgar cada regla, de R1 a R5, se obtiene un valor heredado que necesita la regla siguiente, y R5 usa además el de R1. Se monta sobre las tríadas: un expediente Fácil usa R1–R3 y uno Difícil, R1–R6. Cada regla declara su posición (`chainPosition`), el valor que produce (`produces`) y los que usa (`uses`).
+_Evitar_: secuencia, dependencia entre reglas
+
+**Valor heredado**:
+Dato que la nota no dice y que se obtiene al juzgar una regla de la cadena, se cumpla o no, para juzgar una regla posterior (V1–V5). Es de uno de cuatro tipos: cantidad (`QUANTITY`), categoría (`CATEGORY`), identidad (`IDENTITY`) o fecha o periodo (`DATE_OR_PERIOD`). Cada caso guarda su solución: el valor, su tipo y sus expresiones prohibidas (`chainSolutions`).
+_Evitar_: dato intermedio, resultado de la regla
+
+**Valor pendiente**:
+Valor heredado ya obtenido que una regla activa posterior aún necesita. Lo que la cadena carga en la memoria de trabajo es cuántos hay a la vez: como mucho uno en Fácil y dos en Difícil.
+
+**Expresión prohibida**:
+Forma de escribir un valor heredado que no puede aparecer en la nota de su caso, porque daría el valor sin deducirlo: la cifra con su unidad en una cantidad («5 meses», «cinco meses»), o la frase que diría directamente quién es en una identidad.
 
 **Nota**:
 Texto libre de un caso en el que el participante busca la evidencia de cada regla.
@@ -127,12 +141,12 @@ Regla que un caso no cumple. Es por omisión cuando la nota no da el dato que la
 _Evitar_: fallo, violación
 
 **Convención de mundo cerrado**:
-Una regla falla tanto si la nota la contradice como si no aporta el dato que la regla exige. Se enseña en el tutorial y se recuerda en pantalla.
+Una regla falla tanto si la nota la contradice como si no aporta el dato que la regla exige. Se enseña en el tutorial.
 
 ### Trabajo sobre los expedientes
 
 **Panel de reglas**:
-Columna de la pantalla con las reglas activas, barajadas por participante y caso. La posición de cada regla queda en `Panel_Position`.
+Columna de la pantalla con las reglas activas, en el orden en que están guardadas en el material, igual para todos los participantes y casos. Se marca en orden: una regla solo se puede marcar cuando todas las anteriores tienen marca, y una marca ya puesta se puede revisar. La posición de cada regla queda en `Panel_Position`.
 
 **Marca**:
 Juicio del participante sobre una regla en un caso: apta o fallida (`PASS` o `DENIED`).
@@ -177,9 +191,24 @@ _Evitar_: valoración 0–10 (la escala anterior), likert, puntuación, carga co
 **NASA-TLX**:
 Cuestionario de carga de trabajo que el participante responde al terminar cada expediente. No se confunde con la valoración del esfuerzo mental, que es de cada caso y va de 1 a 9; los deslizadores del NASA-TLX van de 0 a 10.
 
+**Ponderación**:
+Parte 2 del NASA-TLX: en cada uno de los 15 pares de subescalas, el participante elige la que más pesó en la carga de trabajo, y el peso de cada subescala es cuántas veces la eligió (0 a 5; suman 15). Desde el segundo expediente experimental puede cargar la ponderación anterior, la del último NASA-TLX experimental que envió en la página; el calentamiento se pondera siempre a mano. Lo que se guarda son los pesos, no las 15 elecciones.
+_Evitar_: pesos (para el cuestionario; son su resultado), comparaciones
+
 **Precisión**:
 Proporción de reglas, o de casos, juzgados correctamente.
 _Evitar_: puntuación
+
+**Reglas acertadas**:
+Reglas cuya marca coincide con la verdad de referencia: de 3 o de 6 en un caso, de 9 o de 18 en un expediente y de 162 en los 36 casos experimentales. Comprende los aciertos (`HIT`) y los rechazos correctos (`CORRECT_REJECTION`). Es lo que ve el participante, siempre por reglas y nunca por casos enteros, junto con el tiempo en los casos (ADR 0005).
+_Evitar_: acierto (es solo `HIT`), rendimiento (es una subescala del NASA-TLX), puntuación, casos acertados
+
+**Tiempo en los casos**:
+Suma de los tramos de un caso, en milisegundos (`TimeSpent_Ms`, `Time_Ms`): el tiempo trabajando en él, sin el que estuvo suspendido. El de un expediente suma sus 3 casos, y el total, los 36 casos experimentales. No es el reloj del experimento.
+
+**Clasificación**:
+Orden de los participantes que han terminado todos los expedientes: primero quien más reglas acierta; a igualdad, quien menos tiempo pasa en los casos, y a igualdad, quien terminó antes (ADR 0005).
+_Evitar_: leaderboard, ranking
 
 **Resultado de una marca**:
 Clasificación de cada marca frente a la verdad de referencia (`Outcome`): acierto (regla incumplida marcada fallida, `HIT`), incumplimiento no detectado (marcada apta, `MISS`), falsa alarma (regla cumplida marcada fallida, `FALSE_ALARM`) o rechazo correcto (marcada apta, `CORRECT_REJECTION`).

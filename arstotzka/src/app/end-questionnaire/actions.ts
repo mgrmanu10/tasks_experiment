@@ -21,7 +21,7 @@ import { formatVerdictExportColumns } from '@/app/dashboard/verdict'
 import { computeUserScore } from '@/lib/scoring'
 import { normalizeLanguage } from '@/lib/i18n'
 import { loadEventsForExport } from '@/lib/participant-events'
-import { caseItemProperties } from '@/lib/item-properties'
+import { caseItemProperties, ruleItemProperties } from '@/lib/item-properties'
 
 type CaseLapRecord = {
   caseId: string
@@ -33,8 +33,11 @@ function mapCaseLaps(allLaps: CaseLapRecord[], caseId: string) {
   const caseLaps = allLaps.filter(l => l.caseId === caseId)
   return {
     lapsCount: caseLaps.length,
+    // The time of the case is the sum of its laps in milliseconds (ADR 0005).
+    timeSpentMs: caseLaps.reduce((sum, l) => sum + l.sessionTimeMs, 0),
     laps: caseLaps.map(l => ({
       lapNumber: l.lapNumber,
+      sessionTimeMs: l.sessionTimeMs,
       sessionTimeSecs: Math.floor(l.sessionTimeMs / 1000)
     }))
   }
@@ -184,8 +187,11 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         startedAt: session?.startedAt?.toISOString() ?? '',
         finishedAt: session?.finishedAt?.toISOString() ?? '',
         remainingTime: session?.remainingTime ?? 0,
+        timedOut: session?.timedOut ?? false,
         dossierAccuracy: dScore?.dossierAccuracy,
-        dossierPerformance: dScore?.dossierPerformance,
+        correctRules: dScore?.correctRules,
+        totalRules: dScore?.totalRules,
+        timeMs: dScore?.timeMs,
         cases: dossier.cases.map(c => {
           const decision = decisions.find(d => d.caseId === c.id)
           const verdictColumns = formatVerdictExportColumns({
@@ -193,9 +199,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
             breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
           })
-          const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+          const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
           const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-          const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+          const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes, chainSolutions: c.chainSolutions })
           const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
           const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
             ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -205,6 +211,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             verdictMode: verdictColumns[1],
             breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
             timeSpentSecs: decision?.timeSpent || 0,
+            timeSpentMs,
             mentalEffort: decision?.likert_scale_case_10 ?? '',
             correctDecision: c.correctDecision || '',
             failedRule: c.failedRule || '',
@@ -215,7 +222,6 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
             correctRulesCount: decision?.correctRulesCount,
             totalRulesCount: decision?.totalRulesCount,
             caseAccuracy: decision?.caseAccuracy,
-            casePerformance: decision?.casePerformance,
             lapsCount,
             laps,
             decisionCorrect: decision?.decisionCorrect ?? false,
@@ -229,9 +235,7 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
               userMark: rr.userMark,
               correctMark: rr.correctMark,
               isCorrect: rr.isCorrect,
-              logicalForm: items.logicalForms[rr.ruleId],
-              breachType: items.breachTypes[rr.ruleId],
-              akinLure: items.akinLures[rr.ruleId]
+              ...ruleItemProperties(items, rr.ruleId)
             })),
             visibleData: parsedVisibleData,
             attachments: attachmentList
@@ -306,8 +310,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
       participantId: user.username,
       version: toVersion(user.version),
       globalAccuracy: userScore?.globalAccuracy,
-      globalPerformance: userScore?.globalPerformance,
-      totalTimeSecs: userScore?.totalTimeSeconds,
+      totalCorrectRules: userScore?.totalCorrectRules,
+      totalRules: userScore?.totalRules,
+      totalTimeMs: userScore?.totalTimeMs,
       experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
       baselineQuestionnaire: baselineInput,
       dossiers: dossierData,
@@ -343,8 +348,9 @@ async function generateAndSendFullExperimentExports(authUserId: string, particip
         endQuestionnaire: endInput,
         language,
         globalAccuracy: userScore?.globalAccuracy,
-        globalPerformance: userScore?.globalPerformance,
-        totalTimeSecs: userScore?.totalTimeSeconds,
+        totalCorrectRules: userScore?.totalCorrectRules,
+        totalRules: userScore?.totalRules,
+        totalTimeMs: userScore?.totalTimeMs,
         experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
         events: fullInput.events
       })
@@ -441,8 +447,11 @@ export async function getFullExperimentDownload() {
       startedAt: session?.startedAt?.toISOString() ?? '',
       finishedAt: session?.finishedAt?.toISOString() ?? '',
       remainingTime: session?.remainingTime ?? 0,
+      timedOut: session?.timedOut ?? false,
       dossierAccuracy: dScore?.dossierAccuracy,
-      dossierPerformance: dScore?.dossierPerformance,
+      correctRules: dScore?.correctRules,
+      totalRules: dScore?.totalRules,
+      timeMs: dScore?.timeMs,
       cases: dossier.cases.map(c => {
         const decision = decisions.find(d => d.caseId === c.id)
         const verdictColumns = formatVerdictExportColumns({
@@ -450,9 +459,9 @@ export async function getFullExperimentDownload() {
           verdictMode: (decision?.verdictMode === 'NO_RULES_BREACHED' || decision?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? decision.verdictMode : null,
           breachedRuleIds: decision?.breachedRules?.map(rule => rule.ruleId) ?? []
         })
-        const { lapsCount, laps } = mapCaseLaps(allLaps, c.id)
+        const { lapsCount, laps, timeSpentMs } = mapCaseLaps(allLaps, c.id)
         const caseRuleResponses = allRuleResponses.filter(r => r.responseId === decision?.id)
-        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes })
+        const items = caseItemProperties({ rules: dossier.rules, visibleData: c.visibleData, breachTypes: c.breachTypes, chainSolutions: c.chainSolutions })
           const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
         const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
           ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
@@ -462,6 +471,7 @@ export async function getFullExperimentDownload() {
           verdictMode: verdictColumns[1],
           breachedRuleIds: verdictColumns[2] ? verdictColumns[2].split(';') : [],
           timeSpentSecs: decision?.timeSpent || 0,
+          timeSpentMs,
           mentalEffort: decision?.likert_scale_case_10 ?? '',
           correctDecision: c.correctDecision || '',
           failedRule: c.failedRule || '',
@@ -472,7 +482,6 @@ export async function getFullExperimentDownload() {
           correctRulesCount: decision?.correctRulesCount,
           totalRulesCount: decision?.totalRulesCount,
           caseAccuracy: decision?.caseAccuracy,
-          casePerformance: decision?.casePerformance,
           lapsCount,
           laps,
           decisionCorrect: decision?.decisionCorrect ?? false,
@@ -486,9 +495,7 @@ export async function getFullExperimentDownload() {
             userMark: rr.userMark,
             correctMark: rr.correctMark,
             isCorrect: rr.isCorrect,
-            logicalForm: items.logicalForms[rr.ruleId],
-            breachType: items.breachTypes[rr.ruleId],
-            akinLure: items.akinLures[rr.ruleId]
+            ...ruleItemProperties(items, rr.ruleId)
           })),
           visibleData: parsedVisibleData,
           attachments: attachmentList
@@ -522,8 +529,9 @@ export async function getFullExperimentDownload() {
     participantId: user.username,
     version: toVersion(user.version),
     globalAccuracy: userScore?.globalAccuracy,
-    globalPerformance: userScore?.globalPerformance,
-    totalTimeSecs: userScore?.totalTimeSeconds,
+    totalCorrectRules: userScore?.totalCorrectRules,
+    totalRules: userScore?.totalRules,
+    totalTimeMs: userScore?.totalTimeMs,
     experimentFinishedAt: user.experimentFinishedAt?.toISOString() ?? '',
     baselineQuestionnaire: {
       age: user.baselineQuestionnaire.age,
@@ -568,7 +576,6 @@ export async function getFullExperimentDownload() {
   const csvContent = buildFullExperimentCsv(fullInput)
   const exportPaths = buildFullExperimentExportPaths(user.endQuestionnaire.participantNumber, user.endQuestionnaire.createdAt)
 
-  const language = normalizeLanguage(user.language)
   const normalizedCsvs = buildAllNormalizedCsvs(fullInput, exportPaths.folderName)
 
   // Build in-memory ZIP with all files

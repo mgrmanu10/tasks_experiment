@@ -36,8 +36,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env
-arstotzka/public/attachments/cases/en
-arstotzka/public/attachments/cases/es
 arstotzka/media
 arstotzka/dev.db
 /logs

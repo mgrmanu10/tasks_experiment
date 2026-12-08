@@ -1,16 +1,17 @@
 import { INTERNAL_CONTROL_ITEMS, INTERNAL_CONTROL_ITEMS_ES, INTERNAL_CONTROL_ITEMS_DE, INTERNAL_CONTROL_ITEMS_IT, INTERNAL_CONTROL_ITEMS_FR, LOCUS_OPTION_LABELS, LOCUS_OPTION_LABELS_ES, LOCUS_OPTION_LABELS_DE, LOCUS_OPTION_LABELS_IT, LOCUS_OPTION_LABELS_FR } from './schema'
 import {
-  generateDossierAccuracyBarChart,
-  generateDossierPerformanceBarChart,
+  generateCorrectRulesBarChart,
   generateNasaTlxBarChart,
   generateGlobalSummaryCard,
+  nasaTlxByCondition,
   type DossierChartData
 } from './charts'
 import { parseExperimentFactors, type Version } from '../../lib/experiment-factors'
 import type { ParticipantEventType } from '../../lib/participant-events'
 import { lapsOf } from '../../lib/lap-ends'
 import { MENTAL_EFFORT_MIN, MENTAL_EFFORT_MAX } from '../../lib/mental-effort'
-import type { EventExport } from './export-normalized'
+import { formatMinutesSeconds, formatRulesOf, formatRulesWithShare, formatSecondsOneDecimal } from '../../lib/score-format'
+import { caseTimeMs, type EventExport } from './export-normalized'
 import { buildDossierTimelines, type TimelineEntry } from './timeline'
 import { ALL_FILES, buildReportGuide } from './export-codebook'
 
@@ -22,14 +23,13 @@ const PDF_LABELS = {
     metricsSection: 'HOW METRICS ARE CALCULATED',
     metricsCaseAccuracy: 'Case Accuracy = Correct Rules / Total Rules',
     metricsCaseAccuracyDesc: 'Fraction of rules correctly marked (PASS/DENIED). Range 0–1, shown as %.',
-    metricsCasePerformance: 'Case Performance = Case Accuracy / max(Time Spent, 1)',
-    metricsCasePerformanceDesc: 'Correct-rules-fraction per second. WARNING: dominated by time - 2s at 50% scores ten times higher than 40s at 100%. It exists for the leaderboard; analyse accuracy and time separately.',
+    metricsCaseTime: 'Time = Sum of the laps of the case, in milliseconds',
+    metricsCaseTimeDesc: 'The time working on the case, as TimeSpent_Ms in cases.csv: the time away from it while it was suspended does not count. Shown in seconds with one decimal for each case, and as m:ss for each dossier (its 3 cases) and in total (the 36 experimental cases).',
     metricsDossierAccuracy: 'Case accuracy (all-or-nothing) = Fully correct cases / 3',
     metricsDossierAccuracyDesc: 'Fraction of cases where the decision AND every rule are correct. All-or-nothing, so it floors hard in the Difficult condition; the graded figure is the rule accuracy above it.',
-    metricsDossierPerformance: 'Dossier Performance = Mean(Case Performance across the 3 cases)',
     metricsGlobalAccuracy: 'Global Accuracy = Total Correct Rules / Total Rules (across all 36 cases). Pools raw counts, so each Difficult dossier (18 rules) weighs twice an Easy one (9 rules); global.csv also reports a balanced figure.',
-    metricsGlobalPerformance: 'Global Performance = Mean(36 Case Performances)',
-    metricsGlobalPerformanceDesc: 'Main ranking metric. Higher is better. Ties broken by earlier finish time.',
+    metricsRanking: 'Leaderboard order: most correct rules; then least total time; then earliest finish',
+    metricsRankingDesc: 'Correct rules and time are shown apart and never combined into one score (ADR 0005). Only the participants who finished every dossier are ranked, and the warm-up does not count.',
     metricsDecisionLogic: 'Decision Logic',
     metricsApprove: 'APPROVE = No rule was marked as DENIED',
     metricsReject: 'REJECT = At least one rule was marked as DENIED',
@@ -39,17 +39,17 @@ const PDF_LABELS = {
     endSection: 'END QUESTIONNAIRE',
     locusSection: 'INTERNAL LOCUS OF CONTROL',
     chartsSection: 'CHARTS',
-    accuracyChart: 'Dossier Accuracy Overview',
-    performanceChart: 'Dossier Performance Overview',
-    nasaTlxChart: 'NASA-TLX by Dossier',
+    correctRulesChart: 'Correct Rules by Dossier',
+    nasaTlxChart: 'NASA-TLX by Condition',
     globalSummarySection: 'GLOBAL SUMMARY',
     score: 'Score',
     decision: 'Decision',
     verdict: 'Verdict',
     timeSpent: 'Time spent',
     mentalEffort: 'Mental effort',
+    interruption: 'interruption',
     interruptions: 'interruptions',
-    session: 'Session',
+    lapTitle: 'Lap',
     breachedRules: 'Breached rules',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -67,10 +67,12 @@ const PDF_LABELS = {
     interrupted: 'Interrupted',
     ruleDetails: 'Rule details',
     correctRules: 'Correct rules',
+    rulesOf: '{correct} of {total}',
+    timeOnCases: 'Time on the cases',
     accuracy: 'Accuracy',
-    performance: 'Performance',
     totalElapsed: 'Total elapsed (secs)',
     remaining: 'Remaining (secs)',
+    timedOut: 'Timed out',
     startedAt: 'Started at',
     finishedAt: 'Finished at',
     failedRule: 'Failed rule',
@@ -79,7 +81,7 @@ const PDF_LABELS = {
     decisionCorrect: 'Decision correct',
     rulesCorrect: 'Rules correct',
     overallScore: 'Overall workload',
-    totalTime: 'Total time (secs)',
+    totalTime: 'Total time',
     experimentFinishedAt: 'Experiment finished at',
     timeline: 'Timeline',
     timelineNote: 'Main events of the dossier, in UTC. Duration: time until the next event of the dossier. A change of dossier shows in the dossier left, with the name of the dossier picked; the dossier entered starts with the change confirmed. Rule marks are not shown; they are in rule_events.csv.',
@@ -116,14 +118,13 @@ const PDF_LABELS = {
     metricsSection: 'CÓMO SE CALCULAN LAS MÉTRICAS',
     metricsCaseAccuracy: 'Case Accuracy = Aciertos en Reglas / Total de Reglas',
     metricsCaseAccuracyDesc: 'Fracción de reglas marcadas correctamente (PASS/DENIED). Rango 0–1, se muestra como %.',
-    metricsCasePerformance: 'Case Performance = Case Accuracy / max(Tiempo Empleado, 1)',
-    metricsCasePerformanceDesc: 'Reglas correctas por segundo. Tiempo Empleado = suma de todas las sesiones continuas (laps) del caso, en segundos. Mayor = mejor.',
+    metricsCaseTime: 'Tiempo = Suma de los tramos del caso, en milisegundos',
+    metricsCaseTimeDesc: 'El tiempo trabajando en el caso, como TimeSpent_Ms de cases.csv: no cuenta el tiempo que estuvo suspendido. Se muestra en segundos con un decimal en cada caso, y como m:ss en cada expediente (sus 3 casos) y en total (los 36 casos experimentales).',
     metricsDossierAccuracy: 'Dossier Accuracy = Casos Correctos / Total de Casos (3)',
     metricsDossierAccuracyDesc: 'Fracción de casos donde tanto la decisión como todas las reglas son correctas.',
-    metricsDossierPerformance: 'Dossier Performance = Media(Case Performance de los 3 casos)',
     metricsGlobalAccuracy: 'Global Accuracy = Total Aciertos en Reglas / Total de Reglas (36 casos)',
-    metricsGlobalPerformance: 'Global Performance = Media(36 Case Performances)',
-    metricsGlobalPerformanceDesc: 'Métrica principal del ranking. Mayor = mejor. Empates: gana quien terminó antes.',
+    metricsRanking: 'Orden de la clasificación: más reglas acertadas; después, menos tiempo total; después, quien terminó antes',
+    metricsRankingDesc: 'Las reglas acertadas y el tiempo se dan por separado y nunca se combinan en una puntuación (ADR 0005). Solo se clasifica a quien terminó todos los expedientes, y el calentamiento no cuenta.',
     metricsDecisionLogic: 'Lógica de Decisión',
     metricsApprove: 'APPROVE = Ninguna regla fue marcada como DENIED',
     metricsReject: 'REJECT = Al menos una regla fue marcada como DENIED',
@@ -133,17 +134,17 @@ const PDF_LABELS = {
     endSection: 'CUESTIONARIO FINAL',
     locusSection: 'LOCUS DE CONTROL INTERNO',
     chartsSection: 'GRÁFICOS',
-    accuracyChart: 'Accuracy por Expediente',
-    performanceChart: 'Performance por Expediente',
-    nasaTlxChart: 'NASA-TLX por Expediente',
+    correctRulesChart: 'Reglas acertadas por expediente',
+    nasaTlxChart: 'NASA-TLX por Condición',
     globalSummarySection: 'RESUMEN GLOBAL',
     score: 'Puntuación',
     decision: 'Decisión',
     verdict: 'Veredicto',
     timeSpent: 'Tiempo empleado',
     mentalEffort: 'Esfuerzo mental',
+    interruption: 'interrupción',
     interruptions: 'interrupciones',
-    session: 'Sesión',
+    lapTitle: 'Tramo',
     breachedRules: 'Reglas incumplidas',
     correct: 'Correcto',
     nasaTlx: 'NASA-TLX',
@@ -161,10 +162,12 @@ const PDF_LABELS = {
     interrupted: 'Interrumpido',
     ruleDetails: 'Detalle de reglas',
     correctRules: 'Reglas correctas',
+    rulesOf: '{correct} de {total}',
+    timeOnCases: 'Tiempo en los casos',
     accuracy: 'Accuracy',
-    performance: 'Performance',
     totalElapsed: 'Tiempo total (segs)',
     remaining: 'Restante (segs)',
+    timedOut: 'Tiempo agotado',
     startedAt: 'Iniciado el',
     finishedAt: 'Finalizado el',
     failedRule: 'Regla fallada',
@@ -173,7 +176,7 @@ const PDF_LABELS = {
     decisionCorrect: 'Decisión correcta',
     rulesCorrect: 'Reglas correctas',
     overallScore: 'Carga de trabajo',
-    totalTime: 'Tiempo total (segs)',
+    totalTime: 'Tiempo total',
     experimentFinishedAt: 'Experimento terminado',
     timeline: 'Línea de tiempo',
     timelineNote: 'Eventos principales del expediente, en UTC. Duración: tiempo hasta el siguiente evento del expediente. Un cambio de expediente aparece en el expediente que se deja, con el nombre del expediente elegido; el expediente al que se entra empieza con el cambio confirmado. Las marcas de regla no aparecen; están en rule_events.csv.',
@@ -210,14 +213,13 @@ const PDF_LABELS = {
     metricsSection: 'WIE METRIKEN BERECHNET WERDEN',
     metricsCaseAccuracy: 'Fallgenauigkeit = Korrekte Regeln / Gesamtregeln',
     metricsCaseAccuracyDesc: 'Anteil der korrekt markierten Regeln (PASS/DENIED). Bereich 0–1, angezeigt als %.',
-    metricsCasePerformance: 'Fallleistung = Fallgenauigkeit / max(Zeitaufwand, 1)',
-    metricsCasePerformanceDesc: 'Korrekte Regeln pro Sekunde. Zeitaufwand = Summe aller kontinuierlichen Sitzungen (Laps) für den Fall, in Sekunden. Höher ist besser.',
+    metricsCaseTime: 'Zeit = Summe der Sitzungen (Laps) des Falls, in Millisekunden',
+    metricsCaseTimeDesc: 'Die Arbeitszeit am Fall, wie TimeSpent_Ms in cases.csv: die Zeit, in der er unterbrochen war, zählt nicht. Angezeigt in Sekunden mit einer Nachkommastelle pro Fall und als m:ss pro Vorgang (seine 3 Fälle) und insgesamt (die 36 experimentellen Fälle).',
     metricsDossierAccuracy: 'Vorgangsgenauigkeit = Korrekte Fälle / Gesamtfälle (3)',
     metricsDossierAccuracyDesc: 'Anteil der Fälle, bei denen sowohl die Entscheidung als auch alle Regeln korrekt sind.',
-    metricsDossierPerformance: 'Vorgangsleistung = Mittelwert(Fallleistung der 3 Fälle)',
     metricsGlobalAccuracy: 'Globale Genauigkeit = Gesamt korrekte Regeln / Gesamtregeln (36 Fälle)',
-    metricsGlobalPerformance: 'Globale Leistung = Mittelwert(36 Fallleistungen)',
-    metricsGlobalPerformanceDesc: 'Hauptmetrik für das Ranking. Höher ist besser. Bei Gleichstand gewinnt frühere Endzeit.',
+    metricsRanking: 'Reihenfolge der Rangliste: die meisten korrekten Regeln; dann die geringste Gesamtzeit; dann das frühere Ende',
+    metricsRankingDesc: 'Korrekte Regeln und Zeit werden getrennt angegeben und nie zu einer Punktzahl verrechnet (ADR 0005). Eingestuft wird nur, wer alle Vorgänge abgeschlossen hat, und die Aufwärmphase zählt nicht.',
     metricsDecisionLogic: 'Entscheidungslogik',
     metricsApprove: 'GENEHMIGEN = Keine Regel wurde als NICHT BESTANDEN markiert',
     metricsReject: 'ABLEHNEN = Mindestens eine Regel wurde als NICHT BESTANDEN markiert',
@@ -227,17 +229,17 @@ const PDF_LABELS = {
     endSection: 'ABSCHLUSSFRAGEBOGEN',
     locusSection: 'INTERNALE KONTROLLÜBERZEUGUNG',
     chartsSection: 'DIAGRAMME',
-    accuracyChart: 'Genauigkeit pro Vorgang',
-    performanceChart: 'Leistung pro Vorgang',
-    nasaTlxChart: 'NASA-TLX pro Vorgang',
+    correctRulesChart: 'Korrekte Regeln pro Vorgang',
+    nasaTlxChart: 'NASA-TLX pro Bedingung',
     globalSummarySection: 'GLOBALE ZUSAMMENFASSUNG',
     score: 'Punktzahl',
     decision: 'Entscheidung',
     verdict: 'Urteil',
     timeSpent: 'Zeitaufwand',
     mentalEffort: 'Geistige Anstrengung',
+    interruption: 'Unterbrechung',
     interruptions: 'Unterbrechungen',
-    session: 'Sitzung',
+    lapTitle: 'Abschnitt',
     breachedRules: 'Verletzte Regeln',
     correct: 'Korrekt',
     nasaTlx: 'NASA-TLX',
@@ -255,10 +257,12 @@ const PDF_LABELS = {
     interrupted: 'Unterbrochen',
     ruleDetails: 'Regeldetails',
     correctRules: 'Korrekte Regeln',
+    rulesOf: '{correct} von {total}',
+    timeOnCases: 'Zeit in den Fällen',
     accuracy: 'Genauigkeit',
-    performance: 'Leistung',
     totalElapsed: 'Gesamtzeit (Sek.)',
     remaining: 'Verbleibend (Sek.)',
+    timedOut: 'Zeit abgelaufen',
     startedAt: 'Gestartet am',
     finishedAt: 'Abgeschlossen am',
     failedRule: 'Fehlgeschlagene Regel',
@@ -267,7 +271,7 @@ const PDF_LABELS = {
     decisionCorrect: 'Entscheidung korrekt',
     rulesCorrect: 'Regeln korrekt',
     overallScore: 'Gesamtbelastung',
-    totalTime: 'Gesamtzeit (Sek.)',
+    totalTime: 'Gesamtzeit',
     experimentFinishedAt: 'Experiment beendet am',
     timeline: 'Zeitleiste',
     timelineNote: 'Wichtigste Ereignisse des Vorgangs, in UTC. Dauer: Zeit bis zum nächsten Ereignis des Vorgangs. Ein Vorgangswechsel steht beim verlassenen Vorgang, mit dem Namen des gewählten Vorgangs; der neue Vorgang beginnt mit dem bestätigten Wechsel. Regelmarkierungen werden nicht gezeigt; sie stehen in rule_events.csv.',
@@ -304,14 +308,13 @@ const PDF_LABELS = {
     metricsSection: 'COME VENGONO CALCOLATE LE METRICHE',
     metricsCaseAccuracy: 'Accuratezza Caso = Regole Corrette / Regole Totali',
     metricsCaseAccuracyDesc: 'Frazione di regole contrassegnate correttamente (PASS/DENIED). Intervallo 0–1, mostrato in %.',
-    metricsCasePerformance: 'Prestazione Caso = Accuratezza Caso / max(Tempo Impiegato, 1)',
-    metricsCasePerformanceDesc: 'Frazione di regole corrette per secondo. Tempo Impiegato = somma di tutte le sessioni continue (giri) per il caso, in secondi. Più alto è meglio.',
+    metricsCaseTime: 'Tempo = Somma dei giri del caso, in millisecondi',
+    metricsCaseTimeDesc: 'Il tempo di lavoro sul caso, come TimeSpent_Ms in cases.csv: il tempo in cui è rimasto sospeso non conta. Mostrato in secondi con un decimale per ogni caso, e come m:ss per ogni fascicolo (i suoi 3 casi) e in totale (i 36 casi sperimentali).',
     metricsDossierAccuracy: 'Accuratezza Fascicolo = Casi Corretti / Casi Totali (3)',
     metricsDossierAccuracyDesc: 'Frazione di casi in cui sia la decisione che tutte le regole sono corrette.',
-    metricsDossierPerformance: 'Prestazione Fascicolo = Media(Prestazione Caso dei 3 casi)',
     metricsGlobalAccuracy: 'Accuratezza Globale = Totale Regole Corrette / Totale Regole (36 casi)',
-    metricsGlobalPerformance: 'Prestazione Globale = Media(36 Prestazioni Caso)',
-    metricsGlobalPerformanceDesc: 'Metrica principale della classifica. Più alto è meglio. Parità: vince chi ha finito prima.',
+    metricsRanking: 'Ordine della classifica: più regole corrette; poi meno tempo totale; poi chi ha finito prima',
+    metricsRankingDesc: 'Regole corrette e tempo si danno separati e non si combinano mai in un punteggio (ADR 0005). Si classifica solo chi ha finito tutti i fascicoli, e il riscaldamento non conta.',
     metricsDecisionLogic: 'Logica Decisionale',
     metricsApprove: 'APPROVA = Nessuna regola è stata contrassegnata come NON SUPERATO',
     metricsReject: 'RESPINGI = Almeno una regola è stata contrassegnata come NON SUPERATO',
@@ -321,17 +324,17 @@ const PDF_LABELS = {
     endSection: 'QUESTIONARIO FINALE',
     locusSection: 'LOCUS DI CONTROLLO INTERNO',
     chartsSection: 'GRAFICI',
-    accuracyChart: 'Accuratezza per Fascicolo',
-    performanceChart: 'Prestazione per Fascicolo',
-    nasaTlxChart: 'NASA-TLX per Fascicolo',
+    correctRulesChart: 'Regole corrette per fascicolo',
+    nasaTlxChart: 'NASA-TLX per Condizione',
     globalSummarySection: 'RIEPILOGO GLOBALE',
     score: 'Punteggio',
     decision: 'Decisione',
     verdict: 'Verdetto',
     timeSpent: 'Tempo impiegato',
     mentalEffort: 'Sforzo mentale',
+    interruption: 'interruzione',
     interruptions: 'interruzioni',
-    session: 'Sessione',
+    lapTitle: 'Tratto',
     breachedRules: 'Regole violate',
     correct: 'Corretto',
     nasaTlx: 'NASA-TLX',
@@ -349,10 +352,12 @@ const PDF_LABELS = {
     interrupted: 'Interrotto',
     ruleDetails: 'Dettaglio regole',
     correctRules: 'Regole corrette',
+    rulesOf: '{correct} su {total}',
+    timeOnCases: 'Tempo sui casi',
     accuracy: 'Accuratezza',
-    performance: 'Prestazione',
     totalElapsed: 'Tempo totale (sec)',
     remaining: 'Rimanente (sec)',
+    timedOut: 'Tempo scaduto',
     startedAt: 'Iniziato il',
     finishedAt: 'Completato il',
     failedRule: 'Regola fallita',
@@ -361,7 +366,7 @@ const PDF_LABELS = {
     decisionCorrect: 'Decisione corretta',
     rulesCorrect: 'Regole corrette',
     overallScore: 'Carico di lavoro',
-    totalTime: 'Tempo totale (sec)',
+    totalTime: 'Tempo totale',
     experimentFinishedAt: 'Esperimento terminato il',
     timeline: 'Cronologia',
     timelineNote: 'Eventi principali del fascicolo, in UTC. Durata: tempo fino all’evento successivo del fascicolo. Un cambio di fascicolo compare nel fascicolo lasciato, con il nome del fascicolo scelto; il fascicolo in cui si entra inizia con il cambio confermato. Le marcature delle regole non compaiono; sono in rule_events.csv.',
@@ -398,14 +403,13 @@ const PDF_LABELS = {
     metricsSection: 'COMMENT LES MÉTRIQUES SONT CALCULÉES',
     metricsCaseAccuracy: 'Précision du Cas = Règles Correctes / Règles Totales',
     metricsCaseAccuracyDesc: 'Fraction de règles correctement marquées (PASS/DENIED). Intervalle 0–1, affiché en %.',
-    metricsCasePerformance: 'Performance du Cas = Précision du Cas / max(Temps Passé, 1)',
-    metricsCasePerformanceDesc: 'Fraction de règles correctes par seconde. Temps Passé = somme de toutes les sessions continues (tours) pour le cas, en secondes. Plus c\'est élevé, mieux c\'est.',
+    metricsCaseTime: 'Temps = Somme des tours du cas, en millisecondes',
+    metricsCaseTimeDesc: 'Le temps de travail sur le cas, comme TimeSpent_Ms dans cases.csv : le temps pendant lequel il est resté suspendu ne compte pas. Affiché en secondes avec une décimale pour chaque cas, et en m:ss pour chaque dossier (ses 3 cas) et au total (les 36 cas expérimentaux).',
     metricsDossierAccuracy: 'Précision du Dossier = Cas Corrects / Cas Totaux (3)',
     metricsDossierAccuracyDesc: 'Fraction de cas où à la fois la décision et toutes les règles sont correctes.',
-    metricsDossierPerformance: 'Performance du Dossier = Moyenne(Performance du Cas des 3 cas)',
     metricsGlobalAccuracy: 'Précision Globale = Total Règles Correctes / Total Règles (36 cas)',
-    metricsGlobalPerformance: 'Performance Globale = Moyenne(36 Performances de Cas)',
-    metricsGlobalPerformanceDesc: 'Métrique principale du classement. Plus c\'est élevé, mieux c\'est. Égalité : le plus rapide gagne.',
+    metricsRanking: 'Ordre du classement : le plus de règles correctes ; puis le moins de temps total ; puis la fin la plus précoce',
+    metricsRankingDesc: 'Les règles correctes et le temps sont donnés séparément et ne sont jamais combinés en un score (ADR 0005). Seuls les participants ayant terminé tous les dossiers sont classés, et l\'échauffement ne compte pas.',
     metricsDecisionLogic: 'Logique de Décision',
     metricsApprove: 'APPROUVER = Aucune règle n\'a été marquée comme ÉCHEC',
     metricsReject: 'REJETER = Au moins une règle a été marquée comme ÉCHEC',
@@ -415,17 +419,17 @@ const PDF_LABELS = {
     endSection: 'QUESTIONNAIRE FINAL',
     locusSection: 'LOCUS DE CONTRÔLE INTERNE',
     chartsSection: 'GRAPHIQUES',
-    accuracyChart: 'Précision par Dossier',
-    performanceChart: 'Performance par Dossier',
-    nasaTlxChart: 'NASA-TLX par Dossier',
+    correctRulesChart: 'Règles correctes par dossier',
+    nasaTlxChart: 'NASA-TLX par Condition',
     globalSummarySection: 'RÉSUMÉ GLOBAL',
     score: 'Score',
     decision: 'Décision',
     verdict: 'Verdict',
     timeSpent: 'Temps passé',
     mentalEffort: 'Effort mental',
+    interruption: 'interruption',
     interruptions: 'interruptions',
-    session: 'Session',
+    lapTitle: 'Séquence',
     breachedRules: 'Règles enfreintes',
     correct: 'Correct',
     nasaTlx: 'NASA-TLX',
@@ -443,10 +447,12 @@ const PDF_LABELS = {
     interrupted: 'Interrompu',
     ruleDetails: 'Détail des règles',
     correctRules: 'Règles correctes',
+    rulesOf: '{correct} sur {total}',
+    timeOnCases: 'Temps sur les cas',
     accuracy: 'Précision',
-    performance: 'Performance',
     totalElapsed: 'Temps total (sec)',
     remaining: 'Restant (sec)',
+    timedOut: 'Temps écoulé',
     startedAt: 'Commencé le',
     finishedAt: 'Terminé le',
     failedRule: 'Règle échouée',
@@ -455,7 +461,7 @@ const PDF_LABELS = {
     decisionCorrect: 'Décision correcte',
     rulesCorrect: 'Règles correctes',
     overallScore: 'Charge de travail',
-    totalTime: 'Temps total (sec)',
+    totalTime: 'Temps total',
     experimentFinishedAt: 'Expérience terminée le',
     timeline: 'Chronologie',
     timelineNote: 'Principaux événements du dossier, en UTC. Durée : temps jusqu’à l’événement suivant du dossier. Un changement de dossier figure dans le dossier quitté, avec le nom du dossier choisi ; le dossier dans lequel on entre commence par le changement confirmé. Les marques des règles n’apparaissent pas ; elles sont dans rule_events.csv.',
@@ -531,23 +537,30 @@ type DossierSnapshot = {
   startedAt: string
   finishedAt: string
   remainingTime: number
+  /** The 180 s dossier clock reached zero, as Timed_Out of dossiers.csv. */
+  timedOut?: boolean
   dossierAccuracy?: number
-  dossierPerformance?: number
+  /** The two figures of the dossier (ADR 0005), as scoring gives them: the rules judged
+   *  correctly, the rules, and the time on its cases in milliseconds. */
+  correctRules?: number
+  totalRules?: number
+  timeMs?: number
   cases: {
     caseNumber: string
     decision: string
     verdictMode: string
     breachedRuleIds: string[]
     timeSpentSecs: number
+    /** The sum of the laps in milliseconds: the time of the case (ADR 0005). */
+    timeSpentMs?: number
     mentalEffort: number | string
     correctDecision: string
     failedRule: string
     correctRulesCount?: number
     totalRulesCount?: number
     caseAccuracy?: number
-    casePerformance?: number
     lapsCount: number
-    laps: { lapNumber: number; sessionTimeSecs: number }[]
+    laps: { lapNumber: number; sessionTimeSecs: number; sessionTimeMs?: number }[]
     decisionCorrect: boolean
     rulesCorrect: boolean
     isCorrect: boolean
@@ -598,10 +611,12 @@ const formatPct = (value: number | undefined | null, digits = 2): string => {
   return `${(value * 100).toFixed(digits)}%`
 }
 
-const formatNum = (value: number | undefined | null, digits = 4): string => {
-  if (value === undefined || value === null || Number.isNaN(value)) return '-'
-  return value.toFixed(digits)
-}
+/** A time in seconds with one decimal, "41.5s"; '-' when there is none (caseTimeMs gives ''). */
+const secondsOrDash = (ms: number | ''): string => (ms === '' ? '-' : formatSecondsOneDecimal(ms))
+
+/** "6 of 9", the rules judged correctly out of the rules; '-' without them. */
+const rulesOf = (correct: number | undefined, total: number | undefined): string =>
+  correct !== undefined && total !== undefined ? formatRulesOf(PDF_LABELS.en.rulesOf, correct, total) : '-'
 
 const YES_NO = (b: boolean, lang: 'en' | 'es' | 'de' | 'it' | 'fr'): string => {
   if (b) {
@@ -639,8 +654,11 @@ export async function buildFullExperimentPdf(input: {
   endQuestionnaire?: EndSnapshot | null
   language: 'en' | 'es' | 'de' | 'it' | 'fr'
   globalAccuracy?: number
-  globalPerformance?: number
-  totalTimeSecs?: number
+  /** The two figures of the experiment (ADR 0005), over its experimental cases: the
+   *  rules judged correctly, the rules, and the time on the cases in milliseconds. */
+  totalCorrectRules?: number
+  totalRules?: number
+  totalTimeMs?: number
   experimentFinishedAt?: string
   /** Event log of the participant session: each dossier's timeline is drawn from it. */
   events?: EventExport[]
@@ -758,16 +776,37 @@ export async function buildFullExperimentPdf(input: {
     doc.y = y + height
   }
 
+  /** What sits right above a table, such as a title or a note, and the height it takes. */
+  type TableHeading = { height: number; draw: () => void }
+
+  /**
+   * How many rows of a key-value table go to the next page with its heading when they don't
+   * fit: a few, so that the heading never has a single row under it.
+   */
+  const KEY_VALUE_ROWS_WITH_HEADING = 3
+
+  /**
+   * Rows of a label and its value, under `heading` if given. The heading goes to the next
+   * page with the first rows rather than stay alone at the foot of a page.
+   */
   const drawKeyValueTable = (rows: { label: string; value: string }[], options?: {
     valueColor?: string
     labelWidth?: number
+    heading?: TableHeading
   }) => {
     const colLabelWidth = options?.labelWidth ?? 200
-    rows.forEach(({ label, value }) => {
-      ensureRoom(Math.max(
-        doc.font('Helvetica-Bold').fontSize(10).heightOfString(label, { width: colLabelWidth }),
-        doc.font('Helvetica').fontSize(10).heightOfString(value || '-', { width: 320 })
-      ))
+    const heightOf = ({ label, value }: { label: string; value: string }) => Math.max(
+      doc.font('Helvetica-Bold').fontSize(10).heightOfString(label, { width: colLabelWidth }),
+      doc.font('Helvetica').fontSize(10).heightOfString(value || '-', { width: 320 })
+    )
+    if (options?.heading) {
+      ensureRoom(options.heading.height + rows.slice(0, KEY_VALUE_ROWS_WITH_HEADING)
+        .reduce((height, row) => height + heightOf(row) + doc.currentLineHeight(true) * 0.2, 0))
+      options.heading.draw()
+    }
+    rows.forEach(row => {
+      const { label, value } = row
+      ensureRoom(heightOf(row))
       const startY = doc.y
       doc.font('Helvetica-Bold').fontSize(10).fillColor('#1e293b')
         .text(label, doc.page.margins.left, startY, { width: colLabelWidth })
@@ -783,8 +822,6 @@ export async function buildFullExperimentPdf(input: {
 
   type TableColumn = { header: string; width: number; align?: 'left' | 'right'; bold?: boolean }
   type TableRow = { cells: string[]; color?: string; bold?: boolean }
-  /** What sits right above a table, such as a title or a note, and the height it takes. */
-  type TableHeading = { height: number; draw: () => void }
 
   /**
    * A table in small print under its heading, its rows placed at absolute heights: each row
@@ -923,11 +960,10 @@ export async function buildFullExperimentPdf(input: {
 
     const blocks = [
       { title: L.metricsCaseAccuracy, desc: L.metricsCaseAccuracyDesc },
-      { title: L.metricsCasePerformance, desc: L.metricsCasePerformanceDesc },
+      { title: L.metricsCaseTime, desc: L.metricsCaseTimeDesc },
       { title: L.metricsDossierAccuracy, desc: L.metricsDossierAccuracyDesc },
-      { title: L.metricsDossierPerformance, desc: '' },
       { title: L.metricsGlobalAccuracy, desc: '' },
-      { title: L.metricsGlobalPerformance, desc: L.metricsGlobalPerformanceDesc },
+      { title: L.metricsRanking, desc: L.metricsRankingDesc },
     ]
 
     for (const block of blocks) {
@@ -1016,9 +1052,10 @@ export async function buildFullExperimentPdf(input: {
       const meanAccuracy = accuracies.length
         ? accuracies.reduce((sum, v) => sum + v, 0) / accuracies.length
         : undefined
-      const meanTime = allCases.length
-        ? allCases.reduce((sum, c) => sum + c.timeSpentSecs, 0) / allCases.length
-        : 0
+      // In milliseconds, as Mean_TimeSpent_Ms of conditions.csv: whole seconds lose half
+      // a second per case on average (#72).
+      const times = allCases.map(caseTimeMs).filter((v): v is number => typeof v === 'number')
+      const meanTimeMs = times.length ? times.reduce((sum, v) => sum + v, 0) / times.length : ''
       let misses = 0
       let falseAlarms = 0
       for (const c of allCases) {
@@ -1038,7 +1075,7 @@ export async function buildFullExperimentPdf(input: {
         String(f.rulesCount),
         String(allCases.length),
         formatPct(meanAccuracy),
-        `${meanTime.toFixed(1)}s`,
+        secondsOrDash(meanTimeMs),
         String(misses),
         String(falseAlarms),
         tlxScores.length < group.length ? `${meanTlx}*` : meanTlx
@@ -1055,8 +1092,12 @@ export async function buildFullExperimentPdf(input: {
 
   const chartData: DossierChartData[] = input.dossiers.map(d => ({
     name: d.dossierName,
-    accuracy: d.dossierAccuracy,
-    performance: d.dossierPerformance,
+    correctRules: d.correctRules,
+    totalRules: d.totalRules
+  }))
+  // #69: by condition, as the 2x2 summary; the NASA-TLX of each dossier is in its section.
+  const nasaTlxCells = nasaTlxByCondition(input.dossiers.map(d => ({
+    condition: factorsOf(d).condition,
     nasaTlx: d.nasaTlx
       ? {
           mentalDemand: d.nasaTlx.mentalDemand,
@@ -1068,21 +1109,22 @@ export async function buildFullExperimentPdf(input: {
           overallScore: d.nasaTlx.overallScore
         }
       : null
-  }))
+  })))
 
-  let accuracyChartPng: Buffer | null = null
-  let performanceChartPng: Buffer | null = null
+  let correctRulesChartPng: Buffer | null = null
   let nasaTlxChartPng: Buffer | null = null
   let globalCardPng: Buffer | null = null
 
   try {
-    accuracyChartPng = await generateDossierAccuracyBarChart(chartData)
-    performanceChartPng = await generateDossierPerformanceBarChart(chartData)
-    nasaTlxChartPng = await generateNasaTlxBarChart(chartData)
-    globalCardPng = await generateGlobalSummaryCard(
-      input.globalAccuracy, input.globalPerformance,
-      input.totalTimeSecs, input.experimentFinishedAt
-    )
+    correctRulesChartPng = await generateCorrectRulesBarChart(chartData)
+    nasaTlxChartPng = await generateNasaTlxBarChart(nasaTlxCells)
+    globalCardPng = await generateGlobalSummaryCard({
+      correctRulesText: input.totalCorrectRules !== undefined && input.totalRules !== undefined
+        ? formatRulesWithShare(PL.rulesOf, input.totalCorrectRules, input.totalRules)
+        : undefined,
+      totalTimeText: input.totalTimeMs !== undefined ? formatMinutesSeconds(input.totalTimeMs) : undefined,
+      experimentFinishedAt: input.experimentFinishedAt
+    })
   } catch (err) {
     console.warn('⚠️ Could not generate charts for PDF:', err)
   }
@@ -1142,7 +1184,7 @@ export async function buildFullExperimentPdf(input: {
   drawSectionTitle(PL.dossiersSection, PL.dossiersSection)
   // Interrupted: suspended by a change of dossier and resumed, not just reloaded.
   const laps = lapsOf(input.events)
-  dossiersInOrder.forEach((dossier, di) => {
+  dossiersInOrder.forEach(dossier => {
     doc.addPage()
     const seq = startOrder.get(dossier.orderIndex)
     const f = factorsOf(dossier)
@@ -1165,11 +1207,13 @@ export async function buildFullExperimentPdf(input: {
       { label: PL.sessionStatus, value: dossier.sessionStatus },
       { label: PL.totalElapsed, value: String(dossier.elapsedTimeSecs) },
       { label: PL.remaining, value: String(dossier.remainingTime) },
+      { label: PL.timedOut, value: dossier.timedOut ? PL.yes : PL.no },
       { label: PL.startedAt, value: dossier.startedAt || '-' },
       { label: PL.finishedAt, value: dossier.finishedAt || '-' },
       { label: 'Rule accuracy (mean of cases)', value: formatPct(meanRuleAccuracy) },
       { label: 'Case accuracy (all-or-nothing)', value: formatPct(dossier.dossierAccuracy) },
-      { label: PL.performance, value: formatNum(dossier.dossierPerformance) },
+      { label: PL.correctRules, value: rulesOf(dossier.correctRules, dossier.totalRules) },
+      { label: PL.timeOnCases, value: dossier.timeMs !== undefined ? formatMinutesSeconds(dossier.timeMs) : '-' },
       { label: 'Cases interrupted', value: `${interruptedCases} of ${dossier.cases.length}` }
     ])
 
@@ -1178,8 +1222,6 @@ export async function buildFullExperimentPdf(input: {
     doc.moveDown(0.2)
 
     dossier.cases.forEach(caseItem => {
-      const isLangEs = input.language === 'es'
-
       // Case header with color indicator for correctness
       doc.font('Helvetica-Bold').fontSize(10)
       doc.fillColor(colorBool(caseItem.isCorrect))
@@ -1191,23 +1233,29 @@ export async function buildFullExperimentPdf(input: {
 
       doc.text(`  ${PL.breachedRules}: ${caseItem.breachedRuleIds.join(', ') || '-'}`)
 
+      const timeSpent = secondsOrDash(caseTimeMs(caseItem))
       if (caseItem.lapsCount > 1) {
-        const interruptionCount = caseItem.lapsCount - 1
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}  (${interruptionCount} ${PL.interruptions})`)
+        // Every lap is listed, but only a change of dossier interrupts the case: the lap a
+        // reload or a logout opens is not an interruption, as Suspensions of full_experiment.csv.
+        const suspensions = laps.suspensions(caseItem)
+        const interruptionNote = suspensions > 0
+          ? `  (${suspensions} ${suspensions === 1 ? PL.interruption : PL.interruptions})`
+          : ''
+        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}${interruptionNote}`)
         doc.font('Helvetica').fontSize(8).fillColor('#64748b')
         caseItem.laps.forEach(lap => {
-          doc.text(`    ${PL.session} ${lap.lapNumber}: ${lap.sessionTimeSecs}s`)
+          doc.text(`    ${PL.lapTitle} ${lap.lapNumber}: ${formatSecondsOneDecimal(lap.sessionTimeMs ?? lap.sessionTimeSecs * 1000)}`)
         })
         doc.font('Helvetica').fontSize(9).fillColor('#0f172a')
       } else {
-        doc.text(`  ${PL.timeSpent}: ${caseItem.timeSpentSecs}s | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}`)
+        doc.text(`  ${PL.timeSpent}: ${timeSpent} | ${PL.mentalEffort} (${MENTAL_EFFORT_MIN}-${MENTAL_EFFORT_MAX}): ${caseItem.mentalEffort}`)
       }
 
       doc.text(`  ${PL.correct}: ${caseItem.correctDecision || '-'} | ${PL.failedRule}: ${caseItem.failedRule || '-'}`)
       const rulesCountStr = (caseItem.correctRulesCount !== undefined && caseItem.totalRulesCount !== undefined)
         ? `${caseItem.correctRulesCount}/${caseItem.totalRulesCount}`
         : '-'
-      doc.text(`  ${PL.correctRules}: ${rulesCountStr} | ${PL.accuracy}: ${formatPct(caseItem.caseAccuracy)} | ${PL.performance}: ${formatNum(caseItem.casePerformance)}`)
+      doc.text(`  ${PL.correctRules}: ${rulesCountStr} | ${PL.accuracy}: ${formatPct(caseItem.caseAccuracy)}`)
 
       // Decision/rule correctness with colors
       const decColor = colorBool(caseItem.decisionCorrect)
@@ -1245,12 +1293,20 @@ export async function buildFullExperimentPdf(input: {
 
     // NASA-TLX within dossier
     doc.moveDown(0.4)
-    doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx)
-    doc.moveDown(0.2)
+    const printableWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right
+    const tlxHeading: TableHeading = {
+      height: doc.font('Helvetica-Bold').fontSize(11).heightOfString(PL.nasaTlx, { width: printableWidth }) + doc.currentLineHeight(true) * 0.2,
+      draw: () => {
+        doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a').text(PL.nasaTlx, doc.page.margins.left, doc.y, { width: printableWidth })
+        doc.moveDown(0.2)
+      }
+    }
     const tlx = dossier.nasaTlx
     if (!tlx) {
-      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c')
-        .text('Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.')
+      const notSubmitted = 'Not submitted: no NASA-TLX is stored for this dossier. Treat it as missing data, not as zeros.'
+      ensureRoom(tlxHeading.height + doc.font('Helvetica').fontSize(10).heightOfString(notSubmitted, { width: printableWidth }))
+      tlxHeading.draw()
+      doc.font('Helvetica').fontSize(10).fillColor('#b91c1c').text(notSubmitted, { width: printableWidth })
       doc.fillColor('#0f172a')
       return
     }
@@ -1268,20 +1324,15 @@ export async function buildFullExperimentPdf(input: {
       { label: 'Effort weight', value: String(tlx.effortWeight) },
       { label: 'Frustration weight', value: String(tlx.frustrationWeight) },
       { label: PL.overallScore, value: tlx.overallScore.toFixed(2) }
-    ])
+    ], { heading: tlxHeading })
   })
 
   // --- Charts section ---
   doc.addPage()
   drawSectionTitle(PL.chartsSection, PL.chartsSection)
 
-  if (accuracyChartPng) {
-    drawImage(accuracyChartPng, PL.accuracyChart)
-    doc.moveDown(0.5)
-  }
-
-  if (performanceChartPng) {
-    drawImage(performanceChartPng, PL.performanceChart)
+  if (correctRulesChartPng) {
+    drawImage(correctRulesChartPng, PL.correctRulesChart)
     doc.moveDown(0.5)
   }
 
@@ -1343,9 +1394,9 @@ export async function buildFullExperimentPdf(input: {
   }
 
   drawKeyValueTable([
+    { label: PL.correctRules, value: rulesOf(input.totalCorrectRules, input.totalRules) },
     { label: 'Global accuracy', value: formatPct(input.globalAccuracy) },
-    { label: 'Global performance', value: formatNum(input.globalPerformance) },
-    { label: PL.totalTime, value: input.totalTimeSecs !== undefined ? String(input.totalTimeSecs) : '-' },
+    { label: PL.totalTime, value: input.totalTimeMs !== undefined ? formatMinutesSeconds(input.totalTimeMs) : '-' },
     { label: PL.experimentFinishedAt, value: input.experimentFinishedAt || '-' }
   ])
 

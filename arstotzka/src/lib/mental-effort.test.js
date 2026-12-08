@@ -12,7 +12,7 @@ const assert = require('node:assert/strict')
 const {
   MENTAL_EFFORT_MIN, MENTAL_EFFORT_MAX, isMentalEffort, readTypedMentalEffort, mentalEffortLabels
 } = require('./mental-effort')
-const { TRANSLATIONS, SUPPORTED_LANGUAGES } = require('./i18n')
+const { TRANSLATIONS, TRANSLATED_LANGUAGES } = require('./i18n')
 
 // The word for mental effort in each language, as the question and the tutorial say it.
 const MENTAL_EFFORT = { en: /mental effort/i, es: /esfuerzo mental/i, de: /geistige Anstrengung/i, it: /sforzo mentale/i, fr: /effort mental/i }
@@ -62,7 +62,7 @@ test('the nine labels of Paas (1992) are the English ones, word for word', () =>
 })
 
 test('every language has nine different labels, and each one names mental effort', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     const labels = mentalEffortLabels(TRANSLATIONS[language])
     assert.equal(labels.length, 9, language)
     assert.equal(new Set(labels).size, 9, `${language}: two points share a label`)
@@ -90,7 +90,7 @@ test('the Spanish labels are the literal translation, with the same word order i
 
 // No label carries its number: the window shows the number beside it.
 test('no label repeats its number', () => {
-  for (const language of SUPPORTED_LANGUAGES) {
+  for (const language of TRANSLATED_LANGUAGES) {
     for (const label of mentalEffortLabels(TRANSLATIONS[language])) assert.doesNotMatch(label, /\d/, `${language}: ${label}`)
   }
 })

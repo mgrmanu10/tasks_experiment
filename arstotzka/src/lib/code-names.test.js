@@ -113,7 +113,8 @@ test('inside a call, every split of the names (initial, length, meaning) cuts ac
       'initial A-M or N-Z': d => d.code.word[0] <= 'M',
       'length': d => (lengths[1] < lengths[2] ? d.code.word.length <= lengths[1] : 'all'),
       'meaning': d => {
-        const { category: _category, ...rest } = NAMES[d.code.word]
+        const rest = { ...NAMES[d.code.word] }
+        delete rest.category
         return JSON.stringify(rest)
       }
     }

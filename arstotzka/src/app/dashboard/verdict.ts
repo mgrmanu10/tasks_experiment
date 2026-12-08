@@ -103,15 +103,13 @@ export type CaseScoreEvaluation = {
   correctRulesCount: number
   totalRulesCount: number
   caseAccuracy: number
-  casePerformance: number
   ruleEvaluations: RuleResponseEvaluation[]
 }
 
 /**
- * Evaluates a user's per-rule marks against the ground truth for a case.
- *
- * Performance metric: caseAccuracy / safeTime (correct-rules-fraction per second).
- * Higher is better. safeTime = max(timeSpentSeconds, 1) avoids divide-by-zero.
+ * Evaluates a user's per-rule marks against the ground truth for a case: the rules
+ * judged correctly, out of the rules of the case. The time spent on the case is
+ * reported apart, never combined with them (ADR 0005).
  *
  * Missing user marks default to 'PASS'. Stray marks for rules not in
  * availableRuleIds are ignored.
@@ -121,7 +119,6 @@ export function evaluateCaseScore(args: {
   availableRuleIds: readonly string[]
   correctDecision: 'APPROVE' | 'REJECT'
   failedRule: string | null | undefined
-  timeSpentSeconds: number
 }): CaseScoreEvaluation {
   const failedSet = parseFailedRuleSet(args.failedRule)
 
@@ -154,9 +151,6 @@ export function evaluateCaseScore(args: {
   const rulesCorrect = correctRulesCount === totalRulesCount
   const isCorrect = decisionCorrect && rulesCorrect
 
-  const safeTime = Math.max(args.timeSpentSeconds, 1)
-  const casePerformance = caseAccuracy / safeTime
-
   return {
     decision: userDecision,
     decisionCorrect,
@@ -165,7 +159,6 @@ export function evaluateCaseScore(args: {
     correctRulesCount,
     totalRulesCount,
     caseAccuracy,
-    casePerformance,
     ruleEvaluations
   }
 }

@@ -21,20 +21,23 @@ function crc32(data: Buffer): number {
   return ((crc ^ 0xFFFFFFFF) >>> 0)
 }
 
-function dosDateTime(date = new Date()): number {
-  const dt = date.getUTCDate()
-  const mo = date.getUTCMonth() + 1
-  const yr = date.getUTCFullYear()
-  const h = date.getUTCHours()
-  const mi = date.getUTCMinutes()
-  const s = Math.floor(date.getUTCSeconds() / 2)
-  return ((dt & 0x1F) | ((mo & 0x0F) << 5) | (((yr - 1980) & 0x7F) << 9) | ((h & 0x1F) << 16) | ((mi & 0x3F) << 21) | ((s & 0x1F) << 27)) >>> 0
+/**
+ * The DOS time and date of APPNOTE.TXT 4.4.6, as the one 32-bit value the headers
+ * write little-endian: the time in the low 16 bits (seconds/2 in 0-4, minute in 5-10,
+ * hour in 11-15), the date in the high 16 (day in 0-4, month in 5-8, year - 1980 in
+ * 9-15), so a reader finds the time first and the date after it.
+ */
+function dosDateTime(date: Date): number {
+  const time = (Math.floor(date.getUTCSeconds() / 2) & 0x1F) | ((date.getUTCMinutes() & 0x3F) << 5) | ((date.getUTCHours() & 0x1F) << 11)
+  const dosDate = (date.getUTCDate() & 0x1F) | (((date.getUTCMonth() + 1) & 0x0F) << 5) | (((date.getUTCFullYear() - 1980) & 0x7F) << 9)
+  return (time | (dosDate << 16)) >>> 0
 }
 
 export async function createZip(
-  files: Array<{ name: string; content: string | Buffer }>
+  files: Array<{ name: string; content: string | Buffer }>,
+  date: Date = new Date()
 ): Promise<Buffer> {
-  const dosTime = dosDateTime()
+  const dosTime = dosDateTime(date)
 
   const entries: Array<{
     nameBuf: Buffer

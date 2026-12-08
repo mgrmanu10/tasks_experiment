@@ -18,7 +18,7 @@ export default async function ExperimenterPage({ searchParams }: { searchParams:
     return <Login configured={Boolean(password)} wrongPassword={searchParams.error === '1'} />
   }
 
-  const { participants, codeNames } = await loadExperimenterPanel()
+  const { participants, nextSignupVersion, codeNames } = await loadExperimenterPanel()
   const perVersion = (v: 'A' | 'B') => participants.filter(p => p.version === v).length
 
   return (
@@ -30,6 +30,10 @@ export default async function ExperimenterPage({ searchParams }: { searchParams:
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Experimenter panel</h1>
             <p className="mt-1 text-sm text-slate-500">
               {participants.length} participants · version A: {perVersion('A')} · version B: {perVersion('B')}
+            </p>
+            <p className="mt-1 text-sm text-slate-700">
+              Next signup: <span className="font-semibold text-slate-900">version {nextSignupVersion}</span>
+              <span className="text-slate-500"> · pass it to messages.py</span>
             </p>
           </div>
           <form action={logoutExperimenter}>

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getActiveCaseProgress, getExperimentResults, saveExperimentSummary, saveInterruption, startDossier, submitCaseDecision, submitNasaTlx } from '../actions'
 import type { UserScore } from '@/lib/scoring'
+import { formatMinutesSeconds, formatRulesOf, formatRulesWithShare } from '@/lib/score-format'
 import NasaTlxModal, { type NasaTlxAnswers, type NasaTlxProgress } from './NasaTlxModal'
+import { offersPreviousTlxWeighting, previousTlxWeightingAfter, type TlxWeighting } from '@/lib/tlx-weighting'
 import TutorialModal from './TutorialModal'
 import { logoutUser } from '@/app/actions'
 import { LOGOUT_REQUEST_EVENT } from './LogoutButton'
@@ -12,12 +14,12 @@ import { ratingPrompt } from '@/lib/rating-prompt'
 import { readTypedMentalEffort } from '@/lib/mental-effort'
 import MentalEffortModal from '@/components/MentalEffortModal'
 import { useParticipantSession, formatExperimentTime } from '../hooks/useParticipantSession'
+import { isBaselineDue } from '../baseline'
 import { useEventOutbox } from '../hooks/useEventOutbox'
 import { formatCaseTime } from '../hooks/useCaseTimer'
 import { canChooseDossier, canLogOut, readSession, showsLogOut, suspensionAt, isTimeUpWarningDue, type DossierToOpen, type NasaTlxPlace } from '../participant-session'
 import { TRANSLATIONS, type Language } from '@/lib/i18n'
-import { hashSeed, seededShuffle } from '@/lib/shuffle'
-import { marksFromEvents, type RuleMarkEventInput } from '@/lib/rule-mark-events'
+import { canMarkRule, marksFromEvents, nextRuleToMark, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { playAlertSound, primeAlertSound } from '@/lib/alert-sound'
 import { retryUntilDone } from '@/lib/retry'
 import type { InterruptionInput } from '@/lib/interruption'
@@ -141,7 +143,10 @@ type DashboardClientProps = {
   initialCurrentCaseMarkEvents?: RuleMarkEventInput[]
   language: Language
   authUserId: string
+  /** A reload during the resting baseline, which follows the warmup, shows it again. */
   showBaselineVideo: boolean
+  /** Just after the baseline questionnaire: the tutorial opens before the warmup. */
+  showTutorialOnStart: boolean
   /** The end of the experiment (finish time and total time) is stored on the server. */
   experimentEndSaved: boolean
 }
@@ -149,13 +154,16 @@ type DashboardClientProps = {
 /** Waits between attempts to save the end of the experiment, until it is stored (#58). */
 const SAVE_END_RETRY_DELAYS_MS: [number, ...number[]] = [2_000, 5_000, 10_000, 30_000]
 
-export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, experimentEndSaved }: DashboardClientProps) {
+export default function DashboardClient({ initialDossiers, initialSession, initialSessions, awaitingNasaTlxDossierIds, initialCurrentCaseLapsTotalMs, initialCurrentCaseLapCount, initialCurrentCaseMarkEvents, language, authUserId, showBaselineVideo, showTutorialOnStart, experimentEndSaved }: DashboardClientProps) {
   const [dossiers] = useState<Dossier[]>(initialDossiers)
   const [sessions, setSessions] = useState<TaskSession[]>(initialSessions)
   const [selectedDossier, setSelectedDossier] = useState<Dossier | null>(null)
   const [currentSession, setCurrentSession] = useState<TaskSession | null>(initialSession)
   const [showCompletionModal, setShowCompletionModal] = useState(false)
   const [nasaTlxTarget, setNasaTlxTarget] = useState<NasaTlxTarget | null>(null)
+  // The weighting of the last experimental NASA-TLX sent, for the button that loads it in
+  // the next one (#79). Only kept in the page: a reload starts again without it.
+  const [previousTlxWeighting, setPreviousTlxWeighting] = useState<TlxWeighting | null>(null)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingDossierId, setPendingDossierId] = useState<string | null>(null)
   // A confirmation in flight: a second click must not open the dossier twice.
@@ -192,7 +200,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   )
   const baselineIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const baselineVideoOverlayRef = useRef<HTMLDivElement>(null)
-  const [showTutorial, setShowTutorial] = useState(false)
+  const [showTutorial, setShowTutorial] = useState(showTutorialOnStart && !showBaselineVideo)
   const t = TRANSLATIONS[language]
   // The events every action records wait here until the server has stored them.
   const outbox = useEventOutbox(authUserId)
@@ -219,6 +227,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       label: dossier.displayName || dossier.name
     }
   }
+
+  /** The internal name of a dossier, which says whether it is a warm-up one. */
+  const dossierNameOf = (dossierId: string): string => dossiers.find(d => d.id === dossierId)?.name ?? ''
 
   /**
    * Shows the marks of the case in progress. A case left unfinished resumes with the
@@ -268,6 +279,8 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const caseInProgress = readSession(sessionRef.current, at).case
     // While logging out the marks are being stored with the suspension (#55).
     if (!caseInProgress || sessionRef.current.phase === 'leaving') return
+    // The rules are marked in order: a locked rule takes no mark (ADR 0006).
+    if (!canMarkRule(selectedDossier?.rules.map(r => r.id) ?? [], ruleMarks, ruleId)) return
     const previous = ruleMarks[ruleId]
     ruleMarkEventsRef.current.push({
       ruleId,
@@ -450,9 +463,18 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }
   }, [])
 
+  // After the 2 min of the baseline, back to the dossier list: the boss's Teams message
+  // then assigns the first experimental dossier.
   const handleMinimizeClick = useCallback(() => {
     setBaselinePhase('done')
-    setShowTutorial(true)
+  }, [])
+
+  const closeTutorial = useCallback(() => {
+    setShowTutorial(false)
+    // The tutorial after the questionnaire is shown once: a reload does not bring it back.
+    if (new URLSearchParams(window.location.search).has('tutorial')) {
+      window.history.replaceState({}, '', '/dashboard')
+    }
   }, [])
 
   useEffect(() => {
@@ -818,27 +840,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       const results = await getExperimentResults()
       setExperimentScores(results.scores)
 
-      if (results.csvContent && results.csvFileName) {
-        const csvBlob = new Blob([results.csvContent], { type: 'text/csv;charset=utf-8;' })
-        const csvUrl = URL.createObjectURL(csvBlob)
-        const a = document.createElement('a')
-        a.href = csvUrl
-        a.download = results.csvFileName
-        a.click()
-        URL.revokeObjectURL(csvUrl)
-      }
-
-      if (results.pdfBase64 && results.pdfFileName) {
-        const pdfBytes = Uint8Array.from(atob(results.pdfBase64), c => c.charCodeAt(0))
-        const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' })
-        const pdfUrl = URL.createObjectURL(pdfBlob)
-        const a = document.createElement('a')
-        a.href = pdfUrl
-        a.download = results.pdfFileName
-        a.click()
-        URL.revokeObjectURL(pdfUrl)
-      }
-
+      // The ZIP alone: it holds the whole folder, the CSVs and the PDF included (#109).
       if (results.zipBase64 && results.zipFileName) {
         const zipBytes = Uint8Array.from(atob(results.zipBase64), c => c.charCodeAt(0))
         const zipBlob = new Blob([zipBytes], { type: 'application/zip' })
@@ -867,8 +869,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     }))
   }
 
-  const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress) => {
+  const handleNasaTlxComplete = async (target: NasaTlxTarget, progress: NasaTlxProgress, weighting: TlxWeighting) => {
     setNasaTlxTarget(null)
+    setPreviousTlxWeighting(prev => previousTlxWeightingAfter(prev, dossierNameOf(target.place.dossierId), weighting))
     setSessions(prev => prev.map(s => (s.dossierId === target.place.dossierId ? { ...s, status: 'COMPLETED' } : s)))
 
     // The server, not this page's view of the sessions, says what is still owed. A
@@ -877,6 +880,17 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
     const next = progress.awaitingNasaTlxDossierIds.map(nasaTlxTargetFor).find(t => t !== null)
     if (next) {
       setNasaTlxTarget(next)
+      return
+    }
+
+    // The NASA-TLX of the last warmup dossier: the resting baseline follows at once,
+    // over the dossier list, with no completion window in between.
+    const completedIds = sessions.filter(s => s.status === 'COMPLETED').map(s => s.dossierId)
+    if (!progress.allDossiersCompleted && isBaselineDue(dossiers, completedIds, target.place.dossierId)) {
+      handleCloseModal()
+      setBaselinePhase('counting')
+      // A reload during the 2 min shows the video again, from the start.
+      window.history.replaceState({}, '', '/dashboard?baselineVideo=1')
       return
     }
 
@@ -926,15 +940,11 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
   }
 
   const currentCase = selectedDossier?.cases[currentCaseIndex] || null
-  // The rules panel is reordered per (participant, case) so that no stable
-  // panel<->text mapping can be learned across the 3 cases of a dossier.
-  // The seed is derived from stable ids, never Math.random: the order must survive
-  // a page refresh and coming back to a case after an interruption.
-  const currentRules = useMemo(() => {
-    const rules = selectedDossier?.rules || []
-    if (!currentCase) return rules
-    return seededShuffle(rules, hashSeed(`${authUserId}:${currentCase.id}`))
-  }, [selectedDossier?.rules, currentCase, authUserId])
+  // The panel shows the rules in their stored order, the same in every case and for
+  // every participant, and they are marked in that order (ADR 0006).
+  const currentRules = useMemo(() => selectedDossier?.rules || [], [selectedDossier?.rules])
+  const currentRuleIds = useMemo(() => currentRules.map(r => r.id), [currentRules])
+  const ruleToMark = nextRuleToMark(currentRuleIds, ruleMarks)
   const currentVisibleData = currentCase?.visibleData || []
   const currentTaskLabel = selectedDossier?.displayName || selectedDossier?.name
   // The dossier of the verdict being rated, by the code name the participant sees.
@@ -1028,13 +1038,14 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           {selectedDossier && (
             <div className="border-t border-slate-100 pt-4 flex-1">
               <h3 className="font-medium text-slate-900 mb-3">{selectedDossier.displayName || selectedDossier.name} {t.dashboardRules}</h3>
-              <p className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900">
-                {t.dashboardRuleEvidenceHint}
-              </p>
               <div className="space-y-3">
               {currentRules.map((rule, idx) => (
-                  <div key={rule.id} className="p-3 bg-blue-50 border border-blue-100 rounded text-base text-slate-700 shadow-sm">
-                    <strong>{t.dashboardRules} {idx + 1}:</strong> {rule.text}
+                  <div
+                    key={rule.id}
+                    aria-current={rule.id === ruleToMark ? 'step' : undefined}
+                    className={`p-3 rounded text-base text-slate-700 shadow-sm ${rule.id === ruleToMark ? 'bg-amber-50 border-2 border-amber-400' : 'bg-blue-50 border border-blue-100'}`}
+                  >
+                    <strong>{t.dashboardRuleTitle.replace('{n}', String(idx + 1))}</strong> {rule.text}
                   </div>
                 ))}
               </div>
@@ -1136,8 +1147,16 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                         </tr>
                       </thead>
                       <tbody>
-                        {currentRules.map((rule, idx) => (
-                          <tr key={rule.id} className="border-t border-slate-100">
+                        {currentRules.map((rule, idx) => {
+                          // Marked in order (ADR 0006): a locked rule keeps its row, with the controls off.
+                          const locked = !canMarkRule(currentRuleIds, ruleMarks, rule.id)
+                          const isNext = rule.id === ruleToMark
+                          return (
+                          <tr
+                            key={rule.id}
+                            aria-current={isNext ? 'step' : undefined}
+                            className={`border-t border-slate-100 ${isNext ? 'bg-amber-50 outline outline-2 -outline-offset-2 outline-amber-400' : ''}`}
+                          >
                             <td className="px-3 py-3 text-slate-700">
                               <span className="font-semibold mr-2">Req. {idx + 1}</span>
                             </td>
@@ -1146,9 +1165,10 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 type="radio"
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'PASS'}
+                                disabled={locked}
                                 onChange={() => handleRuleMark(rule.id, 'PASS')}
                                 aria-label={`${t.dashboardRulePass} — ${rule.text}`}
-                                className="h-6 w-6 text-green-600 focus:ring-green-500"
+                                className="h-6 w-6 text-green-600 focus:ring-green-500 disabled:opacity-30 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="text-center">
@@ -1156,13 +1176,15 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
                                 type="radio"
                                 name={`rule-${rule.id}`}
                                 checked={ruleMarks[rule.id] === 'DENIED'}
+                                disabled={locked}
                                 onChange={() => handleRuleMark(rule.id, 'DENIED')}
                                 aria-label={`${t.dashboardRuleDenied} — ${rule.text}`}
-                                className="h-6 w-6 text-red-600 focus:ring-red-500"
+                                className="h-6 w-6 text-red-600 focus:ring-red-500 disabled:opacity-30 disabled:cursor-not-allowed"
                               />
                             </td>
                           </tr>
-                        ))}
+                          )
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -1234,12 +1256,6 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
             </button>
           </div>
         </div>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
-          <p className="text-sm text-blue-800 leading-relaxed">
-            <strong>{t.dashboardGoalLabel}:</strong> {t.dashboardGoalBody}
-          </p>
-        </div>
       </aside>
 
       {nasaTlxTarget && (
@@ -1250,7 +1266,9 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
           taskName={nasaTlxTarget.label}
           language={language}
           submit={submitNasaTlxFor(nasaTlxTarget)}
-          onComplete={progress => handleNasaTlxComplete(nasaTlxTarget, progress)}
+          onComplete={(progress, weighting) => handleNasaTlxComplete(nasaTlxTarget, progress, weighting)}
+          offersPreviousWeighting={offersPreviousTlxWeighting(dossierNameOf(nasaTlxTarget.place.dossierId))}
+          previousWeighting={previousTlxWeighting}
         />
       )}
 
@@ -1300,35 +1318,34 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
 
             {experimentScores && (
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3 text-center">{language === 'es' ? 'Puntuación por expediente' : 'Score per dossier'}</h3>
+                <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3 text-center">{t.resultsBreakdownTitle}</h3>
+                {/* ADR 0005: the rules judged correctly and the time on the cases, apart. */}
                 <table className="w-full border-collapse text-sm">
                   <thead className="bg-slate-100 text-left text-slate-600">
                     <tr>
                       <th className="px-3 py-2 text-xs font-semibold uppercase">{t.resultsColumnDossier}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnCorrect}</th>
+                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnCorrectRules}</th>
                       <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsColumnTime}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierAccuracy}</th>
-                      <th className="px-3 py-2 text-xs font-semibold uppercase text-center">{t.resultsDossierPerformance}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {experimentScores.perDossier.map(d => {
-                      const m = Math.floor(d.timeSeconds / 60)
-                      const s = d.timeSeconds % 60
-                      const timeStr = `${m}:${s.toString().padStart(2, '0')}`
-                      const accuracyStr = `${(d.dossierAccuracy * 100).toFixed(1)}%`
-                      const perfStr = d.dossierPerformance.toFixed(4)
-                      return (
-                        <tr key={d.dossierId} className="border-t text-slate-700">
-                          <td className="px-3 py-2 text-xs">{d.dossierName}</td>
-                          <td className="px-3 py-2 text-center text-xs">{d.correctCases}/{d.totalCases}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono">{timeStr}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono">{accuracyStr}</td>
-                          <td className="px-3 py-2 text-center text-xs font-mono font-semibold">{perfStr}</td>
-                        </tr>
-                      )
-                    })}
+                    {experimentScores.perDossier.map(d => (
+                      <tr key={d.dossierId} className="border-t text-slate-700">
+                        <td className="px-3 py-2 text-xs">{d.dossierName}</td>
+                        <td className="px-3 py-2 text-center text-xs">{formatRulesOf(t.resultsRulesOf, d.correctRules, d.totalRules)}</td>
+                        <td className="px-3 py-2 text-center text-xs font-mono">{formatMinutesSeconds(d.timeMs)}</td>
+                      </tr>
+                    ))}
                   </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-300 font-semibold text-slate-800">
+                      <td className="px-3 py-2 text-xs">{t.resultsTotalLabel}</td>
+                      <td className="px-3 py-2 text-center text-xs">
+                        {formatRulesWithShare(t.resultsRulesOf, experimentScores.totalCorrectRules, experimentScores.totalRules)}
+                      </td>
+                      <td className="px-3 py-2 text-center text-xs font-mono">{formatMinutesSeconds(experimentScores.totalTimeMs)}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             )}
@@ -1419,7 +1436,7 @@ export default function DashboardClient({ initialDossiers, initialSession, initi
       <TutorialModal
         show={showTutorial}
         language={language}
-        onClose={() => setShowTutorial(false)}
+        onClose={closeTutorial}
       />
     </div>
   )

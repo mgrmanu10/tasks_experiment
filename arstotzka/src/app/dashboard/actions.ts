@@ -3,12 +3,13 @@
 import prisma from '@/lib/prisma'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { evaluateCaseScore, formatVerdictExportColumns } from './verdict'
+import { evaluateCaseScore } from './verdict'
 import { buildParticipantExport, writeParticipantExport } from '@/lib/participant-export'
 import { loadCaseMarkEvents, replaceCaseMarkEvents, toTimestamp, type RuleMarkEventInput } from '@/lib/rule-mark-events'
 import { recordInterruption, type InterruptionInput } from '@/lib/interruption'
 import { findExperimentFinish, recordParticipantEvents, type OutgoingParticipantEvent } from '@/lib/participant-events'
 import { isMentalEffort } from '@/lib/mental-effort'
+import { DEFAULT_LANGUAGE, type Language } from '@/lib/i18n'
 
 /**
  * What a participant had already done on a case before leaving it: the time of its
@@ -106,7 +107,7 @@ export async function getActiveCaseProgress() {
   }
 }
 
-export async function getExperimentData(language: 'en' | 'es' | 'de' | 'it' | 'fr' = 'en') {
+export async function getExperimentData(language: Language = DEFAULT_LANGUAGE) {
   const authUserId = cookies().get('auth_user_id')?.value
   if (!authUserId) throw new Error('Not authenticated')
 
@@ -318,8 +319,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     userMarks: data.ruleMarks,
     availableRuleIds,
     correctDecision: caseRecord.correctDecision,
-    failedRule: caseRecord.failedRule,
-    timeSpentSeconds: data.timeSpent
+    failedRule: caseRecord.failedRule
   })
 
   const responsePayload = {
@@ -332,8 +332,7 @@ export async function submitCaseDecision(data: SubmitCaseDecisionInput) {
     isCorrect: evaluation.isCorrect,
     correctRulesCount: evaluation.correctRulesCount,
     totalRulesCount: evaluation.totalRulesCount,
-    caseAccuracy: evaluation.caseAccuracy,
-    casePerformance: evaluation.casePerformance
+    caseAccuracy: evaluation.caseAccuracy
   }
 
   await prisma.$transaction(async (tx) => {
@@ -631,160 +630,7 @@ export async function submitNasaTlx(data: {
       allDossiersCompleted: await areAllDossiersCompleted(authUserId)
     }
 
-    // ---- CSV GENERATION & EMAIL SENDING ---- //
-    let generatedCsv = ''
-    let generatedFileName = ''
-
-    const csvCell = (value: unknown) => {
-      const text = String(value ?? '').replace(/\r?\n/g, ' ')
-      return `"${text.replace(/"/g, '""')}"`
-    }
-
-    try {
-      const fs = await import('fs/promises')
-      const path = await import('path')
-      // 1. Fetch full data context
-      const user = await prisma.user.findUnique({
-        where: { id: authUserId },
-        include: { baselineQuestionnaire: true }
-      })
-      
-      const session = await prisma.taskSession.findUnique({
-        where: { userId_taskType_taskId: { userId: authUserId, taskType: data.taskType, taskId: data.taskId } }
-      })
-
-      if (user && session && user.baselineQuestionnaire) {
-        const dossier = await prisma.dossier.findUnique({
-          where: { id: data.taskId },
-          include: { cases: { orderBy: { orderIndex: 'asc' } } }
-        })
-        if (!dossier) throw new Error('Dossier not found')
-
-        const caseIds = dossier.cases.map(c => c.id)
-        const decisions = await prisma.dossierCaseResponse.findMany({
-          where: { userId: authUserId, caseId: { in: caseIds } },
-          include: { breachedRules: true }
-        })
-
-        const allLaps = await prisma.caseTimeLap.findMany({
-          where: { userId: authUserId, caseId: { in: caseIds } },
-          orderBy: { lapNumber: 'asc' }
-        })
-
-        const allRuleResponses = await prisma.dossierCaseRuleResponse.findMany({
-          where: { response: { userId: authUserId, caseId: { in: caseIds } } }
-        })
-
-        const caseLapsMap = new Map<string, typeof allLaps>()
-        for (const c of dossier.cases) {
-          caseLapsMap.set(c.id, allLaps.filter(l => l.caseId === c.id))
-        }
-        const maxLaps = Math.max(...dossier.cases.map(c => (caseLapsMap.get(c.id) || []).length), 0)
-        const maxRules = Math.max(...dossier.cases.map(c => {
-          const dec = decisions.find(d => d.caseId === c.id)
-          return allRuleResponses.filter(r => r.responseId === dec?.id).length
-        }), 0)
-
-        const headers = [
-          'Participant_ID', 'Age', 'Gender', 'Study', 'Current_Work', 'Computer_Use',
-          'Dominant_Hand', 'Wear_Glasses', 'Drowsiness', 'Hunger',
-          'Time_Since_Smoke', 'Time_Since_Caffeine', 'Time_Since_Alcohol', 'Time_Since_Activity', 'Time_Since_Stress',
-          'Heart_Disease', 'Heart_Medicine',
-          'Dossier_Name', 'Session_Status', 'Total_Elapsed_Time_Secs', 'Session_Started_At', 'Session_Finished_At',
-          ...dossier.cases.flatMap(c => [
-            `${c.caseNumber}_Decision`, `${c.caseNumber}_Verdict_Mode`, `${c.caseNumber}_Breached_Rule_IDs`, `${c.caseNumber}_TimeSpent_Secs`,
-            `${c.caseNumber}_Mental_Effort`, `${c.caseNumber}_Correct_Decision`, `${c.caseNumber}_Failed_Rule`,
-            `${c.caseNumber}_Correct_Rules_Count`, `${c.caseNumber}_Total_Rules_Count`, `${c.caseNumber}_Case_Accuracy`, `${c.caseNumber}_Case_Performance`,
-            `${c.caseNumber}_Laps_Count`,
-            ...Array.from({ length: maxLaps }, (_, i) => `${c.caseNumber}_Lap_${i + 1}_Secs`),
-            `${c.caseNumber}_DecisionCorrect`, `${c.caseNumber}_RulesCorrect`, `${c.caseNumber}_IsCorrect`, `${c.caseNumber}_Interrupted`,
-            `${c.caseNumber}_RemainingTime_Secs`, `${c.caseNumber}_CreatedAt`,
-            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_UserMark`),
-            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_CorrectMark`),
-            ...Array.from({ length: maxRules }, (_, i) => `${c.caseNumber}_Rule_${i + 1}_IsCorrect`),
-            `${c.caseNumber}_VisibleData`, `${c.caseNumber}_Attachments`
-          ]),
-          'NASA_MentalDemand', 'NASA_PhysicalDemand', 'NASA_TemporalDemand', 'NASA_Performance', 'NASA_Effort', 'NASA_Frustration',
-          'NASA_MentalWeight', 'NASA_PhysicalWeight', 'NASA_TemporalWeight', 'NASA_PerformanceWeight', 'NASA_EffortWeight', 'NASA_FrustrationWeight',
-          'NASA_OverallScore'
-        ]
-
-        const q = user.baselineQuestionnaire
-        const row = [
-          user.username, q.age, `"${q.gender}"`, `"${q.study}"`, `"${q.work}"`, `"${q.computerUse}"`,
-          `"${q.dominantHand}"`, `"${q.wearGlasses}"`, `"${q.drowsiness}"`, `"${q.hunger}"`,
-          `"${q.timeSinceSmoke}"`, `"${q.timeSinceCaffeine}"`, `"${q.timeSinceAlcohol}"`, `"${q.timeSinceActivity}"`, `"${q.timeSinceStress}"`,
-          `"${q.heartDisease}"`, `"${q.heartMedicine}"`,
-          `"${dossier.displayName || dossier.name}"`, session.status, session.elapsedTime, session.startedAt?.toISOString?.() ?? '', session.finishedAt?.toISOString?.() ?? '',
-          ...dossier.cases.flatMap(c => {
-            const dec = decisions.find(d => d.caseId === c.id)
-            const verdictColumns = formatVerdictExportColumns({
-              decision: dec?.decision === 'APPROVE' || dec?.decision === 'REJECT' ? dec.decision : null,
-              verdictMode: (dec?.verdictMode === 'NO_RULES_BREACHED' || dec?.verdictMode === 'ONE_OR_MORE_RULES_WERE_BREACHED') ? dec.verdictMode : null,
-              breachedRuleIds: dec?.breachedRules?.map(rule => rule.ruleId) ?? []
-            })
-            const fmt = (v: number | undefined | null, digits = 4): number | string =>
-              v === undefined || v === null || Number.isNaN(v) ? '' : Number(v.toFixed(digits))
-            const caseLaps = caseLapsMap.get(c.id) || []
-            const caseRuleResponses = allRuleResponses.filter(r => r.responseId === dec?.id)
-            const parsedVisibleData = (() => { try { return JSON.stringify(JSON.parse(c.visibleData)) } catch { return c.visibleData } })()
-            const attachmentList = (c as { attachments?: { label: string; fileName: string }[] }).attachments
-              ?.map(a => `${a.label}: ${a.fileName}`).join('; ') ?? ''
-            return [
-              verdictColumns[0], verdictColumns[1], verdictColumns[2],
-              dec?.timeSpent || 0,
-              dec?.likert_scale_case_10 ?? 'N/A',
-              c.correctDecision || 'N/A',
-              c.failedRule || '',
-              dec?.correctRulesCount ?? '',
-              dec?.totalRulesCount ?? '',
-              fmt(dec?.caseAccuracy),
-              fmt(dec?.casePerformance),
-              caseLaps.length,
-              ...Array.from({ length: maxLaps }, (_, i) => {
-                const lap = caseLaps[i]
-                return lap ? Math.floor(lap.sessionTimeMs / 1000) : ''
-              }),
-              dec?.decisionCorrect ? 'TRUE' : 'FALSE',
-              dec?.rulesCorrect ? 'TRUE' : 'FALSE',
-              dec?.isCorrect ? 'TRUE' : 'FALSE',
-              dec?.interruptionFlag ? 'TRUE' : 'FALSE',
-              session.remainingTime,
-              dec?.createdAt?.toISOString?.() ?? '',
-              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.userMark ?? ''),
-              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.correctMark ?? ''),
-              ...Array.from({ length: maxRules }, (_, i) => caseRuleResponses[i]?.isCorrect === undefined ? '' : (caseRuleResponses[i].isCorrect ? 'TRUE' : 'FALSE')),
-              csvCell(parsedVisibleData),
-              csvCell(attachmentList)
-            ]
-          }),
-          submission.mentalDemand, submission.physicalDemand, submission.temporalDemand, submission.performance, submission.effort, submission.frustration,
-          submission.mentalWeight, submission.physicalWeight, submission.temporalWeight, submission.performanceWeight, submission.effortWeight, submission.frustrationWeight,
-          submission.overallWorkloadScore
-        ]
-
-        generatedCsv = `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`
-        // Named after the internal key, not the label shown to the participant: the
-        // labels are meant to become opaque codes, and this file is for the researchers.
-        generatedFileName = `${user.username}_${dossier.name.replace(/\s+/g, '_')}_results.csv`
-
-        const resultsDir = path.join(process.cwd(), 'media', 'results', user.username)
-        await fs.mkdir(resultsDir, { recursive: true })
-        const filePath = path.join(resultsDir, generatedFileName)
-        await fs.writeFile(filePath, generatedCsv, 'utf-8')
-
-
-      }
-    } catch (err) {
-      console.error('Error generating or sending CSV:', err)
-    }
-
-    return {
-      success: true,
-      csvContent: generatedCsv,
-      fileName: generatedFileName,
-      ...progress
-    }
+    return { success: true, ...progress }
   } catch (error) {
     console.error('Error in submitNasaTlx:', error)
     throw error
@@ -807,10 +653,6 @@ export async function getExperimentResults() {
 
   return {
     scores: result.scores,
-    csvContent: String(result.csv.content),
-    csvFileName: result.csv.name,
-    pdfBase64: result.pdf ? Buffer.from(result.pdf.content).toString('base64') : '',
-    pdfFileName: result.pdf?.name ?? '',
     zipBase64: result.zip ? Buffer.from(result.zip.content).toString('base64') : '',
     zipFileName: result.zip?.name ?? ''
   }

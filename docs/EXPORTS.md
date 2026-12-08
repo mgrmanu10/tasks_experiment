@@ -25,18 +25,35 @@ media/FullExperiment/<participante>_<AAAAMMDD_HHMMSS>/
 ├── <prefijo>_global.csv            1 fila   resumen y versiones
 ├── <prefijo>_codebook.csv                   diccionario de datos
 ├── <prefijo>_full_experiment.csv  36 filas  una por caso experimental, lo esencial para analizar
+├── <prefijo>_full_experiment.xlsx 36 filas  las mismas, para mirarlas en Excel con doble clic
 ├── <prefijo>_full_experiment.pdf            informe legible
-├── <prefijo>_full_experiment.zip            todo lo anterior comprimido
+├── <prefijo>_full_experiment.zip            los demás ficheros de la carpeta comprimidos, PDF y README incluidos
 └── README.txt                               guía corta dentro de la propia carpeta
 ```
 
+**El ZIP es la carpeta entera en un solo fichero**: lleva todos los demás ficheros,
+el PDF incluido. Si el PDF no se puede generar, la carpeta y el ZIP salen sin él y
+el error queda en el registro del servidor.
+
+Al terminar, el navegador del participante descarga solo la ZIP. En el panel del
+experimentador, los botones CSV, PDF y ZIP vuelven a generar la exportación de
+cualquier participante desde la base.
+
 El recuento de filas asume un participante que completa los 12 dossiers experimentales.
 Los ficheros incluyen además los dossiers de calentamiento (`Phase = WARMUP`), salvo
-`full_experiment.csv`, que deja fuera los expedientes de calentamiento.
+`full_experiment.csv` y `full_experiment.xlsx`, que dejan fuera los expedientes de
+calentamiento.
 
 **Formato**: UTF-8 **con BOM** (para que Excel no rompa los acentos), separador coma,
 todos los campos entrecomillados. Las listas de identificadores de regla van separadas
 por `;`.
+
+**El `.xlsx` es para mirar; para analizar, los CSV.** Un Excel con configuración
+regional española usa `;` como separador de listas, y al abrir un CSV con doble clic
+mete cada fila entera en la columna A. Para abrir un CSV en ese Excel: Datos › Obtener
+datos › Desde texto/CSV, con delimitador coma. Para echar un vistazo a los datos basta
+con abrir `full_experiment.xlsx` con doble clic (ver §3). Los CSV no se pasan a `;` con
+decimal `,`: son los que se leen en pandas y R.
 
 **La carpeta se ancla en `experimentFinishedAt`**, no en la hora actual: volver a la
 pantalla de resultados sobrescribe la misma carpeta en vez de crear una nueva.
@@ -44,13 +61,37 @@ pantalla de resultados sobrescribe la misma carpeta en vez de crear una nueva.
 ### Juntar varios participantes
 
 ```bash
-npm run aggregate      # -> media/Aggregated/all_*.csv
+npm run aggregate      # -> media/Aggregated/
 ```
 
 Apila todos los participantes en un fichero por tabla. Si un participante tiene varias
 carpetas se queda con la más reciente, y **avisa** si las columnas no coinciden entre
 exportaciones (señal de que provienen de versiones distintas de la app; apilarlas en
-silencio desalinearía los datos).
+silencio desalinearía los datos). La cabecera de cada tabla es la del primer
+participante: quien tenga otra queda fuera de esa tabla, y el resumen de la consola lo
+dice. El resumen dice también cuántas filas tiene cada fichero.
+
+```
+media/Aggregated/
+├── all_baseline.csv                    los <prefijo>_baseline.csv de todos, uno tras otro
+├── all_dossiers.csv                    y así con cada tabla, con la cabecera una sola vez
+├── all_cases.csv
+├── all_case_rules.csv
+├── all_case_laps.csv
+├── all_rule_events.csv
+├── all_events.csv
+├── all_nasa_tlx.csv
+├── all_conditions.csv
+├── all_global.csv
+├── analysis_full_paper_experiment.csv  los <prefijo>_full_experiment.csv de todos, 36 filas por participante que terminó
+└── codebook.csv                        el diccionario de datos, copiado de un participante
+```
+
+**`analysis_full_paper_experiment.csv` es el fichero para el análisis del paper**: lo
+mismo que `full_experiment.csv` (§3), con todos los participantes. Por eso no se llama
+`all_full_experiment.csv`. Solo cuenta el `.csv`: el `.xlsx`, el `.pdf` y el `.zip` de
+`full_experiment` no se apilan. Todos los ficheros salen con BOM, como los de cada
+participante.
 
 ### Métricas derivadas
 
@@ -77,21 +118,35 @@ tener que cruzarlo con otro.
 | `Phase` | `WARMUP` \| `EXPERIMENTAL` | Filtra por `EXPERIMENTAL` para el 2×2 |
 | `Call` | `1` \| `2` \| `3` | Convocatoria: 1 Movilidad, 2 Profesorado, 3 Spin-off |
 | `Call_Label` | `IntPhD` \| `Prof` \| `SpinOff` | Lo mismo en legible |
-| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas) |
+| `Difficulty` | `E` \| `D` | **Factor 1**: Easy (3 reglas) / Difficult (6 reglas). Dice hasta dónde llega el expediente en la cadena de su convocatoria (ver `Rules_Count`) |
 | `Version` | `A` \| `B` | Versión de contrabalanceo del participante, asignada en el alta alternando A y B (ADR 0003). Entra en el análisis como factor de contrabalanceo |
-| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, el set 1 usa R1–R3 y el 2, R4–R6; en Difícil, los dos usan R1–R6 |
+| `Case_Set` | `1` \| `2` | Set del expediente. En Fácil, los dos sets usan R1–R3; en Difícil, los dos usan R1–R6 |
 | `Interruption` | `NI` \| `I` | **Factor 2**, el que vivió el participante: sin interrupciones / con interrupciones. Se calcula con `Case_Set` y `Version`: la versión A vive el set 1 sin interrupciones y el 2 con ellas; la B, al revés |
 | `Condition` | `E_NI` `E_I` `D_NI` `D_I` | Celda del 2×2 que vivió el participante. El mismo expediente es `E_NI` en una versión y `E_I` en la otra |
-| `Rules_Count` | `3` \| `6` | Reglas a gestionar. **Es la manipulación de dificultad** |
+| `Rules_Count` | `3` \| `6` | Reglas a gestionar y profundidad de la cadena que recorre el expediente: 3 en Fácil (`rule_1`…`rule_3`), sin más de un valor heredado pendiente a la vez, y 6 en Difícil (`rule_1`…`rule_6`), con dos pendientes a la vez de `rule_2` a `rule_4`, porque `rule_5` vuelve a necesitar el valor de `rule_1`. **Es la manipulación de dificultad** |
 | `Presentation_Order` | 1..n | Orden real de ejecución, por `Session_Started_At` |
 | `Case_Number` | texto | Identificador del caso, `1_E_NI_1.2` (`W1.1` en el calentamiento). `Case_Index` es su último número. Su segmento `NI`/`I` es el set, como en `Dossier_Key` |
 | `Case_Index` | `1` \| `2` \| `3` | Posición del caso dentro de su convocatoria |
-| `Trial_Number` | 1..36 | Índice del caso en toda la sesión, en el orden vivido |
+| `Trial_Number` | 1..n | Índice del caso en toda la sesión, en el orden vivido: por el inicio del primer tramo de cada caso (`Case_Started_At` de `full_experiment.csv`). En los bloques con interrupciones no sigue el orden de los expedientes |
 
 **`Presentation_Order` y `Trial_Number` son las covariables de aprendizaje y fatiga.**
 El supervisor reparte las tareas en orden barajado, así que `Dossier_OrderIndex` no
 dice nada sobre la secuencia que experimentó el participante. Ejemplo real: un
 participante hizo los dossiers de índice 3, 5, 9, 4, 7, 6, 8, 10, 11, 12, 14, 13.
+
+`Trial_Number` cuenta los casos por el **primer contacto** con cada uno: el inicio de su
+primer tramo, no el veredicto. En un bloque con interrupciones el participante deja un
+caso a medias, hace los de otro expediente y vuelve, así que los casos no salen
+expediente a expediente. Ejemplo (bloque E_I, interrumpido en IntPhD 2 y en Prof 2):
+IntPhD 1 → 1, IntPhD 2 → 2, Prof 1 → 3, Prof 2 → 4, SpinOff 1–3 → 5–7, Prof 3 → 8,
+IntPhD 3 → 9. Con el orden del veredicto, un caso interrumpido pasaría a ser tardío *por
+haber sido interrumpido*, y la covariable quedaría mezclada con la condición; lo que le
+pasa al caso después ya lo miden `Interrupted`, `Resumption_Lag_Ms`, `Suspensions` y
+`Time_Ms`. Quien quiera el orden por veredicto lo saca de `Case_Finished_At`. Un caso sin
+hora de tramo (sin abrir, o en datos anteriores a las horas de los tramos) va detrás del
+caso anterior de su expediente, o delante del siguiente si es el primero: sin horas de
+tramo se mantiene el orden de los expedientes. Los casos de los expedientes que no se
+llegaron a empezar van al final, expediente a expediente.
 
 ---
 
@@ -105,7 +160,7 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 
 `Study` recoge la rama de estudios y sirve de covariable de conocimiento previo.
 
-### `dossiers.csv` — 25 columnas, 1 fila por expediente
+### `dossiers.csv` — 27 columnas, 1 fila por expediente
 
 | Columna | Unidad | Qué es |
 |---|---|---|
@@ -113,17 +168,18 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Total_Elapsed_Time_Secs` | segundos | Tiempo acumulado. El límite son 180 s |
 | `Session_Started_At` / `Session_Finished_At` | ISO 8601 UTC | Hora del servidor en que se abrió el expediente por primera vez / en que se envió su NASA-TLX y quedó cerrado |
 | `Remaining_Time_Secs` | segundos | Tiempo restante al acabar |
-| `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ 3 |
-| `Dossier_Rule_Accuracy` | 0–1 | Media de las 3 `Case_Accuracy` |
-| `Dossier_Performance` | acc/s | Media de las 3 `Case_Performance` |
-| `Cases_Interrupted` | 0–3 | Casos suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
-| `Total_Laps` | entero | Tramos continuos sumando los 3 casos |
+| `Dossier_Case_Accuracy` | 0–1 | Casos totalmente correctos ÷ casos del expediente (3, o 2 en el calentamiento) |
+| `Dossier_Rule_Accuracy` | 0–1 | Media de las `Case_Accuracy` de sus casos (3, o 2 en el calentamiento) |
+| `Correct_Rules` / `Total_Rules` | entero | Reglas acertadas / reglas de los casos respondidos: de 9 en Fácil y de 18 en Difícil (2 y 16 en los dos de calentamiento) |
+| `Time_Ms` | ms | Tiempo en los casos: la suma de sus tramos, es decir, de sus `TimeSpent_Ms` |
+| `Cases_Interrupted` | 0–3 | Casos (de 3, o de 2 en el calentamiento) suspendidos por un cambio de expediente y retomados (ver `Interrupted` en `cases.csv`) |
+| `Total_Laps` | entero | Tramos continuos sumando los casos del expediente (3, o 2 en el calentamiento) |
 | `Timed_Out` | TRUE/FALSE | El reloj de 180 s llegó a cero |
 
 > **`Timed_Out = TRUE` invalida la comparabilidad de ese dossier.** Decide de antemano
 > si los excluyes o los modelas.
 
-### `cases.csv` — 47 columnas, 1 fila por caso · **unidad de análisis principal**
+### `cases.csv` — 46 columnas, 1 fila por caso · **unidad de análisis principal**
 
 **Decisión y verdad de referencia**
 
@@ -158,10 +214,12 @@ forma distinta:
   provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
   deja de buscar.
 
-En cada convocatoria y dificultad, cada regla tiene una afín de cada sentido: cada forma
-lógica tiene 24 afines en el conjunto del material, 12 de cada sentido. `Akin_Lure` de
-`case_rules.csv` lleva lo mismo en cada juicio de regla. Las cuatro columnas van vacías
-en un caso sin oraciones afines con sentido (material sembrado antes de #60).
+En cada convocatoria y dificultad, cada regla activa tiene el mismo número de afines de
+cada sentido: dos de cada sentido en Fácil, donde los expedientes usan tres reglas, y una
+de cada sentido en Difícil. Así, cada forma lógica tiene 24 afines en el conjunto del
+material, 12 de cada sentido. `Akin_Lure` de `case_rules.csv` lleva lo mismo en cada
+juicio de regla. Las cuatro columnas van vacías en un caso sin oraciones afines con
+sentido (material sembrado antes de #60).
 
 **Tiempo**
 
@@ -180,7 +238,6 @@ en un caso sin oraciones afines con sentido (material sembrado antes de #60).
 |---|---|
 | `Correct_Rules_Count` / `Total_Rules_Count` | Reglas acertadas / total del dossier |
 | `Case_Accuracy` | `Correct_Rules_Count / Total_Rules_Count` |
-| `Case_Performance` | `Case_Accuracy / max(TimeSpent_Secs, 1)` — ver aviso en §4 |
 | `Hits` | Reglas incumplidas correctamente marcadas DENIED |
 | `Misses` | Reglas incumplidas que dejó en PASS (**error por omisión**) |
 | `False_Alarms` | Reglas correctas marcadas DENIED (**falsa alarma**) |
@@ -194,7 +251,7 @@ después del veredicto y con los relojes parados; vacía si el caso no tiene val
 veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 `Attachments`.
 
-### `case_rules.csv` — 24 columnas, 1 fila por juicio de regla
+### `case_rules.csv` — 28 columnas, 1 fila por juicio de regla
 
 | Columna | Qué es |
 |---|---|
@@ -206,6 +263,10 @@ veredicto; el clic es el `VERDICT` de `events.csv`, con el reloj del navegador),
 | `Akin_Lure` | `BREACH` \| `COMPLIANCE`: sentido de la oración afín de la nota que apunta a esta regla. Vacío en las demás reglas del caso |
 | `IsCorrect` | Coinciden |
 | `Outcome` | `HIT` \| `MISS` \| `FALSE_ALARM` \| `CORRECT_REJECTION` |
+| `Chain_Position` | Posición 1..6 de la regla en la cadena de su convocatoria |
+| `Inherits_From` | Reglas que producen los valores heredados que usa, separadas por `;` |
+| `Produced_Value` | Solución, en este caso, del valor heredado que produce la regla |
+| `Produced_Value_Type` | `QUANTITY` \| `CATEGORY` \| `IDENTITY` \| `DATE_OR_PERIOD`: tipo de ese valor |
 
 `Logical_Form` permite analizar la precisión por forma lógica. Cada tríada es una
 conjunción (`rule_1`, `rule_4`), una disyunción (`rule_2`, `rule_5`) y una negación
@@ -215,10 +276,26 @@ dice nada que haga cumplir la regla; por **contradicción**, dice algo en contra
 `Akin_Lure` dice si una oración afín de la nota apunta a esa regla y en qué sentido (ver
 «Oraciones afines de la nota» en `cases.csv`), sin tener que cruzar tablas.
 
-`Panel_Position` existe porque **el panel de reglas se baraja en cada (participante,
-caso)** con una semilla determinista, para que no se pueda aprender ningún atajo
-posicional. La columna permite (a) comprobar si la posición influyó en los aciertos y
-(b) demostrar en el artículo que la aleatorización funcionó.
+`Panel_Position` es el orden en que la regla está guardada en el material, empezando
+en 1: el panel muestra las reglas en ese orden, igual para todos los participantes y
+todos los casos, y **se marca en orden**: una regla solo se puede marcar cuando todas
+las anteriores tienen marca, y una marca ya puesta se puede revisar en cualquier
+momento (ADR 0006).
+
+Las cuatro columnas de la **cadena** describen la regla dentro de su convocatoria: las
+seis reglas forman una cadena y al juzgar cada una se obtiene un valor heredado que
+necesita la siguiente (ver «Cadena» y «Valor heredado» en `GLOSSARY.md`). `Chain_Position`
+es también la profundidad de la regla en la cadena. `Inherits_From` es la regla anterior,
+y además `rule_1` en `rule_5`. `Produced_Value` va vacío cuando ninguna regla activa del
+expediente usa ese valor (la última del expediente), y `Produced_Value_Type` cuando la
+regla no produce ninguno (`rule_6`). En el material sin cadena (el calentamiento y el
+material anterior a las reglas encadenadas) las cuatro van vacías.
+
+> **Material anterior.** En las sesiones recogidas con el material anterior a las
+> reglas encadenadas, el panel sí estaba barajado por (participante, caso) con una
+> semilla determinista y se podía marcar en cualquier orden. En esas exportaciones
+> `Panel_Position` es el hueco barajado, y una exportación nueva de una de esas
+> sesiones daría el orden guardado, que no es el que vio el participante.
 
 ### `case_laps.csv` — 22 columnas, 1 fila por tramo continuo
 
@@ -336,12 +413,12 @@ cuestionarios que faltaban. Se detectan fácilmente: un NASA-TLX real siempre ti
 `Weights_Sum = 15`, así que **cualquier fila con `Weights_Sum = 0` es un cuestionario
 perdido**, no una respuesta. Trátala como dato ausente.
 
-### `conditions.csv` — 20 columnas, 1 fila por celda del 2×2
+### `conditions.csv` — 19 columnas, 1 fila por celda del 2×2
 
 Una fila por celda que vivió el participante, con su `Version` y el `Case_Set` de sus
 expedientes (los tres de una celda comparten set). Agregado sobre las tres
 convocatorias de cada celda: `N_Dossiers`, `N_Cases`,
-`Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`, `Mean_Performance`,
+`Rule_Accuracy`, `Case_Level_Accuracy`, `Mean_TimeSpent_Ms`,
 `Hits`, `Misses`, `False_Alarms`, `Correct_Rejections`, `Mean_Mental_Effort` (media de
 los casos valorados, de 1 a 9; los que no tienen valoración no cuentan como 0),
 `Mean_NASA_TLX` (media de los dossiers que tienen cuestionario; los que faltan no
@@ -350,15 +427,15 @@ cuentan como 0), `Cases_Interrupted`.
 Es la tabla que describe el diseño; útil para una inspección rápida, pero para
 contrastes estadísticos conviene partir de `cases.csv`.
 
-### `global.csv` — 9 columnas, 1 fila
+### `global.csv` — 10 columnas, 1 fila
 
 | Columna | Qué es |
 |---|---|
 | `Version` | Versión de contrabalanceo del participante (§2) |
 | `Global_Rule_Accuracy` | Reglas acertadas ÷ reglas totales, agrupando en bruto |
 | `Global_Rule_Accuracy_Balanced` | Media de las medias por dossier. **Usa esta** |
-| `Global_Performance` | Métrica del *leaderboard* |
-| `Total_Time_Secs` | Suma de `TimeSpent_Secs` de los casos respondidos de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, no la duración del experimento |
+| `Correct_Rules` / `Total_Rules` | Reglas acertadas / reglas de los 36 casos experimentales, sin el calentamiento: de 162 para quien terminó. La clasificación ordena por la primera (§4) |
+| `Total_Time_Ms` | Suma de los `Time_Ms` de los expedientes experimentales, sin el calentamiento: el tiempo en los casos, en milisegundos, no la duración del experimento. Sustituye a `Total_Time_Secs`, que sumaba segundos truncados |
 | `Experiment_Finished_At` | Hora del servidor a la que terminó el experimento; da nombre a la carpeta. `EXPERIMENT_FINISHED`, en `events.csv`, es el mismo instante con el reloj del navegador |
 | `App_Version` | Build de la aplicación |
 | `Dossiers_Version` | Huella del contenido servido (nombres + reglas) |
@@ -379,8 +456,9 @@ df.groupby("Condition")["Mental_Effort"].mean()
 ```
 
 El calentamiento queda fuera (sigue en los demás ficheros, con `Phase = WARMUP`). Una
-columna con el mismo nombre que en `cases.csv` o `dossiers.csv` significa lo mismo; la
-tabla dice de qué columna sale cada una cuando el nombre cambia.
+columna con el mismo nombre que en `cases.csv` o `dossiers.csv` significa lo mismo, salvo
+`Correct_Rules`, `Total_Rules` y `Time_Ms`, que son las del caso y no las de su
+expediente; la tabla dice de qué columna sale cada una cuando el nombre cambia.
 
 | # | Columnas | De dónde salen |
 |---|---|---|
@@ -411,9 +489,16 @@ Lo demás sigue en su fichero normalizado y se une por `Participant_ID` y `Case_
 si hace falta: los recuentos de detección de señales, `Hits`, `Misses`, `False_Alarms`
 y `Correct_Rejections` (`cases.csv`), el detalle regla a regla (`case_rules.csv`), cada tramo y sus horas
 (`case_laps.csv`), los pesos del NASA-TLX y sus aportaciones (`nasa_tlx.csv`), el estado,
-las horas y la precisión del expediente (`dossiers.csv`), el cuestionario inicial
-(`baseline.csv`), las oraciones afines (`cases.csv`) y las métricas de la clasificación,
-`Case_Performance` y `Global_Performance`.
+las horas, la precisión, las reglas acertadas y el tiempo del expediente (`dossiers.csv`),
+el cuestionario inicial (`baseline.csv`) y las oraciones afines (`cases.csv`).
+
+**`full_experiment.xlsx`.** Las mismas filas y columnas que `full_experiment.csv`, en el
+mismo orden y sacadas de la misma tabla, en una hoja `full_experiment`, para abrirlas
+con doble clic en Excel (§1). Cada celda va con su tipo: los números como números, `TRUE`
+y `FALSE` como valores lógicos (un Excel en español los muestra como `VERDADERO` y
+`FALSO`), las horas como el mismo texto ISO 8601 UTC del CSV y las celdas vacías
+vacías, nunca a cero. La fila de cabecera queda fija al desplazarse y lleva filtros
+para ordenar y filtrar. Es para mirar los datos; para analizarlos, el CSV.
 
 ---
 
@@ -424,16 +509,10 @@ las horas y la precisión del expediente (`dossiers.csv`), el cuestionario inici
 **`Case_Accuracy`** — `Correct_Rules_Count / Total_Rules_Count`, rango 0–1.
 Medida graduada: acertar 5 de 6 reglas puntúa 0,83.
 
-**`Case_Performance`** — `Case_Accuracy / max(TimeSpent_Secs, 1)`.
-
-> ⚠️ **Está dominada por el tiempo.** Responder en 2 s con un 50 % de aciertos da
-> 0,25; responder en 40 s con un 100 % da 0,025 — diez veces peor por acertarlo todo.
-> Además usa segundos enteros con un suelo de 1 s, y los casos duran 2–40 s, así que
-> la cuantización se come buena parte de la señal.
->
-> Existe porque alimenta el *leaderboard* y así lo ven los participantes. **Para
-> analizar, usa `Case_Accuracy` y `TimeSpent_Ms` por separado**, o los compuestos
-> estándar del §5.
+**`TimeSpent_Ms`** — suma de los tramos del caso: el tiempo trabajando en él, sin el que
+estuvo suspendido. `Time_Ms` de `dossiers.csv` y `Total_Time_Ms` de `global.csv` suman el
+de sus casos, y son los tiempos que ve el participante. Las reglas acertadas y el tiempo
+se dan siempre por separado (ADR 0005); para combinarlos, los compuestos estándar del §5.
 
 **`Resumption_Lag_Ms`** — media, sobre los tramos que reanudan el caso tras un cambio de expediente (no tras una recarga ni un cierre de sesión), del tiempo hasta la primera
 acción. Es la medida habitual en la literatura de interrupciones: cuánto tarda alguien en
@@ -469,6 +548,10 @@ ver un incumplimiento; una `FALSE_ALARM` es desconfiar de algo correcto.
 > `Dossier_Case_Accuracy` 0,19 frente a 0,56 de `Case_Accuracy`. **Prefiere
 > `Dossier_Rule_Accuracy`.**
 
+**`Correct_Rules` y `Time_Ms`** — las dos cifras del expediente que ve el participante: las
+reglas acertadas en sus 3 casos, de 9 o de 18 (`Total_Rules`), y la suma de su tiempo. Con
+los 3 casos respondidos, `Correct_Rules / Total_Rules` es `Dossier_Rule_Accuracy`.
+
 **NASA-TLX** — 6 subescalas 0–100 y 6 pesos 0–5 obtenidos por comparación de pares,
 que suman 15.
 
@@ -492,14 +575,17 @@ versión sin pesos; tenerla permite comparar con otros estudios sin recalcular.
 **`Global_Rule_Accuracy`** — reglas acertadas ÷ reglas totales de todo el experimento.
 
 > ⚠️ **Pondera mal.** Cada dossier Difficult aporta 18 juicios de regla y cada Easy
-> solo 9, así que la métrica pesa el doble el rendimiento en Difficult.
+> solo 9, así que la métrica pesa el doble los juicios de Difficult.
 
 **`Global_Rule_Accuracy_Balanced`** — media de las medias por dossier, de modo que cada
 celda del diseño cuenta lo mismo. Es la que conviene reportar.
 
-**`Global_Performance`** — media de las 36 `Case_Performance` de los expedientes experimentales; el calentamiento no cuenta. Métrica del
-*leaderboard* (mayor es mejor; empate → gana quien terminó antes). Mismo aviso que
-`Case_Performance`.
+**Clasificación** — el participante ve dos cifras por separado, las reglas acertadas y el
+tiempo en los casos, en cada expediente y en total (ADR 0005). La clasificación pone
+primero a quien más reglas acierta (`Correct_Rules` de `global.csv`); a igualdad, a quien
+menos tarda (`Total_Time_Ms`), y a igualdad, a quien terminó antes
+(`Experiment_Finished_At`). Solo entran quienes terminaron todos los expedientes, y el
+calentamiento no cuenta.
 
 ---
 
@@ -545,7 +631,7 @@ definida si la accuracy es 0.
 ### Calibración metacognitiva
 
 `Calibration_r`: correlación de Pearson intra-sujeto entre `Mental_Effort` (esfuerzo
-mental declarado) y `Case_Accuracy` (rendimiento real), sobre los casos de esa celda. Como
+mental declarado) y `Case_Accuracy` (precisión real), sobre los casos de esa celda. Como
 la valoración mide esfuerzo, **se espera negativa**: más esfuerzo, menos acierto.
 Cerca de 0 significa que el participante no percibe cómo lo está haciendo. Necesita al
 menos 3 casos con varianza en ambas variables.
@@ -564,16 +650,20 @@ inglés, para que todos los informes se lean igual independientemente del idioma
 corrió el participante.
 
 1. **Portada** — participante, fecha y **tabla resumen del 2×2**: por cada celda,
-   reglas, casos, accuracy, tiempo medio, misses, falsas alarmas y NASA-TLX.
-2. **How metrics are calculated** — glosario con las fórmulas y sus advertencias.
+   reglas, casos, accuracy, tiempo medio (de los milisegundos, como
+   `Mean_TimeSpent_Ms` de `conditions.csv`), misses, falsas alarmas y NASA-TLX.
+2. **How metrics are calculated** — glosario con las fórmulas, el tiempo y el orden de
+   la clasificación.
 3. **Baseline questionnaire**.
 4. **Experiment dossiers** — una sección por convocatoria, **ordenadas por ejecución
    real**, encabezadas `3. Exp 24-Lynx IntPhD — Difficult / Not interleaved`. Por cada
    una: posición en la secuencia, condición, tiempos, accuracy graduada y todo-o-nada,
-   casos interrumpidos; luego caso por caso con el detalle regla a regla en verde o
+   reglas acertadas y tiempo en los casos (m:ss), casos interrumpidos; luego caso por
+   caso, con su tiempo en segundos con un decimal y el detalle regla a regla en verde o
    rojo, la **línea de tiempo** del expediente y su NASA-TLX.
-5. **Charts** — accuracy, performance y NASA-TLX por convocatoria.
-6. **Global summary**.
+5. **Charts** — reglas acertadas y NASA-TLX por convocatoria.
+6. **Global summary** — reglas acertadas, precisión global y tiempo total, como en la
+   pantalla de resultados.
 7. **How to read this report** — qué significa cada tiempo y cada campo de la
    exportación. Primero, los tiempos de todos los ficheros (horas ISO 8601 UTC y
    duraciones), cada uno con su fichero; después, los demás campos, fichero a fichero.
@@ -611,7 +701,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 3. **Usa `TimeSpent_Ms`, no `TimeSpent_Secs`.**
 4. **Prefiere `Dossier_Rule_Accuracy` y `Global_Rule_Accuracy_Balanced`** a sus
    equivalentes todo-o-nada o mal ponderados.
-5. **`Case_Performance` y `Global_Performance` son métricas de juego, no de análisis.**
+5. **Las exportaciones anteriores al 23 de noviembre de 2026 llevan el «rendimiento»**
+   (`Case_Performance`, `Dossier_Performance`, `Mean_Performance`, `Global_Performance`)
+   y `Total_Time_Secs`, y les faltan las reglas acertadas y el tiempo de `dossiers.csv` y
+   `global.csv` (ADR 0005). Sus cabeceras de `cases.csv`, `dossiers.csv`,
+   `conditions.csv` y `global.csv` no coinciden con las nuevas, así que
+   `npm run aggregate` deja fuera de esas tablas a los participantes cuya cabecera no es
+   la del primero. No mezcles las dos tandas.
 6. **Decide qué hacer con `Timed_Out == TRUE`** antes de mirar los resultados.
 7. **`Resumption_Lag_Ms` solo existe para sesiones posteriores a la introducción del
    registro de eventos.** Los participantes anteriores lo tendrán vacío. Lo mismo pasa
@@ -624,17 +720,20 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
    recién terminado podía guardarse en el dossier interrumpido que quedaba a la espera.
    El resultado típico en un bloque I: SpinOff sin NASA-TLX (ceros), Prof con las
    respuestas de SpinOff, y las de Prof perdidas. Esos valores no son fiables.
-9. **La tríada va unida a su set en Fácil**: el set 1 usa siempre R1–R3 y el set 2,
-   R4–R6. El contrabalanceo por versión (ADR 0003) cruza cada set con las dos condiciones
-   de interrupción, así que el efecto de la interrupción no está mezclado con el de las
-   reglas; lo que no se puede separar es la tríada de sus notas. Mete el caso (o el
-   expediente) como efecto aleatorio. En Difícil, los dos sets usan las 6 reglas.
+9. **Los dos sets de una misma dificultad usan las mismas reglas**: R1–R3 en Fácil y
+   las 6 en Difícil. El set solo cambia los casos. El contrabalanceo por versión
+   (ADR 0003) cruza cada set con las dos condiciones de interrupción, de modo que el
+   efecto de la interrupción no está mezclado con el de las notas de un set. Mete el caso
+   (o el expediente) como efecto aleatorio. En el material anterior a las reglas encadenadas,
+   el set 2 de Fácil usaba R4–R6: no compares regla a regla una tanda recogida con aquel
+   material y una recogida con el nuevo (`Dossiers_Version`).
 10. **`Logical_Form`, `Breach_Type`, `Akin_Lure` y las columnas `Akin_*` de `cases.csv`
     salen del material guardado en la base de datos.** El tipo de incumplimiento necesita la
     columna `breachTypes` de los casos: una base anterior necesita `npx prisma db push`
     para arrancar, y aun así esas columnas van vacías hasta que se vuelve a sembrar
     (`npm run db:reset`, que borra los datos de los participantes). Siembra antes de
-    recoger datos.
+    recoger datos. Lo mismo vale para las columnas de la cadena de `case_rules.csv`, que
+    necesitan la columna `chainSolutions` de los casos.
 11. **La valoración del esfuerzo mental cambió de escala el 21 de noviembre de 2026**
     (#63). Hasta entonces era una escala propia de 0 (ninguno) a 10 (extremo), en la
     columna `Likert_Case_10`; desde entonces es la escala de Paas (1992), de 1 a 9, en
@@ -642,8 +741,9 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
     distingue es el nombre de esa columna en `cases.csv` y el de la media en
     `conditions.csv`, y solo en las exportaciones que ya estaban hechas:
     - `npm run aggregate` compara las cabeceras tabla a tabla. Deja fuera de
-      `all_cases.csv` y `all_conditions.csv` a los participantes cuya cabecera no
-      coincide con la del primero, pero los apila en las otras ocho tablas. Una de ellas
+      `all_cases.csv`, `all_conditions.csv` y `analysis_full_paper_experiment.csv` a
+      los participantes cuya cabecera no coincide con la del primero, pero los apila
+      en las otras ocho tablas. Una de ellas
       es `all_events.csv`, que lleva la valoración en el `Detail` de `RATING_CONFIRMED`
       sin decir de qué escala es. Saca de `media/FullExperiment` las carpetas anteriores
       antes de agregar.
@@ -654,6 +754,10 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
       antes de recoger datos.
     - `App_Version` es la versión de la aplicación que generó la exportación (`0.2.0`
       desde este cambio, arrancando con `npm`), no la que recogió las valoraciones.
+    - `0.3.0` es la del material encadenado y el marcado en orden (ADR 0006). Las
+      exportaciones del 22 y el 23 de noviembre de 2026, con el panel barajado, dan
+      `0.2.0`, y también las del material encadenado hechas antes de este cambio (#113). Como arriba, un participante antiguo exportado de nuevo sale con la
+      versión nueva: para separar las tandas, mira también `Dossiers_Version`.
 
 ---
 
@@ -669,10 +773,13 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
 | Por qué termina cada tramo y qué tramos reanudan un caso | `src/lib/lap-ends.ts` |
 | Informe PDF | `src/app/end-questionnaire/pdf.ts` |
 | Línea de tiempo de cada expediente en el PDF | `src/app/end-questionnaire/timeline.ts` |
-| `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; los nombres de carpeta y fichero, en `src/app/end-questionnaire/export.ts` |
-| Accuracy y performance | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts` |
-| Barajado determinista del panel | `src/lib/shuffle.ts` |
+| `full_experiment.csv` | `buildFullExperimentCsv`, en `src/app/end-questionnaire/export-normalized.ts`; el nombre de la carpeta, en `src/app/end-questionnaire/export.ts` |
+| `full_experiment.xlsx` | `buildFullExperimentXlsx`, de la misma tabla que el CSV, en `src/app/end-questionnaire/export-normalized.ts`; la hoja, la cabecera fija y los filtros, en `src/lib/xlsx.ts` |
+| Nombres de los ficheros de la carpeta | `exportFileNames`, en `src/lib/export-folder.ts` |
+| Accuracy, reglas acertadas, tiempo y orden de la clasificación | `src/app/dashboard/verdict.ts`, `src/lib/scoring.ts`; cómo se escriben en pantalla y en el PDF, `src/lib/score-format.ts` |
+| Qué reglas se pueden marcar (marcado en orden) | `canMarkRule` y `nextRuleToMark`, en `src/lib/rule-mark-events.ts` |
 | Recogida de datos y escritura de la carpeta | `src/app/dashboard/actions.ts` |
 | Agregador entre participantes | `scripts/aggregate-exports.js` |
 | Métricas derivadas | `scripts/analysis-metrics.py` |
+| Participante simulado y revisión de su exportación | `scripts/simulate-participant/` |
 | Modelo de datos | `prisma/schema.prisma` |

@@ -57,6 +57,10 @@ model DossierCase {
   failedRule      String?
   /// Breach type of each breached rule, as JSON: {"rule_4": "OMISSION", "rule_5": "CONTRADICTION"}.
   breachTypes     String?
+  /// Solution of each inherited value of the chain, by value id, as JSON:
+  /// {"V1": {"value": "5 meses completos", "type": "QUANTITY", "forbiddenExpressions": ["5 meses", "cinco meses"]}}.
+  /// Null for a case without a chain (the warmup).
+  chainSolutions  String?
 
   decisions   DossierCaseResponse[]
   attachments Attachment[]
@@ -140,7 +144,6 @@ model DossierCaseResponse {
   correctRulesCount Int   @default(0)
   totalRulesCount   Int   @default(0)
   caseAccuracy      Float @default(0)
-  casePerformance   Float @default(0)
 
   createdAt DateTime @default(now())
 
