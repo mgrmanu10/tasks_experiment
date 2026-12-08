@@ -258,7 +258,7 @@
       {
         "id": "rule_4",
         "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
-        "text": "The head of the host group has authorised the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
+        "text": "The head of the host group has authorized the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
         "text_de": "Die Leitung der Gastgruppe hat dem Antragsteller die Nutzung eines Forschungsgeräts genehmigt, und der Antragsteller hat den Sicherheitskurs für dieses Gerät bestanden.",
         "text_it": "Chi dirige il gruppo ospitante ha autorizzato il richiedente a usare un'apparecchiatura di ricerca, e il richiedente ha superato il corso di sicurezza di quell'apparecchiatura.",
         "text_fr": "La personne qui dirige le groupe d'accueil a autorisé le demandeur à utiliser un équipement de recherche, et le demandeur a réussi la formation à la sécurité de cet équipement.",
@@ -404,7 +404,7 @@
               "I recently passed the safety course for the mass spectrometer.",
               "My absence permit is for five months and is signed by Dr Salvi.",
               "A colleague in my group requested the same monthly payments last year and was granted them.",
-              "Professor Eriksen authorises me to use the mass spectrometer between 24 April and 10 July 2028.",
+              "Professor Eriksen authorizes me to use the mass spectrometer between 24 April and 10 July 2028.",
               "The academic committee approved the application last week.",
               "The doctoral school has granted me a leave of one month."
             ],
@@ -737,8 +737,8 @@
               "My home university's guarantee is for three monthly payments.",
               "Professor Marchetti and the host group work in different countries.",
               "I plan to start the stay on 8 January 2029 and to finish it on 20 May 2029.",
-              "Dr Bauer has authorised me to use the high-power laser from 1 February to 12 April 2029.",
-              "The academic committee of my programme has approved the application.",
+              "Dr Bauer has authorized me to use the high-power laser from 1 February to 12 April 2029.",
+              "The academic committee of my program has approved the application.",
               "My letter of acceptance bears the signature of Dr Bauer.",
               "My request includes the monthly payments for January, February, March, April and May.",
               "The absence permit, for three months, bears the signature of Professor Marchetti.",
@@ -1089,7 +1089,7 @@
               "I am requesting the monthly payments for September, October, November, December and January.",
               "Dr Hoffmann, from the host group, has not yet given me the access card for the building.",
               "Dr Lemaire is the one who signs the letter of acceptance.",
-              "I will be able to use the X-ray diffractometer from 2 October 2028 to 15 January 2029, with the authorisation of Dr Lemaire.",
+              "I will be able to use the X-ray diffractometer from 2 October 2028 to 15 January 2029, with the authorization of Dr Lemaire.",
               "The approval of the academic committee accompanies the application.",
               "The leave I have from the doctoral school is for one month."
             ],
@@ -1409,7 +1409,7 @@
       {
         "id": "rule_4",
         "text_es": "Quien dirige el grupo de destino ha autorizado al solicitante a usar un equipo de investigación, y el solicitante ha superado el curso de seguridad de ese equipo.",
-        "text": "The head of the host group has authorised the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
+        "text": "The head of the host group has authorized the applicant to use a piece of research equipment, and the applicant has passed the safety course for that equipment.",
         "text_de": "Die Leitung der Gastgruppe hat dem Antragsteller die Nutzung eines Forschungsgeräts genehmigt, und der Antragsteller hat den Sicherheitskurs für dieses Gerät bestanden.",
         "text_it": "Chi dirige il gruppo ospitante ha autorizzato il richiedente a usare un'apparecchiatura di ricerca, e il richiedente ha superato il corso di sicurezza di quell'apparecchiatura.",
         "text_fr": "La personne qui dirige le groupe d'accueil a autorisé le demandeur à utiliser un équipement de recherche, et le demandeur a réussi la formation à la sécurité de cet équipement.",
@@ -1548,7 +1548,7 @@
             ],
             "sentences_en": [
               "In my previous application, the monthly payments I requested did not match the months of the stay.",
-              "Professor Weiss has authorised me to use the electron microscope from 15 March to 2 June 2029.",
+              "Professor Weiss has authorized me to use the electron microscope from 15 March to 2 June 2029.",
               "My leave from the doctoral school lasts one month.",
               "The stay will take place between 6 March 2029 and 22 September 2029.",
               "My home university guarantees three monthly payments.",
@@ -1890,13 +1890,13 @@
               }
             ],
             "sentences_en": [
-              "The centre's letter of acceptance bears the signature of Dr Lindström.",
+              "The center's letter of acceptance bears the signature of Dr Lindström.",
               "The stay starts on 10 January 2028 and ends on 28 June 2028.",
-              "Professor Varga did his own doctorate at the host centre.",
+              "Professor Varga did his own doctorate at the host center.",
               "I am requesting the monthly payments for January, February, March and April.",
               "Professor Varga has signed my absence permit, which is for six months.",
               "The academic committee has approved the application.",
-              "Dr Lindström has authorised me to use the anechoic chamber from 12 February to 20 May 2028.",
+              "Dr Lindström has authorized me to use the anechoic chamber from 12 February to 20 May 2028.",
               "My health insurance covers eight months abroad.",
               "My home university guarantees two monthly payments.",
               "The leave from the doctoral school is for two months."
@@ -2241,7 +2241,7 @@
               "My home university guarantees up to five monthly payments.",
               "Dr Ferrand has signed an absence permit for two months for me.",
               "The dates of my stay already appear in the host group's calendar.",
-              "I have authorisation from Professor Nakamura to use the wind tunnel from 20 October 2028 until 27 January 2029.",
+              "I have authorization from Professor Nakamura to use the wind tunnel from 20 October 2028 until 27 January 2029.",
               "I am applying for a stay that starts on 2 October 2028 and ends on 18 February 2029.",
               "The monthly payments I am requesting are those for October, November, December and January.",
               "The doctoral school has granted me a leave of six months.",
@@ -2620,7 +2620,7 @@
               }
             ],
             "sentences_en": [
-              "The letter of acceptance from the host centre is signed by Dr Moreau.",
+              "The letter of acceptance from the host center is signed by Dr Moreau.",
               "The ethics committee has yet to review my project.",
               "My stay will begin on 4 September 2028 and will end on 20 March 2029.",
               "My absence permit, for three months, is signed by Professor Brandt.",
@@ -2816,9 +2816,9 @@
               "Professor Okafor has signed my absence permit, which is for three months.",
               "The stay starts on 3 March 2028 and ends on 15 July 2028.",
               "My rental contract in the host city covers six months.",
-              "The centre's letter of acceptance bears the signature of Professor Okafor.",
+              "The center's letter of acceptance bears the signature of Professor Okafor.",
               "The doctoral school has granted me a leave of five months.",
-              "Professor Okafor sat on a thesis examination board at the host centre together with Dr Sorensen."
+              "Professor Okafor sat on a thesis examination board at the host center together with Dr Sorensen."
             ],
             "sentences_de": [
               "Professorin Okafor hat meine Abwesenheitsgenehmigung unterschrieben, die für drei Monate gilt.",
@@ -3660,7 +3660,7 @@
               }
             ],
             "sentences_en": [
-              "I do not yet have a date for the thesis defence.",
+              "I do not yet have a date for the thesis defense.",
               "The application sets the start of the stay for 18 September 2028 and its end for 5 February 2029.",
               "The letter of acceptance comes signed by Dr Halvorsen.",
               "I have an absence permit for two months signed by Professor Dubois.",
@@ -5432,7 +5432,7 @@
             ],
             "sentences_en": [
               "The library lists three articles under my name.",
-              "The credits I have taught are nine in the area of Meteorology, six in the area of Geology and four in the area of Palaeontology.",
+              "The credits I have taught are nine in the area of Meteorology, six in the area of Geology and four in the area of Paleontology.",
               "I did my master's degree in the area of Architecture.",
               "The evaluation agency accredited me in the area of Cartography on 17 November 2028, with a validity of three years.",
               "I have published one article in a Geology journal with Professor Ortega, another in a Cartography journal also with her, another in a Geology journal with Dr Prieto and another in a Cartography journal, also with him.",
@@ -9511,7 +9511,7 @@
               "The patent application has been filed by the Albora foundation.",
               "The founders are Dr Durán, with two shares, Professor Esteban, with six, and Dr Fuentes, with four.",
               "Dr Fuentes has designed the logo of the new company.",
-              "The external partners of the proposal are the Tekna centre, the Albora foundation and the Verdia company.",
+              "The external partners of the proposal are the Tekna center, the Albora foundation and the Verdia company.",
               "The Verdia company has offered to buy the technology."
             ],
             "sentences_de": [
@@ -10185,7 +10185,7 @@
             ],
             "sentences_en": [
               "Dr Arroyo takes charge of the hiring plan.",
-              "The external partners of the proposal are the Zarza foundation, the Sotillo company and the Umbría centre.",
+              "The external partners of the proposal are the Zarza foundation, the Sotillo company and the Umbría center.",
               "The business plan is among the documents of the proposal.",
               "The Sotillo company has requested a purchase option on the technology.",
               "The Espliego cooperative files the patent application.",
@@ -10433,8 +10433,8 @@
               "three partners",
               "3 entities",
               "three entities",
-              "3 partner organisations",
-              "three partner organisations",
+              "3 partner organizations",
+              "three partner organizations",
               "third partner",
               "partners in total"
             ],
@@ -10731,7 +10731,7 @@
               "The founders are Dr Pastor, with eight shares, Professor Luna, with three, and Dr Rojas, with four.",
               "Dr Rojas shares an office at the faculty for lack of space.",
               "The hiring plan foresees one doctoral student, two technicians and one accountant.",
-              "The patent application, filed by the Encinar centre, names Dr Pastor and Professor Segura as inventors.",
+              "The patent application, filed by the Encinar center, names Dr Pastor and Professor Segura as inventors.",
               "The university's human resources service has approved the contracts.",
               "The external partners of the proposal are the Solera company and the Jara foundation.",
               "The product test report, signed by Professor Crespo, covers two tests.",
@@ -10977,8 +10977,8 @@
               "two partners",
               "2 entities",
               "two entities",
-              "2 partner organisations",
-              "two partner organisations",
+              "2 partner organizations",
+              "two partner organizations",
               "second partner",
               "partners in total",
               "both partners",
@@ -11280,7 +11280,7 @@
               "As founders, Professor Bermejo will have two shares in the new company, Dr Delgado, five, and Dr Carrasco, seven.",
               "Dr Delgado admits that the competitor's product is cheaper.",
               "The software registration names Dr Carrasco and Dr Espinosa as authors.",
-              "The external partners of the proposal are the Gavia company, the Noria centre, the Retama association and the Majada cooperative.",
+              "The external partners of the proposal are the Gavia company, the Noria center, the Retama association and the Majada cooperative.",
               "The product has an advantage over that of the Tolva company, its competitor: it lasts longer."
             ],
             "sentences_de": [
@@ -11524,8 +11524,8 @@
               "four partners",
               "4 entities",
               "four entities",
-              "4 partner organisations",
-              "four partner organisations",
+              "4 partner organizations",
+              "four partner organizations",
               "fourth partner",
               "partners in total"
             ],
@@ -11840,11 +11840,11 @@
               }
             ],
             "sentences_en": [
-              "The external partners of the proposal are the Peral cooperative and the Ribazo centre.",
+              "The external partners of the proposal are the Peral cooperative and the Ribazo center.",
               "The founders are Professor Lara, with three shares, Dr Marín, with two, and Professor Nieto, with six.",
               "Professor Lara has already registered the trade name of the product.",
               "The Peral cooperative files the patent application, whose inventor is Dr Olmos.",
-              "The Ribazo centre has requested an exclusive licence for the technology.",
+              "The Ribazo center has requested an exclusive license for the technology.",
               "The software registration names Professor Nieto and Dr Olmos as authors."
             ],
             "sentences_de": [
@@ -12370,7 +12370,7 @@
             ],
             "sentences_en": [
               "The marketing plan will be submitted later.",
-              "The patent application, filed by the Meseta centre, names Dr Salas and Dr Urrutia as inventors.",
+              "The patent application, filed by the Meseta center, names Dr Salas and Dr Urrutia as inventors.",
               "The external partners of the proposal are the Dehesa company and the Peñal foundation.",
               "The proposal contains the business plan.",
               "The author of the software registration is Professor Vega.",
@@ -13017,8 +13017,8 @@
               "three partners",
               "3 entities",
               "three entities",
-              "3 partner organisations",
-              "three partner organisations",
+              "3 partner organizations",
+              "three partner organizations",
               "third partner",
               "partners in total"
             ],
@@ -13309,7 +13309,7 @@
               }
             ],
             "sentences_en": [
-              "The external partners of the proposal are the Rambla centre, the Pinar company, the Barbecho institute and the Jaral cooperative.",
+              "The external partners of the proposal are the Rambla center, the Pinar company, the Barbecho institute and the Jaral cooperative.",
               "The hiring plan foresees one doctoral student and two technicians.",
               "The founders are Dr Rubio, with three shares, Dr Cuesta, with two, and Professor Peña, with seven.",
               "Dr Rubio is in the process of registering the product's trademark.",
@@ -13318,7 +13318,7 @@
               "Dr Vera signs the product test report, which covers four tests.",
               "The authors of the software registration are Professor Peña and Professor Arias.",
               "The business plan appears among the documents of the proposal.",
-              "The Rambla centre lends its equipment without asking for rights over the technology.",
+              "The Rambla center lends its equipment without asking for rights over the technology.",
               "The product has an advantage over that of the Zarco company, its competitor: it consumes less.",
               "Professor Peña takes charge of the hiring plan."
             ],
@@ -13558,8 +13558,8 @@
               "four partners",
               "4 entities",
               "four entities",
-              "4 partner organisations",
-              "four partner organisations",
+              "4 partner organizations",
+              "four partner organizations",
               "fourth partner",
               "partners in total"
             ],
@@ -14099,8 +14099,8 @@
               "two partners",
               "2 entities",
               "two entities",
-              "2 partner organisations",
-              "two partner organisations",
+              "2 partner organizations",
+              "two partner organizations",
               "second partner",
               "partners in total",
               "both partners",
