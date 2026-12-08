@@ -299,7 +299,7 @@ MESSAGES = {
         "I": [
             "Fang mit {IntPhD} an, wenn du kannst.",
             "Hey, unterbrich bitte, woran du arbeitest. Es ist dringend: mach jetzt {Prof}.",
-            "Sorry, noch eine Dringlichkeit. Leg {Prof} beiseite und mach jetzt {SpinOff}. Hat Prioritat.",
+            "Sorry, noch eine Dringlichkeit. Leg {Prof} beiseite und mach jetzt {SpinOff}. Hat Priorität.",
             "OK, mach weiter mit {Prof}. Mach es fertig.",
             "Jetzt nimm {IntPhD} wieder auf und mach es fertig.",
         ],
@@ -319,8 +319,8 @@ MESSAGES = {
         # interrupts the IntPhD one, and the SpinOff dossier interrupts the Prof one.
         "I": [
             "Inizia con {IntPhD} quando puoi.",
-            "Ehi, devi lasciare quello che stai facendo. E urgente: passa ora a {Prof}.",
-            "Scusa, un'altra urgenza. Lascia {Prof} e fai subito {SpinOff}. E prioritario.",
+            "Ehi, devi lasciare quello che stai facendo. È urgente: passa ora a {Prof}.",
+            "Scusa, un'altra urgenza. Lascia {Prof} e fai subito {SpinOff}. È prioritario.",
             "OK, puoi tornare a {Prof}. Finiscilo.",
             "Ora riprendi {IntPhD} da dove avevi lasciato e finiscilo.",
         ],
@@ -332,18 +332,18 @@ MESSAGES = {
         ],
         # Without interruptions: one request per call, shuffled.
         "NI": [
-            "Quand tu peux, jette un oeil a {IntPhD}. Merci.",
+            "Quand tu peux, jette un œil à {IntPhD}. Merci.",
             "Salut, j'ai besoin que tu traites {Prof} quand tu as un moment.",
-            "Salut, verifie {SpinOff} quand tu peux, sans urgence.",
+            "Salut, vérifie {SpinOff} quand tu peux, sans urgence.",
         ],
         # With interruptions: five nested messages, in this order. The Prof dossier
         # interrupts the IntPhD one, and the SpinOff dossier interrupts the Prof one.
         "I": [
             "Commence par {IntPhD} quand tu peux.",
-            "He, il faut que tu laisses ce que tu fais. C'est urgent : passe a {Prof} maintenant.",
-            "Desole, encore une urgence. Laisse {Prof} et fais {SpinOff} tout de suite. C'est prioritaire.",
-            "OK, tu peux revenir a {Prof}. Termine-le.",
-            "Maintenant, reprends {IntPhD} la ou tu en etais et termine-le.",
+            "Hé, il faut que tu laisses ce que tu fais. C'est urgent : passe à {Prof} maintenant.",
+            "Désolé, encore une urgence. Laisse {Prof} et fais {SpinOff} tout de suite. C'est prioritaire.",
+            "OK, tu peux revenir à {Prof}. Termine-le.",
+            "Maintenant, reprends {IntPhD} là où tu en étais et termine-le.",
         ],
     },
 }

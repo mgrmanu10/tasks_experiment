@@ -294,6 +294,24 @@ class SeedDataTest(unittest.TestCase):
                         self.assertTrue(any(n in text for n in names[(difficulty, case_set)].values()), text)
 
 
+class ParticipantLanguageTest(unittest.TestCase):
+    """The messages reach the participant in Teams, so they are written with the
+    accents of their language, as the Spanish ones are; only what the experimenter
+    reads in the terminal goes without them (#104)."""
+
+    WORDS = {
+        "de": ["Priorität"],
+        "it": ["È urgente", "È prioritario"],
+        "fr": ["jette un œil à", "vérifie", "Hé,", "passe à", "Désolé", "revenir à", "là où tu en étais"],
+    }
+
+    def test_each_language_writes_the_messages_with_its_accents(self):
+        for lang, words in self.WORDS.items():
+            text = " ".join(m for group in messages.MESSAGES[lang].values() for m in group)
+            for word in words:
+                self.assertIn(word, text, f"{lang}: {word}")
+
+
 class ArgsTest(unittest.TestCase):
     def test_lang_version_and_seed_are_read_in_that_order_and_each_is_optional(self):
         self.assertEqual(messages.parse_args(["es", "B", "123"]), ("es", "B", 123, None))
