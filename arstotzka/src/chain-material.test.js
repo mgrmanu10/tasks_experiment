@@ -13,8 +13,6 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 
 const { declaresChain, dossierKey: keyOf, pendingValues, chainProblems, solutionProblems } = require('./lib/chain-material')
-const { localizeRules, localizeVisibleData, joinSentences } = require('./lib/dossier-localization')
-const { TRANSLATED_LANGUAGES } = require('./lib/i18n')
 
 const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json'))
 // Every experimental dossier, whether it declares a chain or not: one that does not fails
@@ -101,32 +99,5 @@ test('the breaches of the 36 cases, with their type, are those of the table of t
       assert.deepEqual(case_.breachTypes, expected, `${case_.caseNumber}: the brief breaches ${Object.keys(expected).join(', ') || 'no rule'}`)
       assert.deepEqual([...case_.failedRules].sort(), Object.keys(expected).sort(), `${case_.caseNumber}: failedRules and breachTypes differ`)
     })
-  }
-})
-
-// A call is rewritten in Spanish only (#92, «Idioma»). The statement of its rules and the
-// text of its notes have no field in another language, so nothing of the earlier material
-// can be shown: without a translation, every language shows the Spanish. The label of the
-// note («Nota») is not material of the call, and keeps its translations.
-const RULE_TEXT_IN_OTHER_LANGUAGES = ['text', 'text_de', 'text_it', 'text_fr']
-const NOTE_TEXT_IN_OTHER_LANGUAGES = ['value', 'value_de', 'value_it', 'value_fr']
-
-test('the rules and notes of an experimental dossier keep no text in another language, and every language shows the Spanish', () => {
-  for (const d of experimental) {
-    for (const rule of d.rules) {
-      for (const field of RULE_TEXT_IN_OTHER_LANGUAGES) assert.equal(rule[field], undefined, `${keyOf(d)} ${rule.id} keeps ${field}`)
-      assert.ok(rule.text_es, `${keyOf(d)} ${rule.id} has no Spanish text`)
-    }
-    for (const case_ of d.cases) {
-      assert.equal(case_.visibleData.length, 1, `${case_.caseNumber} has a field that is not its note`)
-      const [note] = case_.visibleData
-      for (const field of NOTE_TEXT_IN_OTHER_LANGUAGES) assert.equal(note[field], undefined, `${case_.caseNumber} keeps ${field}`)
-      for (const language of TRANSLATED_LANGUAGES) {
-        assert.equal(localizeVisibleData([note], language)[0].value, joinSentences(note.sentences_es), `${case_.caseNumber} in ${language}`)
-      }
-    }
-    for (const language of TRANSLATED_LANGUAGES) {
-      assert.deepEqual(localizeRules(d.rules, language).map(r => r.text), d.rules.map(r => r.text_es), `${keyOf(d)} in ${language}`)
-    }
   }
 })

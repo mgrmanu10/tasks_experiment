@@ -171,7 +171,7 @@ export function solutionProblems(dossier: ChainDossier): string[] {
  * Whether a text says an expression: the whole expression, in any capitals. «14 meses»
  * does not say «4 meses», nor «veinticuatro meses» «cuatro meses».
  */
-function says(text: string, expression: string): boolean {
+export function says(text: string, expression: string): boolean {
   const escaped = expression.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
   return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text)
 }

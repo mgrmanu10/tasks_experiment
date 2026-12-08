@@ -40,9 +40,18 @@ export type MaterialRule = { id: string; logicalForm?: LogicalForm } & RuleChain
 
 /**
  * The solution of an inherited value in a case: the value, its type and the forbidden
- * expressions, the ways of writing it that cannot appear in the note.
+ * expressions, the ways of writing it that cannot appear in the note. `forbiddenExpressions`
+ * are the Spanish ones; each translation of the note has its own (#104).
  */
-export type ChainSolution = { value: string; type: InheritedValueType; forbiddenExpressions: string[] }
+export type ChainSolution = {
+  value: string
+  type: InheritedValueType
+  forbiddenExpressions: string[]
+  forbiddenExpressions_en?: string[]
+  forbiddenExpressions_de?: string[]
+  forbiddenExpressions_it?: string[]
+  forbiddenExpressions_fr?: string[]
+}
 
 /**
  * A case as the database stores it: the rules of its dossier, its note, its breach types
