@@ -151,6 +151,8 @@ The container holds the compiled platform, a database with the experimental mate
 docker compose cp app:/app/media/FullExperiment ./exports
 ```
 
+The exports of several participants can be pooled inside the container with `docker compose exec app npm run aggregate` (see [Data exported](#data-exported)); the result is in `/app/media/Aggregated`.
+
 **Stopping and starting over.**
 
 ```bash
