@@ -98,6 +98,7 @@ The platform is available in **Spanish** (the language in which the material was
 │   │   └── seed/seed_data/
 │   │       └── dossiers.json       # Experimental material: calls, rules, annotated notes, solutions
 │   ├── public/
+│   │   ├── baseline_fishs.mp4      # Silent video of the resting baseline
 │   │   └── tutorial/               # Screenshots of the 10 tutorial steps
 │   ├── scripts/                    # Data aggregation, metrics, simulated participant
 │   └── src/
@@ -121,7 +122,7 @@ The platform is available in **Spanish** (the language in which the material was
 - **Node.js 18.17 or later** and npm (developed with Node.js 26).
 - **Python 3.10 or later**, standard library only (for `messages.py` and the analysis script).
 - Windows, macOS or Linux. The sessions are run on Windows.
-- For real sessions: **Microsoft Teams** on both computers, and a silent aquarium video for the resting baseline (see below).
+- For real sessions: **Microsoft Teams** on both computers.
 
 The physiological recording (Polar H10, Amazfit T-Rex, Tobii Pro Spark, webcam) and the UI logger ([SmartRPA](https://github.com/bpm-diag/smartRPA)) are independent of this repository and are not needed to run the platform.
 
@@ -136,7 +137,7 @@ npx prisma db push              # creates prisma/dev.db with the schema
 npx prisma db seed              # loads the experimental material
 ```
 
-**Baseline video.** The resting baseline plays `arstotzka/public/baseline_fishs.mp4`, a silent video of an aquarium, which is not distributed with the repository. Place a silent aquarium video of at least 120 s at that path before running sessions.
+**Baseline video.** The resting baseline plays `arstotzka/public/baseline_fishs.mp4`, a silent video of fish that is distributed with the repository (1920×1080, H.264, 170 s, 70 MB), so nothing has to be added before running sessions. The baseline lasts 120 s.
 
 ## Configuration (`.env`)
 
