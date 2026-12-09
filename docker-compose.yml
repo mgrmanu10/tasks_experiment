@@ -1,0 +1,36 @@
+# The experimental platform in one container. See "Running with Docker" in README.md.
+#
+#   docker compose up --build        then open http://localhost:3000
+#
+# Needs Docker Compose v2 ("docker compose", not the older "docker-compose").
+#
+# Settings, all optional, as environment variables or in a .env file next to this one:
+#   EXPERIMENTER_PASSWORD   password of the experimenter panel   (default: arstotzka)
+#   ARSTOTZKA_PORT          port on this computer                (default: 3000)
+#   TZ                      time zone of the clock shown in the baseline questionnaire
+
+name: arstotzka
+
+services:
+  app:
+    build:
+      context: ./arstotzka
+    image: arstotzka:local
+    init: true
+    ports:
+      # Only this computer: the compiled platform uses secure cookies, which Chrome,
+      # Edge and Firefox accept over plain HTTP on localhost and nowhere else (Safari
+      # does not accept them at all). The same port inside and outside the container,
+      # so that the address shown in the log is the one to open.
+      - "127.0.0.1:${ARSTOTZKA_PORT:-3000}:${ARSTOTZKA_PORT:-3000}"
+    environment:
+      PORT: ${ARSTOTZKA_PORT:-3000}
+      EXPERIMENTER_PASSWORD: ${EXPERIMENTER_PASSWORD:-arstotzka}
+      TZ: ${TZ:-Europe/Madrid}
+    volumes:
+      - db:/data            # the SQLite database
+      - media:/app/media    # the exported folder of each participant
+
+volumes:
+  db:
+  media:

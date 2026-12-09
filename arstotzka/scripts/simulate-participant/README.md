@@ -70,6 +70,41 @@ Opciones de `simulate.mjs`: `--user` (por defecto `participant-sim`), `--seed` (
 del panel («Next signup»), así que el plan es el que `messages.py` daría a ese
 participante.
 
+## Contra la imagen de Docker
+
+La imagen (README de la raíz, «Running with Docker») ya es una copia aparte, con su base
+en un volumen, así que no hace falta preparar nada más. Se usa otro nombre de proyecto y
+otro puerto para no tocar una plataforma que ya esté levantada. El simulador y la
+revisión corren fuera del contenedor, desde `arstotzka`, con la misma versión del
+repositorio con la que se construyó la imagen (leen su `dossiers.json`).
+
+Desde la raíz del repositorio (PowerShell):
+
+```powershell
+$env:EXPERIMENTER_PASSWORD = "sim"
+$env:ARSTOTZKA_PORT = "3117"
+docker compose -p arstotzka-sim down -v        # la base tiene que estar sin participantes
+docker compose -p arstotzka-sim up --build -d
+
+cd arstotzka
+$out = "$env:TEMP\arstotzka-docker-sim"
+if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+node scripts/simulate-participant/simulate.mjs --base http://localhost:3117 --out $out
+
+cd ..
+docker compose -p arstotzka-sim cp app:/app/media/FullExperiment "$out\export"
+cd arstotzka
+node scripts/simulate-participant/review.mjs --export "$out\export\participant-sim_<AAAAMMDD_HHMMSS>" --sim $out
+```
+
+La dirección tiene que ser `http://localhost:<puerto>`, no `127.0.0.1`: la plataforma
+compilada usa cookies seguras y las descargas del panel solo las envían a `localhost`.
+`--out` va a una carpeta nueva en cada pasada, porque la revisión exige una sola ZIP en
+`downloads`. No se pasa `--previous`. Al acabar, `docker compose -p arstotzka-sim down -v`.
+
+Pasada el 2026-12-09 contra la imagen de #117: la sesión termina, las tres descargas del
+panel dan 200 y la revisión da `0 FAIL`.
+
 ## Lo que queda a mano
 
 - El PDF: se lee entero, sobre todo los casos con más de un tramo y las líneas de tiempo.

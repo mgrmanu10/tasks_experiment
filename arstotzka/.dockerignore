@@ -1,0 +1,25 @@
+# What must never reach the image when it is built from a working copy rather than a
+# clean clone: installed dependencies of another platform, local builds, real databases,
+# participants' exports and credentials.
+node_modules
+.next
+out
+build
+coverage
+media
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+npm-debug.log*
+
+# Not needed inside the image
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docs
