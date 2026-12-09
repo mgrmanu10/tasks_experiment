@@ -24,14 +24,17 @@ WORKDIR /app
 # Dependencies first, so that this layer is reused while only the sources change.
 # The development dependencies are needed too: TypeScript, Tailwind and ESLint by
 # the build, and the Prisma CLI and ts-node to load the material.
-COPY package.json package-lock.json ./
+#
+# --chmod: the files keep the permissions they have in the clone, and the platform
+# runs as an unprivileged user; this makes them readable whatever the clone's umask.
+COPY --chmod=755 package.json package-lock.json ./
 RUN npm ci \
  && npm cache clean --force
 
 # Fails the build, rather than leaving a PDF without charts, if canvas cannot draw.
-RUN node -e "const c = require('canvas').createCanvas(200, 50); const x = c.getContext('2d'); x.font = '16px sans-serif'; x.fillText('Arstotzka', 5, 30); if (c.toBuffer('image/png').length < 100) process.exit(1)"
+RUN node -e "const c = require('canvas').createCanvas(200, 50); const x = c.getContext('2d'); x.font = '16px sans-serif'; x.fillText('Arstotzka', 5, 30); const drawn = x.getImageData(0, 0, 200, 50).data.some(v => v !== 0); console.log('canvas draws text: ' + drawn); if (!drawn || c.toBuffer('image/png').length < 100) process.exit(1)"
 
-COPY . .
+COPY --chmod=755 . .
 
 # The build cache of Next.js is of no use once the platform is compiled.
 RUN npx prisma generate \

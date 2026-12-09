@@ -1,7 +1,7 @@
 # Interleaving × Task Complexity — Experimental Platform
 
 ![Next.js 14](https://img.shields.io/badge/Next.js-14-black)
-![Node.js 18.17+](https://img.shields.io/badge/Node.js-18.17%2B-339933)
+![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![SQLite + Prisma](https://img.shields.io/badge/SQLite-Prisma-2D3748)
 ![Code: MIT](https://img.shields.io/badge/code-MIT-blue)
@@ -72,7 +72,7 @@ flowchart TD
     B --> C[Baseline questionnaire<br/>demographics and state]
     C --> D[10-step tutorial]
     D --> E[Warm-up: 2 dossiers<br/>1 rule and 8 rules]
-    E --> F[Resting baseline<br/>120 s silent aquarium video]
+    E --> F[Resting baseline<br/>120 s silent video of fish]
     F --> G[4 blocks in random order<br/>E_NI · E_I · D_NI · D_I]
     G --> H[Results screen and leaderboard]
     H --> I[Export: one data folder + ZIP]
@@ -122,7 +122,7 @@ The platform is available in **Spanish** (the language in which the material was
 
 ## Running with Docker
 
-The quickest way to run the platform, for instance to review it, needs only [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows and macOS, or Docker Engine with the Compose plugin on Linux) and git. Node.js and Python are not needed, and nothing has to be configured.
+The quickest way to run the platform, for instance to review it, needs only [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows and macOS, or Docker Engine with the Compose plugin on Linux) and git. Node.js and Python are not needed, and nothing has to be configured. Docker Compose v2 is required: `docker compose version` must print a version 2 number. The older `docker-compose` 1.x command, with a hyphen, cannot read the file.
 
 ```bash
 git clone https://github.com/mgrmanu10/tasks_experiment.git
@@ -130,11 +130,11 @@ cd tasks_experiment
 docker compose up --build
 ```
 
-The first build downloads the dependencies and compiles the platform, which takes a few minutes and needs an Internet connection. When the log shows `Ready`, open **<http://localhost:3000>** in Chrome, Edge or Firefox. Use exactly `localhost`, not the IP address of the computer: the compiled platform uses secure cookies, which browsers accept over plain HTTP only on `localhost`.
+The first build downloads the dependencies and compiles the platform, which takes a few minutes and needs an Internet connection. When the log shows `Ready`, open **<http://localhost:3000>** in Chrome, Edge or Firefox. Use exactly `localhost`, not the IP address of the computer: the compiled platform uses secure cookies, which these browsers accept over plain HTTP only on `localhost`. Safari does not accept them at all: signing in returns to the same page without any message.
 
 The container holds the compiled platform, a database with the experimental material already loaded and the baseline video, so a whole session can be run at once:
 
-- **As a participant:** enter any pseudonymous ID on the home page, choose the language and go through the questionnaire, the tutorial, the warm-up, the baseline and the four blocks. In the laboratory a supervisor assigns each dossier through Teams messages (see [Running a session](#running-a-session)); without them, the dossiers can be opened from the list in any order.
+- **As a participant:** enter any pseudonymous ID on the home page, choose the language and go through the questionnaire, the tutorial, the warm-up, the baseline and the twelve experimental dossiers. In the laboratory a supervisor assigns each dossier through Teams messages (see [Running a session](#running-a-session)). Without them, choose the dossiers yourself in the selector, from top to bottom: the first two, `Exp 10-001 LibExt` and `Exp 10-002 ConfFund`, are the warm-up, and the 120 s baseline video plays as soon as both are complete. The twelve that follow are the experimental dossiers. The platform does not enforce their order: the order of the blocks and the urgent messages that suspend a case come from `messages.py`.
 - **As the experimenter:** the panel is at <http://localhost:3000/experimenter>. The password is `arstotzka`.
 
 **Settings.** All are optional. Set them as environment variables, or in a `.env` file next to `docker-compose.yml`:
@@ -142,10 +142,10 @@ The container holds the compiled platform, a database with the experimental mate
 | Variable | Default | Purpose |
 |---|---|---|
 | `EXPERIMENTER_PASSWORD` | `arstotzka` | Password of the experimenter panel. |
-| `ARSTOTZKA_PORT` | `3000` | Port on your computer, if 3000 is taken: with `8080`, the platform is at `http://localhost:8080`. |
+| `ARSTOTZKA_PORT` | `3000` | Port of the platform, if 3000 is taken on your computer: with `8080`, the platform is at `http://localhost:8080`. |
 | `TZ` | `Europe/Madrid` | Time zone of the date and time shown in the baseline questionnaire. Every exported timestamp is UTC regardless. |
 
-**Data.** The database and the exported folders are kept in two Docker volumes (`arstotzka_db` and `arstotzka_media`), so participants and their data survive stopping and starting the container. The export of a participant reaches your computer as the ZIP that the browser downloads at the end of the session, and through the CSV, PDF and ZIP buttons of the experimenter panel. To copy the exported folders out of the container:
+**Data.** The database and the exported folders are kept in two Docker volumes (`arstotzka_db` and `arstotzka_media`), so participants and their data survive stopping and starting the container. The export of a participant reaches your computer as the ZIP that the browser downloads at the end of the session, and through the CSV, PDF and ZIP buttons of the experimenter panel. To copy the exported folders out of the container, run this from a second terminal while the platform is running, once at least one participant has finished the session or been downloaded from the panel (the folder does not exist before):
 
 ```bash
 docker compose cp app:/app/media/FullExperiment ./exports
@@ -154,7 +154,7 @@ docker compose cp app:/app/media/FullExperiment ./exports
 **Stopping and starting over.**
 
 ```bash
-docker compose down             # stops the platform and keeps the data (Ctrl+C does the same)
+docker compose down             # stops the platform and keeps the data (so does Ctrl+C)
 docker compose up               # starts it again
 docker compose down -v          # stops it and deletes the participants and their exports
 docker compose up --build       # after updating the repository: builds the image again
@@ -166,7 +166,7 @@ The sections below describe the installation without Docker, which is the one us
 
 ## Requirements
 
-- **Node.js 18.17 or later** and npm (developed with Node.js 26).
+- **Node.js 22.12 or later** and npm (developed and tested with Node.js 26, the version of the Docker image). Loading the material (`npx prisma db seed`) fails on older versions.
 - **Python 3.10 or later**, standard library only (for `messages.py` and the analysis script).
 - Windows, macOS or Linux. The sessions are run on Windows.
 - For real sessions: **Microsoft Teams** on both computers.
@@ -207,7 +207,7 @@ From `arstotzka/`:
 npm run dev                     # development, http://localhost:3000
 ```
 
-For sessions with participants, build and serve the compiled platform. Always open it at `http://localhost:3000` (not the network IP): the compiled build uses secure cookies.
+For sessions with participants, build and serve the compiled platform. Always open it at `http://localhost:3000` (not the network IP) in Chrome, Edge or Firefox: the compiled build uses secure cookies, which Safari does not accept over plain HTTP.
 
 ```bash
 npm run build

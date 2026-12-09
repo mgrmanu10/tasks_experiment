@@ -7,7 +7,7 @@
 // seeding again would delete the sessions and answers of every participant.
 
 import { spawn } from 'node:child_process'
-import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 const TEMPLATE = '/opt/arstotzka/template.db'
@@ -19,7 +19,8 @@ function fail(message) {
 
 function databasePath() {
   const url = process.env.DATABASE_URL ?? ''
-  const file = url.startsWith('file:') ? url.slice('file:'.length) : ''
+  // Prisma ignores what follows a "?" (connection parameters): so does this.
+  const file = url.startsWith('file:') ? url.slice('file:'.length).split('?')[0] : ''
   // Prisma resolves a relative path against the prisma/ folder of the image, which is
   // not a volume: the data would be lost with the container.
   if (!path.isAbsolute(file)) {
@@ -40,7 +41,8 @@ function requireWritable(dir, what) {
 function prepareDatabase(file) {
   const dir = path.dirname(file)
   requireWritable(dir, 'The database folder')
-  if (existsSync(file)) {
+  // An empty file is not a database: it has no tables, so nothing is lost by replacing it.
+  if (existsSync(file) && statSync(file).size > 0) {
     console.log(`[arstotzka] Database found at ${file}: kept as it is.`)
     return
   }
@@ -63,14 +65,24 @@ if (!process.env.APP_VERSION) {
 }
 
 const port = process.env.PORT || '3000'
-console.log(`[arstotzka] Platform version ${process.env.APP_VERSION}, listening on port ${port} of the container.`)
+console.log(`[arstotzka] Platform version ${process.env.APP_VERSION}.`)
 
+// Without --hostname the server listens on every interface of the container and the
+// log shows a single address, the one to open: http://localhost:<port>.
 const server = spawn(
   process.execPath,
-  ['node_modules/next/dist/bin/next', 'start', '--hostname', '0.0.0.0', '--port', port],
+  ['node_modules/next/dist/bin/next', 'start', '--port', port],
   { stdio: 'inherit' }
 )
+
+let stopping = false
 for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.on(signal, () => server.kill(signal))
+  process.on(signal, () => {
+    stopping = true
+    server.kill(signal)
+    // Next.js waits for the responses still being sent, and a browser playing the
+    // baseline video keeps one open: do not wait until Docker kills the container.
+    setTimeout(() => server.kill('SIGKILL'), 3000).unref()
+  })
 }
-server.on('exit', (code, signal) => process.exit(signal ? 0 : code ?? 1))
+server.on('exit', code => process.exit(stopping ? 0 : code ?? 1))
