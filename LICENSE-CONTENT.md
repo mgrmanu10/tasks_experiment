@@ -9,6 +9,7 @@ The following parts of this repository are licensed under the
 - the experimental material: `arstotzka/prisma/seed/seed_data/` (calls, rules,
   annotated case notes, their translations and solutions);
 - the tutorial screenshots: `arstotzka/public/tutorial/`;
+- the baseline video, recorded by the authors: `arstotzka/public/baseline_fishs.mp4`;
 - the documentation: `docs/` and `GLOSSARY.md`.
 
 You are free to share (copy and redistribute in any medium or format) and adapt

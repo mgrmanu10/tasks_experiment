@@ -758,6 +758,9 @@ El índice del PDF no lleva números de página, pero el documento tiene marcado
       exportaciones del 22 y el 23 de noviembre de 2026, con el panel barajado, dan
       `0.2.0`, y también las del material encadenado hechas antes de este cambio (#113). Como arriba, un participante antiguo exportado de nuevo sale con la
       versión nueva: para separar las tandas, mira también `Dossiers_Version`.
+    - `1.0.0` es la versión con la que se recogen los datos del estudio: la misma
+      plataforma que `0.3.0`, publicada con la imagen de Docker para los revisores
+      (#117). La da también el contenedor, que no arranca con `npm`.
 
 ---
 

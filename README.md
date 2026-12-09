@@ -186,7 +186,7 @@ npx prisma db push              # creates prisma/dev.db with the schema
 npx prisma db seed              # loads the experimental material
 ```
 
-**Baseline video.** The resting baseline plays `arstotzka/public/baseline_fishs.mp4`, a silent video of fish that is distributed with the repository (1920×1080, H.264, 170 s, 70 MB), so nothing has to be added before running sessions. The baseline lasts 120 s.
+**Baseline video.** The resting baseline plays `arstotzka/public/baseline_fishs.mp4`, a silent video of fish recorded by the authors and distributed with the repository (1920×1080, H.264, 170 s, 70 MB), so nothing has to be added before running sessions. The baseline lasts 120 s.
 
 ## Configuration (`.env`)
 
@@ -318,7 +318,7 @@ Generative AI was used in this project, through the models **Claude Opus 5.5** a
 ## License
 
 - **Code** (the platform, scripts and tests): [MIT License](LICENSE).
-- **Experimental material and documentation** (`arstotzka/prisma/seed/seed_data/`, the tutorial screenshots in `arstotzka/public/tutorial/`, `docs/` and `GLOSSARY.md`): [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT.md).
+- **Experimental material and documentation** (`arstotzka/prisma/seed/seed_data/`, the tutorial screenshots in `arstotzka/public/tutorial/`, the baseline video `arstotzka/public/baseline_fishs.mp4`, `docs/` and `GLOSSARY.md`): [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT.md).
 
 ## Authors and contact
 
