@@ -24,6 +24,7 @@ The platform, called **Arstotzka** after the fictitious University of Arstotzka 
 - [The study](#the-study)
 - [How a session runs](#how-a-session-runs)
 - [Repository structure](#repository-structure)
+- [Running with Docker](#running-with-docker)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Configuration (`.env`)](#configuration-env)
@@ -93,6 +94,7 @@ The platform is available in **Spanish** (the language in which the material was
 ```text
 .
 ├── arstotzka/                      # The experimental platform (Next.js app)
+│   ├── Dockerfile                  # Image of the platform (see "Running with Docker")
 │   ├── prisma/
 │   │   ├── schema.prisma           # Database schema (SQLite)
 │   │   └── seed/seed_data/
@@ -110,12 +112,57 @@ The platform is available in **Spanish** (the language in which the material was
 │   ├── EXPORTS.md                  # Every exported file and column (Spanish)
 │   ├── SESION.md                   # Procedure on the day of each session (Spanish)
 │   └── paper/                      # Drafts and figures of the article
+├── docker-compose.yml              # Runs the platform in a container
 ├── messages.py                     # Supervisor-message generator for the experimenter
 ├── test_messages.py                # Tests of messages.py
 ├── GLOSSARY.md                     # Domain vocabulary and code-name table (Spanish)
 ├── LICENSE                         # MIT (code)
 └── LICENSE-CONTENT.md              # CC BY 4.0 (material and documentation)
 ```
+
+## Running with Docker
+
+The quickest way to run the platform, for instance to review it, needs only [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows and macOS, or Docker Engine with the Compose plugin on Linux) and git. Node.js and Python are not needed, and nothing has to be configured.
+
+```bash
+git clone https://github.com/mgrmanu10/tasks_experiment.git
+cd tasks_experiment
+docker compose up --build
+```
+
+The first build downloads the dependencies and compiles the platform, which takes a few minutes and needs an Internet connection. When the log shows `Ready`, open **<http://localhost:3000>** in Chrome, Edge or Firefox. Use exactly `localhost`, not the IP address of the computer: the compiled platform uses secure cookies, which browsers accept over plain HTTP only on `localhost`.
+
+The container holds the compiled platform, a database with the experimental material already loaded and the baseline video, so a whole session can be run at once:
+
+- **As a participant:** enter any pseudonymous ID on the home page, choose the language and go through the questionnaire, the tutorial, the warm-up, the baseline and the four blocks. In the laboratory a supervisor assigns each dossier through Teams messages (see [Running a session](#running-a-session)); without them, the dossiers can be opened from the list in any order.
+- **As the experimenter:** the panel is at <http://localhost:3000/experimenter>. The password is `arstotzka`.
+
+**Settings.** All are optional. Set them as environment variables, or in a `.env` file next to `docker-compose.yml`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `EXPERIMENTER_PASSWORD` | `arstotzka` | Password of the experimenter panel. |
+| `ARSTOTZKA_PORT` | `3000` | Port on your computer, if 3000 is taken: with `8080`, the platform is at `http://localhost:8080`. |
+| `TZ` | `Europe/Madrid` | Time zone of the date and time shown in the baseline questionnaire. Every exported timestamp is UTC regardless. |
+
+**Data.** The database and the exported folders are kept in two Docker volumes (`arstotzka_db` and `arstotzka_media`), so participants and their data survive stopping and starting the container. The export of a participant reaches your computer as the ZIP that the browser downloads at the end of the session, and through the CSV, PDF and ZIP buttons of the experimenter panel. To copy the exported folders out of the container:
+
+```bash
+docker compose cp app:/app/media/FullExperiment ./exports
+```
+
+**Stopping and starting over.**
+
+```bash
+docker compose down             # stops the platform and keeps the data (Ctrl+C does the same)
+docker compose up               # starts it again
+docker compose down -v          # stops it and deletes the participants and their exports
+docker compose up --build       # after updating the repository: builds the image again
+```
+
+The database is created from the material only the first time, when its volume is empty. After updating the repository to a version with different material or a different database schema, start over with `docker compose down -v`.
+
+The sections below describe the installation without Docker, which is the one used for the sessions in the laboratory.
 
 ## Requirements
 
