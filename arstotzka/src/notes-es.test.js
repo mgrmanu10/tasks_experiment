@@ -52,15 +52,7 @@ test('each sentence is evidence of active rules of its dossier, or noise', () =>
   }
 })
 
-// Every note has the same composition (#48, #60): two noise sentences, both akin to a rule
-// of its dossier: they look like its evidence without being it. An akin lures one of two
-// ways. One that suggests the rule is breached (BREACH) brings a false alarm if the
-// participant takes it for the rule's evidence; one that suggests the rule holds
-// (COMPLIANCE) brings it only if the participant takes it for the evidence, dismisses it
-// and stops looking. Each note has one of each, pointing to two different rules. The
-// ambient noise sentence of each note (the cafeteria, the building) lured no one, and
-// the IntPhD notes of case set 2 in Easy used to carry sentences of the unused triad
-// on top of their two noise sentences (#47).
+// Both distractors remain in the text shown to the participant.
 const LURES = ['BREACH', 'COMPLIANCE']
 
 const akinsOf = ({ dossier, note }) => note.sentences_es
@@ -115,29 +107,23 @@ test('in each call and difficulty, each active rule has the same number of akins
   }
 })
 
-// An akin sentence must never change the verdict. It points to a rule that holds on its
-// own evidence in the same note: next to an omission it could pass for the missing
-// evidence. The one exception is an Easy case where only one rule holds (#60, decision 5):
-// its compliance akin goes to that rule, and its breach akin to the rule the note
-// contradicts, which the evidence already breaches. Whether an akin reads as evidence is
-// for the researcher to judge; this is what a test can check.
-test('the rule an akin points to holds in its case, except the breach akin of an Easy case where only one rule holds, which points to the contradicted rule', () => {
-  const exceptions = []
-  for (const x of cases) {
-    const { dossier, case: c, note } = x
-    for (const { sentence, rule } of akinsOf(x)) {
-      const where = `${c.caseNumber}: «${sentence.text}» is akin to ${rule.id}`
-      if (!c.failedRules.includes(rule.id)) {
-        assert.ok(evidenceOf(note).has(rule.id), `${where}, which has no evidence of its own`)
-        continue
+// The direction of a distractor and the actual mark are independent concepts.
+// Each call and level must exhibit both marks for both directions. The three
+// chain readers check that neither distractor changes any operand or value.
+test('each sense of akin sentence points to both passing and failing rules at each level of each call', () => {
+  for (const call of ['1', '2', '3']) {
+    for (const level of ['E', 'D']) {
+      const prefix = call + '_' + level + '_'
+      const rows = cases.filter(x => x.dossier.name.startsWith(prefix))
+      for (const lure of LURES) {
+        const failed = rows.filter(x => {
+          const s = x.note.sentences_es.find(s => s.akinLure === lure)
+          return x.case.failedRules.includes(s.akinRule)
+        })
+        assert.ok(failed.length > 0 && failed.length < rows.length, prefix + lure)
       }
-      const held = dossier.rules.filter(r => !c.failedRules.includes(r.id))
-      assert.ok(sentence.akinLure === 'BREACH' && dossier.name.includes('_E_') && held.length === 1, `${where}, which is breached`)
-      assert.equal(c.breachTypes[rule.id], 'CONTRADICTION', `${where}, which is breached by omission`)
-      exceptions.push(c.caseNumber)
     }
   }
-  assert.deepEqual(exceptions.sort(), ['1_E_I_1.2', '1_E_NI_1.2', '2_E_I_2.2', '2_E_NI_2.2', '3_E_I_3.1', '3_E_NI_3.2'])
 })
 
 test('each rule has a logical form, the same for a rule in every dossier of its call', () => {
@@ -317,10 +303,16 @@ test('the last sentence of a Spanish note is noise in fewer than half the cases'
   assert.ok(lastIsNoise / cases.length < 0.5, `"skip the last sentence" is a usable shortcut: ${lastIsNoise}/${cases.length}`)
 })
 
-test('the participant reads the sentences joined, and never their roles', () => {
-  const { note } = cases.find(x => x.case.caseNumber === '1_E_NI_1.2')
-  const [shown] = localizeVisibleData([note], 'es')
-  assert.equal(shown.value, note.sentences_es.map(s => s.text).join(' '))
-  assert.ok(shown.value.startsWith('La profesora Okafor ha firmado mi permiso de ausencia, que es de tres meses. La estancia empieza'))
-  assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
+test('all five languages display the complete note with both akin sentences and without labels', () => {
+  for (const { case: c, note } of cases) {
+    const positions = note.sentences_es.flatMap((s, i) => s.noiseType === 'AKIN' ? [i] : [])
+    assert.equal(positions.length, 2, c.caseNumber)
+    for (const lang of ['es', 'en', 'de', 'it', 'fr']) {
+      const texts = lang === 'es' ? note.sentences_es.map(s => s.text) : note['sentences_' + lang]
+      const [shown] = localizeVisibleData([note], lang)
+      assert.equal(shown.value, texts.join(' '), c.caseNumber + ' ' + lang)
+      for (const i of positions) assert.ok(texts[i] && shown.value.includes(texts[i]), c.caseNumber + ' ' + lang)
+      assert.deepEqual(Object.keys(shown).sort(), ['fullWidth', 'label', 'value'])
+    }
+  }
 })

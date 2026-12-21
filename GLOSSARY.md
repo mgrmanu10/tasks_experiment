@@ -105,6 +105,7 @@ _Evitar_: tipo de regla
 
 **Tríada**:
 Tres reglas de una convocatoria: una conjunción, una disyunción y una negación. Cada convocatoria tiene dos (R1–R3 y R4–R6). Un expediente Fácil usa la primera, en los dos sets, y uno Difícil, las dos. La segunda nunca se usa sola, porque la cadena entra en ella con valores de la primera: R4 usa el de R3, y R5, el de R1.
+La [comprobación de las tríadas](docs/TRIADAS.md) recoge las condiciones de cada regla y los patrones que aún pueden dar pistas.
 _Evitar_: subconjunto de reglas
 
 **Cadena**:
@@ -133,7 +134,7 @@ Oración de la nota de un caso que se parece a la evidencia de una regla activa 
 _Evitar_: oración de ruido, ruido, ruido ambiental, relleno, humo, basura, señuelo
 
 **Sentido de una oración afín**:
-Lo que la oración afín sugiere de su regla: que se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). La que sugiere incumplimiento provoca una falsa alarma si el participante la toma por la evidencia de la regla; la que sugiere cumplimiento, solo si la toma por la evidencia, la descarta y deja de buscar. En inglés (artículo): *breach-suggesting* y *compliance-suggesting akin sentence*.
+La oración afín sugiere que su regla se incumple (`BREACH`) o que se cumple (`COMPLIANCE`). Ambos sentidos aparecen en reglas que se cumplen y en reglas que se incumplen. Para identificar un error se compara la marca del participante con la correcta, como explica la [guía de exportaciones](docs/EXPORTS.md). En inglés se usan *breach-suggesting akin sentence* y *compliance-suggesting akin sentence*.
 _Evitar_: dirección, polaridad; en inglés, *direction*, *polarity*, *kind*, *lure* (salvo en el nombre de la columna `Akin_Lure`)
 
 **Incumplimiento**:

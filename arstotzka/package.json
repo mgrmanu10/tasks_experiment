@@ -9,7 +9,7 @@
     "lint": "next lint",
     "mock": "node create_mock_participant.js",
     "png": "node ./scripts/generate_identity_pngs.js",
-    "test": "node --test --test-reporter=spec src scripts",
+    "test": "node --test --test-reporter=spec \"src/**/*.test.js\" \"scripts/**/*.test.js\"",
     "backfill:correctness": "ts-node --compiler-options \"{\\\"module\\\":\\\"commonjs\\\",\\\"moduleResolution\\\":\\\"node\\\"}\" ./prisma/scripts/backfill-correctness.ts",
     "db:reset": "npx prisma db push --force-reset --accept-data-loss && npx prisma db seed",
     "aggregate": "node scripts/aggregate-exports.js",

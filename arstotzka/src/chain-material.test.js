@@ -63,15 +63,9 @@ test('each case of an experimental dossier stores the solutions of its inherited
   assert.deepEqual(experimental.flatMap(solutionProblems), [])
 })
 
-// The table of breaches of the brief (#92): the same rules fail in the same position as in
-// the earlier material, and in the Easy dossiers of set 2, which go from R4–R6 to R1–R3,
-// each rule gives way to the one in its place in the triad. Case 2 of IntPhD and Prof is
-// the interrupted case (ADR 0003). As in the table, `o` is a breach by omission and `c`
-// one by contradiction. In the two Difficult dossiers of SpinOff, R5 is contradicted in
-// case 3, where the brief had it omitted: an omission of R5 is marked right without the
-// values it inherits, and R5 is the rule that keeps V1 pending (researcher's decision,
-// 2026-11-29). The interrupted case keeps 2 breaches in Easy and 3 in Difficult, with the
-// same composition in both sets: src/notes-es.test.js checks it.
+// Keep the original table as an independent control for the experimental
+// balance. Locations may change within a dossier, but counts per case,
+// verdicts, and totals by rule and breach type must not.
 const o = 'OMISSION'
 const c = 'CONTRADICTION'
 const BRIEF_BREACHES = {
@@ -89,15 +83,38 @@ const BRIEF_BREACHES = {
   '3_D_I': [{ rule_2: o, rule_4: o, rule_6: c }, {}, { rule_1: o, rule_3: c, rule_5: c }]
 }
 
-test('the breaches of the 36 cases, with their type, are those of the table of the brief', () => {
+test('the redistributed answers preserve each case load and each dossier’s breach profile', () => {
+  const profile = rows => rows.flatMap(row => Object.entries(row).map(([rule, type]) => rule + ':' + type)).sort()
   assert.deepEqual(experimental.map(keyOf).sort(), Object.keys(BRIEF_BREACHES).sort())
-  assert.equal(experimental.flatMap(d => d.cases).length, 36)
   for (const d of experimental) {
-    assert.equal(d.cases.length, BRIEF_BREACHES[keyOf(d)].length, `${keyOf(d)} has ${d.cases.length} cases`)
-    d.cases.forEach((case_, i) => {
-      const expected = BRIEF_BREACHES[keyOf(d)][i]
-      assert.deepEqual(case_.breachTypes, expected, `${case_.caseNumber}: the brief breaches ${Object.keys(expected).join(', ') || 'no rule'}`)
-      assert.deepEqual([...case_.failedRules].sort(), Object.keys(expected).sort(), `${case_.caseNumber}: failedRules and breachTypes differ`)
+    const expected = BRIEF_BREACHES[keyOf(d)]
+    assert.deepEqual(profile(d.cases.map(c => c.breachTypes)), profile(expected), d.name)
+    assert.equal(d.cases.length, expected.length, keyOf(d))
+    d.cases.forEach((c, i) => {
+      const count = Object.keys(expected[i]).length
+      assert.equal(c.failedRules.length, count, c.caseNumber)
+      assert.equal(c.correctDecision, count ? 'REJECT' : 'APPROVE', c.caseNumber)
+      assert.deepEqual([...c.failedRules].sort(), Object.keys(c.breachTypes).sort(), c.caseNumber)
     })
+  }
+})
+
+test('inverting the visible R1 after resumption succeeds only twice per set, with all four pairs represented', () => {
+  const candidates = experimental.filter(d => /^[12]_/.test(d.name))
+  const pair = d => ['rule_1', 'rule_2'].map(r => Number(!d.cases[1].failedRules.includes(r))).join('')
+  for (const set of ['I', 'NI']) {
+    const pairs = candidates.filter(d => d.name.split('_')[2] === set).map(pair)
+    assert.deepEqual(pairs.sort(), ['00', '01', '10', '11'], set)
+  }
+})
+
+test('no two adjacent answers coincide throughout a difficult call, including R4 and R5', () => {
+  for (const call of CALLS) {
+    const rows = experimental.filter(d => d.name.startsWith(call + '_D_')).flatMap(d => d.cases)
+    for (let r = 1; r < 6; r++) {
+      const same = rows.filter(c => c.failedRules.includes('rule_' + r) === c.failedRules.includes('rule_' + (r + 1)))
+      assert.ok(same.length > 0 && same.length < rows.length, call + ' R' + r)
+      if (r === 4) assert.ok(same.length <= 4, call + ' R4/R5')
+    }
   }
 })

@@ -19,9 +19,84 @@ const { translationProblems } = require('./lib/material-translation')
 const dossiers = require(path.join(__dirname, '..', 'prisma', 'seed', 'seed_data', 'dossiers.json'))
 const experimental = dossiers.filter(d => /^[123]_[ED]_(NI|I)_/.test(d.name))
 
+// Compare the facts at the same sentence position, including the two akin
+// sentences. English and German do not always mark the gender of a title.
+const titles = {
+  es: ['profesor', 'profesora', 'doctor', 'doctora'],
+  en: ['Professor', 'Professor', 'Dr', 'Dr'],
+  de: ['Professor', 'Professorin', 'Dr.', 'Dr.'],
+  it: ['professor', 'professoressa', 'dottor', 'dottoressa'],
+  fr: ['professeur', 'professeure', 'docteur', 'docteure']
+}
+const months = {
+  es: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
+  en: 'january february march april may june july august september october november december',
+  de: 'januar februar märz april mai juni juli august september oktober november dezember',
+  it: 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre',
+  fr: 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'
+}
+// Start at two to avoid treating indefinite articles as counts.
+const quantities = {
+  es: 'dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte',
+  en: 'two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty',
+  de: 'zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig',
+  it: 'due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti',
+  fr: 'deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt'
+}
+
+function figures (lang, text, original) {
+  // Some translations explicitly count the founders listed by name, or
+  // use «tous deux» for «ambos». Neither is a number of shares.
+  if (lang === 'en' && !original.includes('tres personas promotoras')) text = text.replace('the three founders', 'the founders')
+  if (lang === 'fr') text = text.replace('tous deux', 'tous')
+  const words = text.toLowerCase().match(/[\p{L}\d]+(?:-(?:sept|huit|neuf))?/gu)
+  const indices = vocabulary => {
+    const terms = vocabulary[lang].split(' ')
+    return words.map(w => terms.indexOf(w)).filter(i => i !== -1)
+  }
+  return { digits: words.filter(w => /^\d+$/.test(w)), months: indices(months), quantities: indices(quantities) }
+}
+
+test('translated sentences keep dates, quantities and the titles of the same people', () => {
+  for (const d of experimental) {
+    for (const c of d.cases) {
+      const [note] = c.visibleData
+      note.sentences_es.forEach(({ text }, i) => {
+        for (const lang of TRANSLATION_LANGUAGES) {
+          const translated = note[sentencesField(lang)][i]
+          const where = c.caseNumber + ' ' + lang + ' ' + translated
+          assert.deepEqual(figures(lang, translated, text), figures('es', text, text), where)
+          for (const [, title, surname] of text.matchAll(/\b(profesora?|doctora?) (\p{Lu}\p{L}+)/gu)) {
+            const expected = titles[lang][titles.es.indexOf(title)] + ' ' + surname
+            assert.equal(translated.split(expected).length, text.split(surname).length, where)
+          }
+        }
+      })
+    }
+  }
+})
+
 test('each rule and each note of the 12 experimental dossiers is translated sentence by sentence into the four languages, with no forbidden expression of its language', () => {
   assert.equal(experimental.length, 12)
   assert.deepEqual(experimental.flatMap(d => translationProblems(d)), [])
+})
+
+// In the earlier SpinOff material the two shortest Easy notes in several
+// languages were the only approvals. Check the complete text, including akins.
+test('a word-count threshold cannot separate approvals from rejections in any call and level', () => {
+  for (const prefix of new Set(experimental.map(d => d.name.slice(0, 3)))) {
+    const cases = experimental.filter(d => d.name.startsWith(prefix)).flatMap(d => d.cases)
+    for (const lang of ['es', ...TRANSLATION_LANGUAGES]) {
+      const lengths = decision => cases.filter(c => c.correctDecision === decision).map(c => {
+        const [note] = localizeVisibleData(c.visibleData, lang)
+        return note.value.trim().split(/\s+/).length
+      })
+      const approvals = lengths('APPROVE')
+      const rejections = lengths('REJECT')
+      assert.ok(Math.max(...approvals) > Math.min(...rejections), prefix + ' ' + lang + ' short approvals')
+      assert.ok(Math.max(...rejections) > Math.min(...approvals), prefix + ' ' + lang + ' long approvals')
+    }
+  }
 })
 
 test('a rule has the same translation in every dossier of its call', () => {

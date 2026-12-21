@@ -200,19 +200,17 @@ Cuestionario demográfico y de estado previo: `Age`, `Gender`, `Mother_Language`
 | `Akin_Compliance_Rule_ID` | Regla a la que apunta la oración afín que sugiere cumplimiento |
 | `Akin_Compliance_Rule_Logical_Form` | Su forma lógica |
 
-Cada nota tiene dos oraciones afines, cada una afín a una regla del expediente: se
-parecen a su evidencia sin serlo y nunca cambian el veredicto. Una sugiere que su regla
-se incumple y la otra que se cumple, y apuntan a reglas distintas. Las dos engañan de
-forma distinta:
+Cada nota experimental muestra dos oraciones afines en los cinco idiomas.
+Una sugiere que se incumple una regla y la otra que se cumple otra regla distinta.
+Ambas se parecen a la evidencia que se pide. La solución de la nota se mantiene
+al retirar cualquiera de ellas.
 
-- La que **sugiere incumplimiento** provoca una falsa alarma si el participante la toma
-  por la evidencia de su regla. Esa regla se cumple en el caso, así que una
-  `False_Alarm` en ella puede venir de la oración afín. La excepción son los 6 casos
-  Fácil en los que solo se cumple una regla: allí apunta a la regla que la nota
-  contradice, y no cambia el juicio.
-- La que **sugiere cumplimiento** apunta siempre a una regla que se cumple, y solo
-  provoca una falsa alarma si el participante la toma por la evidencia, la descarta y
-  deja de buscar.
+Los dos sentidos aparecen tanto en reglas aptas como en reglas fallidas.
+Para interpretar una respuesta, usa `Akin_Lure` junto con `CorrectMark` y
+`UserMark` en la misma fila de `case_rules.csv`. Si la marca correcta es
+`PASS` y la persona marca `DENIED`, hay una falsa alarma. En el caso inverso
+hay una omisión de detección. La presencia de una oración afín por sí sola
+no permite atribuirle el error.
 
 En cada convocatoria y dificultad, cada regla activa tiene el mismo número de afines de
 cada sentido: dos de cada sentido en Fácil, donde los expedientes usan tres reglas, y una
