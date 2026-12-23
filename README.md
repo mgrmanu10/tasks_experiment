@@ -80,8 +80,8 @@ Office workers often suspend unfinished work items, attend to others and resume 
 
 | | Non-interleaved (NI) | Interleaved (I) |
 |---|---|---|
-| **Easy (E)** — rules R1–R3 | E_NI | E_I |
-| **Difficult (D)** — rules R1–R6 | D_NI | D_I |
+| **Low-complexity (E)asy** — rules R1–R3 | E_NI | E_I |
+| **High-complexity (D)ifficult** — rules R1–R6 | D_NI | D_I |
 
 - **Task.** Participants verify applications of three calls: a mobility grant for doctoral stays (**IntPhD**), an assistant-professor contract (**Prof**) and a university spin-off programme (**SpinOff**). Each case is one free-text note. For each case the participant marks every rule as *Pass* or *Fail*, gives the verdict (*Approve* / *Reject*) and rates the mental effort the case required.
 - **Task complexity.** The six rules of a call form a **chain**: judging a rule yields an *inherited value* (a quantity, category, identity or date) that the note does not state and that the next rule needs. Easy dossiers use R1–R3; Difficult dossiers use R1–R6, where R5 needs the value of R1 again, so two values are pending at once. Rules are marked in order.
@@ -322,22 +322,6 @@ The material checks verify, among others, that each case matches the table of br
 
 Most internal documentation is written in Spanish, the working language of the project.
 
-## How to cite
-
-If you use this platform or its material, please cite the article:
-
-```bibtex
-@article{garciaromero2026interleaving,
-  title   = {Does Interleaving Moderate the Effect of Task Complexity on Cognitive Load?
-             A Registered Report of a Controlled Experiment in Office Work with Physiological Sensing},
-  author  = {Garc{\'i}a-Romero, M. and Mart{\'i}nez-Rojas, A. and Jim{\'e}nez-Ram{\'i}rez, A. and
-             Enr{\'i}quez, J. G. and Weber, B. and Abbad-Andaloussi, A.},
-  note    = {Registered Report, Stage 1. Under review},
-  year    = {2026}
-}
-```
-
-The entry will be updated with the journal and DOI once available.
 
 ## Use of generative AI
 
@@ -351,11 +335,11 @@ Generative AI was used in this project, through the models **Claude Opus 5.5** a
 ## Authors and contact
 
 - **M. García-Romero** (corresponding author) — mgarcia44@us.es
-- A. Martínez-Rojas — amrojas@us.es
-- A. Jiménez-Ramírez — ajramirez@us.es
-- J.G. Enríquez — jgenriquez@us.es
-- B. Weber — barbara.weber@unisg.ch
-- A. Abbad-Andaloussi — amine.abbad-andaloussi@unisg.ch
+- A. Martínez-Rojas
+- A. Jiménez-Ramírez
+- J.G. Enríquez
+- B. Weber 
+- A. Abbad-Andaloussi 
 
 <sup>1</sup> Computer Languages and Information Systems Department, University of Seville, Seville, Spain
 <sup>2</sup> Institute of Computer Science, University of St.Gallen, St. Gallen, Switzerland
