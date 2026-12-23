@@ -19,6 +19,34 @@ The platform, called **Arstotzka** after the fictitious University of Arstotzka 
 
 ---
 
+## Quick start
+
+To run the platform on your own computer you only need [Docker](https://docs.docker.com/get-docker/): Docker Desktop on Windows and macOS, or Docker Engine with the Compose plugin on Linux.
+
+1. **Download the repository.** On GitHub, choose *Code* and then *Download ZIP*, and unzip it. Or use git:
+
+   ```bash
+   git clone https://github.com/mgrmanu10/tasks_experiment.git
+   ```
+
+2. **Start the platform.** With Docker running, open a terminal in the folder that contains `docker-compose.yml` and run:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   The first time takes a few minutes and needs an Internet connection.
+
+3. **Open it.** When the log shows `Ready`, go to <http://localhost:3000> in Chrome, Edge or Firefox. Safari does not work.
+
+4. **Take part as a participant.** Enter any made-up ID (letters, numbers and hyphens), choose the language and follow the questionnaire and the tutorial. The tutorial tells you to wait for Microsoft Teams messages from a supervisor. Nobody sends them here, so do not wait: open the dossiers in the selector on the left, from top to bottom. After the first two, which are the warm-up, a video of fish fills the screen, and a button lets you continue after 120 s. The other 12 are the experimental dossiers. A whole session takes about an hour.
+
+5. **See the data as the experimenter** at <http://localhost:3000/experimenter>. The password is `arstotzka`.
+
+To stop the platform, press Ctrl+C in the terminal. The data are kept, and `docker compose up` starts it again. [Running with Docker](#running-with-docker) explains the settings (for instance, if port 3000 is taken), where the data are and how to delete them.
+
+---
+
 ## Contents
 
 - [The study](#the-study)
